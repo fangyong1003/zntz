@@ -1,12 +1,11 @@
-import React from 'react'
+import React, { Component } from 'react'
 import loginbg from '../assets/bgimage.png';
 
-function Login(){
-  return (
-    <div className="App">
+export default class Login extends Component {
+    render() {
+      return (
         <img src={loginbg} className="bgimg" alt="bgimage"/>
-    </div>
-  );
+      )
+    }
 }
 
-export default Login
