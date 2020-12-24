@@ -32,6 +32,9 @@
     ]
   },
   "devDependencies": {
-    "react-app-rewired": "^2.1.6"
+    "react-app-rewired": "^2.1.6",
+    "react-loadable": "^5.5.0",
+    "react-router-config": "^5.1.1",
+    "react-router-dom": "^5.2.0"
   }
 }

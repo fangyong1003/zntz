@@ -1,22 +1,19 @@
 <template>
   <div class="webOuter">
-      <Login v-show="!isShowProject" @loginFun="toggle"></Login>
-      <div id="subapp-viewport" v-show="isShowProject"></div>
+      <div id="subapp-viewport"></div>
   </div>
 </template>
 <script>
 import NProgress from 'nprogress'
-import Login from './pages/login'
 import microApps from './micro-app'
 import store from '@/store'
 export default {
   name: 'App',
   data () {
     return {
-      isShowProject:false,
       isLoading: true,
       microApps,
-      current: '/sub-vue/'
+      current: '/'
     }
   },
   created () {
@@ -27,9 +24,6 @@ export default {
     this.listenRouterChange()
   },
   methods: {
-    toggle(){
-      this.isShowProject = !this.isShowProject;
-    },
     goto (item) {
       this.isShowProject = true;
       history.pushState(null, item.activeRule, item.activeRule)
@@ -80,7 +74,6 @@ export default {
     }
   },
   components: {
-    'Login':Login,
   },
 }
 </script>
