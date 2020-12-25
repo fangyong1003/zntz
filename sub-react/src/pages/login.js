@@ -10,7 +10,8 @@ export default class Login extends Component {
     }
     render(){
       return (
-        <img src={loginbg} className="bgimg" alt="bgimage"/>
+        index
+        // <img src={loginbg} className="bgimg" alt="bgimage"/>
       )
     }
 }
