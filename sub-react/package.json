@@ -46,8 +46,8 @@
     ]
   ],
   "proxy": {
-    "/api/": {
-      "target": "http://172.16.15:202",
+    "/contract/": {
+      "target": "http://172.16.15:202:9502",
       "changeOrigin":true
     }
   }

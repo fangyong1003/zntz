@@ -1,5 +1,6 @@
 import React, { Component } from 'react'
 import loginbg from '../assets/bgimage.png';
+import Api from './api/index'
 
 export default class Login extends Component {
     a(){
@@ -7,7 +8,17 @@ export default class Login extends Component {
     }
     componentWillMount(){
       this.a()
+      this.axiosPostData();
     }
+      axiosPostData(){
+          API.GET('/contract/v1/query/con/off/types').then((res)=>{
+            if(res.code=='000000'){
+              this.typeoption = res.data;
+            }else{
+                this.$message.error(res.msg);
+            }
+          })
+        }
     render(){
       return (
         index
