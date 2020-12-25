@@ -44,11 +44,5 @@
         "legacy": true
       }
     ]
-  ],
-  // "proxy": {
-  //   "/contract/": {
-  //     "target": "http://172.16.15:202:9502",
-  //     "changeOrigin":true
-  //   }
-  // }
+  ]
 }
