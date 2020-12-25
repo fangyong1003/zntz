@@ -36,5 +36,13 @@
     "react-loadable": "^5.5.0",
     "react-router-config": "^5.1.1",
     "react-router-dom": "^5.2.0"
-  }
+  },
+  "plugins": [
+    [
+      "@babel/plugin-proposal-decorators",
+      {
+        "legacy": true
+      }
+    ]
+  ]
 }
