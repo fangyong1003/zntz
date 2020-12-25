@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 import loginbg from '../assets/bgimage.png';
-import API from '../api/index'
+// import API from '../api/index'
 
 export default class Login extends Component {
     a(){
@@ -21,7 +21,7 @@ export default class Login extends Component {
       //   }
     render(){
       return (
-        index
+        <div>21234545646</div>
         // <img src={loginbg} className="bgimg" alt="bgimage"/>
       )
     }
