@@ -4,11 +4,7 @@ import * as API from '../api/index'
 
 export default class Login extends Component {
     a(){
-      console.log(this.props)
-    }
-    componentWillMount(){
-      this.a()
-      this.axiosPostData();
+        this.props.history.replace('/dashboard')
     }
       axiosPostData(){
           API.GET('/contract/v1/query/con/off/types').then((res)=>{
@@ -21,9 +17,8 @@ export default class Login extends Component {
         }
     render(){
       return (
-        <div>21234545646</div>
+        <div onClick={() => {this.a()}}>21234545646</div>
         // <img src={loginbg} className="bgimg" alt="bgimage"/>
       )
     }
 }
-
