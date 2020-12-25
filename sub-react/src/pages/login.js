@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 import loginbg from '../assets/bgimage.png';
-import Api from './api/index'
+import API from '../api/index'
 
 export default class Login extends Component {
     a(){
