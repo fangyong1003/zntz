@@ -8,7 +8,7 @@
     "@testing-library/user-event": "^7.1.2",
     "react": "^16.13.1",
     "react-dom": "^16.13.1",
-    "react-scripts": "3.4.3"
+    "react-scripts": "^1.1.1"
   },
   "scripts": {
     "start": "react-app-rewired start",
@@ -47,5 +47,11 @@
         "legacy": true
       }
     ]
-  ]
+  ],
+  "proxy": {
+    "/contract/": {
+      "target": "http://172.16.15:202:9502",
+      "changeOrigin": true
+    }
+  }
 }
