@@ -1,5 +1,5 @@
-.site-layout-background1{
-  height: calc(100vh - 90px);
+.background1{
+  height: calc(100vh);
 }
 .logo{
   width: 200px;

@@ -1,7 +1,8 @@
 import React, { Component } from 'react'
 import ReactDOM from 'react-dom';
 import 'antd/dist/antd.css';
-import '../../style/index.css'
+import '../../style/index.css';
+import routes from '../../routes/index';
 import { Layout, Menu, Breadcrumb } from 'antd';
 import { UserOutlined, LaptopOutlined, NotificationOutlined,MenuFoldOutlined,MenuUnfoldOutlined } from '@ant-design/icons';
 const { SubMenu } = Menu;
@@ -18,9 +19,10 @@ class Dashboard extends Component{
     });
   };
 
+
   render(){
     return (
-    <Layout>
+    <Layout className="background1">
     <Header className="site-layout-background" style={{ padding: 0,height:50}}>
     {React.createElement(this.state.collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
       className: 'trigger',
