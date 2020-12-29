@@ -1,16 +1,94 @@
-import Login from '../pages/login'
-import Index from '../pages/main/dashboard'
-import PP from '../pages/main/pp'
-// 菜单相关路由
-export const menus = [
-  { path: '/rush',  name: '123', component: PP},
-]
-//登录、首页、404路由
-export const main = [
-    { path: '/login', exact: true, name: '登录', component: Login },
-    { path: '/',  exact: true, name: '首页', component: Index, routes: menus},
-]
+import routes from './config';
+import React, {Component} from 'react';
+import {
+  BrowserRouter as Router,
+  Switch,
+  Route,
+  Redirect,
+} from "react-router-dom";
 
-export const routerExport =  {
-    main, menus
+/*一级路由*/
+class First extends Component {
+  render() {
+    return (
+      <Router>
+        <Switch>
+          {routes.map((route, i) => {
+            console.log(123);
+              if (route.auth) {//根据配置是否检测登录
+                return (
+                  <PrivateRoute key={i} path={route.path}>
+                    <route.component/>
+                  </PrivateRoute>
+                )
+              } else {
+                return (<RouteWithSubRoutes key={i} {...route} />)
+              }
+            }
+          )}
+        </Switch>
+      </Router>
+    );
+  }
+}
+/*二级路由*/
+class SystemRouter extends Component {
+  render() {
+    return (
+        <Switch>
+          {routes[1].routes.map((route, i) => {
+            if (route.auth) {//根据配置是否检测登录
+              return (
+                <PrivateRoute  key={i} path={route.path}>
+                  <route.component/>
+                </PrivateRoute>
+              )
+            } else {
+              return (<RouteWithSubRoutes key={i} {...route} />)
+            }
+          })}
+        </Switch>
+    );
+  }
+}
+
+export {
+  First, SystemRouter
+};
+// A special wrapper for <Route> that knows how to
+// handle "sub"-routes by passing them in a `routes`
+// prop to the component it renders.
+/*开放路由*/
+function RouteWithSubRoutes(route) {
+  return (
+    <Route
+      exact={route.exact}
+      path={route.path}
+      render={props => (
+        // pass the sub-routes down to keep nesting
+        <route.component {...props} routes={route.routes}/>
+      )}
+    />
+  );
+}
+/*登录检测路由*/
+function PrivateRoute({children, ...rest}) {
+  let isAuthenticated = sessionStorage.auth;
+  return (
+    <Route
+      {...rest}
+      render={({location}) =>
+        isAuthenticated ? (
+          children
+        ) : (
+          <Redirect
+            to={{
+              pathname: "/",
+              state: {from: location}
+            }}
+          />
+        )
+      }
+    />
+  );
 }
