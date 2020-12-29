@@ -2,19 +2,44 @@ import React, { Component } from 'react'
 import * as API from '../api/index'
 import '../assets/css/login.css';
 import loginLogo from '../assets/image/loginlogo.png'
+import userPhone from '../assets/image/username.png'
+import pwd from '../assets/image/pwd.png'
+import pwdshow from '../assets/image/pwdshow.png'
+import pwdhide from '../assets/image/pwdhide.png'
 import { Tabs } from 'antd';
 const { TabPane } = Tabs;
 
 export default class Login extends Component {
-    a(){
-      	console.log(this.props)
-    }
+	constructor(){
+		super()
+		this.state = {
+			codeText:'获取验证码',
+			codeDisabled:false,
+		}
+	}
     componentWillMount(){
-		this.a()
 		this.axiosPostData();
 	}
-	
-	handleClick(key) {
+	getCode = (event)=>{
+		let seconds = 60
+		let timer = setInterval(()=>{
+			if(seconds>0){
+				this.setState({
+					codeText:`${seconds}s后重新发送`,
+					codeDisabled:true,
+				})
+				seconds -= 1;
+			}else{
+				this.setState({
+					codeText:'获取验证码',
+					codeDisabled:false,
+				})
+				clearInterval(timer);
+				seconds = 60;
+			}
+		},1000)
+	}
+	handleClick(key){
 		console.log(key);
 	}
 	axiosPostData(){
@@ -25,7 +50,7 @@ export default class Login extends Component {
 			channel:"web"
 		}).then((res)=>{
 		console.log('调用2')
-		if(res.code=='000000'){
+		if(res.code==='000000'){
 			this.typeoption = res.data;
 		}else{
 			this.$message.error(res.msg);
@@ -35,7 +60,6 @@ export default class Login extends Component {
     render(){
 		return (
 			<div className='loginOuter'>
-				{JSON.stringify(this.props)}
 				<div className='outer'>
 					<div className='loginLeft'>
 						<img src={loginLogo}/>
@@ -46,9 +70,11 @@ export default class Login extends Component {
 							<TabPane tab="密码登录" key="1">
 								<div className="loginForm">
 									<p>
+										<img src={userPhone}/>
 										<input placeholder="手机号"/>
 									</p>
 									<p>
+										<img src={pwd}/>
 										<input placeholder="密码"/>
 									</p>
 									<p>
@@ -59,13 +85,14 @@ export default class Login extends Component {
 							<TabPane tab="快捷登录" key="2">
 								<div className="loginForm">
 									<p>
+										<img src={userPhone}/>
 										<input placeholder="手机号"/>
 									</p>
 									<p>
 										<input placeholder="验证码"/>
-										<span>发送验证码</span>
+										<span className={`getCode ${this.state.codeDisabled?'classDisabled':''}`} onClick={this.getCode}>{this.state.codeText}</span>
 									</p>
-									<p>
+									<p className="forgetPwd">
 										<span>忘记密码</span>
 									</p>
 									<p>
