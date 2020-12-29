@@ -9,7 +9,9 @@ import {
 
 /*一级路由*/
 class First extends Component {
+
   render() {
+      console.log(routes);
     return (
       <Router>
         <Switch>
