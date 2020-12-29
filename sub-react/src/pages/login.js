@@ -7,6 +7,7 @@ const { TabPane } = Tabs;
 
 export default class Login extends Component {
     a(){
+<<<<<<< HEAD
       	console.log(this.props)
     }
     componentWillMount(){
@@ -78,6 +79,23 @@ export default class Login extends Component {
 				</div>
 			</div>
 		)
+=======
+        this.props.history.replace('/dashboard')
+    }
+      axiosPostData(){
+          API.GET('/contract/v1/query/con/off/types').then((res)=>{
+            if(res.code=='000000'){
+              this.typeoption = res.data;
+            }else{
+                this.$message.error(res.msg);
+            }
+          })
+        }
+    render(){
+      return (
+        <div onClick={() => {this.a()}}>21234545646</div>
+        // <img src={loginbg} className="bgimg" alt="bgimage"/>
+      )
+>>>>>>> d2a25e53b5bc00258a7e22db72fe932683ebfd43
     }
 }
-

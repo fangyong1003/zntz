@@ -4,7 +4,15 @@ import ReactDOM from 'react-dom';
 import './index.css';
 import App from './App';
 import * as serviceWorker from './serviceWorker';
+<<<<<<< HEAD
 import 'antd/dist/antd.css';
+=======
+import "antd/dist/antd.css"
+
+
+
+
+>>>>>>> d2a25e53b5bc00258a7e22db72fe932683ebfd43
 
 function render() {
   ReactDOM.render(

@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import './App.css';
 import { renderRoutes } from 'react-router-config'
 import { BrowserRouter as Router } from 'react-router-dom'
-import routes from './routes/index'
+import { main as mainConfig } from './routes/index'
 import {observer, Provider} from 'mobx-react'
 import {configure} from 'mobx'
 import rootStore from './stores/RootStore'
@@ -18,7 +18,7 @@ export default class App extends Component{
       <div>
         <Provider rootStore={rootStore}>
           <Router>
-            {renderRoutes(routes)}
+            {renderRoutes(mainConfig)}
           </Router>
           </Provider>
       </div>
