@@ -10,12 +10,7 @@ const microApps = [
     name: 'sub-react',
     entry: process.env.VUE_APP_SUB_REACT,
     activeRule: '/'
-  },
-  {
-    name: 'human',
-    entry: process.env.VUE_APP_HUMAN,
-    activeRule: '/human'
-  },
+  }
 ]
 
 const apps = microApps.map(item => {
