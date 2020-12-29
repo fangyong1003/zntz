@@ -26,12 +26,13 @@ class Dashboard extends Component{
   render(){
     return (
     <Layout className="background1">
+      {JSON.stringify(this.props)}
     <Header className="site-layout-background" style={{ padding: 0,height:50}}>
     {React.createElement(this.state.collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
       className: 'trigger',
       onClick: this.toggle,
     })}
-    <div className="logo" />
+    <div className="logo"/>
     </Header>
       <Layout>
         <Sider width={200} className="site-layout-background1"  trigger={null} collapsible collapsed={this.state.collapsed}>
@@ -59,7 +60,7 @@ class Dashboard extends Component{
               minHeight: 280,
             }}
           >
-             {this.props.children}
+             {this.props.routes}
           </Content>
         </Layout>
       </Layout>

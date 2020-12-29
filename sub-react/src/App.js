@@ -12,6 +12,7 @@ configure({enforceActions: 'always'})
 export default class App extends Component{
   constructor(props){
     super(props)
+    console.log(mainConfig);
   }
   render () {
     return (
