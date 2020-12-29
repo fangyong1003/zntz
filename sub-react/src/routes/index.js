@@ -13,6 +13,9 @@ export default [
         //   loader:() => import('../pages/login'),
         //   LoadingComponent:() => null,
         // }),
+        children: [
+          {path: '/login', component: Login},
+        ]
       }
     ]
   }

@@ -1,0 +1,87 @@
+.loginOuter{
+    width: 100vw;
+    height: 100vh;
+    background-size:100% 100%;
+    background-image: url('../image/bgimage.png');
+}
+.outer{
+    width: 920px;
+    height: 460px;
+    border: 1px solid #fff;
+    border-radius: 10px;
+    position: absolute;
+    top:50%;
+    left: 50%;
+    margin-top:-230px;
+    margin-left:-460px;
+    overflow: hidden;
+    display: flex;
+    justify-content: flex-start;
+}
+.loginLeft{
+    width: 50%;
+    height: 100%;
+    background: #BA9152;
+    border-radius: 10px 0 0 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.loginRight{
+    width: 50%;
+    background:rgba(255,255,255,.3);
+}
+.loginTitle{
+    font-size: 24px;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 50px;
+}
+.ant-tabs,
+.ant-tabs-nav-list{
+    text-align: center;
+    margin: 0 auto!important;
+}
+.ant-tabs-tab{
+    border: none;
+    width: 50%;
+    /* text-align: center; */
+    color: #fff;
+    font-size: 18px;
+}
+.ant-tabs-tab:hover{
+    color: #fff!important;
+}
+.ant-tabs-tab-active .ant-tabs-tab-btn{
+    font-size: 20px;
+    color: #ffff!important;
+}
+.ant-tabs-ink-bar{
+    display: none;
+}
+.loginForm input{
+    width: 340px;
+    height: 50px;
+    background: transparent;
+    outline: none;
+    border: 1px solid #fff;
+    border-radius: 28px;
+    padding: 5px 10px;
+    box-sizing: border-box;
+    font-size: 20px;
+    color: #fff;
+}
+.ant-tabs-nav:before{
+    display: none;
+}
+.loginForm button{
+    width: 340px;
+    height: 50px;
+    background: linear-gradient(0deg,#ba9152, #ffd390);
+    color: #fff;
+    border: none;
+    border-radius: 26px;
+    outline: none;
+    cursor: pointer;
+}
