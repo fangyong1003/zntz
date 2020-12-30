@@ -42,12 +42,13 @@ class System extends Component  {
       //       </div>
       //     )
       //   });
-
+// 渲染菜单是需要树状路由结构
+  // 渲染systemRouter是需要平级路由结构的
       <Layout style={{ minHeight: '100vh' }}>
         <Sider collapsible collapsed={collapsed} onCollapse={this.onCollapse}>
           <div className="logo" />
           <Menu theme="dark" defaultSelectedKeys={['1']} mode="inline"   onClick={this.handleClick}>
-            <Menu.Item key="/11" icon={<PieChartOutlined />}>
+            <Menu.Item key="/dashboard" icon={<PieChartOutlined />}>
               首页
             </Menu.Item>
             <SubMenu key="sub1" icon={<UserOutlined />} title="菜单">
@@ -59,14 +60,14 @@ class System extends Component  {
              <Menu.Item key="/user/bus22">bus22</Menu.Item>
             </SubMenu>
           </Menu>
-           // 渲染菜单是需要树状路由结构
+
         </Sider>
         <Layout className="site-layout">
           <Header className="site-layout-background" style={{ padding: 0 }} />
           <Content style={{ margin: '0 16px' }}>
             <div className="site-layout-background" style={{ padding: 24, minHeight: 360 }}>
               <SystemRouter  style={{ float:'left' }}/>
-              // 渲染systemRouter是需要平级路由结构的
+
             </div>
           </Content>
           <Footer style={{ textAlign: 'center' }}>Ant Design ©2018 Created by Ant UED</Footer>

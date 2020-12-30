@@ -4,6 +4,7 @@ import Bus from '../view/Bus.js';
 import Bus22 from '../view/Bus22.js';
 import UBus from '../view/user/Bus.js';
 import UBus22 from '../view/user/Bus22.js';
+import Dashboard from '../view/dashboard.js';
 const routes = [
   {
     path: "/login",
@@ -15,6 +16,12 @@ const routes = [
     component: System,
     auth:false,
     routes: [
+      {
+        path: "/dashboard",
+        component: Dashboard,
+        exact: true,
+        auth:false,
+      },
       {
         path: "/bus",
         component: Bus,
