@@ -22,8 +22,8 @@ export default class Login extends Component {
 			codeDisableds:false,
 			pwdToggle:false,
 			inputType:'password',
-			islogin:false,
-			processStatus:2,
+			islogin:true,
+			processStatus:0,
 		}
 	}
     componentWillMount(){
