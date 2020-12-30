@@ -74,7 +74,7 @@ function RouteWithSubRoutes(route) {
 }
 /*登录检测路由*/
 function PrivateRoute({children, ...rest}) {
-  console.log(children);
+  console.log(...rest,123123);
   let isAuthenticated = sessionStorage.auth;
   return (
     <Route
