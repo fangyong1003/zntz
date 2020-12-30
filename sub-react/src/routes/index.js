@@ -1,4 +1,4 @@
-import routes from './config';
+import {routes,mockroute} from './config';
 import React, {Component} from 'react';
 import {
   BrowserRouter as Router,
@@ -6,17 +6,14 @@ import {
   Route,
   Redirect,
 } from "react-router-dom";
-
 /*一级路由*/
-class First extends Component {
 
+class First extends Component {
   render() {
-      console.log(routes);
     return (
       <Router>
         <Switch>
           {routes.map((route, i) => {
-            console.log(123);
               if (route.auth) {//根据配置是否检测登录
                 return (
                   <PrivateRoute key={i} path={route.path}>
@@ -54,6 +51,8 @@ class SystemRouter extends Component {
   }
 }
 
+
+
 export {
   First, SystemRouter
 };
@@ -75,6 +74,7 @@ function RouteWithSubRoutes(route) {
 }
 /*登录检测路由*/
 function PrivateRoute({children, ...rest}) {
+  console.log(children);
   let isAuthenticated = sessionStorage.auth;
   return (
     <Route
