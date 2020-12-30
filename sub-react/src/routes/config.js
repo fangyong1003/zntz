@@ -1,10 +1,9 @@
 import Login from '../view/Login.jsx';
 import System from '../view/System.js';
-import Bus from '../view/Bus.js';
-import Bus22 from '../view/Bus22.js';
+import Menu from '../view/auth/menus.js';
+import Role from '../view/auth/role.js';
 import UBus from '../view/user/Bus.js';
 import UBus22 from '../view/user/Bus22.js';
-import Dashboard from '../view/dashboard.js';
 //工作态路由结构
 const routes = [
   {
@@ -18,20 +17,14 @@ const routes = [
     auth:false,
     routes: [
       {
-        path: "/dashboard",
-        component: Dashboard,
+        path: "/auth/menu",
+        component: Menu,
         exact: true,
         auth:false,
       },
       {
-        path: "/bus",
-        component: Bus,
-        exact: true,
-        auth:false,
-      },
-      {
-        path: "/bus22",
-        component: Bus22,
+        path: "/auth/role",
+        component: Role,
         exact: true,
         auth:false,
       },
@@ -55,41 +48,35 @@ const routes = [
 //配置实际结构
 const mockroute = [
   {
-    path:'/dashboard',
-    name:'首页',
-    component:Dashboard,
-    children:[]
-  },
-  {
-    path:'/user',
+    path:'/auth',
     name:'权限管理',
     component:'',
     children:[
       {
-        path: "/user/bus22",
-        component: UBus22,
+        path: "/auth/menu",
+        component: Menu,
         name:'菜单管理',
       },
       {
-        path: "/user/bus",
-        component: UBus,
+        path: "/auth/role",
+        component: Role,
         name:'用户管理',
       },
     ]
   },
   {
-    path:'/',
+    path:'/user',
     name:'客户管理',
     component:'',
     children:[
       {
-        path: "/bus22",
+        path: "/user/bus22",
         component: UBus,
         name:'菜单管理',
       },
       {
-        path: "/bus",
-        component: Bus,
+        path: "/user/bus",
+        component: UBus22,
         name:'用户管理',
       },
     ]

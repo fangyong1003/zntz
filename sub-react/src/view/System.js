@@ -28,7 +28,6 @@ class System extends Component  {
   }
   renderTree = (data) =>{
       return data.map((item) =>{
-        console.log(11);
         if(item.children&&item.children.length>0){
           return (
             <SubMenu key={item.path}  title={item.name}>
