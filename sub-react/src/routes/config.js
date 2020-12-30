@@ -5,6 +5,7 @@ import Bus22 from '../view/Bus22.js';
 import UBus from '../view/user/Bus.js';
 import UBus22 from '../view/user/Bus22.js';
 import Dashboard from '../view/dashboard.js';
+//工作态路由结构
 const routes = [
   {
     path: "/login",
@@ -49,4 +50,52 @@ const routes = [
     ]
   }
 ];
-export default routes;
+
+
+//配置实际结构
+const mockroute = [
+  {
+    path:'/dashboard',
+    name:'首页',
+    component:Dashboard,
+    children:[]
+  },
+  {
+    path:'/user',
+    name:'权限管理',
+    component:'',
+    children:[
+      {
+        path: "/user/bus22",
+        component: UBus22,
+        name:'菜单管理',
+      },
+      {
+        path: "/user/bus",
+        component: UBus,
+        name:'用户管理',
+      },
+    ]
+  },
+  {
+    path:'/',
+    name:'客户管理',
+    component:'',
+    children:[
+      {
+        path: "/bus22",
+        component: UBus,
+        name:'菜单管理',
+      },
+      {
+        path: "/bus",
+        component: Bus,
+        name:'用户管理',
+      },
+    ]
+  },
+]
+
+
+// export default routes;
+export {routes,mockroute}
