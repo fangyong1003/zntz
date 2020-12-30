@@ -1,4 +1,4 @@
-import Login from '../view/Login.js';
+import Login from '../view/Login.jsx';
 import System from '../view/System.js';
 import Bus from '../view/Bus.js';
 import Bus22 from '../view/Bus22.js';
