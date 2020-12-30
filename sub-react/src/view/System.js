@@ -10,10 +10,6 @@ class System extends Component  {
   componentDidMount() {
 
   }
-
-  handleClick = e => {
-    this.props.history.push(e.key)
-  };
   render() {
     return (
       <div>
