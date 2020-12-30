@@ -1,17 +1,17 @@
 import React, { Component } from 'react'
-import * as API from 'src/api/index'
-import 'src/assets/css/login.css';
-import loginLogo from 'src/assets/image/loginlogo.png'
-import userPhone from 'src/assets/image/username.png'
-import pwd from 'src/assets/image/pwd.png'
-import pwdshow from 'src/assets/image/pwdshow.png'
-import pwdhide from 'src/assets/image/pwdhide.png'
+import * as API from '../api/index'
+import '../assets/css/login.css';
+import loginLogo from '../assets/image/loginlogo.png'
+import userPhone from '../assets/image/username.png'
+import pwd from '../assets/image/pwd.png'
+import pwdshow from '../assets/image/pwdshow.png'
+import pwdhide from '../assets/image/pwdhide.png'
 import { Tabs } from 'antd';
 const { TabPane } = Tabs;
 
 export default class Login extends Component {
-	constructor(props){
-		super(props)
+	constructor(...props){
+		super(...props)
 		this.state = {
 			codeText:'获取验证码',
 			codeDisabled:false,
