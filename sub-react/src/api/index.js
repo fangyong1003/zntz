@@ -13,7 +13,7 @@ axios.interceptors.request.use(function (config) {
 // 添加一个响应拦截器
 axios.interceptors.response.use(function (response) {
   if (response.data && response.data.code) {
-
+    return response
   }
 }, function (err) {
   if(err && err.response){
@@ -36,30 +36,17 @@ axios.interceptors.response.use(function (response) {
 });
 
 //通用方法
+
 export const POST = async (url, params) => {
   const res = await axios.post(`${url}`, params);
-    return res.data;
+  return res.data
 }
 
 export const GET = async (url, params) => {
-  const res = await axios.get(`${url}`, { params: params });
-    return res.data;
+  const res = await axios.GET(`${url}`, params);
+  return res.data
 }
 
-export const PUT = async (url, params) => {
-  const res = await axios.put(`${url}`, params);
-    return res.data;
-}
-
-export const DELETE = async (url, params) => {
-  const res = await axios.delete(`${url}`, { params: params });
-    return res.data;
-}
-
-export const PATCH = async (url, params) => {
-  const res = await axios.patch(`${url}`, params);
-    return res.data;
-}
 export const downLoad = (url, params) => {
   window.location.href = `${url}?${params}`;
 }
