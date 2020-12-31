@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
 import * as API from '../api/index'
-import '../assets/css/login.css';
+import '../assets/css/login.scss';
 import loginLogo from '../assets/image/loginlogo.png'
 import userPhone from '../assets/image/username.png'
 import pwd from '../assets/image/pwd.png'
