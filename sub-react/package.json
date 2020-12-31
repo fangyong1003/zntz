@@ -86,10 +86,14 @@
         "legacy": true
       }
     ]
-  ],  
+  ],
   "proxy": {
     "/sys/": {
-      "target": "http://172.16.15:202:9502",
+      "target": "http://172.16.15.202:9500",
+      "changeOrigin": true
+    },
+    "/risk/": {
+      "target": "http://172.16.15.20:9080",
       "changeOrigin": true
     }
   },

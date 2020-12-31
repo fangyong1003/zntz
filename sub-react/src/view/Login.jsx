@@ -26,7 +26,7 @@ export default class Login extends Component {
 			processStatus:0,
 		}
 	}
-    componentWillMount(){
+    UNSAFE_componentWillMount(){
 		this.axiosPostData();
 	}
 	getCode = event=>{
