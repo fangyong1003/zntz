@@ -8,7 +8,7 @@ import pwdshow from '../assets/image/pwdshow.png'
 import pwdhide from '../assets/image/pwdhide.png'
 import validCode from '../assets/image/validCode.png'
 import resetSuccess from '../assets/image/resetSuccess.png'
-import { Tabs, Form, Input, Steps } from 'antd';
+import { Tabs, Form, Input, Steps, message } from 'antd';
 const { TabPane } = Tabs;
 const { Step } = Steps;
 
@@ -24,10 +24,12 @@ export default class Login extends Component {
 			inputType:'password',
 			islogin:true,
 			processStatus:0,
+			phone:'',
+			password:'',
 		}
 	}
     UNSAFE_componentWillMount(){
-		this.axiosPostData();
+		this.login();
 	}
 	getCode = event=>{
 		let seconds = 60
@@ -88,19 +90,27 @@ export default class Login extends Component {
 	handleClick = key=>{
 		console.log(key);
 	}
-	axiosPostData = ()=>{
-        console.log('调用1')
+	login = ()=>{
 		API.POST('/sys/v1/login/phone/pwd',{
-			phone:'18626859825',
-			password:'123456',
+			phone:this.state.phone,
+			password:this.state.password,
 			channel:"web"
-		}).then((res)=>{
-		console.log('调用2')
-		if(res.code==='000000'){
-			this.typeoption = res.data;
-		}else{
-			this.$message.error(res.msg);
-		}
+		}).then(res=>{
+			if(res.code==='000000'){
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+	}
+	phonechange = (event)=>{
+		this.setState({
+			phone:event.target.value
+		})
+	}
+	pwdchange = (event)=>{
+		this.setState({
+			password:event.target.value
 		})
 	}
 	Demo = ()=>{
@@ -216,11 +226,11 @@ export default class Login extends Component {
 									<div className="loginForm">
 										<p className="userIcon">
 											<img src={userPhone}/>
-											<input placeholder="手机号"/>
+											<input placeholder="手机号" value={this.state.phone} onChange={this.phonechange}/>
 										</p>
 										<p className="pwdIcon">
 											<img src={pwd}/>
-											<input type={this.state.inputType} placeholder="密码"/>
+											<input type={this.state.inputType} placeholder="密码" value={this.state.password} onChange={this.pwdchange}/>
 											<img src={this.state.pwdToggle?pwdhide:pwdshow} className='eyeImg' onClick={this.eyeToggle}/>
 										</p>
 										<p>

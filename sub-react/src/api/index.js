@@ -13,8 +13,8 @@ axios.interceptors.request.use(function (config) {
 // 添加一个响应拦截器
 axios.interceptors.response.use(function (response) {
   if (response.data && response.data.code) {
-    return response
   }
+  return response
 }, function (err) {
   if(err && err.response){
       switch (err.response.status) {
