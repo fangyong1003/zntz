@@ -12,6 +12,9 @@
 	}
 }
 .menuList{
+	list-style: none;
+	padding: 0;
+	width:100%;
 	li{
 		padding: 0 10px;
 		width: 100%;
@@ -27,7 +30,7 @@
 		}
 	}
 	.title{
-		background:rgba(247,247,247);
+		background:rgb(247,247,247);
 		>span{
 			color: #000;
 			font-size: 14px;
@@ -38,6 +41,8 @@
 	.secondMenu,
 	.thirdMenu,
 	.fourthMenu{
+		list-style: none;
+		padding:0;
 		-webkit-transition: all 1s!important;
 		>li{
 			width: 100%;
@@ -77,5 +82,8 @@
 		text-align: center;
 		margin-right: 5px;
 		cursor: pointer;
+	}
+	.actives{
+		display: block !important;
 	}
 }
