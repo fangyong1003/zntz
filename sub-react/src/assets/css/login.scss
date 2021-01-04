@@ -6,7 +6,7 @@
     background-size:100% 100%;
     background-image: url('../image/bgimage.png');
 }
-.loginOuter {
+.loginOuter{
     input::-webkit-input-placeholder{ /* WebKit browsers */
         line-height: 50px;
         font-size: 14px;
@@ -175,17 +175,20 @@
             cursor: pointer;
         }
         .firstbtn{
-            margin-top: -15px;
+            margin-top: -20px;
+        }
+        .spicial .ant-form-item{
+            margin-bottom: 34px;
         }
         .changepwd{
+            margin:0 auto 24px;
             .ant-input{
                 width: 300px;
                 border-bottom: 1px solid #bababa;
             }
             .ant-col{
-                width: 300px;
+                width: 336px;
                 font-size: 14px;
-                margin: 0 auto;
                 outline: none;
             }
             .ant-input:focus,
@@ -229,7 +232,7 @@
             }
         }
         .changeProcess{
-            margin: 50px 0!important;
+            margin: 50px 0 30px!important;
         }
         .changeProcess .ant-steps-item-process .ant-steps-item-icon > .ant-steps-icon .ant-steps-icon-dot,
         .changeProcess .ant-steps-item-finish .ant-steps-item-icon > .ant-steps-icon .ant-steps-icon-dot,
@@ -245,7 +248,7 @@
             color: #36393F;
         }
         .successComponent p{
-            margin: 15px 0 45px;
+            margin: 20px 0 46px;
         }
         .successCircle{
             display: inline-block;

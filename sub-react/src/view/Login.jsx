@@ -150,7 +150,7 @@ export default class Login extends Component {
 		}
 		API.POST('/sys/v1/login/code/login',{
 			phone:this.state.phones,
-			code:this.state.passwcodeord,
+			code:this.state.code,
 			channel:"web"
 		}).then(res=>{
 			if(res.code==='000000'){
@@ -325,7 +325,7 @@ export default class Login extends Component {
 				<div className='changeOuter'>
 					<div className='outCenter'>
 						{publicHtml}
-						<div className="changepwd">
+						<div className="changepwd spicial">
 							<Form name="second" initialValues={{remember: true}}>
 								<Form.Item label="新密码" name="newPwd">
 									<Input placeholder="请输入" bordered={false} value={this.state.newPwd} onChange={this.newPwdChange}/>
