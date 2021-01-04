@@ -11,10 +11,12 @@ axios.interceptors.request.use(function (config) {
 });
 
 // 添加一个响应拦截器
-axios.interceptors.response.use(function (response) {
-  if (response.data && response.data.code) {
+axios.interceptors.response.use(function(response){
+  if (response.data && response.data.code){
+    return response
+  }else{
+    window.location.href = '/login';
   }
-  return response
 }, function (err) {
   if(err && err.response){
       switch (err.response.status) {

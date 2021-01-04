@@ -381,7 +381,7 @@ export default class Login extends Component {
 										<p className="pwdIcon">
 											<img src={pwd}/>
 											<input type={this.state.inputType} placeholder="密码" value={this.state.password} onChange={this.pwdchange}/>
-											<img src={this.state.pwdToggle?pwdhide:pwdshow} className='eyeImg' onClick={this.eyeToggle}/>
+											<img src={this.state.pwdToggle?pwdshow:pwdhide} className='eyeImg' onClick={this.eyeToggle}/>
 										</p>
 										<p className="forgetPwd">
 											<span onClick={this.toChangePwd}>忘记密码</span>
