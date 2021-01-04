@@ -201,7 +201,7 @@ export default class Login extends Component {
 		})
 	}
 	validEmail = async (event)=>{
-		if(this.state.email=='' || this.state.email.emailCodes==''){
+		if(this.state.email=='' || this.state.emailCodes==''){
 			return
 		}
 		try{
