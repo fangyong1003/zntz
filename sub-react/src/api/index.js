@@ -43,7 +43,7 @@ export const POST = async (url, params) => {
 }
 
 export const GET = async (url, params) => {
-  const res = await axios.GET(`${url}`, params);
+  const res = await axios.get(`${url}`, params);
   return res.data
 }
 
