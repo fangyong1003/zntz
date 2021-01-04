@@ -87,3 +87,7 @@
 		display: block !important;
 	}
 }
+.columns{
+	 display: inline-flex;
+	 width: calc(45% - 4px)
+}
