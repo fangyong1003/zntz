@@ -11,45 +11,45 @@ export default class WorkFlowList extends Component {
             list: [
                 {
                     title: '序号',
-                    dataIndex: 'name',
-                    key: 'name',
+                    dataIndex: 'id',
+                    key: 'id',
                     width:150,
                     render: text => <a>{text}</a>,
                 },
                 {
                     title: '流程名称',
-                    dataIndex: 'age',
-                    key: 'age',
+                    dataIndex: 'name',
+                    key: 'name',
                     width:150,
                 },
                 {
                     title: '流程类型',
-                    dataIndex: 'address',
-                    key: 'address',
+                    dataIndex: 'type',
+                    key: 'type',
                     width:150,
                 },
                 {
                     title: '创建人',
-                    dataIndex: 'address',
-                    key: 'address',
+                    dataIndex: 'userName',
+                    key: 'userName',
                     width:150,
                 },
                 {
                     title: '创建时间',
-                    key: 'action',
+                    key: 'createTime',
                     width:150,
                     render: (text, record) => (
                     <Space size="middle">
-                        <a>Invite {record.name}</a>
+                        <a>Invite {record.createTime}</a>
                     </Space>
                     ),
                 },
                 {
                     title: '流程状态',
-                    key: 'action',
+                    key: 'status',
                     render: (text, record) => (
                     <Space size="middle">
-                        <a>Invite {record.name}</a>
+                        <a>Invite {record.status}</a>
                     </Space>
                     ),
                 },
@@ -63,30 +63,54 @@ export default class WorkFlowList extends Component {
                     ),
                 },
             ],
-            title:'新增',
             loading:false,
             detailValue:'',
             formData:{},
             visible:false,
-            data:[1,2.3,3]
-        }
-    }
-	UNSAFE_componentWillMount(){
-		this.getList();
-    }
-    
-	getList = ()=>{
-		API.POST('/risk/v1/approval/model/list',{
-			pageNum:this.state.phones,
-            pageSize:this.state.pageSize,
-            companyId:'',
             status:'',
             type:'',
             name:'',
+            pageNum:1,
+            pageSize:10,
+            typeOption:[],
+
+        }
+    }
+	UNSAFE_componentWillMount(){
+        this.getList();
+        this.getTypeList();
+    }
+	getTypeList = ()=>{
+		API.POST(`/${API.ApiPath}/v1/approval/model/type`).then(res=>{
+            if(res.code=='000000'){
+                let objKeys = Object.keys(res.data);
+                let newArr = [];
+                (objKeys || []).map(item=>{
+                    newArr.push({
+                        lable:item[objKeys],
+                        value:objKeys,
+                    })
+                })
+                this.setState({
+                    typeOption:newArr||[]
+                })
+			}else{
+				message.error(res.msg)
+			}
+		})
+	}
+	getList = ()=>{
+		API.POST(`/${API.ApiPath}/v1/approval/model/list`,{
+			pageNum:this.state.pageNum,
+            pageSize:this.state.pageSize,
+            companyId:'',
+            status:this.state.status,
+            type:this.state.type,
+            name:this.state.name,
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    list:res.data.list,
+                    list:res.data.list||[],
                     loading:false,
                 })
 			}else{
@@ -94,12 +118,6 @@ export default class WorkFlowList extends Component {
 			}
 		})
 	}
-	authShow = () => {
-		this.setState({
-			visibles:true
-		})
-
-    }
     handleChange =() =>{
 
     }
@@ -109,19 +127,11 @@ export default class WorkFlowList extends Component {
 		});
 	}
 	handleSubmits = () => {
-		alert('submit');
-	}
-	deleteItme = (id) => {
+		this.props.form.validateFields((err, values) => {
+			if (!err) {
 
-	}
-	deleteCancel = () => {
-		message.error('取消删除');
-	}
-	closeDialog = () => {
-		this.setState({
-		  	visible: false,
+			}
 		});
-		this.props.form.resetFields();
 	}
 	addItem = (type,record) => {
 		if(type===1){
@@ -141,29 +151,24 @@ export default class WorkFlowList extends Component {
 		  });
 		}
 	}
-	handleSubmit = (e) => {
-		e.preventDefault();
-		this.props.form.validateFields((err, values) => {
-			if (!err) {
-
-			}
-		});
-	}
 	render(){
+        const typeOptions = this.state.typeOption.map(element => {
+            return(<Option value={element.value}>{element.label}</Option>)
+        })
 		return (
 			<div className="workflowList">
                 <Modal title="工作流" visible={this.state.visibles} onOk={this.handleSubmits} onCancel={this.closeDialogs}>
                     <Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits}>
                         <Row>
                             <Col>
-                                <Form.Item label="名称">
-                                    <Input placeholder="请输入工作流名称查询"/>
+                                <Form.Item label="">
+                                    <Input placeholder=""/>
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row>
                             <Col>
-                                <Form.Item label="流程类型：">
+                                <Form.Item label="">
                                     <Select defaultValue="lucy" style={{ width: 120 }} onChange={this.handleChange}>
                                         <Option value="jack">Jack</Option>
                                         <Option value="lucy">Lucy</Option>
@@ -177,14 +182,13 @@ export default class WorkFlowList extends Component {
                     <Form layout="inline" className="filterForm">
                         <Col>
                             <Form.Item label="名称">
-                                <Input placeholder="请输入工作流名称查询"/>
+                                <Input placeholder="请输入工作流名称查询" value={this.state.name} onChange={this.naChange}/>
                             </Form.Item>
                         </Col>
                         <Col>
                             <Form.Item label="流程类型：">
                                 <Select defaultValue="lucy" style={{ width: 120 }} onChange={this.handleChange}>
-                                    <Option value="jack">Jack</Option>
-                                    <Option value="lucy">Lucy</Option>
+                                    {typeOptions}
                                 </Select>
                             </Form.Item>
                         </Col>
@@ -213,5 +217,5 @@ export default class WorkFlowList extends Component {
 				</Row>
 			</div>
 		)
-  }
+    }
 }

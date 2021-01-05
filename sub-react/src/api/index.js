@@ -38,6 +38,9 @@ axios.interceptors.response.use(function(response){
     return Promise.reject(err);
 });
 
+
+export const ApiPath = 'znd'
+
 //通用方法
 
 export const POST = async (url, params) => {
