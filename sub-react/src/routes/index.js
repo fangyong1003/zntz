@@ -1,4 +1,4 @@
-import {routes,mockroute} from './config';
+import {routes} from './config';
 import React, {Component} from 'react';
 import {
   BrowserRouter as Router,
@@ -9,19 +9,19 @@ import {
 /*一级路由*/
 
 class First extends Component {
-  render() {
+  render(){
     return (
       <Router>
         <Switch>
           {routes.map((route, i) => {
-              if (route.auth) {//根据配置是否检测登录
+              if(route.path=='/login'){
+                return (<RouteWithSubRoutes key={i} {...route} />)
+              }else{
                 return (
                   <PrivateRoute key={i} path={route.path}>
                     <route.component/>
                   </PrivateRoute>
                 )
-              } else {
-                return (<RouteWithSubRoutes key={i} {...route} />)
               }
             }
           )}
@@ -32,19 +32,19 @@ class First extends Component {
 }
 /*二级路由*/
 class SystemRouter extends Component {
-  render() {
+  render(){
     return (
         <Switch>
           {routes[1].routes.map((route, i) => {
-            if (route.auth) {//根据配置是否检测登录
-              return (
-                <PrivateRoute  key={i} path={route.path}>
-                  <route.component/>
-                </PrivateRoute>
-              )
-            } else {
-              return (<RouteWithSubRoutes key={i} {...route} />)
-            }
+              if(route.path=='/login'){
+                return (<RouteWithSubRoutes key={i} {...route} />)
+              }else{
+                return (
+                  <PrivateRoute key={i} path={route.path}>
+                    <route.component/>
+                  </PrivateRoute>
+                )
+              }
           })}
         </Switch>
     );
@@ -73,20 +73,18 @@ function RouteWithSubRoutes(route) {
   );
 }
 /*登录检测路由*/
-function PrivateRoute({children, ...rest}) {
-  console.log(...rest,123123);
-  let isAuthenticated = sessionStorage.auth;
+function PrivateRoute({children}) {
+  let isLogin = JSON.parse(localStorage.getItem('user'));
   return (
     <Route
-      {...rest}
-      render={({location}) =>
-        isAuthenticated ? (
+      render={props =>
+        isLogin ? (
           children
         ) : (
           <Redirect
+            {...props}
             to={{
-              pathname: "/",
-              state: {from: location}
+              pathname: "/login",
             }}
           />
         )
