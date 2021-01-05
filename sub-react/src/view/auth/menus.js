@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
-import {Row,Modal,Space,Button,Input,Select,Form,TreeSelect} from 'antd';
+import {Row,Modal,Space,Button,Input,Select,Form,TreeSelect,message} from 'antd';
 import {observer} from 'mobx-react'
 import './menus.scss'
+import * as API from '../../api/index'
 const { TreeNode } = TreeSelect;
 const layout = {
   labelCol: {
@@ -29,7 +30,7 @@ class Menu extends Component {
             sort: '1',
             herf: '/',
             remark:'备注2',
-							innner:'+',
+						innner:'+',
             menuChilds:[
               {
                 id:'3',
@@ -37,7 +38,7 @@ class Menu extends Component {
                 sort: '1',
                 herf: '/',
                 remark:'备注3-1',
-									innner:'+',
+								innner:'+',
               },
               {
                 id:'4',
@@ -45,7 +46,7 @@ class Menu extends Component {
                 sort: '1',
                 herf: '/',
                 remark:'备注3-2',
-									innner:'+',
+								innner:'+',
               }
             ]
           }
@@ -65,7 +66,7 @@ class Menu extends Component {
 						sort: '1',
 						herf: '/',
 						remark:'备注2',
-							innner:'+',
+						innner:'+',
 						menuChilds:[]
 					}
 				]
@@ -74,22 +75,41 @@ class Menu extends Component {
 		visible:false,
 		confirmLoading:false,
 		isdis:false,
-		detailValue:{
-			name:"",
-			remark:'',
-			parentId:[],
-			href:'',
-			iconCls:'',
-			sort:0,
-			isMenu:'',
-			perms:'',
-			path:'',
-		},
-		treedis:false
+		treedis:false,
+		title:'添加菜单',
+    id:'',
 	}
 	componentWillMount(){
-
+		this.getList();
   }
+
+	getList(){
+			API.GET('/sys/v1/menu/allList').then((res)=>{
+				console.log(res);
+				if(res.code === '000000'){
+					let pp = res.data;
+					pp.map((item) =>{
+						item.innner ='+';
+						if(item.menuChilds.length>0){
+							item.menuChilds.map((items) =>{
+									items.innner ='+';
+									if(items.menuChilds.length>0){
+										items.menuChilds.map((itemss) =>{
+												itemss.innner ='+';
+										})
+									}
+							})
+						}
+					})
+					this.setState({
+						list:pp
+					})
+				}else{
+					message.error(res.msg);
+				}
+			})
+		}
+
 	//展开菜单
 	slideDown = (i)=>{
 		var items = this.state.list[i];
@@ -129,13 +149,42 @@ class Menu extends Component {
 		});
 	}
 
-
+//提交
 	onFinish = async(values) => {
 		 const fieldsValue = await this.formRef.current.validateFields();
+     console.log(fieldsValue);
 		 if(fieldsValue){
 			 this.setState({
 						 confirmLoading:true
 			 });
+       if(this.state.title=="添加菜单"){
+         API.POST('/sys/v1/menu/save',fieldsValue).then((res)=>{
+   				if(res.code === '000000'){
+   					this.setState({
+   						visible:false,
+              confirmLoading:false
+   					})
+   					message.success('操作成功！');
+   					this.getList();
+   				}else{
+   					message.error(res.msg);
+   				}
+   			})
+       }else{
+         API.POST('/sys/v1/menu/edit',fieldsValue).then((res)=>{
+   				if(res.code === '000000'){
+   					this.setState({
+   						visible:false,
+              confirmLoading:false
+   					})
+   					message.success('操作成功！');
+   					this.getList();
+   				}else{
+   					message.error(res.msg);
+   				}
+   			})
+
+       }
 		 }
 	};
 
@@ -161,52 +210,83 @@ class Menu extends Component {
 
 		adds =async(tag,x,y)=>{
 			this.setState({
-						visible: true
+						visible: true,
 			});
+      this.resets();
 	 		if(tag==1){
+        //二级菜单新增
 			await	this.formRef.current.setFieldsValue({
 					parentId:this.state.list[x].id,
 				});
+				this.setState({
+					title:'添加菜单',
+          treedis:true
+				})
 			}else if(tag==2){
+        //三级菜单新增
 			await	this.formRef.current.setFieldsValue({
 					parentId:this.state.list[x].menuChilds[y].id,
 				});
+				this.setState({
+					title:'添加菜单',
+          treedis:true
+				})
+			}else{
+        //三级菜单新增
+				this.setState({
+					title:'添加菜单',
+          treedis:false
+				})
 			}
 		}
 
 		edit = async(tag,x,y,z)=>{
 			this.setState({
-						visible: true
+						visible: true,
+            title:'编辑菜单',
 			});
+      this.resets();
 	 		if(tag==1){
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].id,
+					parentId:this.state.list[x].parentId,
 					remark:this.state.list[x].remark,
 					href:this.state.list[x].href,
-					username:this.state.list[x].name,
+					path:this.state.list[x].path,
+					name:this.state.list[x].name,
 					sort:this.state.list[x].sort,
+					isMenu:this.state.list[x].isMenu,
+					perms:this.state.list[x].perms,
+          id:this.state.list[x].id
 				});
 				this.setState({
 					treedis:true
 				})
 			}else if(tag==2){
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].menuChilds[y].id,
+					parentId:this.state.list[x].menuChilds[y].parentId,
 					remark:this.state.list[x].menuChilds[y].remark,
 					href:this.state.list[x].menuChilds[y].href,
-					username:this.state.list[x].menuChilds[y].name,
-					sort:this.state.list[x].menuChilds[y].sort
+					path:this.state.list[x].menuChilds[y].path,
+					name:this.state.list[x].menuChilds[y].name,
+					sort:this.state.list[x].menuChilds[y].sort,
+					isMenu:this.state.list[x].menuChilds[y].isMenu,
+					perms:this.state.list[x].menuChilds[y].perms,
+          id:this.state.list[x].menuChilds[y].id
 				});
 				this.setState({
 					treedis:true
 				})
 			}else if(tag==3){
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].menuChilds[y].menuChilds[z].id,
+					parentId:this.state.list[x].menuChilds[y].menuChilds[z].parentId,
 					remark:this.state.list[x].menuChilds[y].menuChilds[z].remark,
 					href:this.state.list[x].menuChilds[y].menuChilds[z].href,
-					username:this.state.list[x].menuChilds[y].menuChilds[z].name,
-					sort:this.state.list[x].menuChilds[y].menuChilds[z].sort
+					path:this.state.list[x].menuChilds[y].menuChilds[z].path,
+					name:this.state.list[x].menuChilds[y].menuChilds[z].name,
+					sort:this.state.list[x].menuChilds[y].menuChilds[z].sort,
+					isMenu:this.state.list[x].menuChilds[y].menuChilds[z].isMenu,
+					perms:this.state.list[x].menuChilds[y].menuChilds[z].perms,
+          id:this.state.list[x].menuChilds[y].menuChilds[z].id
 				});
 				this.setState({
 					treedis:true
@@ -214,8 +294,15 @@ class Menu extends Component {
 			}
 		}
 
-		del =(tag,x,y,z)=>{
-
+		del =(id)=>{
+			API.GET('/sys/v1/menu/delete',{menuId:id}).then((res)=>{
+				if(res.code === '000000'){
+					message.success('操作成功！');
+					this.getList();
+				}else{
+					message.error(res.msg);
+				}
+			})
 		}
 
 	render(){
@@ -237,7 +324,7 @@ class Menu extends Component {
                    <span>
                     <Button type="link"  onClick={() =>this.edit(1,index)}>编辑</Button>
                     <Button type="link" onClick={() =>this.adds(1,index)}>添加</Button>
-                    <Button type="link"  onClick={() =>this.del(1,index)}>删除</Button>
+                    <Button type="link"  onClick={() =>this.del(item.id)}>删除</Button>
                    </span>
                    {
                        item.menuChilds.map((secondItem, i) =>
@@ -253,7 +340,7 @@ class Menu extends Component {
                              <span>
 															 <Button type="link"  onClick={() =>this.edit(2,index,i)}>编辑</Button>
 															 <Button type="link" onClick={() =>this.adds(2,index,i)}>添加</Button>
-															 <Button type="link"  onClick={() =>this.del(2,index,i)}>删除</Button>
+															 <Button type="link"  onClick={() =>this.del(secondItem.id)}>删除</Button>
                              </span>
 
                              {
@@ -268,7 +355,7 @@ class Menu extends Component {
                                        <span>{thirdItem.remark}</span>
                                        <span>
 																				 <Button type="link"  onClick={() =>this.edit(3,index,i,j)}>编辑</Button>
-																				 <Button type="link"  onClick={() =>this.del(3,index,i,j)}>删除</Button>
+																				 <Button type="link"  onClick={() =>this.del(thirdItem.id)}>删除</Button>
                                        </span>
                                    </li>
                                 </ul>
@@ -303,7 +390,7 @@ class Menu extends Component {
   		return (
   			<div>
 					<Modal
-		        title="编辑菜单"
+		        title={this.state.title}
 						forceRender
 		        visible={this.state.visible}
 		        onOk={this.onFinish}
@@ -380,10 +467,18 @@ class Menu extends Component {
 							>
 							<Input />
 							</Form.Item>
+              <Form.Item
+								className="columns"
+								label="id"
+								name="id"
+                style={{display:'none'}}
+							>
+							<Input />
+							</Form.Item>
 							<Form.Item
 								className="columns"
 								label="菜单名称"
-								name="username"
+								name="name"
 								rules={[
 									{
 										required: true,
@@ -412,7 +507,7 @@ class Menu extends Component {
 								name="href"
 								rules={[
 									{
-										required: true,
+										required: !this.state.isdis,
 										message: '请输入链接地址',
 									},
 								]}
@@ -425,7 +520,7 @@ class Menu extends Component {
 								name="path"
 								rules={[
 									{
-										required: true,
+										required: !this.state.isdis,
 										message: '请输入目录地址',
 									},
 								]}
