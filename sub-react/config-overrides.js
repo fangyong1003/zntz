@@ -1,10 +1,6 @@
 const { name } = require('./package.json');
 const path = require('path')
 
-function resolve (dir) {
-  return path.join(__dirname, '.', dir)
-}
-
 module.exports = {
   webpack: function override(config, env) {
     config.entry = config.entry.filter(
