@@ -1,6 +1,5 @@
 import React, { Component } from 'react'
 import * as API from '../api/index'
-import '../assets/css/login.scss';
 import loginLogo from '../assets/image/loginlogo.png'
 import userPhone from '../assets/image/username.png'
 import pwd from '../assets/image/pwd.png'
@@ -8,6 +7,7 @@ import pwdshow from '../assets/image/pwdshow.png'
 import pwdhide from '../assets/image/pwdhide.png'
 import validCode from '../assets/image/validCode.png'
 import resetSuccess from '../assets/image/resetSuccess.png'
+import '../assets/css/login.scss';
 import { Tabs, Form, Input, Steps, message } from 'antd';
 const { TabPane } = Tabs;
 const { Step } = Steps;
