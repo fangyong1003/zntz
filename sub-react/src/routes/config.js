@@ -10,36 +10,30 @@ const routes = [
     path: "/login",
     component: Login,
     exact: true,
-    auth:false,
   },
   {
     path: "/",
     component: System,
-    auth:true,
     routes: [
       {
         path: "/auth/menu",
         component: Menu,
         exact: true,
-        auth:true,
       },
       {
         path: "/auth/role",
         component: Role,
         exact: true,
-        auth:true,
       },
       {
         path: "/user/bus",
         component: UBus,
         exact: true,
-        auth:true,
       },
       {
         path: "/user/bus22",
         component: UBus22,
         exact: true,
-        auth:true,
       },
     ]
   }
