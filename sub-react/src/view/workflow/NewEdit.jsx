@@ -1,0 +1,152 @@
+import React, {Component} from 'react'
+import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Table, Button, message } from 'antd';
+import * as API from '@api/index'
+import AddNewNode from '@view/workflow/AddNewNode.jsx'
+const { Option } = Select
+export default class NewEdit extends Component{
+    state={
+        visible:false,
+        title:'新增工作流',
+        list: [
+            {
+                title: '节点名称',
+                dataIndex: 'id',
+                key: 'id',
+                width:150,
+            },
+            {
+                title: '节点类型',
+                dataIndex: 'name',
+                key: 'name',
+                width:150,
+            },
+            {
+                title: '执行角色',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
+                width:150,
+            },
+            {
+                title: '执行人',
+                dataIndex: 'userName',
+                key: 'userName',
+                width:150,
+            },
+			{
+				title: '操作',
+				dataIndex: '',
+				key: '',
+                width:150,
+				render: (text,record,index) => 
+					<span key={index}>
+						<Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2)}}>编辑</Button>
+						<Button type="link" size="small">配置</Button>
+						<Button type="link" size="small">删除</Button>
+					</span>
+			},
+        ],
+        listData:[],
+        companyList:[],
+    }
+    componentDidMount(){
+        this.props.onRef(this)
+    }
+    openDialog = (type,row) => {
+        this.getcompanyList();
+        if(type==2){
+            this.getModelInfo(row);
+        }
+        this.setState({
+            visible:true,
+            title:type==1?'新增工作流':'编辑工作流'
+        });
+    }
+    getcompanyList = () => {
+		API.GET('/sys/v1/company/all').then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    companyList: res.data||[],
+                });
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    getModelInfo = (row) => {
+		API.GET(`/${API.ApiPath}/v1/approval/model/info`,{modelId:row.id}).then(res=>{
+            if(res.code=='000000'){
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+	handleSubmits = () => {
+		this.props.form.validateFields((err, values) => {
+			if (!err) {
+
+			}
+		});
+	}
+	closeDialogs = () => {
+		this.setState({
+		  	visible: false,
+		});
+	}
+    render(){
+        return(
+            <div>
+                <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} width={960}>
+                    <Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits}>
+                        <Row>
+                            <Col span={12}>
+                                <Form.Item label="企业名称：">
+                                    <Select>
+                                        {
+                                            this.state.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                                <Form.Item label="流程名称：">
+                                    <Input placeholder="请输入流程名称"/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={12}>
+                                <Form.Item label="流程类型：">
+                                    <Select>
+                                        {
+                                            this.props.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                            </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                                <Form.Item label="流程结束通知所有人：">
+                                    <Radio.Group>
+                                        <Radio value={1}>是</Radio>
+                                        <Radio value={2}>否</Radio>
+                                    </Radio.Group>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Divider/>
+                        <Row style={{marginBottom:20}}>
+                            <Col span={24} style={{textAlign:'right'}}>
+                                <Button onClick={()=>{this.$AddNewNode.openDialog(1)}}>新增节点</Button>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Table bordered={true} columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
+                            </Col>
+                        </Row>
+                    </Form>
+                </Modal>                
+                <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList}/>
+            </div>
+        )
+    }
+}

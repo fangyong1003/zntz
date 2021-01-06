@@ -1,6 +1,8 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Select , Modal, Form, Input, Space, Pagination } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Select, Form, Input, Pagination } from 'antd';
 import * as API from '@api/index'
+import NewEdit from '@view/workflow/NewEdit.jsx'
+import { dateTime } from '@public/'
 import '@assets/css/workflowlist.scss';
 const { Option } = Select
 export default class WorkFlowList extends Component {
@@ -11,7 +13,6 @@ export default class WorkFlowList extends Component {
                 dataIndex: 'id',
                 key: 'id',
                 width:150,
-                render: text => <a>{text}</a>,
             },
             {
                 title: '流程名称',
@@ -21,8 +22,8 @@ export default class WorkFlowList extends Component {
             },
             {
                 title: '流程类型',
-                dataIndex: 'type',
-                key: 'type',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
             },
             {
@@ -33,41 +34,49 @@ export default class WorkFlowList extends Component {
             },
             {
                 title: '创建时间',
+                dataIndex: 'createTime',
                 key: 'createTime',
-                width:150,
-                render: (text, record) => (
-                <Space size="middle">
-                    <a>Invite {record.createTime}</a>
-                </Space>
-                ),
+                width:180,
+                render:value=>dateTime(value),
             },
             {
                 title: '流程状态',
-                key: 'status',
-                render: (text, record) => (
-                <Space size="middle">
-                    <a>Invite {record.status}</a>
-                </Space>
-                ),
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:150,
             },
             {
                 title: '更新时间',
-                key: 'action',
-                render: (text, record) => (
-                <Space size="middle">
-                    <a>Invite {record.name}</a>
-                </Space>
-                ),
+                dataIndex: 'updateTime',
+                key: 'updateTime',
+                width:180,
+                render:value=>dateTime(value),
             },
+			{
+				title: '操作',
+				dataIndex: '',
+				key: '',
+                width:250,
+				render: (text,index) => 
+					<span key={index}>
+						<Button type="link" size="small">启用</Button>
+						<Button type="link" size="small">禁用</Button>
+						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}}>编辑</Button>
+						<Button type="link" size="small">审核</Button>
+						<Button type="link" size="small">查看</Button>
+					</span>
+			},
         ],
         loading:false,
-        visibles:false,
         status:'',
         type:'',
         name:'',
+        lsitData:[],
+        total:0,
         pageNum:1,
         pageSize:10,
         typeOption:[],
+        childTypeoptions:[],
         stausOption:[
             {
                 label:'全部',
@@ -90,8 +99,6 @@ export default class WorkFlowList extends Component {
                 value:4,
             }
         ],
-        lsitData:[],
-        total:0,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -101,18 +108,24 @@ export default class WorkFlowList extends Component {
 		API.GET(`/${API.ApiPath}/v1/approval/model/type`).then(res=>{
             if(res.code=='000000'){
                 let objKeys = Object.keys(res.data);
+                let arr = [];
                 let newArr = [{
-                    lable:'全部',
+                    label:'全部',
                     value:'',
                 }];
                 (objKeys || []).map(item=>{
                     newArr.push({
-                        lable:item[objKeys],
-                        value:objKeys,
+                        label:res.data[item],
+                        value:item,
+                    })
+                    arr.push({
+                        label:res.data[item],
+                        value:item,
                     })
                 })
                 this.setState({
-                    typeOption:newArr||[]
+                    typeOption:newArr,
+                    childTypeoptions:arr,
                 })
 			}else{
 				message.error(res.msg)
@@ -130,8 +143,8 @@ export default class WorkFlowList extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    list:res.data.list||[],
-                    total:res.data.totalCount || 0,
+                    lsitData:res.data.list||[],
+                    total:res.data.total || 0,
                     loading:false,
                 })
 			}else{
@@ -145,87 +158,58 @@ export default class WorkFlowList extends Component {
         })
         this.getList();
     }
+    handleStateChange = value => {
+        this.setState({
+            status:value,
+        })
+    }
+    nameChange = event => {
+        this.setState({
+            name:event.target.value,
+        })
+    }
     pageChange = page => {
         this.setState({
             pageNum:page,
         })
         this.getList();
     }
-    handleChange = () => {
-
+    handleTypeChange = (value) => {
+        this.setState({
+            type:value,
+        })
     }
-	closeDialogs = () => {
-		this.setState({
-		  	visibles: false,
-		});
-	}
-	handleSubmits = () => {
-		this.props.form.validateFields((err, values) => {
-			if (!err) {
-
-			}
-		});
-	}
-	addItem = type => {
-        console.log(type)
+	addItem = (type,text) => {
 		if(type===1){
-			this.setState({
-				visibles: true,
-		  });
+            this.$NewEdit.openDialog(type);
 		}else if(type===2){
-			this.setState({
-				visibles: true,
-		  });
+            this.$NewEdit.openDialog(type,text);
 		}
 	}
 	render(){
-        const typeOptions = this.state.typeOption.map(element => {
-            return(<Option value={element.value}>{element.label}</Option>)
-        })
 		return (
 			<div className="workflowList">
-                <Modal title="工作流" visible={this.state.visibles} onOk={this.handleSubmits} onCancel={this.closeDialogs}>
-                    <Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits}>
-                        <Row>
-                            <Col>
-                                <Form.Item label="">
-                                    <Input placeholder=""/>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col>
-                                <Form.Item label="">
-                                    <Select defaultValue="lucy" onChange={this.handleChange}>
-                                        <Option value="jack">Jack</Option>
-                                        <Option value="lucy">Lucy</Option>
-                                    </Select>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                    </Form>
-                </Modal>
                 <Row>
                     <Form layout="inline" className="filterForm">
                         <Col>
                             <Form.Item label="名称">
-                                <Input placeholder="请输入工作流名称查询" value={this.state.name} onChange={this.naChange}/>
+                                <Input placeholder="请输入工作流名称查询" value={this.state.name} onChange={this.nameChange}/>
                             </Form.Item>
                         </Col>
                         <Col>
                             <Form.Item label="流程类型：">
-                                <Select defaultValue="全部" onChange={this.handleChange} value={this.state.type}>
-                                    {typeOptions}
+                                <Select defaultValue="全部" onChange={this.handleTypeChange} value={this.state.type}>
+                                    {
+                                        this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                    }
                                 </Select>
                             </Form.Item>
                         </Col>
                         <Col>
                             <Form.Item label="状态：">
-                                <Select defaultValue="全部" onChange={this.handleChange} value={this.state.state}>
+                                <Select defaultValue="全部" onChange={this.handleStateChange} value={this.state.status}>
                                     {
-                                        this.state.stausOption.map(item=>{
-                                            return(<Option value={item.value} key={item.value}>{item.label}</Option>)
-                                        })
+                                        this.state.stausOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                     }
                                 </Select>
                             </Form.Item>
@@ -250,6 +234,7 @@ export default class WorkFlowList extends Component {
                         <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
+                <NewEdit onRef={(ref)=> {this.$NewEdit=ref}} typeOption={this.state.childTypeoptions}/>
 			</div>
 		)
     }
