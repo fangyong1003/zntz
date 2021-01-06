@@ -3,6 +3,7 @@ import System from '../view/System.js';
 import Menu from '../view/auth/menus.js';
 import Role from '../view/auth/role.js';
 import Dept from '../view/auth/dept.js';
+import Staff from '../view/auth/staff.js';
 import UBus from '../view/user/Bus.js';
 import UBus22 from '../view/user/Bus22.js';
 import WorkFlowList from '../view/workflow/WorkFlowList.jsx';
@@ -47,6 +48,11 @@ const routes = [
         component: Dept,
         exact: true,
       },
+      {
+        path: "/auth/Staff",
+        component: Staff,
+        exact: true,
+      },
     ]
   }
 ];
@@ -73,6 +79,11 @@ const mockroute = [
         path: "/auth/dept",
         component: Dept,
         name:'部门管理',
+      },
+      {
+        path: "/auth/Staff",
+        component: Staff,
+        name:'员工管理',
       },
     ]
   },

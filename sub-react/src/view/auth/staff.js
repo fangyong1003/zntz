@@ -1,0 +1,365 @@
+import React, {Component} from 'react'
+import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {observer} from 'mobx-react'
+import './staff.scss'
+import * as API from '../../api/index'
+const layout = {
+  labelCol: {
+    span: 7,
+  },
+  wrapperCol: {
+    span: 12,
+  },
+};
+class Staff extends Component {
+  formRef = React.createRef();
+      state={
+        visibles:false,
+        list: [
+          {
+            title: '编号',
+            dataIndex: 'id',
+            key: 'id',
+            width:80
+          },
+          {
+            title: '公司名称',
+            dataIndex: 'companyName',
+            key: 'companyName',
+          },
+          {
+            title: '部门名称',
+            dataIndex: 'name',
+            key: 'name',
+          },
+          {
+            title: '部门负责人',
+            dataIndex: 'leaderName',
+            key: 'leaderName',
+          },
+          {
+            title: '分管领导',
+            dataIndex: 'chargeLeaderName',
+            key: 'chargeLeaderName',
+          },
+          {
+            title: '更新时间',
+            dataIndex: 'updateTime',
+            key: 'updateTime',
+            width:180
+          },
+          {
+            title: '状态',
+            dataIndex: 'statusStr',
+            key: 'statusStr',
+            width:80
+          },
+          {
+            title: '操作',
+            key: 'action',
+            width:120,
+            render: (text, record) => {
+              return (
+                <Space size="middle">
+                     <a onClick={()=>this.addItem(2,record)}>编辑</a>
+                     {record.status=='0'?
+                       <Popconfirm
+                          title="请确认是否禁用该部门！"
+                          onConfirm={() => this.sets(0,record.id)}
+                          okText="确定"
+                          cancelText="否"
+                        >
+                          <a >禁用</a>
+                        </Popconfirm>
+                        :
+                        <Popconfirm
+                           title="请确认是否启用该部门！"
+                           onConfirm={() => this.sets(1,record.id)}
+                           okText="确定"
+                           cancelText="否"
+                         >
+                           <a >启用</a>
+                         </Popconfirm>
+
+                       // <a onClick={()=>this.sets(1)}>禁用</a>:<a onClick={()=>this.sets(0)}>启用</a>
+                     }
+                </Space>
+              )
+            },
+          },
+        ],
+        title:'新增',
+        loading:false,
+        confirmLoading:false,
+        detailValue:'',
+        visible:false,
+        data:[],
+        status:'',
+        page:1,
+        pageSize:10,
+        total:1,
+        deptOption:[],
+        perOption:[],
+        disableds:false,
+      }
+	componentWillMount(){
+		this.getList(1);
+	}
+
+	addItem = (type,record) => {
+    console.log(record);
+		if(type===1){
+			this.setState({
+				visible: true,
+				title:'新增',
+        disableds:false
+		  });
+      this.formRef.current.resetFields();
+		}else if(type===2){
+			this.setState({
+				visible: true,
+				title:'编辑',
+		  });
+        this.formRef.current.resetFields();
+        this.formRef.current.setFieldsValue({
+            parentId:record.parentId,
+            id:record.id,
+            name:record.name,
+            chargeLeaderId:record.chargeLeaderId,
+            leaderId:record.leaderId,
+            code:record.code
+          });
+
+          this.setState({
+            disableds:true,
+            perOption:[{name:record.chargeLeaderName,id:record.chargeLeaderId},{name:record.leaderName,id:record.leaderId}]
+          })
+		}
+	}
+  sets =(obj,id) =>{
+    API.GET('/sys/v1/dept/enable',{deptId:id,enable:obj}).then((res)=>{
+      if(res.code === '000000'){
+        this.getList(1);
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
+	getList = (index,page) => {
+    this.setState({
+      loading:true,
+    })
+    let pp;
+    if(index==1){
+      pp =1;
+    }else{
+      pp =page.page
+    }
+    API.POST('/sys/v1/dept/list',{status:this.state.status,pageNum:pp,pageSize:10}).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        this.setState({
+          data:res.data.list||[],
+          loading:false,
+          total:20
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+	}
+
+  handleSearch = value => {
+    if (value) {
+    API.POST('/sys/v1/operator/list',{nameOrPhoneNum:value,pageNum:1,pageSize:15}).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        this.setState({
+          perOption:res.data.list||[],
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+    } else {
+      this.setState({ perOption: [] });
+    }
+  };
+
+  pageChange =  (pagination, filters, sorter) =>{
+    console.log(pagination);
+		this.getList(2,pagination);
+  }
+  handleCancel =()=>{
+    this.setState({
+      visible:false
+    })
+  }
+
+  onFinish = async(values) => {
+		 const fieldsValue = await this.formRef.current.validateFields();
+     console.log(fieldsValue);
+     this.setState({
+           confirmLoading:true
+     });
+     if(this.state.title=="新增"){
+       API.POST('/sys/v1/dept/add',fieldsValue).then((res)=>{
+        if(res.code === '000000'){
+          this.setState({
+            visible:false,
+            confirmLoading:false
+          })
+          message.success('操作成功！');
+          this.getList(1);
+        }else{
+          message.error(res.msg);
+        }
+      })
+     }else{
+       API.POST('/sys/v1/dept/edit',fieldsValue).then((res)=>{
+        if(res.code === '000000'){
+          this.setState({
+            visible:false,
+            confirmLoading:false
+          })
+          message.success('操作成功！');
+          this.getList(1);
+        }else{
+          message.error(res.msg);
+        }
+      })
+
+     }
+
+  }
+
+	render(){
+      let stageList = [];
+    if ( this.state.data &&  this.state.data.length > 0) {
+            this.state.data.map((item, index) => (
+               stageList.push(
+                 	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
+               )
+             )
+           )
+         }
+
+          const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);
+
+
+		return (
+			<div>
+        <Modal
+          title={this.state.title}
+          forceRender
+          visible={this.state.visible}
+          onOk={this.onFinish}
+          confirmLoading={this.state.confirmLoading}
+          onCancel={this.handleCancel}
+          okText="确认"
+          maskClosable={false}
+          cancelText="取消"
+          width={540}
+        >
+        <Form
+            {...layout}
+             ref={this.formRef}
+            onFinish={this.onFinish}
+          >
+          <Row className="cot">
+            <Col span={7}>公司名称：</Col>
+            <Col span={12}>浙农投资发展有限公司</Col>
+          </Row>
+          <Form.Item
+            label="id"
+            name="id"
+            style={{display:'none'}}
+          >
+          <Input />
+          </Form.Item>
+              <Form.Item
+                  label="部门名称"
+                  name="name"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写部门名称',
+                    },
+                  ]}
+                  >
+                <Input />
+              </Form.Item>
+              <Form.Item
+                  label="部门编码"
+                  name="code"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写部门编码',
+                    },
+                  ]}
+                  >
+                <Input disabled={this.state.disableds}/>
+              </Form.Item>
+              <Form.Item
+                  label="部门负责人"
+                  name="leaderId"
+                  >
+                  <Select
+                    showSearch
+                    placeholder={this.props.placeholder}
+                    style={this.props.style}
+                    defaultActiveFirstOption={false}
+                    showArrow={false}
+                    filterOption={false}
+                    onSearch={this.handleSearch}
+                    notFoundContent={null}
+                  >
+                    {options}
+                  </Select>
+              </Form.Item>
+              <Form.Item
+                  label="分管领导"
+                  name="chargeLeaderId"
+                  >
+                  <Select
+                    showSearch
+                    placeholder={this.props.placeholder}
+                    style={this.props.style}
+                    defaultActiveFirstOption={false}
+                    showArrow={false}
+                    filterOption={false}
+                    onSearch={this.handleSearch}
+                    notFoundContent={null}
+                  >
+                    {options}
+                  </Select>
+              </Form.Item>
+              <Form.Item
+                  label="上级部门"
+                  name="parentId"
+                  >
+                  <Select  >
+                    {stageList}
+                  </Select>
+              </Form.Item>
+          </Form>
+        </Modal>
+
+			<Row style={{marginBottom:20}} align="right">
+				<Col span={2}>
+					<Button type="primary" onClick={() =>this.addItem(1)}>新增</Button>
+				</Col>
+			</Row>
+				<Row className="DeptList" style={{marginBottom:20}}>
+						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
+              <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+						</Spin>
+				</Row>
+			</div>
+		)
+  }
+}
+
+export default Staff
