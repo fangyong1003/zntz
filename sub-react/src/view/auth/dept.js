@@ -162,7 +162,7 @@ class Dept extends Component {
         this.setState({
           data:res.data.list||[],
           loading:false,
-          total:20
+          total:res.data.total
         })
       }else{
         message.error(res.msg);

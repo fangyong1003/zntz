@@ -73,7 +73,7 @@ const mockroute = [
       {
         path: "/auth/role",
         component: Role,
-        name:'用户管理',
+        name:'角色管理',
       },
       {
         path: "/auth/dept",
