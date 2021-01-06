@@ -1,8 +1,11 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
 import {observer} from 'mobx-react'
 import './staff.scss'
 import * as API from '../../api/index'
+import 'moment/locale/zh-cn';
+import moment from 'moment';
+import locale from 'antd/es/date-picker/locale/zh_CN';
 const layout = {
   labelCol: {
     span: 7,
@@ -23,24 +26,40 @@ class Staff extends Component {
             width:80
           },
           {
+            title: '姓名',
+            dataIndex: 'name',
+            key: 'name',
+              width:180
+          },
+          {
+            title: '手机号',
+            dataIndex: 'mobile',
+            key: 'mobile',
+              width:150
+          },
+          {
+            title: '邮箱',
+            dataIndex: 'email',
+            key: 'email',
+              width:150
+          },
+          {
             title: '公司名称',
             dataIndex: 'companyName',
             key: 'companyName',
+              width:180
           },
           {
-            title: '部门名称',
-            dataIndex: 'name',
-            key: 'name',
+            title: '岗位名称',
+            dataIndex: 'roleNames',
+            key: 'roleNames',
+              width:150
           },
           {
-            title: '部门负责人',
-            dataIndex: 'leaderName',
-            key: 'leaderName',
-          },
-          {
-            title: '分管领导',
-            dataIndex: 'chargeLeaderName',
-            key: 'chargeLeaderName',
+            title: '部门',
+            dataIndex: 'deptName',
+            key: 'deptName',
+              width:150
           },
           {
             title: '更新时间',
@@ -57,32 +76,50 @@ class Staff extends Component {
           {
             title: '操作',
             key: 'action',
+            fixed: 'right',
             width:120,
             render: (text, record) => {
+              const content = (
+                <div>
+                  {record.status=='0'?
+                    <Popconfirm
+                       title="请确认是否禁用该员工！"
+                       onConfirm={() => this.sets(false,record.id)}
+                       okText="确定"
+                       cancelText="否"
+                     >
+                       <a >禁用</a>
+                     </Popconfirm>
+                     :
+                     <Popconfirm
+                        title="请确认是否启用该部门！"
+                        onConfirm={() => this.sets(true,record.id)}
+                        okText="确定"
+                        cancelText="否"
+                      >
+                        <a >启用</a>
+                      </Popconfirm>
+                  }
+                  <div>
+                    <Popconfirm
+                       title="请确认是否删除该员工！"
+                       onConfirm={() => this.delt(record.id)}
+                       okText="确定"
+                       cancelText="否"
+                     >
+                      <a >删除</a>
+                     </Popconfirm>
+                  </div>
+                  <div><a  onClick={()=>this.resetPass(record.id)}>重置密码</a></div>
+                </div>
+              );
+
               return (
                 <Space size="middle">
                      <a onClick={()=>this.addItem(2,record)}>编辑</a>
-                     {record.status=='0'?
-                       <Popconfirm
-                          title="请确认是否禁用该部门！"
-                          onConfirm={() => this.sets(0,record.id)}
-                          okText="确定"
-                          cancelText="否"
-                        >
-                          <a >禁用</a>
-                        </Popconfirm>
-                        :
-                        <Popconfirm
-                           title="请确认是否启用该部门！"
-                           onConfirm={() => this.sets(1,record.id)}
-                           okText="确定"
-                           cancelText="否"
-                         >
-                           <a >启用</a>
-                         </Popconfirm>
-
-                       // <a onClick={()=>this.sets(1)}>禁用</a>:<a onClick={()=>this.sets(0)}>启用</a>
-                     }
+                       <Popover  placement="bottom" content={content}  trigger="hover">
+                         <a>更多</a>
+                       </Popover>
                 </Space>
               )
             },
@@ -94,16 +131,17 @@ class Staff extends Component {
         detailValue:'',
         visible:false,
         data:[],
-        status:'',
+        nameOrPhoneNum:'',
         page:1,
         pageSize:10,
         total:1,
         deptOption:[],
         perOption:[],
-        disableds:false,
       }
 	componentWillMount(){
-		this.getList(1);
+		this.getList();
+    this.getDept();
+    this.getRole();
 	}
 
 	addItem = (type,record) => {
@@ -112,7 +150,6 @@ class Staff extends Component {
 			this.setState({
 				visible: true,
 				title:'新增',
-        disableds:false
 		  });
       this.formRef.current.resetFields();
 		}else if(type===2){
@@ -122,47 +159,59 @@ class Staff extends Component {
 		  });
         this.formRef.current.resetFields();
         this.formRef.current.setFieldsValue({
-            parentId:record.parentId,
             id:record.id,
             name:record.name,
-            chargeLeaderId:record.chargeLeaderId,
-            leaderId:record.leaderId,
-            code:record.code
+            deptId:record.deptId,
+            userNo:record.userNo,
+            email:record.email,
+            mobile:record.mobile,
+            roleIdStrings:record.roleIdStrings,
+            entryTime:record.entryTime
           });
-
-          this.setState({
-            disableds:true,
-            perOption:[{name:record.chargeLeaderName,id:record.chargeLeaderId},{name:record.leaderName,id:record.leaderId}]
-          })
 		}
 	}
-  sets =(obj,id) =>{
-    API.GET('/sys/v1/dept/enable',{deptId:id,enable:obj}).then((res)=>{
+
+  sets =(status,id) =>{
+    API.GET('/sys/v1/operator/enable',{operatorId:id,enable:status}).then((res)=>{
       if(res.code === '000000'){
-        this.getList(1);
+        this.getList();
       }else{
         message.error(res.msg);
       }
     })
   }
 
-	getList = (index,page) => {
+  delt =(id) =>{
+    API.GET('/sys/v1/operator/delete',{id:id}).then((res)=>{
+      if(res.code === '000000'){
+        this.getList();
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
+  resetPass = (id)=>{
+    API.GET('/sys/v1/operator/reset/pwd',{id:id}).then((res)=>{
+      if(res.code === '000000'){
+        this.getList();
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
+	getList = (page) => {
     this.setState({
       loading:true,
     })
-    let pp;
-    if(index==1){
-      pp =1;
-    }else{
-      pp =page.page
-    }
-    API.POST('/sys/v1/dept/list',{status:this.state.status,pageNum:pp,pageSize:10}).then((res)=>{
+    API.POST('/sys/v1/operator/list',{nameOrPhoneNum:this.state.nameOrPhoneNum,pageNum:page?page.page:1,pageSize:10}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
           loading:false,
-          total:20
+          total:res.data.total
         })
       }else{
         message.error(res.msg);
@@ -170,10 +219,20 @@ class Staff extends Component {
     })
 	}
 
-  handleSearch = value => {
-    if (value) {
-    API.POST('/sys/v1/operator/list',{nameOrPhoneNum:value,pageNum:1,pageSize:15}).then((res)=>{
-      console.log(res);
+  getDept = () => {
+    API.POST('/sys/v1/dept/list',{pageNum:1,pageSize:30}).then((res)=>{
+      if(res.code === '000000'){
+        this.setState({
+          deptOption:res.data.list||[],
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
+  getRole = () => {
+    API.GET('/sys/v1/role/list',{pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           perOption:res.data.list||[],
@@ -182,14 +241,12 @@ class Staff extends Component {
         message.error(res.msg);
       }
     })
-    } else {
-      this.setState({ perOption: [] });
-    }
-  };
+  }
+
+
 
   pageChange =  (pagination, filters, sorter) =>{
-    console.log(pagination);
-		this.getList(2,pagination);
+		this.getList(pagination);
   }
   handleCancel =()=>{
     this.setState({
@@ -199,34 +256,42 @@ class Staff extends Component {
 
   onFinish = async(values) => {
 		 const fieldsValue = await this.formRef.current.validateFields();
-     console.log(fieldsValue);
+     fieldsValue.roleIdStrings = fieldsValue.roleIdStrings.join(',');
+     fieldsValue.entryTime = moment(fieldsValue.entryTime).format('YYYY-MM-DD');
+      console.log(fieldsValue);
      this.setState({
            confirmLoading:true
      });
      if(this.state.title=="新增"){
-       API.POST('/sys/v1/dept/add',fieldsValue).then((res)=>{
+       API.POST('/sys/v1/operator/add',fieldsValue).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
             confirmLoading:false
           })
           message.success('操作成功！');
-          this.getList(1);
+          this.getList();
         }else{
           message.error(res.msg);
+          this.setState({
+                confirmLoading:false
+          });
         }
       })
      }else{
-       API.POST('/sys/v1/dept/edit',fieldsValue).then((res)=>{
+       API.POST('/sys/v1/operator/edit',fieldsValue).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
             confirmLoading:false
           })
           message.success('操作成功！');
-          this.getList(1);
+          this.getList();
         }else{
           message.error(res.msg);
+          this.setState({
+                confirmLoading:false
+          });
         }
       })
 
@@ -236,18 +301,23 @@ class Staff extends Component {
 
 	render(){
       let stageList = [];
-    if ( this.state.data &&  this.state.data.length > 0) {
-            this.state.data.map((item, index) => (
-               stageList.push(
-                 	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
+      let stageList1 = [];
+      if ( this.state.deptOption &&  this.state.deptOption.length > 0) {
+              this.state.deptOption.map((item, index) => (
+                 stageList.push(
+                   	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
+                 )
                )
              )
-           )
-         }
-
-          const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);
-
-
+        }
+     if ( this.state.perOption &&  this.state.perOption.length > 0) {
+             this.state.perOption.map((item, index) => (
+                stageList1.push(
+                  	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
+                )
+              )
+            )
+      }
 		return (
 			<div>
         <Modal
@@ -267,10 +337,7 @@ class Staff extends Component {
              ref={this.formRef}
             onFinish={this.onFinish}
           >
-          <Row className="cot">
-            <Col span={7}>公司名称：</Col>
-            <Col span={12}>浙农投资发展有限公司</Col>
-          </Row>
+
           <Form.Item
             label="id"
             name="id"
@@ -279,8 +346,49 @@ class Staff extends Component {
           <Input />
           </Form.Item>
               <Form.Item
-                  label="部门名称"
+                  label="姓名"
                   name="name"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写姓名',
+                    },
+                  ]}
+                  >
+                <Input />
+              </Form.Item>
+              <Form.Item
+                  label="手机号"
+                  name="mobile"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写手机号',
+                    },
+                  ]}
+                  >
+                <Input />
+              </Form.Item>
+              <Form.Item
+                  label="邮箱"
+                  name="email"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写邮箱',
+                    },
+                  ]}
+                  >
+                  <Input />
+              </Form.Item>
+              <Form.Item
+                  label="公司名称"
+                  >
+                  浙农投资发展有限公司
+              </Form.Item>
+              <Form.Item
+                  label="部门名称"
+                  name="deptId"
                   rules={[
                     {
                       required: true,
@@ -288,61 +396,47 @@ class Staff extends Component {
                     },
                   ]}
                   >
-                <Input />
+                  <Select>
+                    {stageList}
+                  </Select>
               </Form.Item>
               <Form.Item
-                  label="部门编码"
-                  name="code"
+                  label="岗位名称"
+                  name="roleIdStrings"
                   rules={[
                     {
                       required: true,
-                      message: '请填写部门编码',
+                      message: '请填写岗位名称',
                     },
                   ]}
                   >
-                <Input disabled={this.state.disableds}/>
-              </Form.Item>
-              <Form.Item
-                  label="部门负责人"
-                  name="leaderId"
-                  >
-                  <Select
-                    showSearch
-                    placeholder={this.props.placeholder}
-                    style={this.props.style}
-                    defaultActiveFirstOption={false}
-                    showArrow={false}
-                    filterOption={false}
-                    onSearch={this.handleSearch}
-                    notFoundContent={null}
-                  >
-                    {options}
+                  <Select  mode="multiple">
+                    {stageList1}
                   </Select>
               </Form.Item>
               <Form.Item
-                  label="分管领导"
-                  name="chargeLeaderId"
+                  label="工号"
+                  name="userNo"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写工号',
+                    },
+                  ]}
                   >
-                  <Select
-                    showSearch
-                    placeholder={this.props.placeholder}
-                    style={this.props.style}
-                    defaultActiveFirstOption={false}
-                    showArrow={false}
-                    filterOption={false}
-                    onSearch={this.handleSearch}
-                    notFoundContent={null}
-                  >
-                    {options}
-                  </Select>
+                  <Input />
               </Form.Item>
               <Form.Item
-                  label="上级部门"
-                  name="parentId"
+                  label="入职时间"
+                  name="entryTime"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写入职时间',
+                    },
+                  ]}
                   >
-                  <Select  >
-                    {stageList}
-                  </Select>
+                  <DatePicker locale={locale} style={{width:"100%"}}/>
               </Form.Item>
           </Form>
         </Modal>
@@ -354,12 +448,11 @@ class Staff extends Component {
 			</Row>
 				<Row className="DeptList" style={{marginBottom:20}}>
 						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+              <Table scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
 						</Spin>
 				</Row>
 			</div>
 		)
   }
 }
-
 export default Staff
