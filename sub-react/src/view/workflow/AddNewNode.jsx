@@ -137,33 +137,35 @@ export default class AddNewNode extends Component{
     }
     render(){
         const ChildFormList = props => {
-            const { field, fieldsList, removeBase } = props;
+            const { field } = props;
             return (
-                <Form.List name="wfModelExecuteInfoList">
+                <Form.List name={[field.name, "wfModelExecuteInfoList"]}>
                     {(fields, { add, remove }) => (
-                        <>
+                        <div>
                             {fields.map(innerField => (
                                 <Row key={innerField.key}>
                                     <Col span={24}>
                                         <Row>
                                             <Col span={12}>
-                                                <Form.Item label="附属资料名称：" {...innerField} name={[innerField.name, 'dataName']} fieldKey={[innerField.fieldKey, 'dataName']}>
+                                                <Form.Item label="附属资料名称：" {...innerField} name={[innerField.name, 'dataName']} key={field.key} fieldKey={[innerField.fieldKey, 'dataName']}>
                                                     <Input placeholder="请输入附属资料名称"/>
                                                 </Form.Item>
                                             </Col>
-                                            <Col span={12}>
-                                                <Form.Item {...innerField} name={[innerField.name, 'required']} fieldKey={[innerField.fieldKey, 'required']}>
-                                                    <Form.Item>
+                                            <Col span={12} pull={3} style={{marginBottom:'-20px'}}>
+                                                <Form.Item {...innerField} name={[innerField.name, 'required']} key={field.key} fieldKey={[innerField.fieldKey, 'required']}>
+                                                    <Form.Item key={field.key}>
                                                         <Checkbox>必填</Checkbox>
                                                     </Form.Item>
-                                                    <Button onClick={() => add()} icon={<PlusOutlined/>}>添加</Button>
-                                                    <Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                    <Space style={{position:'absolute',top:0,left:'60px'}}>
+                                                        <Button type="primary" onClick={() => add()} icon={<PlusOutlined/>}>新增</Button>
+                                                        <Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                    </Space>
                                                 </Form.Item>
                                             </Col>
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                <Form.Item label="附属资料类型：" {...innerField} name={[innerField.name, 'dataType']} fieldKey={[innerField.fieldKey, 'dataType']}>
+                                                <Form.Item label="附属资料类型：" {...innerField} name={[innerField.name, 'dataType']} key={field.key} fieldKey={[innerField.fieldKey, 'dataType']}>
                                                     <Select>
                                                         {
                                                             this.state.fileOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
@@ -172,18 +174,52 @@ export default class AddNewNode extends Component{
                                                 </Form.Item>
                                             </Col>
                                         </Row>
+                                        <Row>
+                                            <Col span={12}>
+                                                <FileChild field={field}/>
+                                            </Col>
+                                        </Row>
                                     </Col>
                                 </Row>
                             ))}                                                        
-                            <Button onClick={() => add()} icon={<PlusOutlined/>}>添加</Button>
-                        </>
+                        </div>
+                    )}
+                </Form.List>
+            )
+        }
+        const FileChild = props => {
+            const { field } = props;
+            return (
+                <Form.List name={[field.name, "dataRange"]}>
+                    {(fields, { add, remove }) => (
+                        <div>
+                            {fields.map(fileInnerField => (
+                                <Row key={fileInnerField.key}>
+                                    <Col span={24}>
+                                        <Row>
+                                            <Col span={12} style={{marginBottom:'-20px',marginLeft:'96px'}}>
+                                                <Form.Item {...fileInnerField} name={[fileInnerField.name, 'value']} key={field.key} fieldKey={[fileInnerField.fieldKey, 'value']}>
+                                                    <Form.Item key={field.key}>
+                                                        <Input placeholder="请输入值区间" style={{width:'228px'}}/>
+                                                    </Form.Item>
+                                                    <Space style={{position:'absolute',top:0,left:'246px'}}>
+                                                        <Button type="primary" onClick={() => add()} icon={<PlusOutlined/>}>新增</Button>
+                                                        <Button type="danger" onClick={() => remove(fileInnerField.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                    </Space>
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    </Col>
+                                </Row>
+                            ))}                                                        
+                        </div>
                     )}
                 </Form.List>
             )
         }
         return(
-            <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} width={960}>
-                <Form  ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} 
+            <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}>
+                <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }} 
                     initialValues={
                         {
                             "wfModelExecuteList": [{
@@ -196,6 +232,11 @@ export default class AddNewNode extends Component{
                                     dataName:'',
                                     dataType:'',
                                     required:'',
+                                    dataRange:[
+                                        {
+                                            value:'',
+                                        }
+                                    ],
                                 }]
                             }]
                         }
@@ -229,7 +270,7 @@ export default class AddNewNode extends Component{
                     </Row>
                     <Form.List name="wfModelExecuteList">
                         {(fields, { add, remove }) => (
-                            <>
+                            <div>
                                 {fields.map(field => (
                                     <Row key={field.key}>
                                         <Col span={24}>
@@ -260,7 +301,7 @@ export default class AddNewNode extends Component{
                                                         </Select>
                                                     </Form.Item>
                                                 </Col>
-                                                <Col span={12}>
+                                                <Col span={12} pull={3}>
                                                     <Form.Item {...field} name={[field.name, 'userRoleId']} fieldKey={[field.fieldKey, 'userRoleId']}>
                                                         <Select>
                                                             {
@@ -271,7 +312,7 @@ export default class AddNewNode extends Component{
                                                 </Col>
                                             </Row>
                                             <Row>
-                                                <Col span={20}>
+                                                <Col span={24} style={{marginLeft:'-95px'}}>
                                                     <Form.Item label="操作权限：" {...field} name={[field.name, 'executePermissionArray']} fieldKey={[field.fieldKey, 'executePermissionArray']}>
                                                         <Checkbox.Group>
                                                             {
@@ -293,17 +334,28 @@ export default class AddNewNode extends Component{
                                                 </Col>
                                             </Row>
                                             <Row>
-                                                <Col span={12}>
-                                                    <ChildFormList fieldsList={fields} field={field} removeBase={remove}/>
+                                                <Col span={24}>
+                                                    <ChildFormList field={field}/>
                                                 </Col>
                                             </Row>
                                         </Col>
                                     </Row>
                                 ))}
                                 <Form.Item>
-                                    <Button onClick={() => add()} icon={<PlusOutlined/>}>添加其他人员</Button>
+                                    <Button onClick={() => add({
+                                        businessCode:'',
+                                        executePermissionArray:'',
+                                        userCompanyId:'',
+                                        userId:'',
+                                        userRoleId:'',
+                                        wfModelExecuteInfoList:[{
+                                            dataName:'',
+                                            dataType:'',
+                                            required:'',
+                                        }]
+                                    })} icon={<PlusOutlined/>}>添加其他人员</Button>
                                 </Form.Item>
-                            </>
+                            </div>
                         )}
                     </Form.List>
                 </Form>
