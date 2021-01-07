@@ -1,11 +1,10 @@
 import React, {Component} from 'react'
-import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Checkbox, Table, Button, message } from 'antd';
-import { PlusOutlined, MinusOutlined } from '@ant-design/icons'
+import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Checkbox, Table, Button, message, Space } from 'antd';
+import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import * as API from '@api/index'
 const { Option } = Select
 
 export default class AddNewNode extends Component{
-    formRef = React.createRef();
     state={
         visible:false,
         title:'新增节点',
@@ -14,44 +13,24 @@ export default class AddNewNode extends Component{
         roleList:[],
         authList:[],
         operaList:[],
-        wfModelTaskList:{
-            id:'',
-            tempId:'',
-            processId:'',
-            name:'',
-            executeType:'',
-            sequenceNum:'',
-            noticeUsers:'',
-            businessCode:'',
-            childrenProcessId:'',
-            childrenProcessName:'',
-            wfModelExecuteList:[{
-                id:'',
-                taskId:'',
-                type:'',
-                userType:'',
-                userCompanyId:'',
-                userCompanyName:'',
-                userId:'',
-                userName:'',
-                userDeptId:'',
-                userDeptName:'',
-                userRoleId:'',
-                userRoleName:'',
-                allowForward:'',
-                filingNotice:'',
-                businessCode:'',
-                wfModelExecutePermissionArray:'',
-                wfModelExecuteInfoList:[{
-                    id:'',
-                    executeId:'',
-                    dataType:'',
-                    dataName:'',
-                    dataRange:'',
-                    required:'',
-                }]
-            }]
-        },
+        fileOption:[
+            {
+                label:'文本',
+                value:"TXT"
+            },
+            {
+                label:'文件上传',
+                value:"FILE"
+            },
+            {
+                label:'下拉框',
+                value:"SELECT"
+            },
+            {
+                label:'多选框',
+                value:"CHECKBOX"
+            }
+        ]
     }
     UNSAFE_componentWillMount(){
     }
@@ -85,7 +64,7 @@ export default class AddNewNode extends Component{
 
     getAuthList = ()=>{
 		API.POST(`/${API.ApiPath}/v1/approval/model/permission`,{
-            status:1,
+            status:0,
             companyId:JSON.parse(window.localStorage.getItem('user')).companyId,
             enablePaging:false,
         }).then(res=>{
@@ -142,26 +121,93 @@ export default class AddNewNode extends Component{
             title:type==1?'新增节点':'编辑节点'
         });
     }
-	handleSubmits = () => {
-        
-	}
+    formRef = React.createRef()
+    handleSubmits = async () => {
+        try{
+            const values = await this.formRef.current.validateFields();
+            console.log(values)
+        }catch(errorInfo){
+            console.log(errorInfo);
+        }
+    }
 	closeDialogs = () => {
 		this.setState({
 		  	visible: false,
 		});
-	}
+    }
     render(){
+        const ChildFormList = props => {
+            const { field, fieldsList, removeBase } = props;
+            return (
+                <Form.List name="wfModelExecuteInfoList">
+                    {(fields, { add, remove }) => (
+                        <>
+                            {fields.map(innerField => (
+                                <Row key={innerField.key}>
+                                    <Col span={24}>
+                                        <Row>
+                                            <Col span={12}>
+                                                <Form.Item label="附属资料名称：" {...innerField} name={[innerField.name, 'dataName']} fieldKey={[innerField.fieldKey, 'dataName']}>
+                                                    <Input placeholder="请输入附属资料名称"/>
+                                                </Form.Item>
+                                            </Col>
+                                            <Col span={12}>
+                                                <Form.Item {...innerField} name={[innerField.name, 'required']} fieldKey={[innerField.fieldKey, 'required']}>
+                                                    <Form.Item>
+                                                        <Checkbox>必填</Checkbox>
+                                                    </Form.Item>
+                                                    <Button onClick={() => add()} icon={<PlusOutlined/>}>添加</Button>
+                                                    <Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                        <Row>
+                                            <Col span={12}>
+                                                <Form.Item label="附属资料类型：" {...innerField} name={[innerField.name, 'dataType']} fieldKey={[innerField.fieldKey, 'dataType']}>
+                                                    <Select>
+                                                        {
+                                                            this.state.fileOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        }
+                                                    </Select>
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    </Col>
+                                </Row>
+                            ))}                                                        
+                            <Button onClick={() => add()} icon={<PlusOutlined/>}>添加</Button>
+                        </>
+                    )}
+                </Form.List>
+            )
+        }
         return(
             <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} width={960}>
-                <Form  ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onFinish={this.handleSubmits}>
+                <Form  ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} 
+                    initialValues={
+                        {
+                            "wfModelExecuteList": [{
+                                businessCode:'',
+                                executePermissionArray:'',
+                                userCompanyId:'',
+                                userId:'',
+                                userRoleId:'',
+                                wfModelExecuteInfoList:[{
+                                    dataName:'',
+                                    dataType:'',
+                                    required:'',
+                                }]
+                            }]
+                        }
+                    }>
                     <Row>
                         <Col span={12}>
-                            <Form.Item label="节点名称：" name="wfModelTaskList.name" rules={[{ required: true, message: '不能为空!' }]}>
-                                <Input placeholder="请输入节点名称" value={this.state.wfModelTaskList.name}/>
+                            <Form.Item label="节点名称：" name="name" rules={[{ required: true, message: '不能为空' }]}>
+                                <Input placeholder="请输入节点名称"/>
                             </Form.Item>
                         </Col>
                         <Col span={12}>
-                            <Form.Item label="节点类型：" name="name" rules={[{ required: true, message: '不能为空!' }]}>
+                            <Form.Item label="节点类型：" name="executeType" rules={[{ required: true, message: '不能为空' }]}>
                                 <Select>
                                     {
                                         this.state.nodeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
@@ -172,7 +218,7 @@ export default class AddNewNode extends Component{
                     </Row>
                     <Row>
                         <Col span={12}>
-                            <Form.Item label="业务编码：">
+                            <Form.Item label="业务编码：" name="businessCode">
                                 <Select>
                                     {
                                         this.state.businessOption.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
@@ -181,87 +227,85 @@ export default class AddNewNode extends Component{
                             </Form.Item>
                         </Col>
                     </Row>
-                    <Divider/>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="企业名称：" name="name" rules={[{ required: true, message: '不能为空!' }]}>
-                                <Select>
-                                    {
-                                        this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
-                                    }
-                                </Select>
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="执行角色：" name="name" rules={[{ required: true, message: '不能为空!' }]}>
-                                <Select>
-                                    {
-                                        this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
-                                    }
-                                </Select>
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item name="name" rules={[{ required: true, message: '不能为空!' }]}>
-                                <Select>
-                                    {
-                                        this.state.operaList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
-                                    }
-                                </Select>
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="操作权限：" name="name" rules={[{ required: true, message: '不能为空!' }]}>
-                                <Checkbox.Group>
-                                    {
-                                        this.state.authList.map(item=><Checkbox value={item.code} key={item.code}>{item.name}</Checkbox>)
-                                    }
-                                </Checkbox.Group>
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="业务编码：">
-                                <Select>
-                                    {
-                                        this.state.businessOption.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
-                                    }
-                                </Select>
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="附属资料名称：">
-                                <Input placeholder="请输入附属资料名称"/>
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item>
-                                <Checkbox>必填</Checkbox>
-                                <Button size="small" shape="circle" icon={<PlusOutlined/>}/>
-                                <Button size="small" shape="circle" icon={<MinusOutlined/>}/>
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="''">
-                                <Input/>
-                            </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item>
-                                <Button size="small" shape="circle" icon={<PlusOutlined/>}/>
-                                <Button size="small" shape="circle" icon={<MinusOutlined/>}/>
-                            </Form.Item>
-                        </Col>
-                    </Row>
+                    <Form.List name="wfModelExecuteList">
+                        {(fields, { add, remove }) => (
+                            <>
+                                {fields.map(field => (
+                                    <Row key={field.key}>
+                                        <Col span={24}>
+                                            <Divider/>
+                                            <Row>
+                                                <Col span={24} style={{textAlign:'right'}}>
+                                                    <Button type="danger" onClick={() => remove(field.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col span={12}>
+                                                    <Form.Item label="企业名称：" {...field} name={[field.name, 'userCompanyId']} fieldKey={[field.fieldKey, 'userCompanyId']} rules={[{ required: true, message: '不能为空'}]}>
+                                                        <Select>
+                                                            {
+                                                                this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                            }
+                                                        </Select>
+                                                    </Form.Item>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col span={12}>
+                                                    <Form.Item label="执行角色：" {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
+                                                        <Select>
+                                                            {
+                                                                this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                            }
+                                                        </Select>
+                                                    </Form.Item>
+                                                </Col>
+                                                <Col span={12}>
+                                                    <Form.Item {...field} name={[field.name, 'userRoleId']} fieldKey={[field.fieldKey, 'userRoleId']}>
+                                                        <Select>
+                                                            {
+                                                                this.state.operaList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                            }
+                                                        </Select>
+                                                    </Form.Item>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col span={20}>
+                                                    <Form.Item label="操作权限：" {...field} name={[field.name, 'executePermissionArray']} fieldKey={[field.fieldKey, 'executePermissionArray']}>
+                                                        <Checkbox.Group>
+                                                            {
+                                                                this.state.authList.map(item=><Checkbox value={item.code} key={item.code}>{item.name}</Checkbox>)
+                                                            }
+                                                        </Checkbox.Group>
+                                                    </Form.Item>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col span={12}>
+                                                    <Form.Item label="业务编码：" {...field} name={[field.name, 'businessCode']} fieldKey={[field.fieldKey, 'businessCode']}>
+                                                        <Select>
+                                                            {
+                                                                this.state.businessOption.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
+                                                            }
+                                                        </Select>
+                                                    </Form.Item>
+                                                </Col>
+                                            </Row>
+                                            <Row>
+                                                <Col span={12}>
+                                                    <ChildFormList fieldsList={fields} field={field} removeBase={remove}/>
+                                                </Col>
+                                            </Row>
+                                        </Col>
+                                    </Row>
+                                ))}
+                                <Form.Item>
+                                    <Button onClick={() => add()} icon={<PlusOutlined/>}>添加其他人员</Button>
+                                </Form.Item>
+                            </>
+                        )}
+                    </Form.List>
                 </Form>
             </Modal>
         )
