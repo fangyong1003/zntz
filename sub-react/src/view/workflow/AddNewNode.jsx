@@ -5,6 +5,7 @@ import * as API from '@api/index'
 const { Option } = Select
 
 export default class AddNewNode extends Component{
+    formRef = React.createRef()
     state={
         visible:false,
         title:'新增节点',
@@ -112,6 +113,8 @@ export default class AddNewNode extends Component{
 		})
     }
     openDialog = (type,row) => {
+        // await this.formRef.current.resetFields();
+        // await this.formRef.current.setFieldsValue({...this.state.formObj});
         this.getModelType();
         this.getbusinessCode()
         this.getRoleList();
@@ -121,7 +124,6 @@ export default class AddNewNode extends Component{
             title:type==1?'新增节点':'编辑节点'
         });
     }
-    formRef = React.createRef()
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
@@ -137,13 +139,14 @@ export default class AddNewNode extends Component{
     }
     render(){
         const ChildFormList = props => {
-            const { field } = props;
+            const { field, parentIndex } = props;
             return (
                 <Form.List name={[field.name, "wfModelExecuteInfoList"]}>
                     {(fields, { add, remove }) => (
                         <div>
-                            {fields.map(innerField => (
+                            {fields.map((innerField,index) => (
                                 <Row key={innerField.key}>
+                                    {JSON.stringify()}
                                     <Col span={24}>
                                         <Row>
                                             <Col span={12}>
@@ -176,7 +179,9 @@ export default class AddNewNode extends Component{
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                <FileChild field={field}/>
+                                                <Form.Item shouldUpdate={(prevValues, currentValues) => prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType!=currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType}>
+                                                    {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }}
+                                                </Form.Item>
                                             </Col>
                                         </Row>
                                     </Col>
@@ -195,6 +200,7 @@ export default class AddNewNode extends Component{
                         <div>
                             {fields.map(fileInnerField => (
                                 <Row key={fileInnerField.key}>
+                                {JSON.stringify(field['wfModelExecuteInfoList'])}
                                     <Col span={24}>
                                         <Row>
                                             <Col span={12} style={{marginBottom:'-20px',marginLeft:'96px'}}>
@@ -271,7 +277,7 @@ export default class AddNewNode extends Component{
                     <Form.List name="wfModelExecuteList">
                         {(fields, { add, remove }) => (
                             <div>
-                                {fields.map(field => (
+                                {fields.map((field,index) => (
                                     <Row key={field.key}>
                                         <Col span={24}>
                                             <Divider/>
@@ -335,7 +341,7 @@ export default class AddNewNode extends Component{
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <ChildFormList field={field}/>
+                                                    <ChildFormList field={field} parentIndex={index}/>
                                                 </Col>
                                             </Row>
                                         </Col>
@@ -352,6 +358,11 @@ export default class AddNewNode extends Component{
                                             dataName:'',
                                             dataType:'',
                                             required:'',
+                                            dataRange:[
+                                                {
+                                                    value:'',
+                                                }
+                                            ],
                                         }]
                                     })} icon={<PlusOutlined/>}>添加其他人员</Button>
                                 </Form.Item>
