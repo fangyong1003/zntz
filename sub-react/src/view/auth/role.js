@@ -1,156 +1,609 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space} from 'antd';
+import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Popover,Collapse,Checkbox } from 'antd';
 import {observer} from 'mobx-react'
+import * as API from '../../api/index'
+import './dept.scss'
+import { dateTime } from '@public/'
+const { Panel } = Collapse;
+const layout = {
+  labelCol: {
+    span: 7,
+  },
+  wrapperCol: {
+    span: 12,
+  },
+};
 class Role extends Component {
+	formRef = React.createRef();
 	state={
 		visibles:false,
 		list: [
       {
-        title: '菜单名称',
+        title: '序号',
+        dataIndex: 'id',
+				width:80,
+        key: 'id',
+      },
+      {
+        title: '公司名称',
+        dataIndex: 'companyName',
+        key: 'companyName',
+      },
+      {
+        title: '岗位名称',
         dataIndex: 'name',
         key: 'name',
-        render: text => <a>{text}</a>,
       },
       {
-        title: '排序',
-        dataIndex: 'age',
-        key: 'age',
+        title: '岗位描述',
+        dataIndex: 'remark',
+        key: 'remark',
       },
-      {
-        title: '链接地址',
-        dataIndex: 'address',
-        key: 'address',
-      },
-      {
-        title: '备注',
-        dataIndex: 'address',
-        key: 'address',
-      },
+			{
+				title: '更新时间',
+				dataIndex: 'updateTime',
+				key: 'updateTime',
+				render:value=>dateTime(value),
+			},
       {
         title: '操作',
         key: 'action',
-        render: (text, record) => (
-          <Space size="middle">
-            <a>Invite {record.name}</a>
-          </Space>
-        ),
+				width:120,
+				fixed: 'right',
+				render: (text, record) => {
+					const content =(
+						<div>
+						<div>	<a onClick={()=>this.auth(record)}>授权</a></div>
+						{record.status=='0'&&record.canAllow!=0?
+							<Popconfirm
+								 title="请确认是否禁用该部门！"
+								 onConfirm={() => this.sets(false,record.id)}
+								 okText="确定"
+								 cancelText="否"
+							 >
+								 <a >禁用</a>
+							 </Popconfirm>
+							 :
+							 <Popconfirm
+									title="请确认是否启用该部门！"
+									onConfirm={() => this.sets(true,record.id)}
+									okText="确定"
+									cancelText="否"
+								>
+									<a >启用</a>
+								</Popconfirm>
+						}
+					</div>
+					)
+					return (
+						<Space size="middle">
+							<a onClick={()=>this.addItem(2,record)}>编辑</a>
+								<Popover  placement="bottom" content={content}  trigger="hover">
+									<a>更多</a>
+								</Popover>
+						</Space>
+					)
+				},
       },
     ],
 		title:'新增',
 		loading:false,
-		detailValue:'',
-		formData:{},
+		confirmLoading:false,
 		visible:false,
-    data:[
-      {
-        key: '1',
-        name: 'John Brown',
-        age: 32,
-        address: 'New York No. 1 Lake Park',
-      },
-      {
-        key: '2',
-        name: 'Jim Green',
-        age: 42,
-        address: 'London No. 1 Lake Park',
-      },
-      {
-        key: '3',
-        name: 'Joe Black',
-        age: 32,
-        address: 'Sidney No. 1 Lake Park',
-      },
-    ]
+		authVisible:false,
+    data:[],
+		allMenu:[],
+		resData:[],//选中菜单
+		menuIds:[],//上次选中菜单
+		page:1,
+		pageSize:10,
+		total:1,
+    roleId:''
 	}
 	componentWillMount(){
-		this.roleList();
+		this.getList();
+		this.getAll();//获取所有菜单
 	}
-	authShow = () => {
-		this.setState({
-			visibles:true
+
+	sets =(status,id) =>{
+		API.GET('/sys/v1/role/status/update',{roleId:id,enable:status}).then((res)=>{
+			if(res.code === '000000'){
+				this.getList();
+			}else{
+				message.error(res.msg);
+			}
 		})
+	}
 
-	}
-	closeDialogs = () => {
+	auth =(record) =>{
 		this.setState({
-		  	visibles: false,
+			authVisible: true,
+      roleId:record.id
 		});
+		this.getAlready(record.id);
+    this.getAlready1(record.id);
 	}
-	handleSubmits = () => {
-		alert('submit');
-	}
-	deleteItme = (id) => {
 
+	getAll =() =>{
+		API.GET('/sys/v1/menu/allList').then((res)=>{
+			if(res.code === '000000'){
+				for(let i in res.data){
+					res.data[i].name   = res.data[i].remark
+				}
+				console.log(res.data);
+				this.setState({
+					allMenu: res.data,
+				});
+			}else{
+				message.error(res.msg);
+			}
+		})
 	}
-	deleteCancel = () => {
-		message.error('取消删除');
+
+	getAlready =(keys) =>{
+		//已选中菜单
+		API.GET('/sys/v1/menu/permIds',{roleId:keys}).then((res)=>{
+			if(res.code === '000000'){
+          let pp =res.data;
+						this.setState({
+							resData: pp,
+							// menuIds:pp,
+						});
+            	this.pourIncheck(this.state.allMenu,pp);
+						}else{
+							message.error(res.msg);
+						}
+					})
+	  }
+    getAlready1 =(keys) =>{
+  		//已选中菜单
+  		API.GET('/sys/v1/menu/permIds',{roleId:keys}).then((res)=>{
+  			if(res.code === '000000'){
+  						this.setState({
+  							menuIds:res.data,
+  						});
+  						}else{
+  							message.error(res.msg);
+  						}
+  					})
+  	  }
+	pourIncheck =(obj,checked)=>{
+		for(let i in obj){
+			if(checked.includes(obj[i].id)){
+				obj[i].ischeck =true;
+			}else{
+				obj[i].ischeck =false;
+			}
+			if(obj[i].menuChilds.length>0){
+				this.pourIncheck(obj[i].menuChilds,checked);
+			}
+		}
 	}
-	closeDialog = () => {
-		this.setState({
-		  	visible: false,
-		});
-		this.props.form.resetFields();
-	}
+
 	addItem = (type,record) => {
 		if(type===1){
-			this.props.form.resetFields();
 			this.setState({
-				formatDate:'',
-				detailValue:'',
 				visible: true,
 				title:'新增',
-		  });
+			});
+			this.formRef.current.resetFields();
 		}else if(type===2){
 			this.setState({
-				formatDate:record.planCompleteDate,
-				detailValue:record,
 				visible: true,
 				title:'编辑',
 		  });
+        this.formRef.current.resetFields();
+        this.formRef.current.setFieldsValue({
+						id:record.id,
+				    name:record.name,
+				    code:record.code,
+				    remark:record.remark
+          });
 		}
 	}
-	handleSubmit = (e) => {
-		e.preventDefault();
-		this.props.form.validateFields((err, values) => {
-			if (!err) {
 
-			}
-		});
-	}
-	roleList = () => {
+	getList = (page) => {
 		this.setState({
-			loading:false,
+			loading:true,
 		})
+		API.POST('/sys/v1/role/list',{pageNum:page?page.page:1,pageSize:10}).then((res)=>{
+			console.log(res);
+			if(res.code === '000000'){
+				this.setState({
+					data:res.data.list||[],
+					loading:false,
+					total:res.data.total
+				})
+			}else{
+				message.error(res.msg);
+			}
+		})
+	}
 
+	pageChange =  (pagination, filters, sorter) =>{
+		this.getList(pagination);
+	}
+	handleCancel =()=>{
+		this.setState({
+			visible:false,
+      confirmLoading:false
+		})
+	}
+	handleCancels =()=>{
+		this.setState({
+			authVisible:false,
+      confirmLoading:false
+		})
+	}
+	onFinish = async(values) => {
+		 const fieldsValue = await this.formRef.current.validateFields();
+      console.log(fieldsValue);
+     this.setState({
+           confirmLoading:true
+     });
+     if(this.state.title=="新增"){
+       API.POST('/sys/v1/role/save',fieldsValue).then((res)=>{
+        if(res.code === '000000'){
+          this.setState({
+            visible:false,
+            confirmLoading:false
+          })
+          message.success('操作成功！');
+          this.getList();
+        }else{
+          message.error(res.msg);
+          this.setState({
+                confirmLoading:false
+          });
+        }
+      })
+     }else{
+       API.POST('/sys/v1/role/edit',fieldsValue).then((res)=>{
+        if(res.code === '000000'){
+          this.setState({
+            visible:false,
+            confirmLoading:false
+          })
+          message.success('操作成功！');
+          this.getList();
+        }else{
+          message.error(res.msg);
+          this.setState({
+                confirmLoading:false
+          });
+        }
+      })
+
+     }
+
+  }
+
+	handleCheck =(type,a,b,c)=>{
+							let self = this.state;
+	              if (type == 2) { // 点二级节点
+                  //手动插入移出节点
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) ==-1){
+                     self.resData.push(self.allMenu[a].menuChilds[b].id);
+                   }else{
+                     self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].id), 1);
+                   }
+                  let index = 0;
+               self.allMenu[a].menuChilds.map(item => {
+                 //遍历二级 看子项里面有多少选中的checkbox
+                 if (self.resData.indexOf(item.id) > -1) {
+                   index += 1;
+                 }
+               })
+               if (index > 0) {
+                 //二级中有选中的
+                 if (self.resData.indexOf(self.allMenu[a].id) < 0) {
+                   //父节未选中时选中当前父节点
+                   self.resData.push(self.allMenu[a].id);
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) >-1){
+                     //如果当前二级节点选中
+                     self.allMenu[a].menuChilds[b].menuChilds.map(item => {
+                       //将没有选中的三级全部选中
+                       if (self.resData.findIndex((n) => n == item.id) < 0) {
+                         self.resData.push(item.id)
+                       }
+                     })
+                   }else{
+                     //如果当前二级节点未选中
+                     self.allMenu[a].menuChilds[b].menuChilds.map(item => {
+                       //二级下的三级全部清空
+                       if (self.resData.findIndex((n) => n == item.id)  > -1) {
+                         self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+                       }
+                     })
+                   }
+                 }else{
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) >-1){
+                     //如果当前二级节点选中
+                     self.allMenu[a].menuChilds[b].menuChilds.map(item => {
+                       //将没有选中的三级全部选中
+                       if (self.resData.findIndex((n) => n == item.id) < 0) {
+                         self.resData.push(item.id)
+                       }
+                     })
+                   }else{
+                     //如果当前二级节点未选中
+                     self.allMenu[a].menuChilds[b].menuChilds.map(item => {
+                       //二级下的三级全部清空
+                       if (self.resData.findIndex((n) => n == item.id)  > -1) {
+                         self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+                       }
+                     })
+                   }
+                 }
+               } else {
+                   //如果index =0 父节点清空
+                   if (self.resData.indexOf(self.allMenu[a].id) > -1) {
+                     self.resData.splice(self.resData.indexOf(self.allMenu[a].id), 1);
+                   }
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) >-1){
+                     //如果当前二级节点选中
+                     self.allMenu[a].menuChilds[b].menuChilds.map(item => {
+                       //将没有选中的三级全部选中
+                       if (self.resData.findIndex((n) => n == item.id) < 0) {
+                         self.resData.push(item.id)
+                       }
+                     })
+                   }else{
+                     //如果当前二级节点未选中
+                     self.allMenu[a].menuChilds[b].menuChilds.map(item => {
+                       //二级下的三级全部清空
+                       if (self.resData.findIndex((n) => n == item.id)  > -1) {
+                         self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+                       }
+                     })
+                   }
+                 }
+	              } else if(type==1) {
+	                //点一级节点
+	                if (self.resData.indexOf(self.allMenu[a].id) == -1) {
+                    self.resData.push(self.allMenu[a].id);
+	                  // 选中
+	                  self.allMenu[a].menuChilds.map(item => {
+	                    //将没有选中的二级全部选中
+	                    if (self.resData.findIndex((n) => n == item.id) < 0) {
+	                      self.resData.push(item.id)
+	                    }
+	                    //将没有选中的三级级全部选中
+	                    item.menuChilds.map(items =>{
+	                      if (self.resData.findIndex((n) => n == items.id) < 0) {
+	                        self.resData.push(items.id)
+	                      }
+	                    })
+	                  })
+	                } else {
+                    self.resData.splice(self.resData.indexOf(self.allMenu[a].id),1);//手动移出
+	                  //清楚选中
+	                  self.allMenu[a].menuChilds.map(item => {
+	                    if (self.resData.findIndex((n) => n == item.id) > -1) {
+	                      self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+	                    }
+	                    item.menuChilds.map(items =>{
+	                      if (self.resData.findIndex((n) => n == items.id)  > -1) {
+	                        self.resData.splice(self.resData.findIndex((n) => n == items.id), 1);
+	                      }
+	                    })
+
+	                  })
+	                }
+	              }else{
+                  //手动插入移出节点
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].menuChilds[c].id) ==-1){
+                     self.resData.push(self.allMenu[a].menuChilds[b].menuChilds[c].id);
+                   }else{
+                     self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].menuChilds[c].id), 1);
+                   }
+
+	                //节点三
+	                let index = 0;
+	                //判断当前节点父节点有几个选中
+	                self.allMenu[a].menuChilds[b].menuChilds.map(item => {
+	                  if (self.resData.indexOf(item.id) > -1) {
+	                    index += 1;
+	                  }
+	                })
+	                if (index > 0) {
+	                  //有已选择中
+	                  if (self.resData.indexOf(self.allMenu[a].id) < 0) {
+	                    self.resData.push(self.allMenu[a].id);
+	                  }//选中父父节点
+	                  if (self.resData.indexOf(self.allMenu[a].menuChilds[b].id) < 0) {
+	                    self.resData.push(self.allMenu[a].menuChilds[b].id);
+	                  }//选中父节点
+	                } else {
+	                  let index = 0;
+	                  self.allMenu[a].menuChilds.map(item => {
+	                    //遍历二级 看子项里面有多少选中的checkbox
+	                    if (self.resData.indexOf(item.id) > -1) {
+	                      index += 1;
+	                    }
+	                  })
+	                  if (self.resData.indexOf(self.allMenu[a].id) > 0&&index==0) {//父兄弟有选中则不清空
+	                    self.resData.splice(self.resData.indexOf(self.allMenu[a].id), 1);
+	                  }//清除父父节点
+
+	                  if (self.resData.indexOf(self.allMenu[a].menuChilds[b].id) > 0) {
+	                      self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].id), 1);
+	                  }//清除父节点
+	                }
+	              }
+
+								this.pourIncheck(self.allMenu,self.resData);
+                this.setState({
+                  allMenu:this.state.allMenu
+                })
+	}
+
+	onFinishs = () =>{
+    this.setState({
+          confirmLoading:true
+    });
+    let addArrayAuth= [],
+    			deleteArrayAuth = [];
+          console.log(111);
+    		if(this.state.menuIds.sort().toString() === this.state.resData.sort().toString()){
+            message.warning('权限未发生变化，无需提交');
+            this.setState({
+                  confirmLoading:false
+            });
+    			return
+    		}
+    		this.state.menuIds.map(element=>{
+    			if(!this.state.resData.includes(element)){
+    				deleteArrayAuth.push(element)
+    			}
+    		})
+    		this.state.resData.map(element=>{
+    			if(!this.state.menuIds.includes(element)){
+    				addArrayAuth.push(element)
+    			}
+    		})
+
+        let ret = new URLSearchParams();
+          ret.append("roleId",this.state.roleId);
+          ret.append("menuIds",addArrayAuth);//新增的权限
+          ret.append("deleteMenuIds",deleteArrayAuth)
+        API.GET('/sys/v1/role/auth',ret).then((res)=>{
+         if(res.code === '000000'){
+           this.setState({
+             authVisible:false,
+             confirmLoading:false
+           })
+           message.success('操作成功！');
+           this.getList();
+         }else{
+           message.error(res.msg);
+           this.setState({
+                 confirmLoading:false
+           });
+         }
+       })
 	}
 	render(){
+		let stageList = [];
+		//列表
+		if (this.state.allMenu &&  this.state.allMenu.length > 0) {
+					this.state.allMenu.map((item, index) => (
+							 stageList.push(
+								 <Panel header={item.name} key={index}>
+			 	 					   <table className="tableStyle">
+											 <tbody>
+															 	{
+																		item.menuChilds.map((tt,i) =>(
+																			<tr key={i}>
+																						{
+																							i==0?	<td width="185px"  style={{background:"rgba(246,250,253,1)"}} rowSpan={item.menuChilds.length}>
+																									<Checkbox key={index} checked={item.ischeck} onChange={()=>this.handleCheck(1,index)}>{item.name}</Checkbox >
+																								</td>:null
+																						}
+																				 	<td width="185px">
+																							<Checkbox key={i}  checked={tt.ischeck} onChange={()=>this.handleCheck(2,index,i)}>{tt.name}</Checkbox >
+																					</td>
+																					<td width="185px">
+																						{
+																							tt.menuChilds.map((pp,j) =>(
+																								<Checkbox key={j}  checked={pp.ischeck} onChange={()=>this.handleCheck(3,index,i,j)}>{pp.name}</Checkbox >
+																							))
+																						}
+																					</td>
+																			 </tr>
+																		))
+																	}
+													 </tbody>
+										 </table>
+			 	 				 </Panel>
+							 )
+					 ))
+			 }
+
+
+
+
+
 		return (
 			<div>
-			<Modal title="角色权限" visible={this.state.visibles} onOk={this.handleSubmits} onCancel={this.closeDialogs}>
-				<Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits}>
-					<Row>
-						<Col>
-							<Form.Item label="名称">
+				<Modal
+          title={this.state.title}
+          forceRender
+          visible={this.state.visible}
+          onOk={this.onFinish}
+          confirmLoading={this.state.confirmLoading}
+          onCancel={this.handleCancel}
+          okText="确认"
+          maskClosable={false}
+          cancelText="取消"
+          width={540}
+        >
+        <Form
+            {...layout}
+             ref={this.formRef}
+            onFinish={this.onFinish}
+          >
+							<Form.Item
+								label="id"
+								name="id"
+								style={{display:'none'}}
+							>
+							<Input />
 							</Form.Item>
-						</Col>
-					</Row>
-					<Row>
-						<Col>
-							<Form.Item label="备注">
+							<Form.Item
+									label="岗位名称"
+									name="name"
+									rules={[
+										{
+											required: true,
+											message: '岗位名称',
+										},
+									]}
+									>
+								<Input />
 							</Form.Item>
-						</Col>
-					</Row>
+							<Form.Item
+									label="岗位编码"
+									name="code"
+									rules={[
+										{
+											required: true,
+											message: '岗位编码',
+										},
+									]}
+									>
+								<Input />
+							</Form.Item>
+							<Form.Item label="岗位描述" name="remark">
+									<Input />
+							</Form.Item>
 				</Form>
 			</Modal>
+			<Modal
+				title="授权"
+				forceRender
+				visible={this.state.authVisible}
+				onOk={this.onFinishs}
+				confirmLoading={this.state.confirmLoading}
+				onCancel={this.handleCancels}
+				okText="确认"
+				maskClosable={false}
+				cancelText="取消"
+				width={960}
+			>
+			<Collapse>
+				{stageList}
+			 </Collapse>
+		</Modal>
 			<Row style={{marginBottom:20}}>
 				<Col span={2}>
-					<Button type="primary" onClick={this.addItem.bind(this,1)}>新增</Button>
+					<Button type="primary" onClick={()=>this.addItem(1)}>新增</Button>
 				</Col>
 			</Row>
-				<Row style={{marginBottom:20}}>
-						<Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table columns={this.state.list} dataSource={this.state.data}  pagination={false}/>
-						</Spin>
+				<Row className="DeptList" style={{marginBottom:20}}>
+					<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
+						<Table scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+					</Spin>
 				</Row>
 			</div>
 		)

@@ -1,10 +1,11 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
 import {observer} from 'mobx-react'
-import './staff.scss'
+import './dept.scss'
 import * as API from '../../api/index'
 import 'moment/locale/zh-cn';
 import moment from 'moment';
+import { dateTime } from '@public/'
 import locale from 'antd/es/date-picker/locale/zh_CN';
 const layout = {
   labelCol: {
@@ -157,6 +158,7 @@ class Staff extends Component {
 				visible: true,
 				title:'编辑',
 		  });
+        console.log(111);
         this.formRef.current.resetFields();
         this.formRef.current.setFieldsValue({
             id:record.id,
@@ -165,8 +167,8 @@ class Staff extends Component {
             userNo:record.userNo,
             email:record.email,
             mobile:record.mobile,
-            roleIdStrings:record.roleIdStrings,
-            entryTime:record.entryTime
+            roleIdStrings:record.roleIdStrings.split(','),
+            entryTime:record.entryTime ? moment(record.entryTime) : null
           });
 		}
 	}
