@@ -2,6 +2,8 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Select, Form, Input, Pagination } from 'antd';
 import * as API from '@api/index'
 import NewEdit from '@view/workflow/NewEdit.jsx'
+import DetailMsg from '@view/workflow/DetailMsg.jsx'
+import WorkflowVerify from '@view/workflow/WorkflowVerify.jsx'
 import { dateTime } from '@public/'
 import '@assets/css/workflowlist.scss';
 const { Option } = Select
@@ -59,11 +61,13 @@ export default class WorkFlowList extends Component {
                 width:250,
 				render: (text,index) => 
 					<span key={index}>
-						<Button type="link" size="small">启用</Button>
-						<Button type="link" size="small">禁用</Button>
-						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}}>编辑</Button>
-						<Button type="link" size="small">审核</Button>
-						<Button type="link" size="small">查看</Button>
+						<Button type="link" size="small" onClick={()=>{this.startStop(text,0)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>启用</Button>
+						<Button type="link" size="small" onClick={()=>{this.startStop(text,1)}} style={{display:text.status==2?'':'none'}}>禁用</Button>
+						<Button type="link" size="small" onClick={()=>{this.verify(text,0)}} style={{display:text.status==1?'':'none'}}>启用审核</Button>
+						<Button type="link" size="small" onClick={()=>{this.verify(text,1)}} style={{display:text.status==3?'':'none'}}>禁用审核</Button>
+						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>编辑</Button>
+						<Button type="link" size="small" onClick={()=>{this.lookDetail(text,2)}}>查看</Button>
+						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>删除</Button>
 					</span>
 			},
         ],
@@ -103,6 +107,12 @@ export default class WorkFlowList extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
         this.getTypeList();
+    }
+    startStop = (row,status) => {
+        this.$DetailMsg.openDialog(row,status);
+    }
+    verify = (row,status) => {
+        this.$WorkflowVerify.openDialog(row,status);
     }
 	getTypeList = ()=>{
 		API.GET(`/${API.ApiPath}/v1/approval/model/type`).then(res=>{
@@ -179,6 +189,9 @@ export default class WorkFlowList extends Component {
             type:value,
         })
     }
+    lookDetail = (text,status) => {
+        this.$DetailMsg.openDialog(text,status);
+    }
 	addItem = (type,text) => {
 		if(type===1){
             this.$NewEdit.openDialog(type);
@@ -235,6 +248,8 @@ export default class WorkFlowList extends Component {
                     </Col>
 				</Row>
                 <NewEdit onRef={(ref)=> {this.$NewEdit=ref}} typeOption={this.state.childTypeoptions}/>
+                <DetailMsg onRef={(ref)=> {this.$DetailMsg=ref}}/>
+                <WorkflowVerify onRef={(ref)=> {this.$WorkflowVerify=ref}}/>
 			</div>
 		)
     }

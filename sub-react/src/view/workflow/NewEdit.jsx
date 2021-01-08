@@ -4,6 +4,7 @@ import * as API from '@api/index'
 import AddNewNode from '@view/workflow/AddNewNode.jsx'
 const { Option } = Select
 export default class NewEdit extends Component{
+    formRef = React.createRef()
     state={
         visible:false,
         title:'新增工作流',
@@ -37,15 +38,34 @@ export default class NewEdit extends Component{
 				dataIndex: '',
 				key: '',
                 width:150,
-				render: (text,record,index) => 
-					<span key={index}>
-						<Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2)}}>编辑</Button>
-						<Button type="link" size="small">配置</Button>
-						<Button type="link" size="small">删除</Button>
-					</span>
+                render: (text,record,index) =>
+                    (record.type!='START_NODE'&&record.type!='END_NODE')?
+                    (
+                        <span key={index}>
+                            <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2)}}>编辑</Button>
+                            <Button type="link" size="small">配置</Button>
+                            <Button type="link" size="small">删除</Button>
+                        </span>
+                    )
+                    :null
 			},
         ],
-        listData:[],
+        listData:[
+            {
+                name:'开始节点',
+                type:'START_NODE',
+                tempId:0,
+                wfModelExecuteInfoList:[],
+                wfModelTaskExitList:[]
+            },
+            { 
+                name:'结束节点',
+                type:'END_NODE',
+                tempId:99,
+                wfModelExecuteInfoList:[],
+                wfModelTaskExitList:[]
+            }
+        ],
         companyList:[],
     }
     componentDidMount(){
@@ -80,12 +100,13 @@ export default class NewEdit extends Component{
 			}
 		})
     }
-	handleSubmits = () => {
-		this.props.form.validateFields((err, values) => {
-			if (!err) {
-
-			}
-		});
+    handleSubmits = async () => {
+        try{
+            const values = await this.formRef.current.validateFields();
+            console.log(values)
+        }catch(errorInfo){
+            console.log(errorInfo);
+        }
 	}
 	closeDialogs = () => {
 		this.setState({
@@ -95,11 +116,11 @@ export default class NewEdit extends Component{
     render(){
         return(
             <div>
-                <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} width={960}>
-                    <Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits}>
+                <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+                    <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits} initialValues={{noticeStatus:1}}>
                         <Row>
                             <Col span={12}>
-                                <Form.Item label="企业名称：">
+                                <Form.Item label="企业名称：" name="companyId" rules={[{required: true,message: '请选择企业名称'}]}>
                                     <Select>
                                         {
                                             this.state.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
@@ -108,14 +129,14 @@ export default class NewEdit extends Component{
                                 </Form.Item>
                             </Col>
                             <Col span={12}>
-                                <Form.Item label="流程名称：">
+                                <Form.Item label="流程名称：" name="name" rules={[{required: true,message: '请填写流程名称'}]}>
                                     <Input placeholder="请输入流程名称"/>
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row>
                             <Col span={12}>
-                                <Form.Item label="流程类型：">
+                                <Form.Item label="流程类型：" name="type" rules={[{required: true,message: '请选择流程类型'}]}>
                                     <Select>
                                         {
                                             this.props.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
@@ -124,8 +145,8 @@ export default class NewEdit extends Component{
                             </Form.Item>
                             </Col>
                             <Col span={12}>
-                                <Form.Item label="流程结束通知所有人：">
-                                    <Radio.Group>
+                                <Form.Item label="流程结束通知所有人：" name="noticeStatus" rules={[{required: true,message: '请选择流程结束通知所有人'}]}>
+                                    <Radio.Group >
                                         <Radio value={1}>是</Radio>
                                         <Radio value={2}>否</Radio>
                                     </Radio.Group>
@@ -140,7 +161,7 @@ export default class NewEdit extends Component{
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Table bordered={true} columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
+                                <Table bordered={true} columns={this.state.list} dataSource={this.state.listData} pagination={false}/>
                             </Col>
                         </Row>
                     </Form>

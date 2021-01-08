@@ -11,9 +11,13 @@ export default class AddNewNode extends Component{
         title:'新增节点',
         nodeOption:[],
         businessOption:[],
-        roleList:[],
-        authList:[],
-        operaList:[],
+        formOption:[
+            {
+                roleList:[],
+                authList:[],
+                operateList:[],
+            }
+        ],
         fileOption:[
             {
                 label:'文本',
@@ -38,55 +42,65 @@ export default class AddNewNode extends Component{
     componentDidMount(){
         this.props.onRef(this)
     }
-	getbusinessCode = ()=>{
-		API.GET(`/${API.ApiPath}/v1/approval/common/use/get/business/code`).then(res=>{
-            if(res.code=='000000'){  
-                this.setState({
-                    businessOption:res.data||[],
-                })
-			}else{
-				message.error(res.msg)
-			}
-		})
+    companyChange = (id,obj,index) => {
+        this.getAuthList(index,obj);
+        this.getRoleList(index,obj);
     }
-    getOperaList = ()=>{
-		API.POST(`/${API.ApiPath}/v1/approval/operator/role/list`,{
-            roleId:''
-        }).then(res=>{
-            if(res.code=='000000'){  
-                this.setState({
-                    operaList:res.data||[],
-                })
-			}else{
-				message.error(res.msg)
-			}
-		})
-    }
-
-    getAuthList = ()=>{
+    getAuthList = (index,obj)=>{
 		API.POST(`/${API.ApiPath}/v1/approval/model/permission`,{
             status:0,
-            companyId:JSON.parse(window.localStorage.getItem('user')).companyId,
-            enablePaging:false,
-        }).then(res=>{
-            if(res.code=='000000'){  
-                this.setState({
-                    authList:res.data.list||[],
-                })
-			}else{
-				message.error(res.msg)
-			}
-		})
-    }
-	getRoleList = ()=>{
-		API.POST(`/${API.ApiPath}/v1/approval/role/list`,{
-            status:0,
-            companyId:JSON.parse(window.localStorage.getItem('user')).companyId,
+            companyId:obj.companyId,
             enablePaging:false,
         }).then(res=>{
             if(res.code=='000000'){
+                this.state.formOption[index].authList = res.data.list || [];
                 this.setState({
-                    roleList:res.data||[],
+                    formOption:this.state.formOption,
+                })
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+	getbusinessCode = ()=>{
+		API.GET(`/${API.ApiPath}/v1/approval/common/use/get/business/code`).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    businessOption:res.data || [],
+                })
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    
+    roleChange = (id,obj,index)=>{
+        this.getOperaList(index,obj)
+    }
+    getOperaList = (index,obj)=>{
+		API.GET(`/${API.ApiPath}/v1/approval/operator/role/list`,{
+            roleId:obj.value
+        }).then(res=>{
+            if(res.code=='000000'){
+                this.state.formOption[index].operateList = res.data.list || [];
+                this.setState({
+                    formOption:this.state.formOption,
+                })
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+	getRoleList = (index,obj)=>{
+		API.POST(`/${API.ApiPath}/v1/approval/role/list`,{
+            status:0,
+            companyId:obj.companyId,
+            enablePaging:false,
+        }).then(res=>{
+            if(res.code=='000000'){
+                this.state.formOption[index].roleList = res.data.list || [];
+                this.setState({
+                    formOption:this.state.formOption,
                 })
 			}else{
 				message.error(res.msg)
@@ -105,7 +119,7 @@ export default class AddNewNode extends Component{
                     })
                 })
                 this.setState({
-                    nodeOption:newArr||[],
+                    nodeOption:newArr || [],
                 })
 			}else{
 				message.error(res.msg)
@@ -117,8 +131,6 @@ export default class AddNewNode extends Component{
         // await this.formRef.current.setFieldsValue({...this.state.formObj});
         this.getModelType();
         this.getbusinessCode()
-        this.getRoleList();
-        this.getAuthList();
         this.setState({
             visible:true,
             title:type==1?'新增节点':'编辑节点'
@@ -146,7 +158,6 @@ export default class AddNewNode extends Component{
                         <div>
                             {fields.map((innerField,index) => (
                                 <Row key={innerField.key}>
-                                    {JSON.stringify()}
                                     <Col span={24}>
                                         <Row>
                                             <Col span={12}>
@@ -160,8 +171,11 @@ export default class AddNewNode extends Component{
                                                         <Checkbox>必填</Checkbox>
                                                     </Form.Item>
                                                     <Space style={{position:'absolute',top:0,left:'60px'}}>
-                                                        <Button type="primary" onClick={() => add()} icon={<PlusOutlined/>}>新增</Button>
-                                                        <Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                        {
+                                                            index==0?
+                                                            (<Button type="primary" onClick={() => add()} icon={<PlusOutlined/>}>新增</Button>):
+                                                            (<Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>)
+                                                        }
                                                     </Space>
                                                 </Form.Item>
                                             </Col>
@@ -180,7 +194,7 @@ export default class AddNewNode extends Component{
                                         <Row>
                                             <Col span={12}>
                                                 <Form.Item shouldUpdate={(prevValues, currentValues) => prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType!=currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType}>
-                                                    {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }}
+                                                    {/* {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }} */}
                                                 </Form.Item>
                                             </Col>
                                         </Row>
@@ -200,7 +214,6 @@ export default class AddNewNode extends Component{
                         <div>
                             {fields.map(fileInnerField => (
                                 <Row key={fileInnerField.key}>
-                                {JSON.stringify(field['wfModelExecuteInfoList'])}
                                     <Col span={24}>
                                         <Row>
                                             <Col span={12} style={{marginBottom:'-20px',marginLeft:'96px'}}>
@@ -224,8 +237,8 @@ export default class AddNewNode extends Component{
             )
         }
         return(
-            <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}>
-                <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }} 
+            <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+                <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }}
                     initialValues={
                         {
                             "wfModelExecuteList": [{
@@ -289,7 +302,7 @@ export default class AddNewNode extends Component{
                                             <Row>
                                                 <Col span={12}>
                                                     <Form.Item label="企业名称：" {...field} name={[field.name, 'userCompanyId']} fieldKey={[field.fieldKey, 'userCompanyId']} rules={[{ required: true, message: '不能为空'}]}>
-                                                        <Select>
+                                                        <Select onChange={(...arg)=>this.companyChange(...arg,index)}>
                                                             {
                                                                 this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
                                                             }
@@ -300,9 +313,9 @@ export default class AddNewNode extends Component{
                                             <Row>
                                                 <Col span={12}>
                                                     <Form.Item label="执行角色：" {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
-                                                        <Select>
+                                                        <Select onChange={(...arg)=>this.roleChange(...arg,index)}>
                                                             {
-                                                                this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                                (this.state.formOption[index].roleList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
                                                             }
                                                         </Select>
                                                     </Form.Item>
@@ -311,7 +324,7 @@ export default class AddNewNode extends Component{
                                                     <Form.Item {...field} name={[field.name, 'userRoleId']} fieldKey={[field.fieldKey, 'userRoleId']}>
                                                         <Select>
                                                             {
-                                                                this.state.operaList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                                (this.state.formOption[index].operateList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
                                                             }
                                                         </Select>
                                                     </Form.Item>
@@ -322,7 +335,7 @@ export default class AddNewNode extends Component{
                                                     <Form.Item label="操作权限：" {...field} name={[field.name, 'executePermissionArray']} fieldKey={[field.fieldKey, 'executePermissionArray']}>
                                                         <Checkbox.Group>
                                                             {
-                                                                this.state.authList.map(item=><Checkbox value={item.code} key={item.code}>{item.name}</Checkbox>)
+                                                                (this.state.formOption[index].authList || []).map(item=><Checkbox value={item.code} key={item.id}>{item.name}</Checkbox>)
                                                             }
                                                         </Checkbox.Group>
                                                     </Form.Item>
