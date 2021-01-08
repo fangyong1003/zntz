@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Select, Form, Input, Pagination } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Select, Form, Input, Pagination, Popconfirm } from 'antd';
 import * as API from '@api/index'
 import NewEdit from '@view/workflow/NewEdit.jsx'
 import DetailMsg from '@view/workflow/DetailMsg.jsx'
@@ -67,7 +67,13 @@ export default class WorkFlowList extends Component {
 						<Button type="link" size="small" onClick={()=>{this.verify(text,1)}} style={{display:text.status==3?'':'none'}}>禁用审核</Button>
 						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>编辑</Button>
 						<Button type="link" size="small" onClick={()=>{this.lookDetail(text,2)}}>查看</Button>
-						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>删除</Button>
+                        <Popconfirm
+                            title={`是否确定删除【${text.name}】`}
+                            onConfirm={()=>{this.delete(text)}}
+                            okText="确 定"
+                            cancelText="取 消">
+                            <Button type="link" size="small" style={{display:(text.status==0||text.status==4)?'':'none'}}>删除</Button>
+                        </Popconfirm>
 					</span>
 			},
         ],
@@ -107,6 +113,19 @@ export default class WorkFlowList extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
         this.getTypeList();
+    }
+    delete = (row) => {
+        let operateUser = JSON.parse(window.localStorage.getItem('user')).id
+		API.GET(`/${API.ApiPath}/v1/approval/model/delete`,{
+            modelId:row.id,
+            operationUserId:operateUser,
+		}).then(res=>{
+            if(res.code=='000000'){
+				message.success('操作成功')
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
     startStop = (row,status) => {
         this.$DetailMsg.openDialog(row,status);
