@@ -7,6 +7,7 @@ import Staff from '../view/auth/staff.js';
 import UBus from '../view/user/Bus.js';
 import UBus22 from '../view/user/Bus22.js';
 import WorkFlowList from '../view/workflow/WorkFlowList.jsx';
+import WorkFlowConfig from '../view/workflow/WorkFlowConfig.jsx';
 //工作态路由结构
 const routes = [
   {
@@ -42,6 +43,11 @@ const routes = [
         path: "/workflow/list",
         component: WorkFlowList,
         exact: true,
+      },
+      {
+        path: "/workflow/congfig",
+        component: WorkFlowConfig,
+        name:'自定义配置',
       },
       {
         path: "/auth/dept",
@@ -113,6 +119,11 @@ const mockroute = [
         path: "/workflow/list",
         component: WorkFlowList,
         name:'工作流列表',
+      },
+      {
+        path: "/workflow/congfig",
+        component: WorkFlowConfig,
+        name:'自定义配置',
       },
     ]
   }
