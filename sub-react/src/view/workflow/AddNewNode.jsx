@@ -126,8 +126,8 @@ export default class AddNewNode extends Component{
 			}
 		})
     }
-    openDialog = (type,row) => {
-        // await this.formRef.current.resetFields();
+    openDialog = async (type,row) => {
+        await this.formRef.current.resetFields();
         // await this.formRef.current.setFieldsValue({...this.state.formObj});
         this.getModelType();
         this.getbusinessCode()
@@ -237,7 +237,7 @@ export default class AddNewNode extends Component{
             )
         }
         return(
-            <Modal title={this.state.title} visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+            <Modal title={this.state.title} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
                 <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }}
                     initialValues={
                         {
@@ -311,6 +311,7 @@ export default class AddNewNode extends Component{
                                                 </Col>
                                             </Row>
                                             <Row>
+                                                {JSON.stringify(this.state.formOption[index])}
                                                 <Col span={12}>
                                                     <Form.Item label="执行角色：" {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
                                                         <Select onChange={(...arg)=>this.roleChange(...arg,index)}>
