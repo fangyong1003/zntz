@@ -243,7 +243,7 @@ export default class AddNewNode extends Component{
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                    {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild faterField={fileld}/>) : null }}
+                                                {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild faterField={innerField}/>) : null }}
                                             </Col>
                                         </Row>
                                     </Col>
