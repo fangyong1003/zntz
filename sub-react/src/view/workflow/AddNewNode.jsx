@@ -18,24 +18,7 @@ export default class AddNewNode extends Component{
                 operateList:[],
             }
         ],
-        fileOption:[
-            {
-                label:'文本',
-                value:"TXT"
-            },
-            {
-                label:'文件上传',
-                value:"FILE"
-            },
-            {
-                label:'下拉框',
-                value:"SELECT"
-            },
-            {
-                label:'多选框',
-                value:"CHECKBOX"
-            }
-        ]
+        fileTypeOption:[]
     }
     UNSAFE_componentWillMount(){
     }
@@ -79,6 +62,25 @@ export default class AddNewNode extends Component{
             authList:[],
             roleList:[],
         });
+    }
+    getFileTypeList = (index,obj)=>{
+		API.GET(`/${API.ApiPath}/v1/approval/model/execute/info/type`).then(res=>{
+            if(res.code=='000000'){                
+                let objKeys = Object.keys(res.data);
+                let arr = [];
+                (objKeys || []).map(item=>{
+                    arr.push({
+                        label:res.data[item],
+                        value:item,
+                    })
+                })
+                this.setState({
+                    fileTypeOption:arr,
+                })
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
     roleChange = (id,obj,index)=>{
         this.getOperaList(index,obj)
@@ -137,6 +139,7 @@ export default class AddNewNode extends Component{
         // await this.formRef.current.setFieldsValue({...this.state.formObj});
         this.getModelType();
         this.getbusinessCode()
+        this.getFileTypeList();
         this.setState({
             visible:true,
             title:type==1?'新增节点':'编辑节点'
@@ -156,10 +159,40 @@ export default class AddNewNode extends Component{
 		});
     }
     render(){
+        const FileChild = props => {
+            const { faterField } = props;
+            return (  
+                <Form.List name={[faterField.name, "dataRange"]}>
+                    {(fields, { add, remove }) => (
+                        <div>
+                            {fields.map(fileInnerField => (
+                                <Row key={fileInnerField.key}>
+                                    <Col span={24}>
+                                        <Row>
+                                            <Col span={12} style={{marginBottom:'-20px',marginLeft:'96px'}}>
+                                                <Form.Item {...fileInnerField} name={[fileInnerField.name, 'rangeValue']} key={faterField.key} fieldKey={[fileInnerField.fieldKey, 'rangeValue']}>
+                                                    <Form.Item key={faterField.key}>
+                                                        <Input placeholder="请输入值区间" style={{width:'228px'}}/>
+                                                    </Form.Item>
+                                                    <Space style={{position:'absolute',top:0,left:'246px'}}>
+                                                        <Button type="primary" onClick={() => add({rangeValue:''})} icon={<PlusOutlined/>}>新增</Button>
+                                                        <Button type="danger" onClick={() => remove(fileInnerField.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                    </Space>
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    </Col>
+                                </Row>
+                            ))}
+                        </div>
+                    )}
+                </Form.List>
+            )
+        }
         const ChildFormList = props => {
-            const { field, parentIndex } = props;
+            const { outerField, parentIndex } = props;
             return (
-                <Form.List name={[field.name, "wfModelExecuteInfoList"]}>
+                <Form.List name={[outerField.name, "wfModelExecuteInfoList"]}>
                     {(fields, { add, remove }) => (
                         <div>
                             {fields.map((innerField,index) => (
@@ -167,19 +200,19 @@ export default class AddNewNode extends Component{
                                     <Col span={24}>
                                         <Row>
                                             <Col span={12}>
-                                                <Form.Item label="附属资料名称：" {...innerField} name={[innerField.name, 'dataName']} key={field.key} fieldKey={[innerField.fieldKey, 'dataName']}>
+                                                <Form.Item label="附属资料名称：" {...innerField} name={[innerField.name, 'dataName']} key={outerField.key} fieldKey={[innerField.fieldKey, 'dataName']}>
                                                     <Input placeholder="请输入附属资料名称"/>
                                                 </Form.Item>
                                             </Col>
                                             <Col span={12} pull={3} style={{marginBottom:'-20px'}}>
-                                                <Form.Item {...innerField} name={[innerField.name, 'required']} key={field.key} fieldKey={[innerField.fieldKey, 'required']}>
-                                                    <Form.Item key={field.key}>
+                                                <Form.Item {...innerField} name={[innerField.name, 'required']} key={outerField.key} fieldKey={[innerField.fieldKey, 'required']}>
+                                                    <Form.Item key={outerField.key}>
                                                         <Checkbox>必填</Checkbox>
                                                     </Form.Item>
                                                     <Space style={{position:'absolute',top:0,left:'60px'}}>
                                                         {
                                                             index==0?
-                                                            (<Button type="primary" onClick={() => add()} icon={<PlusOutlined/>}>新增</Button>):
+                                                            (<Button type="primary" onClick={() => add({dataName:'',required:'',dataType:'',dataRange:[{rangeValue:''}]})} icon={<PlusOutlined/>}>新增</Button>):
                                                             (<Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>)
                                                         }
                                                     </Space>
@@ -188,10 +221,10 @@ export default class AddNewNode extends Component{
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                <Form.Item label="附属资料类型：" {...innerField} name={[innerField.name, 'dataType']} key={field.key} fieldKey={[innerField.fieldKey, 'dataType']}>
+                                                <Form.Item label="附属资料类型：" {...innerField} name={[innerField.name, 'dataType']} key={outerField.key} fieldKey={[innerField.fieldKey, 'dataType']}>
                                                     <Select>
                                                         {
-                                                            this.state.fileOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                            this.state.fileTypeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                         }
                                                     </Select>
                                                 </Form.Item>
@@ -199,39 +232,7 @@ export default class AddNewNode extends Component{
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                <Form.Item shouldUpdate={(prevValues, currentValues) => prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType!=currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType}>
-                                                    {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }}
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
-                                    </Col>
-                                </Row>
-                            ))}                                                        
-                        </div>
-                    )}
-                </Form.List>
-            )
-        }
-        const FileChild = props => {
-            const { field } = props;
-            return (
-                <Form.List name={[field.name, "dataRange"]}>
-                    {(fields, { add, remove }) => (
-                        <div>
-                            {fields.map(fileInnerField => (
-                                <Row key={fileInnerField.key}>
-                                    <Col span={24}>
-                                        <Row>
-                                            <Col span={12} style={{marginBottom:'-20px',marginLeft:'96px'}}>
-                                                <Form.Item {...fileInnerField} name={[fileInnerField.name, 'value']} key={field.key} fieldKey={[fileInnerField.fieldKey, 'value']}>
-                                                    <Form.Item key={field.key}>
-                                                        <Input placeholder="请输入值区间" style={{width:'228px'}}/>
-                                                    </Form.Item>
-                                                    <Space style={{position:'absolute',top:0,left:'246px'}}>
-                                                        <Button type="primary" onClick={() => add()} icon={<PlusOutlined/>}>新增</Button>
-                                                        <Button type="danger" onClick={() => remove(fileInnerField.name)} icon={<DeleteOutlined/>}>删除</Button>
-                                                    </Space>
-                                                </Form.Item>
+                                                {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }}
                                             </Col>
                                         </Row>
                                     </Col>
@@ -259,7 +260,7 @@ export default class AddNewNode extends Component{
                                     required:'',
                                     dataRange:[
                                         {
-                                            value:'',
+                                            rangeValue:'',
                                         }
                                     ],
                                 }]
@@ -360,7 +361,7 @@ export default class AddNewNode extends Component{
                                             </Row>
                                             <Row>
                                                 <Col span={24}>
-                                                    <ChildFormList field={field} parentIndex={index}/>
+                                                    <ChildFormList outerField={field} parentIndex={index}/>
                                                 </Col>
                                             </Row>
                                         </Col>
@@ -380,7 +381,7 @@ export default class AddNewNode extends Component{
                                                 required:'',
                                                 dataRange:[
                                                     {
-                                                        value:'',
+                                                        rangeValue:'',
                                                     }
                                                 ],
                                             }]
