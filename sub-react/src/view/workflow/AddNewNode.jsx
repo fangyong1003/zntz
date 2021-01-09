@@ -212,7 +212,18 @@ export default class AddNewNode extends Component{
                                                     <Space style={{position:'absolute',top:0,left:'60px'}}>
                                                         {
                                                             index==0?
-                                                            (<Button type="primary" onClick={() => add({dataName:'',required:'',dataType:'',dataRange:[{rangeValue:''}]})} icon={<PlusOutlined/>}>新增</Button>):
+                                                            (<Button type="primary" onClick={() => add(
+                                                                {
+                                                                    dataName:'',
+                                                                    dataType:'',
+                                                                    required:'',
+                                                                    dataRange:[
+                                                                        {
+                                                                            rangeValue:'',
+                                                                        }
+                                                                    ],
+                                                                }
+                                                            )} icon={<PlusOutlined/>}>新增</Button>):
                                                             (<Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>)
                                                         }
                                                     </Space>
@@ -232,7 +243,7 @@ export default class AddNewNode extends Component{
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }}
+                                                    {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild faterField={fileld}/>) : null }}
                                             </Col>
                                         </Row>
                                     </Col>
