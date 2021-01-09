@@ -121,6 +121,7 @@ export default class WorkFlowList extends Component {
             operationUserId:operateUser,
 		}).then(res=>{
             if(res.code=='000000'){
+                this.getList();
 				message.success('操作成功')
 			}else{
 				message.error(res.msg)
