@@ -148,7 +148,7 @@ export default class AddNewNode extends Component{
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
-            console.log(values)
+            this.props.getChildValue(values);
         }catch(errorInfo){
             console.log(errorInfo);
         }
@@ -205,9 +205,11 @@ export default class AddNewNode extends Component{
                                                 </Form.Item>
                                             </Col>
                                             <Col span={12} pull={3} style={{marginBottom:'-20px'}}>
-                                                <Form.Item {...innerField} name={[innerField.name, 'required']} key={outerField.key} fieldKey={[innerField.fieldKey, 'required']}>
-                                                    <Form.Item key={outerField.key}>
-                                                        <Checkbox>必填</Checkbox>
+                                                <Form.Item {...innerField} key={outerField.key}>
+                                                    <Form.Item key={outerField.key} name={[innerField.name, 'required']} fieldKey={[innerField.fieldKey, 'required']}>
+                                                        <Checkbox.Group>
+                                                            <Checkbox value={true}>必填</Checkbox>
+                                                        </Checkbox.Group>
                                                     </Form.Item>
                                                     <Space style={{position:'absolute',top:0,left:'60px'}}>
                                                         {

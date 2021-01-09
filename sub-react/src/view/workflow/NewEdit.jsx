@@ -71,6 +71,9 @@ export default class NewEdit extends Component{
     componentDidMount(){
         this.props.onRef(this)
     }
+    getChildNodeData = (childValue) => {
+        console.log('来自addNewNode的数据',childValue);
+    }
     openDialog = (type,row) => {
         this.getcompanyList();
         if(type==2){
@@ -166,7 +169,7 @@ export default class NewEdit extends Component{
                         </Row>
                     </Form>
                 </Modal>                
-                <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList}/>
+                <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList} getChildValue={this.getChildNodeData}/>
             </div>
         )
     }
