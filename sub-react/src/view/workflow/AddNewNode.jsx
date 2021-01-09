@@ -73,7 +73,13 @@ export default class AddNewNode extends Component{
 			}
 		})
     }
-    
+    updateOptions = (index)=>{
+        this.state.formOption.push({
+            operateList:[],
+            authList:[],
+            roleList:[],
+        });
+    }
     roleChange = (id,obj,index)=>{
         this.getOperaList(index,obj)
     }
@@ -194,7 +200,7 @@ export default class AddNewNode extends Component{
                                         <Row>
                                             <Col span={12}>
                                                 <Form.Item shouldUpdate={(prevValues, currentValues) => prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType!=currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType}>
-                                                    {/* {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }} */}
+                                                    {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild field={field}/>) : null }}
                                                 </Form.Item>
                                             </Col>
                                         </Row>
@@ -311,7 +317,6 @@ export default class AddNewNode extends Component{
                                                 </Col>
                                             </Row>
                                             <Row>
-                                                {JSON.stringify(this.state.formOption[index])}
                                                 <Col span={12}>
                                                     <Form.Item label="执行角色：" {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
                                                         <Select onChange={(...arg)=>this.roleChange(...arg,index)}>
@@ -362,23 +367,26 @@ export default class AddNewNode extends Component{
                                     </Row>
                                 ))}
                                 <Form.Item>
-                                    <Button onClick={() => add({
-                                        businessCode:'',
-                                        executePermissionArray:'',
-                                        userCompanyId:'',
-                                        userId:'',
-                                        userRoleId:'',
-                                        wfModelExecuteInfoList:[{
-                                            dataName:'',
-                                            dataType:'',
-                                            required:'',
-                                            dataRange:[
-                                                {
-                                                    value:'',
-                                                }
-                                            ],
-                                        }]
-                                    })} icon={<PlusOutlined/>}>添加其他人员</Button>
+                                    <Button onClick={() => {
+                                        add({
+                                            businessCode:'',
+                                            executePermissionArray:'',
+                                            userCompanyId:'',
+                                            userId:'',
+                                            userRoleId:'',
+                                            wfModelExecuteInfoList:[{
+                                                dataName:'',
+                                                dataType:'',
+                                                required:'',
+                                                dataRange:[
+                                                    {
+                                                        value:'',
+                                                    }
+                                                ],
+                                            }]
+                                        });
+                                        this.updateOptions();
+                                    }} icon={<PlusOutlined/>}>添加其他人员</Button>
                                 </Form.Item>
                             </div>
                         )}
