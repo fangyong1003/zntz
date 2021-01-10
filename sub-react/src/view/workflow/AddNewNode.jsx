@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Checkbox, Table, Button, message, Space } from 'antd';
+import {Row, Col, Select , Modal, Form, Input, Divider, Checkbox, Button, message, Space } from 'antd';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import * as API from '@api/index'
 const { Option } = Select
@@ -56,7 +56,7 @@ export default class AddNewNode extends Component{
 			}
 		})
     }
-    updateOptions = (index)=>{
+    updateOptions = ()=>{
         this.state.formOption.push({
             operateList:[],
             authList:[],
@@ -148,7 +148,65 @@ export default class AddNewNode extends Component{
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
-            this.props.getChildValue(values);
+            let newExecuteList = [];
+            let newInfoList = [];
+            (values.wfModelExecuteList || []).forEach(element => {
+                newExecuteList.push({
+                    name: "",
+                    type: "",
+                    userCompanyId: element.userCompanyId,
+                    userId: element.userId,
+                    userName: '',
+                    userRoleId: element.userRoleId,
+                    userRoleName: '',
+                    userType: '',
+                    wfModelExecutePermissionArray:element.executePermissionArray.join(',')
+                })
+            });
+            (values.wfModelExecuteList || []).forEach(element => {
+                (element.wfModelExecuteInfoList || []).forEach(elements => {
+                    let range = [];
+                    let rangeList = [];
+                    (elements.dataRange || []).forEach(item => {
+                        range.push(item.rangeValue)
+                        rangeList.push({
+                            dataValue:item.rangeValue
+                        })
+                    })
+                    newInfoList.push({
+                        dataName: elements.dataName,
+                        dataRange: range.join(','),
+                        dataRangeList: rangeList,
+                        dataType: elements.dataType,
+                        required: elements[0]?1:0,
+                    })
+                })
+
+                newExecuteList.push({
+                    name: "",
+                    type: "",
+                    userCompanyId: element.userCompanyId,
+                    userId: element.userId,
+                    userName: '',
+                    userRoleId: element.userRoleId,
+                    userRoleName: '',
+                    userType: '',
+                    wfModelExecuteInfoList:newInfoList,
+                })
+            });
+            let newValue = {
+                tempId:'',
+                childrenProcessId:'',
+                code:'',
+                executeType:values.executeType,
+                name:values.name,
+                type:'COMMON_NODE',
+                wfModelExecuteList:newExecuteList,
+            }
+            this.props.getChildValue(newValue);
+            this.setState({
+                  visible: false,
+            });
         }catch(errorInfo){
             console.log(errorInfo);
         }
@@ -382,28 +440,30 @@ export default class AddNewNode extends Component{
                                         </Col>
                                     </Row>
                                 ))}
-                                <Form.Item>
-                                    <Button onClick={() => {
-                                        add({
-                                            businessCode:'',
-                                            executePermissionArray:'',
-                                            userCompanyId:'',
-                                            userId:'',
-                                            userRoleId:'',
-                                            wfModelExecuteInfoList:[{
-                                                dataName:'',
-                                                dataType:'',
-                                                required:'',
-                                                dataRange:[
-                                                    {
-                                                        rangeValue:'',
-                                                    }
-                                                ],
-                                            }]
-                                        });
-                                        this.updateOptions();
-                                    }} icon={<PlusOutlined/>}>添加其他人员</Button>
-                                </Form.Item>
+                                <Row>
+                                    <Col span={24}>
+                                        <Button onClick={() => {
+                                            add({
+                                                businessCode:'',
+                                                executePermissionArray:'',
+                                                userCompanyId:'',
+                                                userId:'',
+                                                userRoleId:'',
+                                                wfModelExecuteInfoList:[{
+                                                    dataName:'',
+                                                    dataType:'',
+                                                    required:'',
+                                                    dataRange:[
+                                                        {
+                                                            rangeValue:'',
+                                                        }
+                                                    ],
+                                                }]
+                                            });
+                                            this.updateOptions();
+                                        }} icon={<PlusOutlined/>}>添加其他人员</Button>
+                                    </Col>
+                                </Row>
                             </div>
                         )}
                     </Form.List>

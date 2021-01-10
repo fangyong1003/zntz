@@ -1,0 +1,242 @@
+import React, {Component} from 'react'
+import { Modal, message, Form, Input, Row, Col, Button, Select, Radio, Card } from 'antd';
+import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
+import * as API from '@api/index'
+const { Option } = Select;
+export default class NodeConfig extends Component{
+    formRef = React.createRef()
+    state={
+        visible:false,
+        options:[],
+        option1:[
+            {name:'不包含',code:'DOES_NOT_CONTAIN'},
+            {name:'包含',code:'CONTAIN'},
+            {name:'等于',code:'EQUAL_TO'},
+            {name:'不等于',code:'NOT_EQUAL_TO'},
+        ],
+        option2:[
+            {name:'等于',code:'EQUAL_TO'},
+            {name:'不等于',code:'NOT_EQUAL_TO'},
+            {name:'大于',code:'GREATER_THAN'},
+            {name:'小于等于',code:'LESS_THAN_OR_EQUAL_TO'},
+            {name:'大于等于',code:'GREATER_THAN_OR_EQUAL_TO'},
+            {name:'小于',code:'LESS_THAN'},
+        ],
+        typeArr:[],
+    }
+    componentDidMount(){
+        this.props.onRef(this)
+    }
+    UNSAFE_componentWillMount(){
+    }
+    openConfig = async (row) => {
+        await this.formRef.current.resetFields();
+        this.getOptions();
+        this.setState({
+            visible:true,
+            typeArr:[],
+        });
+    }
+    getOptions = () => {
+        let companyId = JSON.parse(window.localStorage.getItem('user')).companyId
+        API.POST(`/${API.ApiPath}/v1/approval/model/condition/list`,{
+            companyId: companyId,
+            enablePaging: false,
+            status: 0,
+            wfType: "",
+        }).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    options:res.data.list || []
+                })
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+	formSubmits = async() => {
+        try{
+            const values = await this.formRef.current.validateFields();
+            let newArr = [];
+            (values.wfModelTaskExitList || []).forEach((element,index) => {
+                newArr.push({
+                    conditionTarget: element.conditionTarget,
+                    judgeType: element.judgeType,
+                    targetTaskId: element.targetTaskId,
+                    code: element.code,
+                    logicalSymbolCode:element.logicalSymbolCode
+                },{
+                    conditionTarget: element.conditionTargets,
+                    judgeType: element.judgeTypes,
+                    targetTaskId: element.targetTaskId,
+                    code: element.codes,
+                    logicalSymbolCode:element.logicalSymbolCode
+                })
+            });
+            this.props.getChildValue(newArr);
+        }catch(errorInfo){
+            console.log(errorInfo);
+        }
+    }
+    closeDialogs = () => {
+        this.setState({
+            visible: false,
+      });
+    }
+    clearFun = async () => {
+        await this.formRef.current.resetFields();
+        this.setState({
+            typeArr:[],
+        });
+    }
+    codeChange = (id,obj,index) => {
+        this.state.typeArr[index] = obj.conditionType;
+        this.setState({
+            typeArr:this.state.typeArr,
+      });
+    }    
+    render(){
+        const targetNodeOption = this.props.nodeDataCount;
+        return(
+            <div>
+                <Modal title="出口条件" forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
+                    <Form ref={this.formRef} name="basic" labelCol={{ span: 5 }} wrapperCol={{ span: 12 }} onFinish={this.formSubmits}
+                        initialValues={
+                            {
+                                "wfModelTaskExitList": [{
+                                    code:'',
+                                    conditionTarget:'',
+                                    judgeType:'',
+                                    logicalSymbolCode:'',
+                                    codes:'',
+                                    conditionTargets:'',
+                                    judgeTypes:'',
+                                    targetTaskId:'',
+                                }]
+                            }
+                        }
+                    >
+                        <Form.List name="wfModelTaskExitList">
+                            {(fields, { add, remove }) => (
+                                <div>
+                                    <Row style={{marginBottom:'20px',textAlign:'right'}}>
+                                        <Col span={24} style={{textAlign:'rihgt'}}>
+                                            <Button type="primary" onClick={() => {
+                                                add({
+                                                    code:'',
+                                                    conditionTarget:'',
+                                                    judgeType:'',
+                                                    logicalSymbolCode:'',
+                                                    codes:'',
+                                                    conditionTargets:'',
+                                                    judgeTypes:'',
+                                                    targetTaskId:'',
+                                                });
+                                            }} icon={<PlusOutlined/>}>新增出口模块</Button>
+                                        </Col>
+                                    </Row>
+                                    {fields.map((field,index) => (
+                                        <Row key={field.key}>
+                                            <Col span={24}>
+                                                <Card>
+                                                    <Row style={{position:'absolute',top:'-0',right:'-0'}}>
+                                                        <Col span={24}>
+                                                            {
+                                                                index>0?
+                                                                <Button type="danger" onClick={() => remove(field.name)} icon={<DeleteOutlined/>}/>:
+                                                                <Button onClick={() => this.clearFun()} style={{backgroundColor:'orange',color:'#fff'}} icon={<DeleteOutlined/>}/>
+                                                            }
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col span={12}>
+                                                            <Form.Item label="出口条件：" {...field} name={[field.name, 'code']} fieldKey={[field.fieldKey, 'code']}  key={field.key}>
+                                                                <Select onChange={(...arg)=>this.codeChange(...arg,index)}>
+                                                                    {
+                                                                        this.state.options.map(item=><Option value={item.id} key={item.id} conditionType={item.conditionType}>{item.code}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col span={12} style={{marginLeft:'88px'}}>
+                                                            <Form.Item {...field} name={[field.name, 'judgeType']} fieldKey={[field.fieldKey, 'judgeType']}  key={field.key} shouldUpdate={(prevValues, currentValues) => prevValues.wfModelTaskExitList[index].code!=currentValues.wfModelTaskExitList[index].code}>
+                                                                <Select>
+                                                                    {
+                                                                        this.state.typeArr[index]=="STR"?
+                                                                        this.state.option1.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>):
+                                                                        this.state.option2.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </Col>
+                                                        <Col span={12} style={{marginLeft:'-190px'}}>
+                                                            <Form.Item {...field} name={[field.name, 'conditionTarget']} fieldKey={[field.fieldKey, 'conditionTarget']} key={field.key}>
+                                                                <Input placeholder="请用,分隔条件"/>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col span={12} style={{marginLeft:'88px'}}>
+                                                            <Form.Item {...field} name={[field.name, 'logicalSymbolCode']} fieldKey={[field.fieldKey, 'logicalSymbolCode']} key={field.key}>
+                                                                <Radio.Group>
+                                                                    <Radio value="AND">且</Radio>
+                                                                    <Radio value="OR">或</Radio>
+                                                                </Radio.Group>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col span={12}>
+                                                            <Form.Item label="出口条件：" {...field} name={[field.name, 'codes']} fieldKey={[field.fieldKey, 'codes']} key={field.key}>
+                                                                <Select>
+                                                                    {
+                                                                        this.state.options.map(item=><Option value={item.id} key={item.id}>{item.code}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col span={12} style={{marginLeft:'88px'}}>
+                                                            <Form.Item {...field} name={[field.name, 'judgeTypes']} fieldKey={[field.fieldKey, 'judgeTypes']} key={field.key}>
+                                                                <Select onChange={(...arg)=>this.codeChange(...arg,index)}>
+                                                                    {
+                                                                        this.state.typeArr[index]=="STR"?
+                                                                        this.state.option1.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>):
+                                                                        this.state.option2.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </Col>
+                                                        <Col span={12} style={{marginLeft:'-190px'}}>
+                                                            <Form.Item {...field} name={[field.name, 'conditionTargets']} fieldKey={[field.fieldKey, 'conditionTargets']} key={field.key}>
+                                                                <Input placeholder="请用,分隔条件"/>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col span={12}>
+                                                            <Form.Item label="目标任务节点：" {...field} name={[field.name, 'targetTaskId']} fieldKey={[field.fieldKey, 'targetTaskId']} key={field.key}>
+                                                                <Select >
+                                                                    {
+                                                                        targetNodeOption.map(item=><Option value={item.tempId} key={item.tempId}>{item.name}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                </Card>
+                                            </Col>
+                                        </Row>
+                                    ))}
+                                </div>
+                            )}
+                        </Form.List>
+                    </Form>
+                </Modal>
+            </div>
+        )
+    }
+}

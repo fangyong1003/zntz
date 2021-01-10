@@ -2,6 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Table, Button, message } from 'antd';
 import * as API from '@api/index'
 import AddNewNode from '@view/workflow/AddNewNode.jsx'
+import NodeConfig from '@view/workflow/NodeConfig.jsx'
 const { Option } = Select
 export default class NewEdit extends Component{
     formRef = React.createRef()
@@ -43,7 +44,7 @@ export default class NewEdit extends Component{
                     (
                         <span key={index}>
                             <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2)}}>编辑</Button>
-                            <Button type="link" size="small">配置</Button>
+                            <Button type="link" size="small" onClick={()=>{this.$NodeConfig.openConfig(record)}}>配置</Button>
                             <Button type="link" size="small">删除</Button>
                         </span>
                     )
@@ -57,6 +58,21 @@ export default class NewEdit extends Component{
                 tempId:0,
                 wfModelExecuteInfoList:[],
                 wfModelTaskExitList:[]
+            },
+            {
+                businessCode: "",
+                childrenProcessId: "",
+                childrenProcessName: "",
+                executeType: "PERSONAL_APPROVAL",
+                executeTypeStr: "个人审批",
+                id: "1291",
+                name: "技术审批",
+                noticeUsers: "",
+                processId: "207",
+                sequenceNum: "1",
+                tempId: "1291",
+                type: "COMMON_NODE",
+                typeStr: "普通节点",
             },
             { 
                 name:'结束节点',
@@ -73,6 +89,9 @@ export default class NewEdit extends Component{
     }
     getChildNodeData = (childValue) => {
         console.log('来自addNewNode的数据',childValue);
+    }
+    getChildExitData = (childValue) => {
+        console.log('来自NodeConfig的数据',childValue);
     }
     openDialog = (type,row) => {
         this.getcompanyList();
@@ -170,6 +189,7 @@ export default class NewEdit extends Component{
                     </Form>
                 </Modal>                
                 <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList} getChildValue={this.getChildNodeData}/>
+                <NodeConfig onRef={(ref)=> {this.$NodeConfig=ref}} nodeDataCount={this.state.listData} getChildValue={this.getChildExitData}/>
             </div>
         )
     }
