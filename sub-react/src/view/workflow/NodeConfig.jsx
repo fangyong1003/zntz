@@ -23,18 +23,20 @@ export default class NodeConfig extends Component{
             {name:'小于',code:'LESS_THAN'},
         ],
         typeArr:[],
+        fatherIndex:'',
     }
     componentDidMount(){
         this.props.onRef(this)
     }
     UNSAFE_componentWillMount(){
     }
-    openConfig = async (row) => {
+    openConfig = async (row,index) => {
         await this.formRef.current.resetFields();
         this.getOptions();
         this.setState({
             visible:true,
             typeArr:[],
+            fatherIndex:index,
         });
     }
     getOptions = () => {
@@ -73,7 +75,10 @@ export default class NodeConfig extends Component{
                     logicalSymbolCode:element.logicalSymbolCode
                 })
             });
-            this.props.getChildValue(newArr);
+            this.props.getChildValue(newArr,this.state.fatherIndex);
+            this.setState({
+                visible:false,
+            });
         }catch(errorInfo){
             console.log(errorInfo);
         }
@@ -100,7 +105,7 @@ export default class NodeConfig extends Component{
         return(
             <div>
                 <Modal title="出口条件" forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
-                    <Form ref={this.formRef} name="basic" labelCol={{ span: 5 }} wrapperCol={{ span: 12 }} onFinish={this.formSubmits}
+                    <Form ref={this.formRef} name="basic" labelCol={{ span: 7 }} wrapperCol={{ span: 12 }} onFinish={this.formSubmits}
                         initialValues={
                             {
                                 "wfModelTaskExitList": [{
@@ -160,7 +165,7 @@ export default class NodeConfig extends Component{
                                                         </Col>
                                                     </Row>
                                                     <Row>
-                                                        <Col span={12} style={{marginLeft:'88px'}}>
+                                                        <Col span={12} style={{marginLeft:'126px'}}>
                                                             <Form.Item {...field} name={[field.name, 'judgeType']} fieldKey={[field.fieldKey, 'judgeType']}  key={field.key} shouldUpdate={(prevValues, currentValues) => prevValues.wfModelTaskExitList[index].code!=currentValues.wfModelTaskExitList[index].code}>
                                                                 <Select>
                                                                     {
@@ -178,7 +183,7 @@ export default class NodeConfig extends Component{
                                                         </Col>
                                                     </Row>
                                                     <Row>
-                                                        <Col span={12} style={{marginLeft:'88px'}}>
+                                                        <Col span={12} style={{marginLeft:'126px'}}>
                                                             <Form.Item {...field} name={[field.name, 'logicalSymbolCode']} fieldKey={[field.fieldKey, 'logicalSymbolCode']} key={field.key}>
                                                                 <Radio.Group>
                                                                     <Radio value="AND">且</Radio>
@@ -199,7 +204,7 @@ export default class NodeConfig extends Component{
                                                         </Col>
                                                     </Row>
                                                     <Row>
-                                                        <Col span={12} style={{marginLeft:'88px'}}>
+                                                        <Col span={12} style={{marginLeft:'126px'}}>
                                                             <Form.Item {...field} name={[field.name, 'judgeTypes']} fieldKey={[field.fieldKey, 'judgeTypes']} key={field.key}>
                                                                 <Select onChange={(...arg)=>this.codeChange(...arg,index)}>
                                                                     {
@@ -218,7 +223,7 @@ export default class NodeConfig extends Component{
                                                     </Row>
                                                     <Row>
                                                         <Col span={12}>
-                                                            <Form.Item label="目标任务节点：" {...field} name={[field.name, 'targetTaskId']} fieldKey={[field.fieldKey, 'targetTaskId']} key={field.key}>
+                                                            <Form.Item label="目标任务节点：" {...field} name={[field.name, 'targetTaskId']} fieldKey={[field.fieldKey, 'targetTaskId']} key={field.key} rules={[{required: true,message: '不能为空'}]}>
                                                                 <Select >
                                                                     {
                                                                         targetNodeOption.map(item=><Option value={item.tempId} key={item.tempId}>{item.name}</Option>)

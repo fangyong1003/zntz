@@ -90,12 +90,14 @@ export default class AddNewNode extends Component{
             roleId:obj.value
         }).then(res=>{
             if(res.code=='000000'){
-                let newArr = res.data;
-                newArr.unshift({
-                    id:'all',
-                    name:'全部',
-                })
-                this.state.formOption[index].operateList = res.data || [];
+                let newArr = res.data || [];
+                if(newArr){
+                    newArr.unshift({
+                        id:'all',
+                        name:'全部',
+                    })
+                }
+                this.state.formOption[index].operateList = newArr;
                 this.setState({
                     formOption:this.state.formOption,
                 })
@@ -164,6 +166,7 @@ export default class AddNewNode extends Component{
                 let companyItem = this.getOptionElement(this.props.companyList,element.userCompanyId) || '';
                 let roleItem = this.getOptionElement(this.state.formOption[index].roleList,element.userId) || '';
                 let oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userRoleId) || '';
+
                 newExecuteList.push({
                     type: values.executeType,
                     userCompanyId: element.userCompanyId,
@@ -175,7 +178,7 @@ export default class AddNewNode extends Component{
                     userDeptId: oprateItem.deptId,
                     userDeptName: oprateItem.deptName,
                     userType: (element.userRoleId=='All' && element.userId!='')?'ROLE':'PERSONAL',
-                    wfModelExecutePermissionArray: element.executePermissionArray.join(',') || '',
+                    wfModelExecutePermissionArray: element.executePermissionArray?element.executePermissionArray.join(','):'',
                 })
             });
             (values.wfModelExecuteList || []).forEach(element => {

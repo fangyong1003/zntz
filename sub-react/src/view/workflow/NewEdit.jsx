@@ -11,40 +11,42 @@ export default class NewEdit extends Component{
         title:'新增工作流',
         list: [
             {
-                title: '节点名称',
-                dataIndex: 'id',
-                key: 'id',
-                width:150,
+                title: 'ID',
+                dataIndex: 'tempId',
+                key: 'tempId',
+                width:100,
             },
             {
-                title: '节点类型',
+                title: '节点名称',
                 dataIndex: 'name',
                 key: 'name',
                 width:150,
             },
             {
                 title: '执行角色',
-                dataIndex: 'typeStr',
-                key: 'typeStr',
-                width:150,
-            },
-            {
-                title: '执行人',
                 dataIndex: 'userName',
                 key: 'userName',
                 width:150,
+                render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
+            },
+            {
+                title: '执行人',
+                dataIndex: 'userRoleName',
+                key: 'userRoleName',
+                width:150,
+                render:(text,record,index) =>(<div>{this.returuserRoleName(record.wfModelExecuteList || '')}</div>)
             },
 			{
 				title: '操作',
-				dataIndex: '',
-				key: '',
+				dataIndex: 'type',
+				key: 'type',
                 width:150,
                 render: (text,record,index) =>
                     (record.type!='START_NODE'&&record.type!='END_NODE')?
                     (
                         <span key={index}>
                             <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2)}}>编辑</Button>
-                            <Button type="link" size="small" onClick={()=>{this.$NodeConfig.openConfig(record)}}>配置</Button>
+                            <Button type="link" size="small" onClick={()=>{this.$NodeConfig.openConfig(record,index)}}>配置</Button>
                             <Button type="link" size="small">删除</Button>
                         </span>
                     )
@@ -59,21 +61,6 @@ export default class NewEdit extends Component{
                 wfModelExecuteInfoList:[],
                 wfModelTaskExitList:[]
             },
-            {
-                businessCode: "",
-                childrenProcessId: "",
-                childrenProcessName: "",
-                executeType: "PERSONAL_APPROVAL",
-                executeTypeStr: "个人审批",
-                id: "1291",
-                name: "技术审批",
-                noticeUsers: "",
-                processId: "207",
-                sequenceNum: "1",
-                tempId: "1291",
-                type: "COMMON_NODE",
-                typeStr: "普通节点",
-            },
             { 
                 name:'结束节点',
                 type:'END_NODE',
@@ -83,15 +70,51 @@ export default class NewEdit extends Component{
             }
         ],
         companyList:[],
+        rowData:'',
     }
     componentDidMount(){
         this.props.onRef(this)
     }
     getChildNodeData = (childValue) => {
-        console.log('来自addNewNode的数据',childValue);
+        let listData = JSON.parse(JSON.stringify(this.state.listData));
+        let len = this.state.listData.length;
+        let lastItem = this.state.listData[len-1];
+        listData.pop();
+        listData.push(childValue,lastItem)
+        listData.forEach((element,index)=>{
+            element.tempId = index-100;
+        })
+        this.setState({
+            listData: listData||[],
+        });
     }
-    getChildExitData = (childValue) => {
-        console.log('来自NodeConfig的数据',childValue);
+    returuserRoleName = (obj) => {
+        if(obj){
+            var str ='';
+            for(var key in obj){
+                str += `${obj[key].userRoleName}、`
+            }
+        }
+      return str;
+    }
+    returuserName = (obj) => {
+        if(obj){
+            var str ='';
+            var username = '';
+            for(var key in obj){
+                if(obj[key].userName){
+                    username = `(${obj[key].userName})`
+                }
+                str += `${username}、`
+            }
+        }
+      return str;
+    }
+    getChildExitData = (childValue,index) => {
+        this.state.listData[index].wfModelTaskExitList = childValue;
+        this.setState({
+            listData:this.state.listData,
+        });
     }
     openDialog = (type,row) => {
         this.getcompanyList();
@@ -100,7 +123,8 @@ export default class NewEdit extends Component{
         }
         this.setState({
             visible:true,
-            title:type==1?'新增工作流':'编辑工作流'
+            title:type==1?'新增工作流':'编辑工作流',
+            rowData:row,
         });
     }
     getcompanyList = () => {
@@ -125,7 +149,17 @@ export default class NewEdit extends Component{
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
-            console.log(values)
+            let loginUserId = JSON.parse(window.localStorage.getItem('user')).id
+            values.wfModelTaskList = this.state.listData;
+            values.userId = values.userId;
+            values.operationUserId = loginUserId;
+            API.POST(`/${API.ApiPath}/v1/approval/model/add`,values).then(res=>{
+                if(res.code=='000000'){
+                    message.success(res.msg)
+                }else{
+                    message.error(res.msg)
+                }
+            })
         }catch(errorInfo){
             console.log(errorInfo);
         }
@@ -182,6 +216,7 @@ export default class NewEdit extends Component{
                             </Col>
                         </Row>
                         <Row>
+                            {JSON.stringify(this.listData)}
                             <Col span={24}>
                                 <Table bordered={true} columns={this.state.list} dataSource={this.state.listData} pagination={false}/>
                             </Col>
