@@ -90,7 +90,12 @@ export default class AddNewNode extends Component{
             roleId:obj.value
         }).then(res=>{
             if(res.code=='000000'){
-                this.state.formOption[index].operateList = res.data.list || [];
+                let newArr = res.data;
+                newArr.unshift({
+                    id:'all',
+                    name:'全部',
+                })
+                this.state.formOption[index].operateList = res.data || [];
                 this.setState({
                     formOption:this.state.formOption,
                 })
@@ -145,22 +150,32 @@ export default class AddNewNode extends Component{
             title:type==1?'新增节点':'编辑节点'
         });
     }
+    getOptionElement = (options,id) => {
+        if(id!='' && options){
+            return options.find(element=>id==element.id)
+        }
+    }
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
             let newExecuteList = [];
             let newInfoList = [];
-            (values.wfModelExecuteList || []).forEach(element => {
+            (values.wfModelExecuteList || []).forEach((element,index) => {
+                let companyItem = this.getOptionElement(this.props.companyList,element.userCompanyId) || '';
+                let roleItem = this.getOptionElement(this.state.formOption[index].roleList,element.userId) || '';
+                let oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userRoleId) || '';
                 newExecuteList.push({
-                    name: "",
-                    type: "",
+                    type: values.executeType,
                     userCompanyId: element.userCompanyId,
+                    userCompanyName: companyItem.name,
                     userId: element.userId,
-                    userName: '',
+                    userName: roleItem.name,
                     userRoleId: element.userRoleId,
-                    userRoleName: '',
-                    userType: '',
-                    wfModelExecutePermissionArray:element.executePermissionArray.join(',')
+                    userRoleName: oprateItem.name,
+                    userDeptId: oprateItem.deptId,
+                    userDeptName: oprateItem.deptName,
+                    userType: (element.userRoleId=='All' && element.userId!='')?'ROLE':'PERSONAL',
+                    wfModelExecutePermissionArray: element.executePermissionArray.join(',') || '',
                 })
             });
             (values.wfModelExecuteList || []).forEach(element => {
@@ -180,18 +195,6 @@ export default class AddNewNode extends Component{
                         dataType: elements.dataType,
                         required: elements[0]?1:0,
                     })
-                })
-
-                newExecuteList.push({
-                    name: "",
-                    type: "",
-                    userCompanyId: element.userCompanyId,
-                    userId: element.userId,
-                    userName: '',
-                    userRoleId: element.userRoleId,
-                    userRoleName: '',
-                    userType: '',
-                    wfModelExecuteInfoList:newInfoList,
                 })
             });
             let newValue = {
