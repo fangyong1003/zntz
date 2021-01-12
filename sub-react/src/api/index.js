@@ -38,8 +38,7 @@ axios.interceptors.response.use(function(response){
     return Promise.reject(err);
 });
 
-
-export const ApiPath = 'znd'
+export const ApiPath = process.env.NODE_ENV === 'production' ? 'gateway/znd' : 'znd'
 
 //通用方法
 
