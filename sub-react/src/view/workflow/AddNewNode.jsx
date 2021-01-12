@@ -20,6 +20,7 @@ export default class AddNewNode extends Component{
         ],
         fileTypeOption:[],
         editRow:'',
+        fatherIndex:'',
     }
     UNSAFE_componentWillMount(){
     }
@@ -27,6 +28,7 @@ export default class AddNewNode extends Component{
         this.props.onRef(this)
     }
     companyChange = (id,obj,index) => {
+        console.log(id,obj,index)
         this.getAuthList(index,obj);
         this.getRoleList(index,obj);
     }
@@ -84,6 +86,7 @@ export default class AddNewNode extends Component{
 		})
     }
     roleChange = (id,obj,index)=>{
+        console.log(id,obj,index)
         this.getOperaList(index,obj)
     }
     getOperaList = (index,obj)=>{
@@ -142,17 +145,17 @@ export default class AddNewNode extends Component{
 			}
 		})
     }
-    openDialog = async (type,row) => {
+    openDialog = async (type,row,fatherIndex) => {
         await this.formRef.current.resetFields();
         if(type==2){//编辑
             let newExecuteList = [];
             let newInfoList = [];
-            (row.wfModelExecuteList || []).forEach((element,index) => {
+            (row.wfModelExecuteList || []).forEach(element => {
                 newExecuteList.push({
                     type: row.executeType,
-                    userCompanyId: element.userCompanyId,
-                    userId: element.userId,
-                    userRoleId: element.userRoleId,
+                    userCompanyId: parseInt(element.userCompanyId),
+                    userId: parseInt(element.userId),
+                    userRoleId: parseInt(element.userRoleId),
                     userDeptId: element.deptId,
                     userType: element.userType=='All',
                     wfModelExecutePermissionArray: element.executePermissionArray?element.executePermissionArray.split(','):'',
@@ -196,6 +199,7 @@ export default class AddNewNode extends Component{
             visible:true,
             title:type==1?'新增节点':'编辑节点',
             editRow:row,
+            fatherIndex:fatherIndex,
         });
     }
     getOptionElement = (options,id) => {
@@ -256,36 +260,35 @@ export default class AddNewNode extends Component{
                     childrenProcessName:values.childrenProcessName,
                     executeType:values.executeType,
                     name:values.name,
-                    businessCode:values.butinssCode,
+                    businessCode:values.businssCode,
                     type:'COMMON_NODE',
                     wfModelExecuteList:newExecuteList,
+                    wfModelExecuteInfoList:newInfoList,
                 }
                 this.props.getChildValue(newValue);
             }else if(this.props.editType==2){//编辑
                 let newExecuteList = [];
                 let newInfoList = [];
-                (this.state.editRow.wfModelExecuteList || []).forEach((element,index) => {
-                    let companyItem = this.getOptionElement(this.props.companyList,element.userCompanyId) || '';
-                    let roleItem = this.getOptionElement(this.state.formOption[index].roleList,element.userId) || '';
-                    let oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userRoleId) || '';
-    
-                    newExecuteList.push({
+
+                    let editElement = this.state.editRow.wfModelExecuteList[this.state.fatherIndex]
+                    let companyItem = this.getOptionElement(this.props.companyList,editElement.userCompanyId) || '';
+                    let roleItem = this.getOptionElement(this.state.formOption[index].roleList,editElement.userId) || '';
+                    let oprateItem = this.getOptionElement(this.state.formOption[index].operateList,editElement.userRoleId) || '';
+                    newExecuteList[this.state.fatherIndex] = {
                         type: values.executeType,
-                        userCompanyId: element.userCompanyId,
+                        userCompanyId: editElement.userCompanyId,
                         userCompanyName: companyItem.name,
-                        userId: element.userId,
+                        userId: editElement.userId,
                         userName: roleItem.name,
-                        userRoleId: element.userRoleId,
+                        userRoleId: editElement.userRoleId,
                         userRoleName: oprateItem.name,
                         userDeptId: oprateItem.deptId,
                         userDeptName: oprateItem.deptName,
-                        userType: (element.userRoleId=='All' && element.userId!='')?'ROLE':'PERSONAL',
-                        wfModelExecutePermissionArray: element.executePermissionArray?element.executePermissionArray.join(','):'',
-                        businessCode:element.businessCode,
-                    })
-                });
-                (values.wfModelExecuteList || []).forEach(element => {
-                    (element.wfModelExecuteInfoList || []).forEach(elements => {
+                        userType: (editElement.userRoleId=='All' && editElement.userId!='')?'ROLE':'PERSONAL',
+                        wfModelExecutePermissionArray: editElement.executePermissionArray?editElement.executePermissionArray.join(','):'',
+                        businessCode:editElement.businessCode,
+                    }
+                    (editElement.wfModelExecuteInfoList || []).forEach(elements => {
                         let range = [];
                         let rangeList = [];
                         (elements.dataRange || []).forEach(item => {
@@ -302,7 +305,6 @@ export default class AddNewNode extends Component{
                             required: elements[0]?1:0,
                         })
                     })
-                });
                 let newValue = {
                     id:this.state.editRow.id,
                     tempId:this.state.editRow.tempId,
@@ -313,6 +315,7 @@ export default class AddNewNode extends Component{
                     name:this.state.editRow.name,
                     type:this.state.editRow.type,
                     wfModelExecuteList:newExecuteList,
+                    wfModelExecuteInfoList:'',
                 }
                 this.props.getChildValue(newValue);
             }

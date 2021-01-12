@@ -32,10 +32,11 @@ export default class NodeConfig extends Component{
     UNSAFE_componentWillMount(){
     }
     openConfig = async (row,index) => {
+        this.getOptions();
         await this.formRef.current.resetFields();
-        if(this.props.editType==2){
-            let exitArr = row.wfModelTaskExitList || [];
-            let editValue = [];
+        let exitArr = row.wfModelTaskExitList || [];
+        let editValue = [];
+        if(exitArr.length>0){
             exitArr.forEach(element=>{
                 if(!editValue.find(item=>item.targetTaskId==element.targetTaskId)){
                     editValue.push({
@@ -55,8 +56,19 @@ export default class NodeConfig extends Component{
                     }
                 }
             })
-            this.formRef.current.setFieldsValue({wfModelTaskExitList:editValue});
+        }else{
+            editValue = [{
+                code:'',
+                conditionTarget:'',
+                judgeType:'',
+                logicalSymbolCode:'',
+                codes:'',
+                conditionTargets:'',
+                judgeTypes:'',
+                targetTaskId:'',
+            }]
         }
+        this.formRef.current.setFieldsValue({wfModelTaskExitList:editValue});
         this.setState({
             visible:true,
             typeArr:[],
@@ -86,27 +98,48 @@ export default class NodeConfig extends Component{
             const values = await this.formRef.current.validateFields();
             let newArr = [];
             (values.wfModelTaskExitList || []).forEach(element => {
-                newArr.push({
-                    id:"",
-                    processId: "",
-                    targetTaskId: "",
-                    taskId: "",
-                    conditionTarget: element.conditionTarget,
-                    judgeType: element.judgeType,
-                    targetTaskId: element.targetTaskId,
-                    code: element.code,
-                    logicalSymbolCode:element.logicalSymbolCode
-                },{
-                    id:'',
-                    processId: "",
-                    targetTaskId: "",
-                    taskId: "",
-                    conditionTarget: element.conditionTargets,
-                    judgeType: element.judgeTypes,
-                    targetTaskId: element.targetTaskId,
-                    code: element.codes,
-                    logicalSymbolCode:element.logicalSymbolCode
-                })
+                if(element.conditionTarget==''&&element.judgeType==''&&element.code==''&&
+                element.conditionTarget==''&&element.logicalSymbolCode==''&&element.conditionTargets===''&&
+                element.judgeTypes==''&&element.codes==''&&
+                element.conditionTargets==''
+                ){
+                    newArr.push({
+                        id:"",
+                        processId: "",
+                        targetTaskId: "",
+                        taskId: "",
+                        conditionTarget: element.conditionTarget,
+                        judgeType: element.judgeType,
+                        targetTaskId: element.targetTaskId,
+                        code: element.code,
+                        logicalSymbolCode:element.logicalSymbolCode
+                    })
+                }else{
+                    let tempArr = [
+                        {
+                            id:"",
+                            processId: "",
+                            targetTaskId: "",
+                            taskId: "",
+                            conditionTarget: element.conditionTarget,
+                            judgeType: element.judgeType,
+                            targetTaskId: element.targetTaskId,
+                            code: element.code,
+                            logicalSymbolCode:element.logicalSymbolCode
+                        },{
+                            id:'',
+                            processId: "",
+                            targetTaskId: "",
+                            taskId: "",
+                            conditionTarget: element.conditionTargets,
+                            judgeType: element.judgeTypes,
+                            targetTaskId: element.targetTaskId,
+                            code: element.codes,
+                            logicalSymbolCode:element.logicalSymbolCode
+                        }
+                    ]
+                    newArr.push(...tempArr)
+                }
             });
             this.props.getChildValue(newArr,this.state.fatherIndex);
             this.setState({
@@ -199,7 +232,7 @@ export default class NodeConfig extends Component{
                                                     </Row>
                                                     <Row>
                                                         <Col span={12} style={{marginLeft:'126px'}}>
-                                                            <Form.Item {...field} name={[field.name, 'judgeType']} fieldKey={[field.fieldKey, 'judgeType']}  key={field.key} shouldUpdate={(prevValues, currentValues) => prevValues.wfModelTaskExitList[index].code!=currentValues.wfModelTaskExitList[index].code}>
+                                                            <Form.Item {...field} name={[field.name, 'judgeType']} fieldKey={[field.fieldKey, 'judgeType']}  key={field.key} shouldUpdate={(prevValues, currentValues) => (prevValues.wfModelTaskExitList[index]?prevValues.wfModelTaskExitList[index].code:'')!=(currentValues.wfModelTaskExitList[index]?currentValues.wfModelTaskExitList[index].code:'')}>
                                                                 <Select>
                                                                     {
                                                                         this.state.typeArr[index]=="STR"?

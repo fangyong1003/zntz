@@ -44,9 +44,9 @@ export default class NewEdit extends Component{
                 render: (text,record,index) =>
                     (
                         <span key={index}>
-                            <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2,record)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>编辑</Button>
+                            <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2,record,index)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>编辑</Button>
                             <Button type="link" size="small" onClick={()=>{this.$NodeConfig.openConfig(record,index)}} style={{display:(record.type!='END_NODE')?'':'none'}}>配置</Button>
-                            <Button type="link" size="small" style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>删除</Button>
+                            <Button type="link" size="small" onClick={()=>{this.deleteItem(record,index)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>删除</Button>
                         </span>
                     )
 			},
@@ -56,13 +56,23 @@ export default class NewEdit extends Component{
                 name:'开始节点',
                 type:'START_NODE',
                 tempId:0,
+                code:'',
+                conditionTarget:'',
+                judgeType:'',
+                logicalSymbolCode:'',
+                targetTaskId:'',
                 wfModelExecuteInfoList:[],
-                wfModelTaskExitList:[]
+                wfModelTaskExitList:[],
             },
             { 
                 name:'结束节点',
                 type:'END_NODE',
                 tempId:99,
+                code:'',
+                conditionTarget:'',
+                judgeType:'',
+                logicalSymbolCode:'',
+                targetTaskId:'',
                 wfModelExecuteInfoList:[],
                 wfModelTaskExitList:[]
             }
@@ -87,6 +97,14 @@ export default class NewEdit extends Component{
         this.setState({
             listData: listData||[],
         });
+    }
+    deleteItem = (record,index) => {
+        let deepCopyData = JSON.parse(JSON.stringify(this.state.listData))
+        deepCopyData.splice(index,1);
+        this.setState({
+            listData: deepCopyData || [],
+        });
+
     }
     returuserRoleName = (obj) => {
         var strArr =[];
@@ -147,7 +165,7 @@ export default class NewEdit extends Component{
                     this.formRef.current.setFieldsValue({
                     companyId:res.data.companyId,
                     name:res.data.name,
-                    noticeStatus:res.data.noticeStatus,
+                    noticeStatus:parseInt(res.data.noticeStatus),
                     type:res.data.type,
                 });
                 this.setState({
@@ -163,6 +181,12 @@ export default class NewEdit extends Component{
         try{
             const values = await this.formRef.current.validateFields();
             let loginUserId = JSON.parse(window.localStorage.getItem('user')).id
+            if(this.state.editType==2){
+                values.id = this.state.rowData.id;
+                values.userId = this.state.rowData.userId;
+            }else{
+                values.id = '';
+            }
             values.wfModelTaskList = this.state.listData;
             values.userId = values.userId;
             values.operationUserId = loginUserId;
