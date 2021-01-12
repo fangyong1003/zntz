@@ -169,6 +169,9 @@ export default class NewEdit extends Component{
             API.POST(`/${API.ApiPath}/v1/approval/model/add`,values).then(res=>{
                 if(res.code=='000000'){
                     message.success(res.msg)
+                    this.setState({
+                        visible: false,
+                    });
                 }else{
                     message.error(res.msg)
                 }

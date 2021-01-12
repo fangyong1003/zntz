@@ -504,7 +504,7 @@ export default class AddNewNode extends Component{
                                             </Row>
                                             <Row>
                                                 <Col span={12}>
-                                                    <Form.Item label="执行角色：" {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
+                                                    <Form.Item label="执行角色：" {...field} name={[field.name, 'userRoleId']} fieldKey={[field.fieldKey, 'userRoleId']}>
                                                         <Select onChange={(...arg)=>this.roleChange(...arg,index)}>
                                                             {
                                                                 (this.state.formOption[index].roleList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
@@ -513,7 +513,7 @@ export default class AddNewNode extends Component{
                                                     </Form.Item>
                                                 </Col>
                                                 <Col span={12} pull={3}>
-                                                    <Form.Item {...field} name={[field.name, 'userRoleId']} fieldKey={[field.fieldKey, 'userRoleId']}>
+                                                    <Form.Item {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
                                                         <Select>
                                                             {
                                                                 (this.state.formOption[index].operateList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)

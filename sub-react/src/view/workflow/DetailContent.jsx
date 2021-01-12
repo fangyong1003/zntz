@@ -6,28 +6,30 @@ export default class DetailMsg extends Component{
     state={
         list: [
             {
-                title: '节点名称',
-                dataIndex: 'id',
-                key: 'id',
-                width:150,
+                title: 'ID',
+                dataIndex: 'tempId',
+                key: 'tempId',
+                width:100,
             },
             {
-                title: '节点类型',
+                title: '节点名称',
                 dataIndex: 'name',
                 key: 'name',
                 width:150,
             },
             {
                 title: '执行角色',
-                dataIndex: 'typeStr',
-                key: 'typeStr',
-                width:150,
-            },
-            {
-                title: '执行人',
                 dataIndex: 'userName',
                 key: 'userName',
                 width:150,
+                render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
+            },
+            {
+                title: '执行人',
+                dataIndex: 'userRoleName',
+                key: 'userRoleName',
+                width:150,
+                render:(text,record,index) =>(<div>{this.returuserRoleName(record.wfModelExecuteList || '')}</div>)
             },
 			{
 				title: '操作',
@@ -44,6 +46,30 @@ export default class DetailMsg extends Component{
                     :null
             },
         ],
+    }
+    returuserRoleName = (obj) => {
+        var strArr =[];
+        if(obj){
+            for(var key in obj){
+                if(obj[key].userRoleName){
+                    strArr.push(obj[key].userRoleName)
+                }
+            }
+        }
+      return strArr.join(',');
+    }
+    returuserName = (obj) => {
+        var strArr =[];
+        if(obj){
+            for(var key in obj){
+                if(obj[key].userName){
+                    if(obj[key].userName){
+                        strArr.push(obj[key].userName)
+                    }
+                }
+            }
+        }
+        return strArr.join(',');
     }
     lookNodeDetail = (text) => {
         this.$NodeDetail.openDialog(text);

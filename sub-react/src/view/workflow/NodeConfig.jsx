@@ -33,7 +33,6 @@ export default class NodeConfig extends Component{
     }
     openConfig = async (row,index) => {
         await this.formRef.current.resetFields();
-        console.log(this.props.editType);
         if(this.props.editType==2){
             let exitArr = row.wfModelTaskExitList || [];
             let editValue = [];
@@ -85,16 +84,23 @@ export default class NodeConfig extends Component{
 	formSubmits = async() => {
         try{
             const values = await this.formRef.current.validateFields();
-            console.log(values);
             let newArr = [];
-            (values.wfModelTaskExitList || []).forEach((element,index) => {
+            (values.wfModelTaskExitList || []).forEach(element => {
                 newArr.push({
+                    id:"",
+                    processId: "",
+                    targetTaskId: "",
+                    taskId: "",
                     conditionTarget: element.conditionTarget,
                     judgeType: element.judgeType,
                     targetTaskId: element.targetTaskId,
                     code: element.code,
                     logicalSymbolCode:element.logicalSymbolCode
                 },{
+                    id:'',
+                    processId: "",
+                    targetTaskId: "",
+                    taskId: "",
                     conditionTarget: element.conditionTargets,
                     judgeType: element.judgeTypes,
                     targetTaskId: element.targetTaskId,

@@ -111,7 +111,7 @@ export default class WorkFlowList extends Component {
         ],
     }
 	UNSAFE_componentWillMount(){
-        this.getList();
+        this.getList(1);
         this.getTypeList();
     }
     delete = (row) => {
@@ -162,9 +162,9 @@ export default class WorkFlowList extends Component {
 			}
 		})
 	}
-	getList = ()=>{
+	getList = (page)=>{
 		API.POST(`/${API.ApiPath}/v1/approval/model/list`,{
-			pageNum:this.state.pageNum,
+			pageNum:page,
             pageSize:this.state.pageSize,
             companyId:'',
             status:this.state.status,
@@ -186,7 +186,7 @@ export default class WorkFlowList extends Component {
         this.setState({
             pageNum:1,
         })
-        this.getList();
+        this.getList(1);
     }
     handleStateChange = value => {
         this.setState({
@@ -202,7 +202,7 @@ export default class WorkFlowList extends Component {
         this.setState({
             pageNum:page,
         })
-        this.getList();
+        this.getList(page);
     }
     handleTypeChange = (value) => {
         this.setState({
