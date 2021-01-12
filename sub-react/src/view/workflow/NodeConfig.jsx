@@ -24,6 +24,7 @@ export default class NodeConfig extends Component{
         ],
         typeArr:[],
         fatherIndex:'',
+        nodeRow:'',
     }
     componentDidMount(){
         this.props.onRef(this)
@@ -32,11 +33,36 @@ export default class NodeConfig extends Component{
     }
     openConfig = async (row,index) => {
         await this.formRef.current.resetFields();
-        this.getOptions();
+        console.log(this.props.editType);
+        if(this.props.editType==2){
+            let exitArr = row.wfModelTaskExitList || [];
+            let editValue = [];
+            exitArr.forEach(element=>{
+                if(!editValue.find(item=>item.targetTaskId==element.targetTaskId)){
+                    editValue.push({
+                        code: element.code,
+                        conditionTarget: element.conditionTarget,
+                        judgeType: element.judgeType,
+                        logicalSymbolCode: element.logicalSymbolCode,
+                        targetTaskId: element.targetTaskId,
+                    })
+                }else{
+                    for(let index=0; index<editValue.length; index++){
+                        if(element.targetTaskId==editValue[index].targetTaskId){
+                            editValue[index].codes = element.code;
+                            editValue[index].conditionTargets = element.conditionTarget;
+                            editValue[index].judgeTypes = element.judgeType;
+                        }
+                    }
+                }
+            })
+            this.formRef.current.setFieldsValue({wfModelTaskExitList:editValue});
+        }
         this.setState({
             visible:true,
             typeArr:[],
             fatherIndex:index,
+            nodeRow:row,
         });
     }
     getOptions = () => {
@@ -59,6 +85,7 @@ export default class NodeConfig extends Component{
 	formSubmits = async() => {
         try{
             const values = await this.formRef.current.validateFields();
+            console.log(values);
             let newArr = [];
             (values.wfModelTaskExitList || []).forEach((element,index) => {
                 newArr.push({
@@ -101,7 +128,7 @@ export default class NodeConfig extends Component{
       });
     }    
     render(){
-        const targetNodeOption = this.props.nodeDataCount;
+        const targetNodeOption = this.props.nodeDataCount || [];
         return(
             <div>
                 <Modal title="出口条件" forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>

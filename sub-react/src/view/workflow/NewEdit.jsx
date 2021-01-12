@@ -42,15 +42,13 @@ export default class NewEdit extends Component{
 				key: 'type',
                 width:150,
                 render: (text,record,index) =>
-                    (record.type!='START_NODE'&&record.type!='END_NODE')?
                     (
                         <span key={index}>
-                            <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2)}}>编辑</Button>
-                            <Button type="link" size="small" onClick={()=>{this.$NodeConfig.openConfig(record,index)}}>配置</Button>
-                            <Button type="link" size="small">删除</Button>
+                            <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2,record)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>编辑</Button>
+                            <Button type="link" size="small" onClick={()=>{this.$NodeConfig.openConfig(record,index)}} style={{display:(record.type!='END_NODE')?'':'none'}}>配置</Button>
+                            <Button type="link" size="small" style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>删除</Button>
                         </span>
                     )
-                    :null
 			},
         ],
         listData:[
@@ -71,6 +69,8 @@ export default class NewEdit extends Component{
         ],
         companyList:[],
         rowData:'',
+        nodeDetailInfo:'',
+        editType:1,
     }
     componentDidMount(){
         this.props.onRef(this)
@@ -89,26 +89,28 @@ export default class NewEdit extends Component{
         });
     }
     returuserRoleName = (obj) => {
+        var strArr =[];
         if(obj){
-            var str ='';
             for(var key in obj){
-                str += `${obj[key].userRoleName}、`
+                if(obj[key].userRoleName){
+                    strArr.push(obj[key].userRoleName)
+                }
             }
         }
-      return str;
+      return strArr.join(',');
     }
     returuserName = (obj) => {
+        var strArr =[];
         if(obj){
-            var str ='';
-            var username = '';
             for(var key in obj){
                 if(obj[key].userName){
-                    username = `(${obj[key].userName})`
+                    if(obj[key].userName){
+                        strArr.push(obj[key].userName)
+                    }
                 }
-                str += `${username}、`
             }
         }
-      return str;
+        return strArr.join(',');
     }
     getChildExitData = (childValue,index) => {
         this.state.listData[index].wfModelTaskExitList = childValue;
@@ -125,6 +127,7 @@ export default class NewEdit extends Component{
             visible:true,
             title:type==1?'新增工作流':'编辑工作流',
             rowData:row,
+            editType:type,
         });
     }
     getcompanyList = () => {
@@ -141,6 +144,16 @@ export default class NewEdit extends Component{
     getModelInfo = (row) => {
 		API.GET(`/${API.ApiPath}/v1/approval/model/info`,{modelId:row.id}).then(res=>{
             if(res.code=='000000'){
+                    this.formRef.current.setFieldsValue({
+                    companyId:res.data.companyId,
+                    name:res.data.name,
+                    noticeStatus:res.data.noticeStatus,
+                    type:res.data.type,
+                });
+                this.setState({
+                    nodeDetailInfo: res.data,
+                    listData:res.data.wfModelTaskList
+                });
 			}else{
 				message.error(res.msg)
 			}
@@ -178,9 +191,7 @@ export default class NewEdit extends Component{
                             <Col span={12}>
                                 <Form.Item label="企业名称：" name="companyId" rules={[{required: true,message: '请选择企业名称'}]}>
                                     <Select>
-                                        {
-                                            this.state.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
-                                        }
+                                        <Option value={JSON.parse(window.localStorage.getItem('user')).companyId} key={JSON.parse(window.localStorage.getItem('user')).companyId}>{JSON.parse(window.localStorage.getItem('user')).companyName}</Option>
                                     </Select>
                                 </Form.Item>
                             </Col>
@@ -204,7 +215,7 @@ export default class NewEdit extends Component{
                                 <Form.Item label="流程结束通知所有人：" name="noticeStatus" rules={[{required: true,message: '请选择流程结束通知所有人'}]}>
                                     <Radio.Group >
                                         <Radio value={1}>是</Radio>
-                                        <Radio value={2}>否</Radio>
+                                        <Radio value={0}>否</Radio>
                                     </Radio.Group>
                                 </Form.Item>
                             </Col>
@@ -216,15 +227,14 @@ export default class NewEdit extends Component{
                             </Col>
                         </Row>
                         <Row>
-                            {JSON.stringify(this.listData)}
                             <Col span={24}>
                                 <Table bordered={true} columns={this.state.list} dataSource={this.state.listData} pagination={false}/>
                             </Col>
                         </Row>
                     </Form>
                 </Modal>                
-                <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList} getChildValue={this.getChildNodeData}/>
-                <NodeConfig onRef={(ref)=> {this.$NodeConfig=ref}} nodeDataCount={this.state.listData} getChildValue={this.getChildExitData}/>
+                <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList} getChildValue={this.getChildNodeData} workFlowInfo={this.state.nodeDetailInfo} editType={this.state.editType}/>
+                <NodeConfig onRef={(ref)=> {this.$NodeConfig=ref}} nodeDataCount={this.state.listData} getChildValue={this.getChildExitData} workFlowInfo={this.state.nodeDetailInfo} editType={this.state.editType}/>
             </div>
         )
     }
