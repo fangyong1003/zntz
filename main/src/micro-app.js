@@ -9,7 +9,7 @@ const microApps = [
   {
     name: 'sub-react',
     entry: process.env.VUE_APP_SUB_REACT,
-    activeRule: '/'
+    activeRule: '/sub-znd'
   }
 ]
 

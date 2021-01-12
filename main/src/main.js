@@ -46,5 +46,5 @@ registerMicroApps(apps, {
     }
   ]
 })
-setDefaultMountApp('/')
+setDefaultMountApp('/sub-znd')
 start()
