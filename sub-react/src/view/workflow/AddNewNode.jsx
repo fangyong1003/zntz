@@ -440,9 +440,9 @@ export default class AddNewNode extends Component{
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                {/* <Form.Item shouldUpdate={(prevValues, currentValues) => prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType!=currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType}>
-                                                    {({ getFieldValue }) => { return (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX') ? (<FileChild faterField={innerField}/>) : null }}
-                                                </Form.Item> */}
+                                                <Form.Item shouldUpdate={(prevValues, currentValues) => (prevValues.wfModelExecuteList&&prevValues.wfModelExecuteList[parentIndex]&&prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index]?prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType:'')!=(currentValues.wfModelExecuteList&&currentValues.wfModelExecuteList[parentIndex]&&currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index]?currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType:'')}>
+                                                    {/* {({ getFieldValue }) => { return ((getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || '') || (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX' || '')) ? (<FileChild faterField={innerField}/>) : null }} */}
+                                                </Form.Item>
                                             </Col>
                                         </Row>
                                     </Col>
