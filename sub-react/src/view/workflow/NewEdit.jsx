@@ -163,7 +163,7 @@ export default class NewEdit extends Component{
 		API.GET(`/${API.ApiPath}/v1/approval/model/info`,{modelId:row.id}).then(res=>{
             if(res.code=='000000'){
                     this.formRef.current.setFieldsValue({
-                    companyId:res.data.companyId,
+                    companyId:res.data.companyId?res.data.companyId.toString():'',
                     name:res.data.name,
                     noticeStatus:parseInt(res.data.noticeStatus),
                     type:res.data.type,

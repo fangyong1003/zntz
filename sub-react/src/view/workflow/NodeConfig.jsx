@@ -141,6 +141,7 @@ export default class NodeConfig extends Component{
                     newArr.push(...tempArr)
                 }
             });
+            console.log(newArr.length)
             this.props.getChildValue(newArr,this.state.fatherIndex);
             this.setState({
                 visible:false,
@@ -221,7 +222,7 @@ export default class NodeConfig extends Component{
                                                     </Row>
                                                     <Row>
                                                         <Col span={12}>
-                                                            <Form.Item label="出口条件：" {...field} name={[field.name, 'code']} fieldKey={[field.fieldKey, 'code']}  key={field.key}>
+                                                            <Form.Item label="出口条件：" {...field} name={[field.name, 'code']} fieldKey={[field.fieldKey, 'code']} key={field.key}>
                                                                 <Select onChange={(...arg)=>this.codeChange(...arg,index)}>
                                                                     {
                                                                         this.state.options.map(item=><Option value={item.id} key={item.id} conditionType={item.conditionType}>{item.code}</Option>)

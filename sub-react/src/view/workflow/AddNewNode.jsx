@@ -28,7 +28,6 @@ export default class AddNewNode extends Component{
         this.props.onRef(this)
     }
     companyChange = (id,obj,index) => {
-        console.log(id,obj,index)
         this.getAuthList(index,obj);
         this.getRoleList(index,obj);
     }
@@ -65,6 +64,9 @@ export default class AddNewNode extends Component{
             authList:[],
             roleList:[],
         });
+        this.setState({
+            formOption:this.state.formOption,
+        })
     }
     getFileTypeList = (index,obj)=>{
 		API.GET(`/${API.ApiPath}/v1/approval/model/execute/info/type`).then(res=>{
@@ -86,7 +88,6 @@ export default class AddNewNode extends Component{
 		})
     }
     roleChange = (id,obj,index)=>{
-        console.log(id,obj,index)
         this.getOperaList(index,obj)
     }
     getOperaList = (index,obj)=>{
@@ -146,20 +147,32 @@ export default class AddNewNode extends Component{
 		})
     }
     openDialog = async (type,row,fatherIndex) => {
+
         await this.formRef.current.resetFields();
         if(type==2){//编辑
             let newExecuteList = [];
             let newInfoList = [];
-            (row.wfModelExecuteList || []).forEach(element => {
+            (row.wfModelExecuteList || []).forEach((element,index) => {
                 newExecuteList.push({
                     type: row.executeType,
-                    userCompanyId: parseInt(element.userCompanyId),
-                    userId: parseInt(element.userId),
-                    userRoleId: parseInt(element.userRoleId),
+                    userCompanyId: element.userCompanyId?element.userCompanyId.toString():'',
+                    userId:element.userId?element.userId.toString():'',
+                    userRoleId: element.userRoleId?element.userRoleId.toString():'',
                     userDeptId: element.deptId,
                     userType: element.userType=='All',
-                    wfModelExecutePermissionArray: element.executePermissionArray?element.executePermissionArray.split(','):'',
+                    wfModelExecutePermissionArray: element.wfModelExecutePermissionArray?element.wfModelExecutePermissionArray.split(','):[],
                     businessCode:element.businessCode,
+                })
+                this.getAuthList(index,element);
+                this.getRoleList(index,element);
+                this.getOperaList(index,{value:element.userRoleId})
+                this.state.formOption[index] = {
+                    operateList:[],
+                    authList:[],
+                    roleList:[],
+                };
+                this.setState({
+                    formOption:this.state.formOption,
                 })
             });
             (row.wfModelExecuteList || []).forEach(element => {
@@ -229,7 +242,7 @@ export default class AddNewNode extends Component{
                         userDeptId: oprateItem.deptId,
                         userDeptName: oprateItem.deptName,
                         userType: (element.userRoleId=='All' && element.userId!='')?'ROLE':'PERSONAL',
-                        wfModelExecutePermissionArray: element.executePermissionArray?element.executePermissionArray.join(','):'',
+                        wfModelExecutePermissionArray: element.wfModelExecutePermissionArray?element.wfModelExecutePermissionArray.join(','):'',
                         businessCode:element.businessCode,
                     })
                 });
@@ -285,7 +298,7 @@ export default class AddNewNode extends Component{
                         userDeptId: oprateItem.deptId,
                         userDeptName: oprateItem.deptName,
                         userType: (editElement.userRoleId=='All' && editElement.userId!='')?'ROLE':'PERSONAL',
-                        wfModelExecutePermissionArray: editElement.executePermissionArray?editElement.executePermissionArray.join(','):'',
+                        wfModelExecutePermissionArray: editElement.wfModelExecutePermissionArray?editElement.wfModelExecutePermissionArray.join(','):'',
                         businessCode:editElement.businessCode,
                     }
                     (editElement.wfModelExecuteInfoList || []).forEach(elements => {
@@ -438,7 +451,7 @@ export default class AddNewNode extends Component{
                         {
                             "wfModelExecuteList": [{
                                 businessCode:'',
-                                executePermissionArray:'',
+                                wfModelExecutePermissionArray:'',
                                 userCompanyId:'',
                                 userId:'',
                                 userRoleId:'',
@@ -527,7 +540,7 @@ export default class AddNewNode extends Component{
                                             </Row>
                                             <Row>
                                                 <Col span={24} style={{marginLeft:'-95px'}}>
-                                                    <Form.Item label="操作权限：" {...field} name={[field.name, 'executePermissionArray']} fieldKey={[field.fieldKey, 'executePermissionArray']}>
+                                                    <Form.Item label="操作权限：" {...field} name={[field.name, 'wfModelExecutePermissionArray']} fieldKey={[field.fieldKey, 'wfModelExecutePermissionArray']}>
                                                         <Checkbox.Group>
                                                             {
                                                                 (this.state.formOption[index].authList || []).map(item=><Checkbox value={item.code} key={item.id}>{item.name}</Checkbox>)
@@ -560,7 +573,7 @@ export default class AddNewNode extends Component{
                                         <Button onClick={() => {
                                             add({
                                                 businessCode:'',
-                                                executePermissionArray:'',
+                                                wfModelExecutePermissionArray:'',
                                                 userCompanyId:'',
                                                 userId:'',
                                                 userRoleId:'',
