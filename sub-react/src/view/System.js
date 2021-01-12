@@ -7,14 +7,7 @@ import '../style/index.css';
 import '@assets/css/system.scss';
 import LogoImg from '@assets/image/innerLogo.png'
 import * as API from '@api/index'
-import { Layout, Menu, Dropdown } from 'antd';
-import {
-  DesktopOutlined,
-  PieChartOutlined,
-  FileOutlined,
-  TeamOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { Layout, Menu, Dropdown, message} from 'antd';
 
 const { Header, Content, Footer, Sider } = Layout;
 const { SubMenu } = Menu;
