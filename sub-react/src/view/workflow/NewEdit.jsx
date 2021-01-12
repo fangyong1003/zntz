@@ -168,9 +168,23 @@ export default class NewEdit extends Component{
                     noticeStatus:parseInt(res.data.noticeStatus),
                     type:res.data.type,
                 });
+                let formatArr = [];
+                (res.data.wfModelTaskList || []).forEach((element,index) => {
+                    if(element.wfModelExecuteList==''){
+                        element.wfModelExecuteList = [];
+                    }else{
+                        if(element.wfModelExecuteList[index] && element.wfModelExecuteList[index].wfModelExecuteInfoList==''){
+                            element.wfModelExecuteList[index].wfModelExecuteInfoList = [];
+                        }
+                    }
+                    if(element.wfModelTaskExitList==''){
+                        element.wfModelTaskExitList = [];
+                    }
+                    formatArr.push(element)
+                });
                 this.setState({
                     nodeDetailInfo: res.data,
-                    listData:res.data.wfModelTaskList
+                    listData:formatArr
                 });
 			}else{
 				message.error(res.msg)

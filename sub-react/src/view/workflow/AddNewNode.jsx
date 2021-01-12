@@ -227,9 +227,18 @@ export default class AddNewNode extends Component{
                 let newExecuteList = [];
                 let newInfoList = [];
                 (values.wfModelExecuteList || []).forEach((element,index) => {
-                    let companyItem = this.getOptionElement(this.props.companyList,element.userCompanyId) || '';
-                    let roleItem = this.getOptionElement(this.state.formOption[index].roleList,element.userId) || '';
-                    let oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userRoleId) || '';
+                    let companyItem;
+                    let roleItem;
+                    let oprateItem;
+                    if(element.userCompanyId!=''){
+                        companyItem = this.getOptionElement(this.props.companyList,element.userCompanyId) || '';
+                    }
+                    if(element.userId){
+                        roleItem = this.getOptionElement(this.state.formOption[index].roleList,element.userId) || '';
+                    }
+                    if(element.userRoleId){
+                        oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userRoleId) || '';
+                    }
     
                     newExecuteList.push({
                         type: values.executeType,
