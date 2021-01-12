@@ -272,8 +272,8 @@ export default class AddNewNode extends Component{
 
                     let editElement = this.state.editRow.wfModelExecuteList[this.state.fatherIndex]
                     let companyItem = this.getOptionElement(this.props.companyList,editElement.userCompanyId) || '';
-                    let roleItem = this.getOptionElement(this.state.formOption[index].roleList,editElement.userId) || '';
-                    let oprateItem = this.getOptionElement(this.state.formOption[index].operateList,editElement.userRoleId) || '';
+                    let roleItem = this.getOptionElement(this.state.formOption[this.state.fatherIndex].roleList,editElement.userId) || '';
+                    let oprateItem = this.getOptionElement(this.state.formOption[this.state.fatherIndex].operateList,editElement.userRoleId) || '';
                     newExecuteList[this.state.fatherIndex] = {
                         type: values.executeType,
                         userCompanyId: editElement.userCompanyId,
