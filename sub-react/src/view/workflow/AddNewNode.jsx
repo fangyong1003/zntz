@@ -21,6 +21,8 @@ export default class AddNewNode extends Component{
         fileTypeOption:[],
         editRow:'',
         fatherIndex:'',
+        typeStrValue:'',
+        modelOption:[],
     }
     UNSAFE_componentWillMount(){
     }
@@ -30,6 +32,22 @@ export default class AddNewNode extends Component{
     companyChange = (id,obj,index) => {
         this.getAuthList(index,obj);
         this.getRoleList(index,obj);
+    }
+    getModeOption = ()=>{
+        let loginUser = JSON.parse(window.localStorage.getItem('user'));
+		API.POST(`/${API.ApiPath}/v1/approval/model/list`,{
+            status:2,
+            companyId:loginUser.companyId,
+            enablePaging:false,
+        }).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    modelOption:res.data.list || [],
+                })
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
     getAuthList = (index,obj)=>{
 		API.POST(`/${API.ApiPath}/v1/approval/model/permission`,{
@@ -147,7 +165,6 @@ export default class AddNewNode extends Component{
 		})
     }
     openDialog = async (type,row,fatherIndex) => {
-
         await this.formRef.current.resetFields();
         if(type==2){//编辑
             let newExecuteList = [];
@@ -203,6 +220,7 @@ export default class AddNewNode extends Component{
                 type:row.type,
                 wfModelExecuteList:newExecuteList,
             }
+            this.setState({typeStrValue:row.executeType})
             this.formRef.current.setFieldsValue(newValue);
         }
         this.getModelType();
@@ -219,6 +237,16 @@ export default class AddNewNode extends Component{
         if(id!='' && options){
             return options.find(element=>id==element.id)
         }
+    }
+    typeChange = (values) => {
+        if(values=='SUB_PROCESS'){
+            this.getModeOption();
+        }
+        this.setState({
+            typeStrValue:values,
+        })
+        this.formRef.current.resetFields();
+        this.formRef.current.setFieldsValue({executeType:values});
     }
     handleSubmits = async () => {
         try{
@@ -291,42 +319,41 @@ export default class AddNewNode extends Component{
             }else if(this.props.editType==2){//编辑
                 let newExecuteList = [];
                 let newInfoList = [];
-
-                    let editElement = this.state.editRow.wfModelExecuteList[this.state.fatherIndex]
-                    let companyItem = this.getOptionElement(this.props.companyList,editElement.userCompanyId) || '';
-                    let roleItem = this.getOptionElement(this.state.formOption[this.state.fatherIndex].roleList,editElement.userId) || '';
-                    let oprateItem = this.getOptionElement(this.state.formOption[this.state.fatherIndex].operateList,editElement.userRoleId) || '';
-                    newExecuteList[this.state.fatherIndex] = {
-                        type: values.executeType,
-                        userCompanyId: editElement.userCompanyId,
-                        userCompanyName: companyItem.name,
-                        userId: editElement.userId,
-                        userName: roleItem.name,
-                        userRoleId: editElement.userRoleId,
-                        userRoleName: oprateItem.name,
-                        userDeptId: oprateItem.deptId,
-                        userDeptName: oprateItem.deptName,
-                        userType: (editElement.userRoleId=='All' && editElement.userId!='')?'ROLE':'PERSONAL',
-                        wfModelExecutePermissionArray: editElement.wfModelExecutePermissionArray?editElement.wfModelExecutePermissionArray.join(','):'',
-                        businessCode:editElement.businessCode,
-                    }
-                    (editElement.wfModelExecuteInfoList || []).forEach(elements => {
-                        let range = [];
-                        let rangeList = [];
-                        (elements.dataRange || []).forEach(item => {
-                            range.push(item.rangeValue)
-                            rangeList.push({
-                                dataValue:item.rangeValue
-                            })
-                        })
-                        newInfoList.push({
-                            dataName: elements.dataName,
-                            dataRange: range.join(','),
-                            dataRangeList: rangeList,
-                            dataType: elements.dataType,
-                            required: elements[0]?1:0,
+                let editElement = this.state.editRow.wfModelExecuteList[this.state.fatherIndex]
+                let companyItem = this.getOptionElement(this.props.companyList,editElement.userCompanyId) || '';
+                let roleItem = this.getOptionElement(this.state.formOption[this.state.fatherIndex].roleList,editElement.userId) || '';
+                let oprateItem = this.getOptionElement(this.state.formOption[this.state.fatherIndex].operateList,editElement.userRoleId) || '';
+                newExecuteList[this.state.fatherIndex] = {
+                    type: values.executeType,
+                    userCompanyId: editElement.userCompanyId,
+                    userCompanyName: companyItem.name,
+                    userId: editElement.userId,
+                    userName: roleItem.name,
+                    userRoleId: editElement.userRoleId,
+                    userRoleName: oprateItem.name,
+                    userDeptId: oprateItem.deptId,
+                    userDeptName: oprateItem.deptName,
+                    userType: (editElement.userRoleId=='All' && editElement.userId!='')?'ROLE':'PERSONAL',
+                    wfModelExecutePermissionArray: editElement.wfModelExecutePermissionArray?editElement.wfModelExecutePermissionArray.join(','):'',
+                    businessCode:editElement.businessCode,
+                }
+                (editElement.wfModelExecuteInfoList || []).forEach(elements => {
+                    let range = [];
+                    let rangeList = [];
+                    (elements.dataRange || []).forEach(item => {
+                        range.push(item.rangeValue)
+                        rangeList.push({
+                            dataValue:item.rangeValue
                         })
                     })
+                    newInfoList.push({
+                        dataName: elements.dataName,
+                        dataRange: range.join(','),
+                        dataRangeList: rangeList,
+                        dataType: elements.dataType,
+                        required: elements[0]?1:0,
+                    })
+                })
                 let newValue = {
                     id:this.state.editRow.id,
                     tempId:this.state.editRow.tempId,
@@ -485,7 +512,7 @@ export default class AddNewNode extends Component{
                         </Col>
                         <Col span={12}>
                             <Form.Item label="节点类型：" name="executeType" rules={[{ required: true, message: '不能为空' }]}>
-                                <Select>
+                                <Select onChange={this.typeChange}>
                                     {
                                         this.state.nodeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                     }
@@ -504,106 +531,138 @@ export default class AddNewNode extends Component{
                             </Form.Item>
                         </Col>
                     </Row>
-                    <Form.List name="wfModelExecuteList">
-                        {(fields, { add, remove }) => (
-                            <div>
-                                {fields.map((field,index) => (
-                                    <Row key={field.key}>
-                                        <Col span={24}>
-                                            <Divider/>
-                                            <Row>
-                                                <Col span={24} style={{textAlign:'right'}}>
-                                                    <Button type="danger" onClick={() => remove(field.name)} icon={<DeleteOutlined/>}>删除</Button>
-                                                </Col>
-                                            </Row>
-                                            <Row>
-                                                <Col span={12}>
-                                                    <Form.Item label="企业名称：" {...field} name={[field.name, 'userCompanyId']} fieldKey={[field.fieldKey, 'userCompanyId']} rules={[{ required: true, message: '不能为空'}]}>
-                                                        <Select onChange={(...arg)=>this.companyChange(...arg,index)}>
-                                                            {
-                                                                this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
-                                                            }
-                                                        </Select>
-                                                    </Form.Item>
-                                                </Col>
-                                            </Row>
-                                            <Row>
-                                                <Col span={12}>
-                                                    <Form.Item label="执行角色：" {...field} name={[field.name, 'userRoleId']} fieldKey={[field.fieldKey, 'userRoleId']}>
-                                                        <Select onChange={(...arg)=>this.roleChange(...arg,index)}>
-                                                            {
-                                                                (this.state.formOption[index].roleList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
-                                                            }
-                                                        </Select>
-                                                    </Form.Item>
-                                                </Col>
-                                                <Col span={12} pull={3}>
-                                                    <Form.Item {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
-                                                        <Select>
-                                                            {
-                                                                (this.state.formOption[index].operateList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
-                                                            }
-                                                        </Select>
-                                                    </Form.Item>
-                                                </Col>
-                                            </Row>
-                                            <Row>
-                                                <Col span={24} style={{marginLeft:'-95px'}}>
-                                                    <Form.Item label="操作权限：" {...field} name={[field.name, 'wfModelExecutePermissionArray']} fieldKey={[field.fieldKey, 'wfModelExecutePermissionArray']}>
-                                                        <Checkbox.Group>
-                                                            {
-                                                                (this.state.formOption[index].authList || []).map(item=><Checkbox value={item.code} key={item.id}>{item.name}</Checkbox>)
-                                                            }
-                                                        </Checkbox.Group>
-                                                    </Form.Item>
-                                                </Col>
-                                            </Row>
-                                            <Row>
-                                                <Col span={12}>
-                                                    <Form.Item label="业务编码：" {...field} name={[field.name, 'businessCode']} fieldKey={[field.fieldKey, 'businessCode']}>
-                                                        <Select>
-                                                            {
-                                                                this.state.businessOption.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
-                                                            }
-                                                        </Select>
-                                                    </Form.Item>
-                                                </Col>
-                                            </Row>
-                                            <Row>
+                    {
+                        this.state.typeStrValue=='SUB_PROCESS'?(
+                            <Row>
+                                <Col span={12}>
+                                    <Form.Item label="现有流程：" name="childrenProcessId" rules={[{ required: true, message: '不能为空' }]}>
+                                        <Select>
+                                            {
+                                                this.state.modelOption.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                            }
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        ):(
+                            <Form.List name="wfModelExecuteList">
+                                {(fields, { add, remove }) => (
+                                    <div>
+                                        {fields.map((field,index) => (
+                                            <Row key={field.key}>
                                                 <Col span={24}>
-                                                    <ChildFormList outerField={field} parentIndex={index}/>
+                                                    <Divider/>
+                                                    {
+                                                        index==0?null:(
+                                                            <Row>
+                                                                <Col span={24} style={{textAlign:'right'}}>{}
+                                                                    <Button type="danger" onClick={() => remove(field.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                                </Col>
+                                                            </Row>
+                                                        )
+                                                    }
+                                                    <Row>
+                                                        <Col span={12}>
+                                                            <Form.Item label="企业名称：" {...field} name={[field.name, 'userCompanyId']} fieldKey={[field.fieldKey, 'userCompanyId']} rules={[{ required: true, message: '不能为空'}]}>
+                                                                <Select onChange={(...arg)=>this.companyChange(...arg,index)}>
+                                                                    {
+                                                                        this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                    {
+                                                        (this.state.typeStrValue=='DYNAMIC_COLLECTIVE_OPINION'||this.state.typeStrValue=='CHARGE_LEADER_APPROVAL'||this.state.typeStrValue=='DEPARTMENT_LEADER_APPROVAL'||this.state.typeStrValue=='SUPERIOR_DEPARTMENT_LEADER_APPROVAL'||this.state.typeStrValue=='APPLICANT_HANDLE')?null:(
+                                                            <Row>
+                                                                <Col span={12}>
+                                                                    <Form.Item label="执行角色：" {...field} name={[field.name, 'userRoleId']} fieldKey={[field.fieldKey, 'userRoleId']}>
+                                                                        <Select onChange={(...arg)=>this.roleChange(...arg,index)}>
+                                                                            {
+                                                                                (this.state.formOption[index].roleList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                                            }
+                                                                        </Select>
+                                                                    </Form.Item>
+                                                                </Col>
+                                                                <Col span={12} pull={3}>
+                                                                    <Form.Item {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
+                                                                        <Select>
+                                                                            {
+                                                                                (this.state.formOption[index].operateList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                                            }
+                                                                        </Select>
+                                                                    </Form.Item>
+                                                                </Col>
+                                                            </Row>
+                                                        )
+                                                    }
+                                                    {
+                                                        this.state.typeStrValue=='DYNAMIC_COLLECTIVE_OPINION'?null:(
+                                                        <Row>
+                                                            <Col span={24} style={{marginLeft:'-95px'}}>
+                                                                <Form.Item label="操作权限：" {...field} name={[field.name, 'wfModelExecutePermissionArray']} fieldKey={[field.fieldKey, 'wfModelExecutePermissionArray']}>
+                                                                    <Checkbox.Group>
+                                                                        {
+                                                                            (this.state.formOption[index].authList || []).map(item=><Checkbox value={item.code} key={item.id}>{item.name}</Checkbox>)
+                                                                        }
+                                                                    </Checkbox.Group>
+                                                                </Form.Item>
+                                                            </Col>
+                                                        </Row>
+                                                        )
+                                                    }
+                                                    <Row>
+                                                        <Col span={12}>
+                                                            <Form.Item label="业务编码：" {...field} name={[field.name, 'businessCode']} fieldKey={[field.fieldKey, 'businessCode']}>
+                                                                <Select>
+                                                                    {
+                                                                        this.state.businessOption.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col span={24}>
+                                                            <ChildFormList outerField={field} parentIndex={index}/>
+                                                        </Col>
+                                                    </Row>
                                                 </Col>
                                             </Row>
-                                        </Col>
-                                    </Row>
-                                ))}
-                                <Row>
-                                    <Col span={24}>
-                                        <Button onClick={() => {
-                                            add({
-                                                businessCode:'',
-                                                wfModelExecutePermissionArray:'',
-                                                userCompanyId:'',
-                                                userId:'',
-                                                userRoleId:'',
-                                                wfModelExecuteInfoList:[{
-                                                    dataName:'',
-                                                    dataType:'',
-                                                    required:'',
-                                                    dataRange:[
-                                                        {
-                                                            rangeValue:'',
-                                                        }
-                                                    ],
-                                                }]
-                                            });
-                                            this.updateOptions();
-                                        }} icon={<PlusOutlined/>}>添加其他人员</Button>
-                                    </Col>
-                                </Row>
-                            </div>
-                        )}
-                    </Form.List>
+                                        ))}
+                                        {
+                                            (this.state.typeStrValue=='COLLECTIVE_OPINION'||this.state.typeStrValue=='COLLECTIVE_APPROVAL'||this.state.typeStrValue=='EXCLUSIVE_APPROVAL')?(
+                                                <Row>
+                                                    <Col span={24}>
+                                                        <Button onClick={() => {
+                                                            add({
+                                                                businessCode:'',
+                                                                wfModelExecutePermissionArray:'',
+                                                                userCompanyId:'',
+                                                                userId:'',
+                                                                userRoleId:'',
+                                                                wfModelExecuteInfoList:[{
+                                                                    dataName:'',
+                                                                    dataType:'',
+                                                                    required:'',
+                                                                    dataRange:[
+                                                                        {
+                                                                            rangeValue:'',
+                                                                        }
+                                                                    ],
+                                                                }]
+                                                            });
+                                                            this.updateOptions();
+                                                        }} icon={<PlusOutlined/>}>添加其他人员</Button>
+                                                    </Col>
+                                                </Row>
+                                            ):null
+                                        }
+                                    </div>
+                                )}
+                            </Form.List>
+                        )
+                    }
                 </Form>
             </Modal>
         )
