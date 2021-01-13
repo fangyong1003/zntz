@@ -142,7 +142,7 @@ class Apply extends Component {
       fieldsValue = await this.formRef1.current.validateFields();
     }
     this.setState({
-      loading:false,
+      loading:true,
     })
     API.POST('/znd/v1/customer/apply/list',{...fieldsValue,pageNum:this.state.page,pageSize:10}).then((res)=>{
       console.log(res);
@@ -154,17 +154,23 @@ class Apply extends Component {
         })
       }else{
         message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
       }
     })
 	}
 
 
-
-  pageChange =  (pagination, filters, sorter) =>{
+  pageChange =  (pagination) =>{
     this.setState({
-      page:pagination.page
-    });
-		this.getList();
+      page:pagination
+    })
+    console.log(this.state.page);
+    setTimeout(()=>{
+          	this.getList();
+        },0);
+
   }
   handleCancel =()=>{
     this.setState({
@@ -203,10 +209,14 @@ class Apply extends Component {
 
 	render(){
     let pp=[];
-    const props = {
-    name: 'file',
-    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
-    }
+    const paginationProps = {
+         showSizeChanger: false,//设置每页显示数据条数
+         showQuickJumper: false,
+         showTotal: () => `共${this.state.total}条`,
+         pageSize: this.state.pageSize,
+         total: this.state.total,  //数据的总的条数
+         onChange: (current) => this.pageChange(current), //点击当前页码
+     }
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
 			<div className="applyList">
@@ -333,7 +343,7 @@ class Apply extends Component {
           </Form>
   				<Row className="DeptList" style={{marginBottom:20}}>
   						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-                <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+                <Table rowKey={e => e.id}  columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
   						</Spin>
   				</Row>
       </div>
