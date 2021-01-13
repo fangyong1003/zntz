@@ -9,7 +9,7 @@ import UBus22 from '@view/user/Bus22.js';
 
 import WorkFlowList from '@view/workflow/WorkFlowList.jsx';
 import WorkFlowConfig from '@view/workflow/WorkFlowConfig.jsx';
-
+import Apply from '@view/crm/apply.jsx';
 import AccountList from '@view/finance/AccountList.jsx';
 import BalanceList from '@view/finance/BalanceList.jsx';
 import FinanceApply from '@view/finance/FinanceApply.jsx';
@@ -62,6 +62,11 @@ const routes = [
       {
         path: "/auth/dept",
         component: Dept,
+        exact: true,
+      },
+      {
+        path: "/crm/apply",
+        component: Apply,
         exact: true,
       },
       {
@@ -177,7 +182,7 @@ const mockroute = [
       },
     ]
   },
-  
+
   {
     path:'/finance',
     name:'财务管理',
@@ -222,6 +227,18 @@ const mockroute = [
         path: "/finance/statementlist",
         component: StatementList,
         name:'流水查询',
+      },
+    ]
+  },
+  {
+    path: "/crm",
+    name:'客户管理',
+    component:'',
+    children:[
+      {
+        path: "/crm/apply",
+        component: Apply,
+        name: '客户申请',
       },
     ]
   }
