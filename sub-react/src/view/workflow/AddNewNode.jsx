@@ -263,7 +263,7 @@ export default class AddNewNode extends Component{
         this.setState({
             typeStrValue:values,
         })
-        let preValue = this.formRef.current.getFieldsValue();
+        let preValue = this.formRef.current.getFieldValue('name');
         this.formRef.current.resetFields()
         this.state.formOption = [{
             operateList:[],
@@ -273,7 +273,7 @@ export default class AddNewNode extends Component{
         this.setState({
             formOption:this.state.formOption,
         })
-        this.formRef.current.setFieldsValue({executeType:values,name:preValue.name});
+        this.formRef.current.setFieldsValue({executeType:values,name:preValue});
     }
     handleSubmits = async () => {
         try{
