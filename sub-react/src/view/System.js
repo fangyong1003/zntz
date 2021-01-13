@@ -97,7 +97,7 @@ class System extends Component  {
                 </Dropdown>
                 </Header>
                 <Content style={{ margin: '16px',background:'#fff' }}>
-                  <div className="site-layout-background" style={{ padding: 24, minHeight: 360 }}>
+                  <div className="site-layout-background" style={{ padding:20, minHeight: 360 }}>
                     <SystemRouter  style={{ float:'left' }}/>
                   </div>
                 </Content>

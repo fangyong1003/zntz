@@ -234,7 +234,7 @@ class Staff extends Component {
   }
 
   getRole = () => {
-    API.GET('/sys/v1/role/list',{pageNum:1,pageSize:30}).then((res)=>{
+    API.GET('/sys/v1/role/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           perOption:res.data.list||[],

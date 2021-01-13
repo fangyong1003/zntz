@@ -1,21 +1,21 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row,Upload,Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
+import { UploadOutlined } from '@ant-design/icons';
 import * as API from '../../api/index'
 import '@assets/css/apply.scss';
 const layout = {
   labelCol: {
-    span: 7,
+    span: 8,
   },
-  wrapperCol: {
-    span: 12,
-  },
+  wrapperCol:{
+    span:16
+  }
 };
 class Apply extends Component {
   formRef = React.createRef();
   formRef1 = React.createRef();
       state={
-        visibles:false,
         list: [
           {
             title: '客户编号',
@@ -70,8 +70,8 @@ class Apply extends Component {
               return (
                 <Space size="middle">
                      <a onClick={()=>this.addItem(2,record)}>编辑</a>
-                     <a onClick={()=>this.addItem(2,record)}>删除</a>
-                     <a onClick={()=>this.addItem(2,record)}>查看</a>
+                     <a onClick={()=>this.del(record.id)}>删除</a>
+                     <a onClick={()=>this.show(record)}>查看</a>
                 </Space>
               )
             },
@@ -80,7 +80,6 @@ class Apply extends Component {
         title:'新增',
         loading:false,
         confirmLoading:false,
-        visible:false,
         data:[],
         status:'',
         page:1,
@@ -94,6 +93,8 @@ class Apply extends Component {
           {label:'启用',value:2},
           {label:'失败',value:3},
         ],
+        isShow:false, //true 显示列表 false显示操作
+        type:'PERSON'
       }
   	componentWillMount(){
   		this.getList();
@@ -117,9 +118,21 @@ class Apply extends Component {
   }
 
 	addItem = (type,record) => {
+    this.setState({
+      isShow:false,
+      title:type==1?'新增客户':'编辑客户'
+    });
+
+
 
 	}
-  sets =(obj,id) =>{
+
+  del =(id) =>{
+
+  }
+
+  show =(obj) =>{
+
 
   }
 
@@ -155,7 +168,7 @@ class Apply extends Component {
   }
   handleCancel =()=>{
     this.setState({
-      visible:false
+      isShow:true
     })
   }
 
@@ -177,6 +190,12 @@ class Apply extends Component {
     this.formRef1.current.resetFields()
   }
 
+  onGenderChange =(value)=>{
+    this.setState({
+      type:value
+    })
+  }
+
   onFinish = async(values) => {
 
 
@@ -184,55 +203,140 @@ class Apply extends Component {
 
 	render(){
     let pp=[];
+    const props = {
+    name: 'file',
+    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+    }
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
 			<div className="applyList">
-        <Modal
-          title={this.state.title}
-          forceRender
-          visible={this.state.visible}
-          onOk={this.onFinish}
-          confirmLoading={this.state.confirmLoading}
-          onCancel={this.handleCancel}
-          okText="确认"
-          maskClosable={false}
-          cancelText="取消"
-          width={540}
-        >
-        <Form
-            {...layout}
-             ref={this.formRef}
-            onFinish={this.onFinish}
-          >
+        <div  className={this.state.isShow?'addOredit is-show':'addOredit'}>
+            <div className="titles">{this.state.title}</div>
+            <Form
+                {...layout}
+                 ref={this.formRef}
+                onFinish={this.onFinish}
+              >
+              <Row gutter={24} >
+                  <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
+                    <Col span={8} >
+                      <Form.Item  label="客户名称"  name="name"
+                          rules={[
+                            {
+                              required: true,
+                              message: '请填写客户名称',
+                            },
+                          ]}
+                          >
+                        <Input />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8} >
+                      <Form.Item  label="客户类型"  name="type"
+                          rules={[
+                            {
+                              required: true,
+                              message: '请填写客户名称',
+                            },
+                          ]}
+                          >
+                          <Select  onChange={this.onGenderChange}>
+                            <Select.Option  value="COMPANY">企业</Select.Option>
+                            <Select.Option  value="PERSON">个人</Select.Option>
+                          </Select>
+                      </Form.Item>
+                    </Col>
+                    <Col span={8} >
+                      <Form.Item  label="客户性质" >{'外部客户'}</Form.Item>
+                    </Col>
+                    <Col span={8} >
+                      <Form.Item  label="证件类型"  >
+                        {this.state.type=='PERSON'?'身份证':'营业执照'}
+                      </Form.Item>
+                    </Col>
+                    <Col span={8} >
+                      <Form.Item  label="证件号"  name="certNumber"
+                          rules={[
+                            {
+                              required: true,
+                              message: '请填写证件号',
+                            },
+                          ]}
+                          >
+                        <Input />
+                      </Form.Item>
+                    </Col>
+                  <Col span={8} >
+                      <Form.Item  label="手机号"  name="phoneNumber"
+                          rules={[
+                            {
+                              required: true,
+                              message: '请填写手机号',
+                            },
+                          ]}
+                          >
+                        <Input />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8} >
+                        <Form.Item  label="座机号"  name="seatNumber"
+                            rules={[
+                              {
+                                required: true,
+                                message: '请填写座机号',
+                              },
+                            ]}
+                            >
+                          <Input />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8} >
+                          <Form.Item  label="变更依据"  >
 
+                          </Form.Item>
+                        </Col>
+                        <Col span={8} >
+                          <Form.Item  label="其他资料"  >
+
+                          </Form.Item>
+                        </Col>
+                </Row>
+                 <table className="tableStyle">
+                   <tbody>
+
+
+                   </tbody>
+                 </table>
+              </Form>
+        </div>
+        <div  className={this.state.isShow?'showlist':'showlist is-show'}>
+          <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className="filterForm">
+              <Col>
+                  <Form.Item label="名称"   name="searchName">
+                      <Input placeholder="请输入工作流名称查询"   />
+                  </Form.Item>
+              </Col>
+              <Col>
+                  <Form.Item label="客户类型："   name="type">
+                      <Select >
+                          {pp}
+                      </Select>
+                  </Form.Item>
+              </Col>
+              <Col>
+                  <Button type="primary" onClick={() =>this.getList()}>查询</Button>
+                  <Button type="primary" onClick={() =>this.resets()}>重置</Button>
+              </Col>
+              <Col>
+                  <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
+              </Col>
           </Form>
-        </Modal>
-        <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className="filterForm">
-            <Col>
-                <Form.Item label="名称"   name="searchName">
-                    <Input placeholder="请输入工作流名称查询"   />
-                </Form.Item>
-            </Col>
-            <Col>
-                <Form.Item label="客户类型："   name="type">
-                    <Select >
-                        {pp}
-                    </Select>
-                </Form.Item>
-            </Col>
-            <Col>
-                <Button type="primary" onClick={() =>this.getList()}>查询</Button>
-                <Button type="primary" onClick={() =>this.resets()}>重置</Button>
-            </Col>
-            <Col>
-                <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
-            </Col>
-        </Form>
-				<Row className="DeptList" style={{marginBottom:20}}>
-						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
-						</Spin>
-				</Row>
+  				<Row className="DeptList" style={{marginBottom:20}}>
+  						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
+                <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+  						</Spin>
+  				</Row>
+      </div>
 			</div>
 		)
   }
