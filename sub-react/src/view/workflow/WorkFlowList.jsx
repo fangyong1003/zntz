@@ -164,7 +164,7 @@ export default class WorkFlowList extends Component {
 	}
 	getList = (page)=>{
 		API.POST(`/${API.ApiPath}/v1/approval/model/list`,{
-			pageNum:page,
+			pageNum:page || 1,
             pageSize:this.state.pageSize,
             companyId:'',
             status:this.state.status,
@@ -176,6 +176,7 @@ export default class WorkFlowList extends Component {
                     lsitData:res.data.list||[],
                     total:res.data.total || 0,
                     loading:false,
+                    pageNum:page || 1
                 })
 			}else{
 				message.error(res.msg)
@@ -267,9 +268,9 @@ export default class WorkFlowList extends Component {
                         <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
-                <NewEdit onRef={(ref)=> {this.$NewEdit=ref}} typeOption={this.state.childTypeoptions}/>
+                <NewEdit onRef={(ref)=> {this.$NewEdit=ref}} typeOption={this.state.childTypeoptions} getOuterList={this.getList}/>
                 <DetailMsg onRef={(ref)=> {this.$DetailMsg=ref}}/>
-                <WorkflowVerify onRef={(ref)=> {this.$WorkflowVerify=ref}}/>
+                <WorkflowVerify onRef={(ref)=> {this.$WorkflowVerify=ref}} getOuterList={this.getList}/>
 			</div>
 		)
     }

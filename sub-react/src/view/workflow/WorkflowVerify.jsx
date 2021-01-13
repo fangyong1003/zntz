@@ -46,6 +46,7 @@ export default class DetailMsg extends Component{
                 this.setState({
                     visible: false,
                 })
+                this.props.getOuterList(1);
 				message.success('操作成功')
 			}else{
 				message.error(res.msg)

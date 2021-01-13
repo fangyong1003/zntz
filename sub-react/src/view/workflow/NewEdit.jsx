@@ -85,18 +85,29 @@ export default class NewEdit extends Component{
     componentDidMount(){
         this.props.onRef(this)
     }
-    getChildNodeData = (childValue) => {
-        let listData = JSON.parse(JSON.stringify(this.state.listData));
-        let len = this.state.listData.length;
-        let lastItem = this.state.listData[len-1];
-        listData.pop();
-        listData.push(childValue,lastItem)
-        listData.forEach((element,index)=>{
-            element.tempId = index-100;
-        })
-        this.setState({
-            listData: listData||[],
-        });
+    getChildNodeData = (childValue,handleIndex) => {
+        if(handleIndex==1){//新增
+            let listData = JSON.parse(JSON.stringify(this.state.listData));
+            let len = this.state.listData.length;
+            let lastItem = this.state.listData[len-1];
+            listData.pop();
+            listData.push(childValue,lastItem)
+            listData.forEach((element,index)=>{
+                element.tempId = index-100;
+            })
+            this.setState({
+                listData: listData||[],
+            });
+        }else{//编辑
+            let listData = JSON.parse(JSON.stringify(this.state.listData));
+            listData[handleIndex] = childValue
+            listData.forEach((element,index)=>{
+                element.tempId = index-100;
+            })
+            this.setState({
+                listData: listData||[],
+            });
+        }
     }
     deleteItem = (record,index) => {
         let deepCopyData = JSON.parse(JSON.stringify(this.state.listData))
@@ -168,23 +179,9 @@ export default class NewEdit extends Component{
                     noticeStatus:parseInt(res.data.noticeStatus),
                     type:res.data.type,
                 });
-                let formatArr = [];
-                (res.data.wfModelTaskList || []).forEach((element,index) => {
-                    if(element.wfModelExecuteList==''){
-                        element.wfModelExecuteList = [];
-                    }else{
-                        if(element.wfModelExecuteList[index] && element.wfModelExecuteList[index].wfModelExecuteInfoList==''){
-                            element.wfModelExecuteList[index].wfModelExecuteInfoList = [];
-                        }
-                    }
-                    if(element.wfModelTaskExitList==''){
-                        element.wfModelTaskExitList = [];
-                    }
-                    formatArr.push(element)
-                });
                 this.setState({
-                    nodeDetailInfo: res.data,
-                    listData:formatArr
+                    listData:res.data.wfModelTaskList,
+                    nodeDetailInfo:res.data,
                 });
 			}else{
 				message.error(res.msg)
@@ -194,22 +191,45 @@ export default class NewEdit extends Component{
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
-            let loginUserId = JSON.parse(window.localStorage.getItem('user')).id
+            let loginUserId = JSON.parse(window.localStorage.getItem('user')).id;
+            values.wfModelTaskList = this.state.listData;
+
             if(this.state.editType==2){
                 values.id = this.state.rowData.id;
                 values.userId = this.state.rowData.userId;
             }else{
                 values.id = '';
             }
-            values.wfModelTaskList = this.state.listData;
+            
+            let formatArr = [];
+            (values.wfModelTaskList || []).forEach((element,index) => {
+                if(element.wfModelExecuteList==''){
+                    element.wfModelExecuteList = [];
+                }else{
+                    (element.wfModelExecuteList || []).forEach(item=>{
+                        if(item.wfModelExecuteInfoList==''){
+                            item.wfModelExecuteInfoList = [];
+                        }
+                    })
+                }
+                if(element.wfModelTaskExitList==''){
+                    element.wfModelTaskExitList = [];
+                }
+                formatArr.push(element)
+            });
+
+
+            values.wfModelTaskList = formatArr;
             values.userId = values.userId;
             values.operationUserId = loginUserId;
+            
             API.POST(`/${API.ApiPath}/v1/approval/model/add`,values).then(res=>{
                 if(res.code=='000000'){
                     message.success(res.msg)
                     this.setState({
                         visible: false,
                     });
+                    this.props.getOuterList(1);
                 }else{
                     message.error(res.msg)
                 }
