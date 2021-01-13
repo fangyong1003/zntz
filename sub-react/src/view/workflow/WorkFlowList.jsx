@@ -11,12 +11,6 @@ export default class WorkFlowList extends Component {
     state = {
         list: [
             {
-                title: '序号',
-                dataIndex: 'id',
-                key: 'id',
-                width:150,
-            },
-            {
                 title: '流程名称',
                 dataIndex: 'name',
                 key: 'name',
@@ -59,6 +53,7 @@ export default class WorkFlowList extends Component {
 				dataIndex: '',
 				key: '',
                 width:250,
+                fixed: 'right',
 				render: (text,index) => 
 					<span key={index}>
 						<Button type="link" size="small" onClick={()=>{this.startStop(text,0)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>启用</Button>
@@ -268,7 +263,7 @@ export default class WorkFlowList extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
+                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
                         </Spin>
                     </Col>
 				</Row>

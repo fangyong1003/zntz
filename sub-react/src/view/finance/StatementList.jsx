@@ -96,7 +96,7 @@ export default class StatementList extends Component {
                 <Card bordered={false} hoverable={true} className="cardStyle">
                     <Row wrap={true}>
                         <Col span={24}>
-                            <Form layout="inline" className="filterForm">
+                            <Form layout="inline">
                                 <Space>
                                     <Form.Item label="查询账户：">
                                         <Select defaultValue="lucy">
@@ -129,7 +129,7 @@ export default class StatementList extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
+                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
                         </Spin>
                     </Col>
 				</Row>
