@@ -1,13 +1,23 @@
-import Login from '../view/Login.jsx';
-import System from '../view/System.js';
-import Menu from '../view/auth/menus.js';
-import Role from '../view/auth/role.js';
-import Dept from '../view/auth/dept.js';
-import Staff from '../view/auth/staff.js';
-import UBus from '../view/user/Bus.js';
-import UBus22 from '../view/user/Bus22.js';
-import WorkFlowList from '../view/workflow/WorkFlowList.jsx';
-import WorkFlowConfig from '../view/workflow/WorkFlowConfig.jsx';
+import Login from '@view/Login.jsx';
+import System from '@view/System.js';
+import Menu from '@view/auth/menus.js';
+import Role from '@view/auth/role.js';
+import Dept from '@view/auth/dept.js';
+import Staff from '@view/auth/staff.js';
+import UBus from '@view/user/Bus.js';
+import UBus22 from '@view/user/Bus22.js';
+
+import WorkFlowList from '@view/workflow/WorkFlowList.jsx';
+import WorkFlowConfig from '@view/workflow/WorkFlowConfig.jsx';
+
+import AccountList from '@view/finance/AccountList.jsx';
+import BalanceList from '@view/finance/BalanceList.jsx';
+import FinanceApply from '@view/finance/FinanceApply.jsx';
+import FinanceDataAccount from '@view/finance/FinanceDataAccount.jsx';
+import FinanceList from '@view/finance/FinanceList.jsx';
+import FinanceVerify from '@view/finance/FinanceVerify.jsx';
+import PayManage from '@view/finance/PayManage.jsx';
+import StatementList from '@view/finance/StatementList.jsx';
 //工作态路由结构
 const routes = [
   {
@@ -47,7 +57,7 @@ const routes = [
       {
         path: "/workflow/congfig",
         component: WorkFlowConfig,
-        name:'自定义配置',
+        exact: true,
       },
       {
         path: "/auth/dept",
@@ -57,6 +67,46 @@ const routes = [
       {
         path: "/auth/Staff",
         component: Staff,
+        exact: true,
+      },
+      {
+        path: "/finance/accountlist",
+        component: AccountList,
+        exact: true,
+      },
+      {
+        path: "/finance/balancelist",
+        component: BalanceList,
+        exact: true,
+      },
+      {
+        path: "/finance/financeapply",
+        component: FinanceApply,
+        exact: true,
+      },
+      {
+        path: "/finance/financedataaccount",
+        component: FinanceDataAccount,
+        exact: true,
+      },
+      {
+        path: "/finance/financelist",
+        component: FinanceList,
+        exact: true,
+      },
+      {
+        path: "/finance/financeverify",
+        component: FinanceVerify,
+        exact: true,
+      },
+      {
+        path: "/finance/paymanage",
+        component: PayManage,
+        exact: true,
+      },
+      {
+        path: "/finance/statementlist",
+        component: StatementList,
         exact: true,
       },
     ]
@@ -124,6 +174,54 @@ const mockroute = [
         path: "/workflow/congfig",
         component: WorkFlowConfig,
         name:'自定义配置',
+      },
+    ]
+  },
+  
+  {
+    path:'/finance',
+    name:'财务管理',
+    component:'',
+    children:[
+      {
+        path: "/finance/accountlist",
+        component: AccountList,
+        name:'账户管理',
+      },
+      {
+        path: "/finance/balancelist",
+        component: BalanceList,
+        name:'余额查询',
+      },
+      {
+        path: "/finance/financeapply",
+        component: FinanceApply,
+        name:'财务申请',
+      },
+      {
+        path: "/finance/financedataaccount",
+        component: FinanceDataAccount,
+        name:'财务数据统计',
+      },
+      {
+        path: "/finance/financelist",
+        component: FinanceList,
+        name:'财务列表',
+      },
+      {
+        path: "/finance/financeverify",
+        component: FinanceVerify,
+        name:'财务审批',
+      },
+      {
+        path: "/finance/paymanage",
+        component: PayManage,
+        name:'支付管理',
+      },
+      {
+        path: "/finance/statementlist",
+        component: StatementList,
+        name:'流水查询',
       },
     ]
   }
