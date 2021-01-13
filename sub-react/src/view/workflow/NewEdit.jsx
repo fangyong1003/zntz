@@ -27,14 +27,14 @@ export default class NewEdit extends Component{
                 dataIndex: 'userRoleName',
                 key: 'userRoleName',
                 width:150,
-                render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
+                render:(text,record,index) =>(<div>{this.returuserRoleName(record.wfModelExecuteList || '')}</div>)
             },
             {
                 title: '执行人',
                 dataIndex: 'userName',
                 key: 'userName',
                 width:150,
-                render:(text,record,index) =>(<div>{this.returuserRoleName(record.wfModelExecuteList || '')}</div>)
+                render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
             },
 			{
 				title: '操作',
@@ -246,7 +246,7 @@ export default class NewEdit extends Component{
     render(){
         return(
             <div>
-                <Modal title={this.state.title} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+                <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
                     <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits} initialValues={{noticeStatus:1}}>
                         <Row>
                             <Col span={12}>

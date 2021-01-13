@@ -180,7 +180,7 @@ export default class NodeConfig extends Component{
         const targetNodeOption = this.props.nodeDataCount || [];
         return(
             <div>
-                <Modal title="出口条件" forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
+                <Modal title="出口条件" maskClosable={false} forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
                     <Form ref={this.formRef} name="basic" labelCol={{ span: 7 }} wrapperCol={{ span: 12 }} onFinish={this.formSubmits}
                         initialValues={
                             {

@@ -461,7 +461,7 @@ export default class AddNewNode extends Component{
             )
         }
         return(
-            <Modal title={this.state.title} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+            <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
                 <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }}
                     initialValues={
                         {
