@@ -174,14 +174,20 @@ export default class WorkFlowList extends Component {
             type:this.state.type,
             name:this.state.name,
 		}).then(res=>{
+            this.setState({
+                loading:false,
+            })
             if(res.code=='000000'){
                 this.setState({
                     lsitData:res.data.list||[],
                     total:res.data.total || 0,
-                    loading:false,
                     pageNum:page || 1
                 })
 			}else{
+                this.setState({
+                    lsitData:[],
+                    total:0,
+                })
 				message.error(res.msg)
 			}
 		})
