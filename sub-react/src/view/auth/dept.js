@@ -61,7 +61,7 @@ class Dept extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     <a onClick={()=>this.addItem(2,record)}>编辑</a>
+                     {record.status=='0'?'':<a onClick={()=>this.addItem(2,record)}>编辑</a>}
                      {record.status=='0'?
                        <Popconfirm
                           title="请确认是否禁用该部门！"
@@ -101,9 +101,10 @@ class Dept extends Component {
         deptOption:[],
         perOption:[],
         disableds:false,
+        searchName:''
       }
 	componentWillMount(){
-		this.getList(1);
+		this.getList();
 	}
 
 	addItem = (type,record) => {
@@ -139,24 +140,22 @@ class Dept extends Component {
   sets =(obj,id) =>{
     API.GET('/sys/v1/dept/enable',{deptId:id,enable:obj}).then((res)=>{
       if(res.code === '000000'){
-        this.getList(1);
+        this.getList();
       }else{
         message.error(res.msg);
       }
     })
   }
-
-	getList = (index,page) => {
+  setVals =(e)=>{
+    this.setState({
+        searchName:e.target.value
+    })
+  }
+	getList = () => {
     this.setState({
       loading:true,
     })
-    let pp;
-    if(index==1){
-      pp =1;
-    }else{
-      pp =page.page
-    }
-    API.POST('/sys/v1/dept/list',{status:this.state.status,pageNum:pp,pageSize:10}).then((res)=>{
+    API.POST('/sys/v1/dept/list',{status:this.state.status,pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -187,9 +186,15 @@ class Dept extends Component {
     }
   };
 
-  pageChange =  (pagination, filters, sorter) =>{
-    console.log(pagination);
-		this.getList(2,pagination);
+  pageChange =  (pagination) =>{
+    this.setState({
+      page:pagination
+    })
+    console.log(this.state.page);
+    setTimeout(()=>{
+          	this.getList();
+        },0);
+
   }
   handleCancel =()=>{
     this.setState({
@@ -214,6 +219,9 @@ class Dept extends Component {
           this.getList(1);
         }else{
           message.error(res.msg);
+          this.setState({
+                confirmLoading:false
+          });
         }
       })
      }else{
@@ -227,6 +235,9 @@ class Dept extends Component {
           this.getList(1);
         }else{
           message.error(res.msg);
+          this.setState({
+                confirmLoading:false
+          });
         }
       })
 
@@ -235,6 +246,14 @@ class Dept extends Component {
   }
 
 	render(){
+    const paginationProps = {
+         showSizeChanger: false,//设置每页显示数据条数
+         showQuickJumper: false,
+         showTotal: () => `共${this.state.total}条`,
+         pageSize: this.state.pageSize,
+         total: this.state.total,  //数据的总的条数
+         onChange: (current) => this.pageChange(current), //点击当前页码
+     }
       let stageList = [];
     if ( this.state.data &&  this.state.data.length > 0) {
             this.state.data.map((item, index) => (
@@ -244,10 +263,7 @@ class Dept extends Component {
              )
            )
          }
-
           const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);
-
-
 		return (
 			<div>
         <Modal
@@ -347,14 +363,16 @@ class Dept extends Component {
           </Form>
         </Modal>
 
-			<Row style={{marginBottom:20}} align="right">
-				<Col span={2}>
-					<Button type="primary" onClick={() =>this.addItem(1)}>新增</Button>
-				</Col>
-			</Row>
+        <Row style={{marginBottom:20}} align="right">
+              <Col style={{width:'250px'}}>
+                <Input placeholder="请输入关键字进行查询"  onChange={(e)=>this.setVals(e)}/>
+              </Col>
+              <Col className="searchs"><Button type="primary" onClick={() =>this.getList()}>查询</Button></Col>
+              <div  className="adds"><Button type="primary" onClick={() =>this.addItem(1)}>新增</Button></div>
+        </Row>
 				<Row className="DeptList" style={{marginBottom:20}}>
 						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+              <Table  rowKey={e => e.id}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
 						</Spin>
 				</Row>
 			</div>
