@@ -196,27 +196,39 @@ export default class AddNewNode extends Component{
                     authList:[],
                     roleList:[],
                 };
-                this.setState({
-                    formOption:this.state.formOption,
-                })
-            });
-            (row.wfModelExecuteList || []).forEach(element => {
-                (element.wfModelExecuteInfoList || []).forEach(elements => {
-                    let range = [];
-                    let rangeList = [];
-                    let dataRangeArr = elements.dataRange?elements.dataRange.split(','):[]
-                    (dataRangeArr || []).forEach(item => {
-                        rangeList.push({
-                            rangeValue:item
+                if(element.wfModelExecuteInfoList){
+                    (element.wfModelExecuteInfoList || []).forEach(elements => {
+                        let range = [];
+                        let rangeList = [];
+                        let dataRangeArr = elements.dataRange?elements.dataRange.split(','):[]
+                        (dataRangeArr || []).forEach(item => {
+                            rangeList.push({
+                                rangeValue:item
+                            })
+                        })
+                        newInfoList.push({
+                            dataName: elements.dataName,
+                            dataRange: range?range.split(','):[],
+                            dataRangeList: rangeList,
+                            dataType: elements.dataType,
+                            required: elements==1?[true]:[false],
                         })
                     })
-                    newInfoList.push({
-                        dataName: elements.dataName,
-                        dataRange: range?range.split(','):[],
-                        dataRangeList: rangeList,
-                        dataType: elements.dataType,
-                        required: elements==1?[true]:[false],
-                    })
+                }else{
+                    newInfoList = [{
+                        dataName:'',
+                        dataType:'',
+                        required:'',
+                        dataRange:[
+                            {
+                                rangeValue:'',
+                            }
+                        ],
+                    }]
+                }
+                newExecuteList[index].wfModelExecuteInfoList = newInfoList;
+                this.setState({
+                    formOption:this.state.formOption,
                 })
             });
             let newValue = {
@@ -276,7 +288,6 @@ export default class AddNewNode extends Component{
                 if(element.userId!=''){
                     oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userId) || '';
                 }
-
                 newExecuteList.push({
                     type: values.executeType,
                     userCompanyId: element.userCompanyId,
@@ -291,25 +302,28 @@ export default class AddNewNode extends Component{
                     wfModelExecutePermissionArray: element.wfModelExecutePermissionArray?element.wfModelExecutePermissionArray.join(','):'',
                     businessCode:element.businessCode,
                 })
-            });
-            (values.wfModelExecuteList || []).forEach(element => {
-                (element.wfModelExecuteInfoList || []).forEach(elements => {
-                    let range = [];
-                    let rangeList = [];
-                    (elements.dataRange || []).forEach(item => {
-                        range.push(item.rangeValue)
-                        rangeList.push({
-                            dataValue:item.rangeValue
+                if(element.wfModelExecuteInfoList){
+                    (element.wfModelExecuteInfoList || []).forEach(elements => {
+                        let range = [];
+                        let rangeList = [];
+                        (elements.dataRange || []).forEach(item => {
+                            range.push(item.rangeValue)
+                            rangeList.push({
+                                dataValue:item.rangeValue
+                            })
+                        })
+                        newInfoList.push({
+                            dataName: elements.dataName,
+                            dataRange: range.join(','),
+                            dataRangeList: rangeList,
+                            dataType: elements.dataType,
+                            required: elements[0]?1:0,
                         })
                     })
-                    newInfoList.push({
-                        dataName: elements.dataName,
-                        dataRange: range.join(','),
-                        dataRangeList: rangeList,
-                        dataType: elements.dataType,
-                        required: elements[0]?1:0,
-                    })
-                })
+                }else{
+                    newInfoList = []
+                }
+                newExecuteList[index].wfModelExecuteInfoList = newInfoList;
             });
             let newValue = {
                 id:values.id,
@@ -322,8 +336,8 @@ export default class AddNewNode extends Component{
                 businessCode:values.businssCode,
                 type:'COMMON_NODE',
                 wfModelExecuteList:newExecuteList,
-                wfModelExecuteInfoList:newInfoList,
             }
+            console.log(newValue);
             this.props.getChildValue(newValue,this.state.handelType,this.state.fatherIndex);
             this.setState({
                   visible: false,
