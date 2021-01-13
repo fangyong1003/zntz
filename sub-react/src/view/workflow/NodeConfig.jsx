@@ -93,17 +93,27 @@ export default class NodeConfig extends Component{
 			}
 		})
     }
+    objectValueAllEmpty = (object) => {
+        let isEmpty = true;
+        Object.keys(object).forEach(function(objKey){
+            if(objKey!='targetTaskId'){
+                if(object[objKey] != null && object[objKey] != "" && object[objKey] != undefined){
+                    isEmpty = false;
+                }
+            }
+        });
+        if(isEmpty){//值全为空
+            return true;
+        }
+        return false;
+    }
 	formSubmits = async() => {
         try{
             const values = await this.formRef.current.validateFields();
             let newArr = [];
             (values.wfModelTaskExitList || []).forEach(element => {
-                if(element.conditionTarget==''&&element.judgeType==''&&element.code==''&&
-                element.conditionTarget==''&&element.logicalSymbolCode==''&&element.conditionTargets===''&&
-                element.judgeTypes==''&&element.codes==''&&
-                element.conditionTargets==''
-                ){
-                    newArr.push({
+                if(this.objectValueAllEmpty(element)){//全为空
+                    newArr = [{
                         id:"",
                         processId: "",
                         targetTaskId: "",
@@ -113,7 +123,7 @@ export default class NodeConfig extends Component{
                         targetTaskId: element.targetTaskId,
                         code: element.code,
                         logicalSymbolCode:element.logicalSymbolCode
-                    })
+                    }]
                 }else{
                     let tempArr = [
                         {
@@ -141,7 +151,7 @@ export default class NodeConfig extends Component{
                     newArr.push(...tempArr)
                 }
             });
-            console.log(newArr.length)
+            console.log(newArr)
             this.props.getChildValue(newArr,this.state.fatherIndex);
             this.setState({
                 visible:false,
