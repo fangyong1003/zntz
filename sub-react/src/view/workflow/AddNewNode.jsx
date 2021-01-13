@@ -283,7 +283,6 @@ export default class AddNewNode extends Component{
                 let companyItem;
                 let roleItem;
                 let oprateItem;
-                let typeItem;
                 if(element.userCompanyId!=''){
                     companyItem = this.getOptionElement(this.props.companyList,element.userCompanyId) || '';
                 }
@@ -293,10 +292,6 @@ export default class AddNewNode extends Component{
                 if(element.userId!=''){
                     oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userId) || '';
                 }
-                if(values.executeType!=''){
-                    typeItem = this.getTypeElement(this.state.nodeOption,values.executeType) || '';
-                }
-                values.executeTypeStr = typeItem.label;
                 newExecuteList.push({
                     type: values.executeType,
                     userCompanyId: element.userCompanyId,
@@ -334,6 +329,10 @@ export default class AddNewNode extends Component{
                 }
                 newExecuteList[index].wfModelExecuteInfoList = newInfoList;
             });
+            let typeItem;
+            if(values.executeType!=''){
+                typeItem = this.getTypeElement(this.state.nodeOption,values.executeType) || '';
+            }
             let newValue = {
                 id:values.id,
                 tempId:values.tempId,
@@ -342,6 +341,7 @@ export default class AddNewNode extends Component{
                 childrenProcessName:values.childrenProcessName,
                 executeType:values.executeType,
                 name:values.name,
+                executeTypeStr:typeItem.label,
                 businessCode:values.businssCode,
                 type:'COMMON_NODE',
                 wfModelExecuteList:newExecuteList,
