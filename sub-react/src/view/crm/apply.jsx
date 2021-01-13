@@ -93,7 +93,7 @@ class Apply extends Component {
           {label:'启用',value:2},
           {label:'失败',value:3},
         ],
-        isShow:false, //true 显示列表 false显示操作
+        isShow:true, //true 显示列表 false显示操作
         type:'PERSON'
       }
   	componentWillMount(){

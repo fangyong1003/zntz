@@ -46,6 +46,11 @@ class Role extends Component {
 				render:value=>dateTime(value),
 			},
       {
+        title: '状态',
+        dataIndex: 'statusStr',
+        key: 'statusStr',
+      },
+      {
         title: '操作',
         key: 'action',
 				width:120,
@@ -98,7 +103,8 @@ class Role extends Component {
 		page:1,
 		pageSize:10,
 		total:1,
-    roleId:''
+    roleId:'',
+    searchName:''
 	}
 	componentWillMount(){
 		this.getList();
@@ -202,11 +208,11 @@ class Role extends Component {
 		}
 	}
 
-	getList = (page) => {
+	getList = () => {
 		this.setState({
 			loading:true,
 		})
-		API.POST('/sys/v1/role/list',{pageNum:page?page.page:1,pageSize:10}).then((res)=>{
+		API.POST('/sys/v1/role/list',{pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
 			console.log(res);
 			if(res.code === '000000'){
 				this.setState({
@@ -220,9 +226,22 @@ class Role extends Component {
 		})
 	}
 
-	pageChange =  (pagination, filters, sorter) =>{
-		this.getList(pagination);
-	}
+  setVals =(e)=>{
+    this.setState({
+        searchName:e.target.value
+    })
+  }
+
+  pageChange =  (pagination) =>{
+    this.setState({
+      page:pagination
+    })
+    console.log(this.state.page);
+    setTimeout(()=>{
+          	this.getList();
+        },0);
+
+  }
 	handleCancel =()=>{
 		this.setState({
 			visible:false,
@@ -485,6 +504,14 @@ class Role extends Component {
 	}
 	render(){
 		let stageList = [];
+    const paginationProps = {
+         showSizeChanger: false,//设置每页显示数据条数
+         showQuickJumper: false,
+         showTotal: () => `共${this.state.total}条`,
+         pageSize: this.state.pageSize,
+         total: this.state.total,  //数据的总的条数
+         onChange: (current) => this.pageChange(current), //点击当前页码
+     }
 		//列表
 		if (this.state.allMenu &&  this.state.allMenu.length > 0) {
 					this.state.allMenu.map((item, index) => (
@@ -595,14 +622,16 @@ class Role extends Component {
 				{stageList}
 			 </Collapse>
 		</Modal>
-			<Row style={{marginBottom:20}}>
-				<Col span={2}>
-					<Button type="primary" onClick={()=>this.addItem(1)}>新增</Button>
-				</Col>
-			</Row>
+      <Row style={{marginBottom:20}} align="right">
+            <Col style={{width:'250px'}}>
+              <Input placeholder="请输入关键字进行查询"  onChange={(e)=>this.setVals(e)}/>
+            </Col>
+            <Col className="searchs"><Button type="primary" onClick={() =>this.getList()}>查询</Button></Col>
+            <div  className="adds"><Button type="primary" onClick={() =>this.addItem(1)}>新增</Button></div>
+      </Row>
 				<Row className="DeptList" style={{marginBottom:20}}>
 					<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-						<Table scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+						<Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
 					</Spin>
 				</Row>
 			</div>

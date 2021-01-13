@@ -81,7 +81,7 @@ class Staff extends Component {
             width:120,
             render: (text, record) => {
               const content = (
-                <div>
+                <div >
                   {record.status=='0'?
                     <Popconfirm
                        title="请确认是否禁用该员工！"
@@ -207,7 +207,7 @@ class Staff extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/sys/v1/operator/list',{nameOrPhoneNum:this.state.nameOrPhoneNum,pageNum:page?page.page:1,pageSize:10}).then((res)=>{
+    API.POST('/sys/v1/operator/list',{nameOrPhoneNum:this.state.nameOrPhoneNum,pageNum:this.state.page,pageSize:10}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -222,7 +222,7 @@ class Staff extends Component {
 	}
 
   getDept = () => {
-    API.POST('/sys/v1/dept/list',{pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/sys/v1/dept/list',{status:'',pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           deptOption:res.data.list||[],
@@ -245,10 +245,21 @@ class Staff extends Component {
     })
   }
 
+  setVals =(e)=>{
+    this.setState({
+        nameOrPhoneNum:e.target.value
+    })
+  }
 
+  pageChange =  (pagination) =>{
+    this.setState({
+      page:pagination
+    })
+    console.log(this.state.page);
+    setTimeout(()=>{
+          	this.getList();
+        },0);
 
-  pageChange =  (pagination, filters, sorter) =>{
-		this.getList(pagination);
   }
   handleCancel =()=>{
     this.setState({
@@ -302,6 +313,14 @@ class Staff extends Component {
   }
 
 	render(){
+    const paginationProps = {
+         showSizeChanger: false,//设置每页显示数据条数
+         showQuickJumper: false,
+         showTotal: () => `共${this.state.total}条`,
+         pageSize: this.state.pageSize,
+         total: this.state.total,  //数据的总的条数
+         onChange: (current) => this.pageChange(current), //点击当前页码
+     }
       let stageList = [];
       let stageList1 = [];
       if ( this.state.deptOption &&  this.state.deptOption.length > 0) {
@@ -313,15 +332,15 @@ class Staff extends Component {
              )
         }
      if ( this.state.perOption &&  this.state.perOption.length > 0) {
-             this.state.perOption.map((item, index) => (
+             this.state.perOption.map((item, i) => (
                 stageList1.push(
-                  	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
+                  	<Select.Option  value={item.id} key={i}>{item.name}</Select.Option>
                 )
               )
             )
       }
 		return (
-			<div>
+			<div >
         <Modal
           title={this.state.title}
           forceRender
@@ -442,15 +461,16 @@ class Staff extends Component {
               </Form.Item>
           </Form>
         </Modal>
-
 			<Row style={{marginBottom:20}} align="right">
-				<Col span={2}>
-					<Button type="primary" onClick={() =>this.addItem(1)}>新增</Button>
-				</Col>
+            <Col style={{width:'250px'}}>
+              <Input placeholder="请输入员工姓名/手机号进行查询"  onChange={(e)=>this.setVals(e)}/>
+            </Col>
+            <Col className="searchs"><Button type="primary" onClick={() =>this.getList()}>查询</Button></Col>
+					  <div  className="adds"><Button type="primary" onClick={() =>this.addItem(1)}>新增</Button></div>
 			</Row>
 				<Row className="DeptList" style={{marginBottom:20}}>
 						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+              <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
 						</Spin>
 				</Row>
 			</div>
