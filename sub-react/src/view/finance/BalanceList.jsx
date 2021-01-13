@@ -1,43 +1,46 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination } from 'antd';
 import * as API from '@api/index'
-export default class WorkFlowList extends Component {
+export default class BalanceList extends Component {
     state = {
         list: [
             {
                 title: '银行账号',
-                dataIndex: 'id',
-                key: 'id',
+                dataIndex: 'bankAccountNo',
+                key: 'bankAccountNo',
                 width:150,
             },
             {
                 title: '账户名称',
-                dataIndex: 'name',
-                key: 'name',
+                dataIndex: 'bankAccountName',
+                key: 'bankAccountName',
                 width:150,
             },
             {
                 title: '开户行',
+                dataIndex: 'bankName',
+                key: 'bankName',
+                width:150,
+            },
+            {
+                title: '账户类型',
                 dataIndex: 'typeStr',
                 key: 'typeStr',
                 width:150,
             },
             {
-                title: '账户类型',
-                dataIndex: 'userName',
-                key: 'userName',
-                width:150,
-            },
-            {
                 title: '当前余额（元）',
-                dataIndex: 'createTime',
-                key: 'createTime',
+                dataIndex: 'bankBal',
+                key: 'bankBal',
                 width:180,
             },
         ],
         loading:false,
-        name:'',
+        bankAccountName:'',
         lsitData:[],
+        total:0,
+        pageNum:1,
+        pageSize:10,
     }
 	UNSAFE_componentWillMount(){
         this.getList(1);
@@ -46,13 +49,11 @@ export default class WorkFlowList extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/approval/model/list`,{
+		API.POST(`/${API.ApiPath}/v1/finance/account/balance`,{
 			pageNum:page || 1,
             pageSize:this.state.pageSize,
-            companyId:'',
-            status:this.state.status,
-            type:this.state.type,
-            name:this.state.name,
+            bankAccountName:this.state.bankAccountName,
+            customerName:'',
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -69,19 +70,25 @@ export default class WorkFlowList extends Component {
     search = () => {
         this.getList(1);
     }
+    pageChange = page => {
+        this.setState({
+            pageNum:page,
+        })
+        this.getList(page);
+    }
     nameChange = event => {
         this.setState({
-            name:event.target.value,
+            bankAccountName:event.target.value,
         })
     }
 	render(){
 		return (
 			<div className="balanceList">
-                <Row>
+                <Row style={{marginBottom:'20px'}}>
                     <Form layout="inline" className="filterForm">
                         <Col>
                             <Form.Item label="名称">
-                                <Input placeholder="请输入工作流名称查询" value={this.state.name} onChange={this.nameChange}/>
+                                <Input placeholder="请输入账户名称查询" value={this.state.bankAccountName} onChange={this.nameChange}/>
                             </Form.Item>
                         </Col>
                         <Col>
@@ -94,6 +101,11 @@ export default class WorkFlowList extends Component {
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
                             <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
                         </Spin>
+                    </Col>
+				</Row>
+				<Row style={{textAlign:'right'}}>
+                    <Col span={24}>
+                        <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
 			</div>
