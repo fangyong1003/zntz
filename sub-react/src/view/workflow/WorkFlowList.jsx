@@ -269,7 +269,7 @@ export default class WorkFlowList extends Component {
                     </Col>
 				</Row>
                 <NewEdit onRef={(ref)=> {this.$NewEdit=ref}} typeOption={this.state.childTypeoptions} getOuterList={this.getList}/>
-                <DetailMsg onRef={(ref)=> {this.$DetailMsg=ref}}/>
+                <DetailMsg onRef={(ref)=> {this.$DetailMsg=ref}} getOuterList={this.getList}/>
                 <WorkflowVerify onRef={(ref)=> {this.$WorkflowVerify=ref}} getOuterList={this.getList}/>
 			</div>
 		)

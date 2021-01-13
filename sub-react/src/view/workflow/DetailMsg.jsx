@@ -20,7 +20,6 @@ export default class DetailMsg extends Component{
             listStatus:status,
             rowData:row,
         });
-        console.log(row)
         this.getModelInfo(row);
     }
     getModelInfo = (row) => {
@@ -45,7 +44,8 @@ export default class DetailMsg extends Component{
                 this.setState({
                     visible: false,
                 })
-				message.success('操作成功')
+                message.success('操作成功')
+                this.props.getOuterList();
 			}else{
 				message.error(res.msg)
 			}
