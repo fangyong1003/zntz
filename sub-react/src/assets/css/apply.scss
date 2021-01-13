@@ -1,4 +1,23 @@
 .applyList{
+    .addOredit{
+      .titles{
+        background: #f8f8f8;
+        height:54px;
+        line-height:54px;
+        padding-left:20px;
+        font-weight: 500;
+        margin-bottom:20px;
+        color: rgba(0,0,0,0.85);
+        border-radius: 4px 4px 0px 0px;
+        box-shadow: 0px 2px 9px 0px rgba(0,0,0,0.03);
+      }
+    }
+    .showlist{
+
+    }
+    .is-show{
+      display: none;
+    }
     .filterForm{
         margin-bottom: 20px;
         .ant-btn{
