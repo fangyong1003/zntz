@@ -85,8 +85,8 @@ export default class NewEdit extends Component{
     componentDidMount(){
         this.props.onRef(this)
     }
-    getChildNodeData = (childValue,handleIndex) => {
-        if(handleIndex==1){//新增
+    getChildNodeData = (childValue,handelType,handleIndex) => {
+        if(handelType==1){//新增
             let listData = JSON.parse(JSON.stringify(this.state.listData));
             let len = this.state.listData.length;
             let lastItem = this.state.listData[len-1];
