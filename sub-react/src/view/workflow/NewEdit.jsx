@@ -11,28 +11,28 @@ export default class NewEdit extends Component{
         title:'新增工作流',
         list: [
             {
-                title: 'ID',
-                dataIndex: 'tempId',
-                key: 'tempId',
-                width:100,
-            },
-            {
                 title: '节点名称',
                 dataIndex: 'name',
                 key: 'name',
                 width:150,
             },
             {
+                title: '节点类型',
+                dataIndex: 'executeTypeStr',
+                key: 'executeTypeStr',
+                width:150,
+            },
+            {
                 title: '执行角色',
-                dataIndex: 'userName',
-                key: 'userName',
+                dataIndex: 'userRoleName',
+                key: 'userRoleName',
                 width:150,
                 render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
             },
             {
                 title: '执行人',
-                dataIndex: 'userRoleName',
-                key: 'userRoleName',
+                dataIndex: 'userName',
+                key: 'userName',
                 width:150,
                 render:(text,record,index) =>(<div>{this.returuserRoleName(record.wfModelExecuteList || '')}</div>)
             },

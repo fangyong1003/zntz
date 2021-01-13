@@ -39,7 +39,8 @@ export default class WorkFlowConfig extends Component {
 				title: '操作',
 				dataIndex: '',
 				key: '',
-                width:250,
+                width:200,
+                fixed: 'right',
 				render: (text,index) => 
 					<span key={index}>
 						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:text.status==1?'':'none'}}>编辑</Button>
@@ -91,13 +92,19 @@ export default class WorkFlowConfig extends Component {
             wfType:'',
             status:'',
 		}).then(res=>{
+            this.setState({
+                loading:false,
+            })
             if(res.code=='000000'){
                 this.setState({
                     lsitData:res.data.list||[],
                     total:res.data.total || 0,
-                    loading:false,
                 })
 			}else{
+                this.setState({
+                    lsitData:[],
+                    total:0,
+                })
 				message.error(res.msg)
 			}
 		})
@@ -196,7 +203,7 @@ export default class WorkFlowConfig extends Component {
                         </Row>       
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="业务编码：" name="conditionType" rules={[{ required: true, message: '业务编码不能为空' }]}>
+                                <Form.Item label="业务编码：" name="conditionType" rules={[{ required: true, message: '业务编码不能为空' }]} scroll={{ x: 1500 }}>
                                     <Input/>
                                 </Form.Item>
                             </Col>

@@ -55,14 +55,20 @@ export default class BalanceList extends Component {
             bankAccountName:this.state.bankAccountName,
             customerName:'',
 		}).then(res=>{
+            this.setState({
+                loading:false,
+            })
             if(res.code=='000000'){
                 this.setState({
                     lsitData:res.data.list||[],
                     total:res.data.total || 0,
-                    loading:false,
                     pageNum:page || 1
                 })
 			}else{
+                this.setState({
+                    lsitData:[],
+                    total:0,
+                })
 				message.error(res.msg)
 			}
 		})
@@ -99,7 +105,7 @@ export default class BalanceList extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
+                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
                         </Spin>
                     </Col>
 				</Row>

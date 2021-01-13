@@ -1,0 +1,13 @@
+.StatementList{
+    .cardStyle{
+        .ant-select,.ant-input,.ant-picker-input input{
+            width: 160px;
+            height: 40px;
+            border-radius: 4px;
+        }
+        .ant-picker-input input{
+            width: 150px;
+            height: 30px;
+        }
+    }
+}

@@ -198,10 +198,9 @@ export default class AddNewNode extends Component{
                 };
                 if(element.wfModelExecuteInfoList){
                     (element.wfModelExecuteInfoList || []).forEach(elements => {
-                        let range = [];
                         let rangeList = [];
                         let dataRangeArr = [];
-                        dataRangeArr = elements.dataRange?elements.dataRange.split(','):[]
+                        dataRangeArr = (elements.dataRange!=''&&elements.dataRange!=undefined)?elements.dataRange.split(','):[];
                         (dataRangeArr || []).forEach(item => {
                             rangeList.push({
                                 rangeValue:item
@@ -209,10 +208,9 @@ export default class AddNewNode extends Component{
                         })
                         newInfoList.push({
                             dataName: elements.dataName,
-                            dataRange: range?range.split(','):[],
-                            dataRangeList: rangeList,
+                            dataRange: rangeList,
                             dataType: elements.dataType,
-                            required: elements==1?[true]:[false],
+                            required: elements=='1'?[true]:[false],
                         })
                     })
                 }else{
@@ -253,6 +251,11 @@ export default class AddNewNode extends Component{
             return options.find(element=>id==element.id)
         }
     }
+    getTypeElement = (options,value) => {
+        if(value!='' && options){
+            return options.find(element=>value==element.value)
+        }
+    }
     typeChange = (values) => {
         if(values=='SUB_PROCESS'){
             this.getModeOption();
@@ -260,7 +263,8 @@ export default class AddNewNode extends Component{
         this.setState({
             typeStrValue:values,
         })
-        this.formRef.current.resetFields();
+        let preValue = this.formRef.current.getFieldsValue();
+        this.formRef.current.resetFields()
         this.state.formOption = [{
             operateList:[],
             authList:[],
@@ -269,7 +273,7 @@ export default class AddNewNode extends Component{
         this.setState({
             formOption:this.state.formOption,
         })
-        this.formRef.current.setFieldsValue({executeType:values});
+        this.formRef.current.setFieldsValue({executeType:values,name:preValue.name});
     }
     handleSubmits = async () => {
         try{
@@ -283,8 +287,8 @@ export default class AddNewNode extends Component{
                 if(element.userCompanyId!=''){
                     companyItem = this.getOptionElement(this.props.companyList,element.userCompanyId) || '';
                 }
-                if(element.userId!=''){
-                    roleItem = this.getOptionElement(this.state.formOption[index].roleList,element.roleList) || '';
+                if(element.userRoleId!=''){
+                    roleItem = this.getOptionElement(this.state.formOption[index].roleList,element.userRoleId) || '';
                 }
                 if(element.userId!=''){
                     oprateItem = this.getOptionElement(this.state.formOption[index].operateList,element.userId) || '';
@@ -326,6 +330,10 @@ export default class AddNewNode extends Component{
                 }
                 newExecuteList[index].wfModelExecuteInfoList = newInfoList;
             });
+            let typeItem;
+            if(values.executeType!=''){
+                typeItem = this.getTypeElement(this.state.nodeOption,values.executeType) || '';
+            }
             let newValue = {
                 id:values.id,
                 tempId:values.tempId,
@@ -334,11 +342,11 @@ export default class AddNewNode extends Component{
                 childrenProcessName:values.childrenProcessName,
                 executeType:values.executeType,
                 name:values.name,
+                executeTypeStr:typeItem.label,
                 businessCode:values.businssCode,
                 type:'COMMON_NODE',
                 wfModelExecuteList:newExecuteList,
             }
-            console.log(newValue);
             this.props.getChildValue(newValue,this.state.handelType,this.state.fatherIndex);
             this.setState({
                   visible: false,
