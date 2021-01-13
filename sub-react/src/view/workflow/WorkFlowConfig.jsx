@@ -79,6 +79,9 @@ export default class WorkFlowConfig extends Component {
         this.getList();
     }
 	getList = ()=>{
+        this.setState({
+            loading:true,
+        })
         let companyId = JSON.parse(window.localStorage.getItem('user')).companyId
 		API.POST(`/${API.ApiPath}/v1/approval/model/condition/list`,{
 			pageNum:this.state.pageNum,

@@ -163,6 +163,9 @@ export default class WorkFlowList extends Component {
 		})
 	}
 	getList = (page)=>{
+        this.setState({
+            loading:true,
+        })
 		API.POST(`/${API.ApiPath}/v1/approval/model/list`,{
 			pageNum:page || 1,
             pageSize:this.state.pageSize,

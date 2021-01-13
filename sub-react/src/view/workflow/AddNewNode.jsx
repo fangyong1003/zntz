@@ -200,7 +200,8 @@ export default class AddNewNode extends Component{
                     (element.wfModelExecuteInfoList || []).forEach(elements => {
                         let range = [];
                         let rangeList = [];
-                        let dataRangeArr = elements.dataRange?elements.dataRange.split(','):[]
+                        let dataRangeArr = [];
+                        dataRangeArr = elements.dataRange?elements.dataRange.split(','):[]
                         (dataRangeArr || []).forEach(item => {
                             rangeList.push({
                                 rangeValue:item
