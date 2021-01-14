@@ -24,6 +24,8 @@ export default class AddNewNode extends Component{
         typeStrValue:'',
         modelOption:[],
         handelType:'',
+        dataTypeVerify:[],
+        isCheckDisabled:false,
     }
     UNSAFE_componentWillMount(){
     }
@@ -197,7 +199,7 @@ export default class AddNewNode extends Component{
                     roleList:[],
                 };
                 if(element.wfModelExecuteInfoList){
-                    (element.wfModelExecuteInfoList || []).forEach(elements => {
+                    (element.wfModelExecuteInfoList || []).forEach((elements,currentIndex) => {
                         let rangeList = [];
                         let dataRangeArr = [];
                         dataRangeArr = (elements.dataRange!=''&&elements.dataRange!=undefined)?elements.dataRange.split(','):[];
@@ -211,6 +213,17 @@ export default class AddNewNode extends Component{
                             dataRange: rangeList,
                             dataType: elements.dataType,
                             required: elements=='1'?[true]:[false],
+                        })
+                        let dataTypeDeep = [];
+                        dataTypeDeep = this.state.dataTypeVerify
+                        dataTypeDeep[index] = {isTrueDataType:[]};
+                        if(elements.dataType=='CHECKBOX'||elements.dataType=='SELECT'){
+                            dataTypeDeep[index].isTrueDataType[currentIndex] = true;
+                        }else{
+                            dataTypeDeep[index].isTrueDataType[currentIndex] = false;
+                        }
+                        this.setState({
+                            dataTypeVerify:dataTypeDeep
                         })
                     })
                 }else{
@@ -274,6 +287,31 @@ export default class AddNewNode extends Component{
             formOption:this.state.formOption,
         })
         this.formRef.current.setFieldsValue({executeType:values,name:preValue});
+    }
+    fileTypeChange = (objValue,obj,parentIndex,currentIndex) => {
+        let dataTypeDeep = [];
+        dataTypeDeep = this.state.dataTypeVerify
+        dataTypeDeep[parentIndex] = {isTrueDataType:[]};
+        if(objValue=='CHECKBOX'||objValue=='SELECT'){
+            dataTypeDeep[parentIndex].isTrueDataType[currentIndex] = true;
+        }else{
+            dataTypeDeep[parentIndex].isTrueDataType[currentIndex] = false;
+        }
+        this.setState({
+            dataTypeVerify:dataTypeDeep
+        })
+       let values = this.formRef.current.getFieldValue('wfModelExecuteList');
+        values[parentIndex].wfModelExecuteInfoList[currentIndex].dataRange = [{rangeValue:''}];
+        this.formRef.current.setFieldsValue({wfModelExecuteList:values});
+    }
+    isDisabled = (len) => {
+        let isAdd = false;
+        if(len>1){
+            isAdd = true;
+        }
+        this.setState({
+            isCheckDisabled:isAdd
+        })
     }
     handleSubmits = async () => {
         try{
@@ -367,7 +405,7 @@ export default class AddNewNode extends Component{
                 <Form.List name={[faterField.name, "dataRange"]}>
                     {(fields, { add, remove }) => (
                         <div>
-                            {fields.map(fileInnerField => (
+                            {fields.map((fileInnerField, index) => (
                                 <Row key={fileInnerField.key}>
                                     <Col span={24}>
                                         <Row>
@@ -378,7 +416,11 @@ export default class AddNewNode extends Component{
                                                     </Form.Item>
                                                     <Space style={{position:'absolute',top:0,left:'246px'}}>
                                                         <Button type="primary" onClick={() => add({rangeValue:''})} icon={<PlusOutlined/>}>新增</Button>
-                                                        <Button type="danger" onClick={() => remove(fileInnerField.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                        {
+                                                            index>0?
+                                                            (<Button type="danger" onClick={() => remove(fileInnerField.name)} icon={<DeleteOutlined/>} >删除</Button>):
+                                                            null
+                                                        }
                                                     </Space>
                                                 </Form.Item>
                                             </Col>
@@ -416,8 +458,7 @@ export default class AddNewNode extends Component{
                                                     <Space style={{position:'absolute',top:0,left:'60px'}}>
                                                         {
                                                             index==0?
-                                                            (<Button type="primary" onClick={() => add(
-                                                                {
+                                                            (<Button type="primary" onClick={() => {add({
                                                                     dataName:'',
                                                                     dataType:'',
                                                                     required:'',
@@ -426,8 +467,9 @@ export default class AddNewNode extends Component{
                                                                             rangeValue:'',
                                                                         }
                                                                     ],
-                                                                }
-                                                            )} icon={<PlusOutlined/>}>新增</Button>):
+                                                                });
+                                                                this.isDisabled(fields.length);
+                                                            }} icon={<PlusOutlined/>} disabled={this.state.isCheckDisabled}>新增</Button>):
                                                             (<Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>)
                                                         }
                                                     </Space>
@@ -437,7 +479,7 @@ export default class AddNewNode extends Component{
                                         <Row>
                                             <Col span={12}>
                                                 <Form.Item label="附属资料类型：" {...innerField} name={[innerField.name, 'dataType']} key={outerField.key} fieldKey={[innerField.fieldKey, 'dataType']}>
-                                                    <Select>
+                                                    <Select onChange={(...arg)=>this.fileTypeChange(...arg,parentIndex,index)}>
                                                         {
                                                             this.state.fileTypeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                         }
@@ -447,8 +489,12 @@ export default class AddNewNode extends Component{
                                         </Row>
                                         <Row>
                                             <Col span={12}>
-                                                <Form.Item shouldUpdate={(prevValues, currentValues) => (prevValues.wfModelExecuteList&&prevValues.wfModelExecuteList[parentIndex]&&prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index]?prevValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType:'')!=(currentValues.wfModelExecuteList&&currentValues.wfModelExecuteList[parentIndex]&&currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index]?currentValues.wfModelExecuteList[parentIndex].wfModelExecuteInfoList[index].dataType:'')}>
-                                                    {/* {({ getFieldValue }) => { return ((getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'SELECT' || '') || (getFieldValue('wfModelExecuteList')[parentIndex].wfModelExecuteInfoList[index].dataType == 'CHECKBOX' || '')) ? (<FileChild faterField={innerField}/>) : null }} */}
+                                                <Form.Item>
+                                                    {
+                                                        (this.state.dataTypeVerify[parentIndex]&&this.state.dataTypeVerify[parentIndex].isTrueDataType[index]&&this.state.dataTypeVerify[parentIndex].isTrueDataType[index])?
+                                                        (<div><FileChild faterField={innerField}/></div>):
+                                                        null
+                                                    }
                                                 </Form.Item>
                                             </Col>
                                         </Row>
