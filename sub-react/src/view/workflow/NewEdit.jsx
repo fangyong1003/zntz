@@ -147,7 +147,38 @@ export default class NewEdit extends Component{
             listData:this.state.listData,
         });
     }
-    openDialog = (type,row) => {
+    openDialog = async (type,row) => {
+        await this.formRef.current.resetFields();
+        
+        let newListData = [
+            {
+                name:'开始节点',
+                type:'START_NODE',
+                tempId:0,
+                code:'',
+                conditionTarget:'',
+                judgeType:'',
+                logicalSymbolCode:'',
+                targetTaskId:'',
+                wfModelExecuteInfoList:[],
+                wfModelTaskExitList:[],
+            },
+            { 
+                name:'结束节点',
+                type:'END_NODE',
+                tempId:99,
+                code:'',
+                conditionTarget:'',
+                judgeType:'',
+                logicalSymbolCode:'',
+                targetTaskId:'',
+                wfModelExecuteInfoList:[],
+                wfModelTaskExitList:[]
+            }
+        ];
+        this.setState({
+            listData:newListData
+        })
         this.getcompanyList();
         if(type==2){
             this.getModelInfo(row);
