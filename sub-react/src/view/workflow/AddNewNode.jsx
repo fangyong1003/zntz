@@ -316,6 +316,7 @@ export default class AddNewNode extends Component{
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
+            console.log(values);
             let newExecuteList = [];
             let newInfoList = [];
             (values.wfModelExecuteList || []).forEach((element,index) => {
@@ -410,8 +411,8 @@ export default class AddNewNode extends Component{
                                     <Col span={24}>
                                         <Row>
                                             <Col span={12} style={{marginBottom:'-20px',marginLeft:'96px'}}>
-                                                <Form.Item {...fileInnerField} name={[fileInnerField.name, 'rangeValue']} key={faterField.key} fieldKey={[fileInnerField.fieldKey, 'rangeValue']}>
-                                                    <Form.Item key={faterField.key}>
+                                                <Form.Item {...fileInnerField} key={faterField.key} fieldKey={[fileInnerField.fieldKey, 'rangeValue']}>
+                                                    <Form.Item key={faterField.key} name={[fileInnerField.name, 'rangeValue']}>
                                                         <Input placeholder="请输入值区间" style={{width:'228px'}}/>
                                                     </Form.Item>
                                                     <Space style={{position:'absolute',top:0,left:'246px'}}>
