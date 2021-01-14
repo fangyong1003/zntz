@@ -73,8 +73,8 @@ function RouteWithSubRoutes(route) {
   );
 }
 /*登录检测路由*/
-function PrivateRoute({children}) {
-  let isLogin = JSON.parse(localStorage.getItem('user'));
+function PrivateRoute({children}){
+  let isLogin = JSON.parse(window.localStorage.getItem('user'));
   return (
     <Route
       render={props =>

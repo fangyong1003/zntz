@@ -154,7 +154,7 @@ export default class Login extends Component {
 			channel:"web"
 		}).then(res=>{
 			if(res.code==='000000'){
-				window.localStorage.setItem('user',res.data)
+				window.localStorage.setItem('user',JSON.stringify(res.data))
 				message.success(res.msg)
 				this.props.history.push('/')
 			}else{
