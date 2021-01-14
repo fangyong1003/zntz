@@ -12,22 +12,23 @@
         box-shadow: 0px 2px 9px 0px rgba(0,0,0,0.03);
       }
     }
-    .showlist{
-
-    }
-    .is-show{
-      display: none;
+    .is_show{
+      display: none !important ;
     }
     .filterForm{
         margin-bottom: 20px;
-        .ant-btn{
-            margin-left:20px;
-        }
-        .ant-select{
-            width:140px;
-        }
-        .ant-input{
-            width:220px;
-        }
+          .btn{
+              margin-left:20px;
+          }
+          .ant-select{
+              width:140px;
+          }
+          .ant-input{
+              width:220px;
+          }
     }
+}
+.tableStyle{
+  width:100%;
+  text-align: center;
 }

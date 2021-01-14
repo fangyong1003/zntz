@@ -16,61 +16,61 @@ class Menu extends Component {
 	formRef = React.createRef();
 	state={
 		list: [
-      {
-        id:'1',
-        name: '菜单名称x',
-        sort: '1',
-        herf: '/',
-        remark:'备注1',
-				innner:'+',
-        menuChilds:[
-          {
-            id:'2',
-            name: '菜单名称x-1',
-            sort: '1',
-            herf: '/',
-            remark:'备注2',
-						innner:'+',
-            menuChilds:[
-              {
-                id:'3',
-                name: '菜单名称z',
-                sort: '1',
-                herf: '/',
-                remark:'备注3-1',
-								innner:'+',
-              },
-              {
-                id:'4',
-                name: '菜单名称z-1',
-                sort: '1',
-                herf: '/',
-                remark:'备注3-2',
-								innner:'+',
-              }
-            ]
-          }
-        ]
-      },
-			{
-				id:'5',
-        name: '菜单名称y',
-        sort: '1',
-        herf: '/',
-        remark:'备注1',
-				innner:'+',
-				menuChilds:[
-					{
-						id:'6',
-						name: '菜单名称y-1',
-						sort: '1',
-						herf: '/',
-						remark:'备注2',
-						innner:'+',
-						menuChilds:[]
-					}
-				]
-			}
+      // {
+      //   id:'1',
+      //   name: '菜单名称x',
+      //   sort: '1',
+      //   herf: '/',
+      //   remark:'备注1',
+			// 	innner:'+',
+      //   menuChilds:[
+      //     {
+      //       id:'2',
+      //       name: '菜单名称x-1',
+      //       sort: '1',
+      //       herf: '/',
+      //       remark:'备注2',
+			// 			innner:'+',
+      //       menuChilds:[
+      //         {
+      //           id:'3',
+      //           name: '菜单名称z',
+      //           sort: '1',
+      //           herf: '/',
+      //           remark:'备注3-1',
+			// 					innner:'+',
+      //         },
+      //         {
+      //           id:'4',
+      //           name: '菜单名称z-1',
+      //           sort: '1',
+      //           herf: '/',
+      //           remark:'备注3-2',
+			// 					innner:'+',
+      //         }
+      //       ]
+      //     }
+      //   ]
+      // },
+			// {
+			// 	id:'5',
+      //   name: '菜单名称y',
+      //   sort: '1',
+      //   herf: '/',
+      //   remark:'备注1',
+			// 	innner:'+',
+			// 	menuChilds:[
+			// 		{
+			// 			id:'6',
+			// 			name: '菜单名称y-1',
+			// 			sort: '1',
+			// 			herf: '/',
+			// 			remark:'备注2',
+			// 			innner:'+',
+			// 			menuChilds:[]
+			// 		}
+			// 	]
+			// }
     ],
 		visible:false,
 		confirmLoading:false,

@@ -3,7 +3,7 @@ import {Row,Upload,Col, Table, message, Spin, Button, Popconfirm, Modal, Form, I
 import {observer} from 'mobx-react'
 import { UploadOutlined } from '@ant-design/icons';
 import * as API from '../../api/index'
-import '@assets/css/apply.scss';
+import styles from '@assets/css/apply.module.scss';
 const layout = {
   labelCol: {
     span: 8,
@@ -98,6 +98,7 @@ class Apply extends Component {
       }
   	componentWillMount(){
   		this.getList();
+      console.log(styles);
   	}
 
   statusStr =(status)=>{
@@ -126,6 +127,10 @@ class Apply extends Component {
 
 
 	}
+
+  change =()=>{
+
+  }
 
   del =(id) =>{
 
@@ -219,9 +224,9 @@ class Apply extends Component {
      }
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
-			<div className="applyList">
-        <div  className={this.state.isShow?'addOredit is-show':'addOredit'}>
-            <div className="titles">{this.state.title}</div>
+			<div className={`${styles.applyList}`}>
+        <div  className={`${styles.addOredit} ${this.state.isShow?styles.is_show:''}`}>
+            <div className={styles.titles}>{this.state.title}</div>
             <Form
                 {...layout}
                  ref={this.formRef}
@@ -311,19 +316,32 @@ class Apply extends Component {
                           </Form.Item>
                         </Col>
                 </Row>
-                 <table className="tableStyle">
+                 <table className={styles.tableStyle}>
                    <tbody>
-
-
+                     <tr>
+                        <td >班级</td>
+                    </tr>
+                    <tr>
+                        <td>一班</td>
+                        <td>2012-5-10</td>
+                        <td>标题1</td>
+                    </tr>
+                    <tr>
+                        <td>二班</td>
+                        <td>2012-5-20</td>
+                        <td>标题2</td>
+                    </tr>
                    </tbody>
                  </table>
+                 <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
               </Form>
         </div>
-        <div  className={this.state.isShow?'showlist':'showlist is-show'}>
-          <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className="filterForm">
+        <div  className={`${this.state.isShow?'':styles.is_show}`}>
+          <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className={styles.filterForm}>
+            <Row>
               <Col>
                   <Form.Item label="名称"   name="searchName">
-                      <Input placeholder="请输入工作流名称查询"   />
+                      <Input placeholder="请输入客户名称/证件号查询"   />
                   </Form.Item>
               </Col>
               <Col>
@@ -338,8 +356,11 @@ class Apply extends Component {
                   <Button type="primary" onClick={() =>this.resets()}>重置</Button>
               </Col>
               <Col>
-                  <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
+                  <Button  type="primary" onClick={()=>{this.change()}}>变更客户性质</Button>
+                  <Button  type="primary" onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
+                  <Button  type="primary" onClick={()=>{this.addItem(1)}}>新增外部客户</Button>
               </Col>
+            </Row>
           </Form>
   				<Row className="DeptList" style={{marginBottom:20}}>
   						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
