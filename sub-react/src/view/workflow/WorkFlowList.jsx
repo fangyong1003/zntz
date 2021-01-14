@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Select, Form, Input, Pagination, Popconfirm } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Select, Form, Input, Pagination, Popconfirm, Card } from 'antd';
 import * as API from '@api/index'
 import NewEdit from '@view/workflow/NewEdit.jsx'
 import DetailMsg from '@view/workflow/DetailMsg.jsx'
@@ -227,43 +227,45 @@ export default class WorkFlowList extends Component {
 	render(){
 		return (
 			<div className="workflowList">
-                <Row>
-                    <Form layout="inline" className="filterForm">
-                        <Col>
-                            <Form.Item label="名称">
-                                <Input placeholder="请输入工作流名称查询" value={this.state.name} onChange={this.nameChange}/>
-                            </Form.Item>
-                        </Col>
-                        <Col>
-                            <Form.Item label="流程类型：">
-                                <Select defaultValue="全部" onChange={this.handleTypeChange} value={this.state.type}>
-                                    {
-                                        this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                    }
-                                </Select>
-                            </Form.Item>
-                        </Col>
-                        <Col>
-                            <Form.Item label="状态：">
-                                <Select defaultValue="全部" onChange={this.handleStateChange} value={this.state.status}>
-                                    {
-                                        this.state.stausOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                    }
-                                </Select>
-                            </Form.Item>
-                        </Col>
-                        <Col>
-                            <Button type="primary" onClick={this.search}>查询</Button>
-                        </Col>
-                        <Col>
-                            <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
-                        </Col>
-                    </Form>
-                </Row>
+                <Card bordered={false} hoverable={true} className="common_cardStyle">
+                    <Row>
+                        <Form layout="inline">
+                            <Col>
+                                <Form.Item label="名称">
+                                    <Input placeholder="请输入工作流名称查询" value={this.state.name} onChange={this.nameChange}/>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Form.Item label="流程类型：">
+                                    <Select defaultValue="全部" onChange={this.handleTypeChange} value={this.state.type}>
+                                        {
+                                            this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Form.Item label="状态：">
+                                    <Select defaultValue="全部" onChange={this.handleStateChange} value={this.state.status}>
+                                        {
+                                            this.state.stausOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Button type="primary" onClick={this.search} className="goldBtn">查询</Button>
+                            </Col>
+                            <Col>
+                                <Button type="primary" onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>
+                            </Col>
+                        </Form>
+                    </Row>
+                </Card>
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
+                            <Table className="common_table" columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
                         </Spin>
                     </Col>
 				</Row>

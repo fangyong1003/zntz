@@ -112,6 +112,9 @@ export default class AddNewNode extends Component{
         this.getOperaList(index,obj)
     }
     getOperaList = (index,obj)=>{
+        if(obj.value==''||obj.value==undefined){
+            return
+        }
 		API.GET(`/${API.ApiPath}/v1/approval/operator/role/list`,{
             roleId:obj.value
         }).then(res=>{
@@ -119,7 +122,7 @@ export default class AddNewNode extends Component{
                 let newArr = res.data || [];
                 if(newArr){
                     newArr.unshift({
-                        id:'all',
+                        id:'All',
                         name:'全部',
                     })
                 }
@@ -180,13 +183,17 @@ export default class AddNewNode extends Component{
             let newExecuteList = [];
             let newInfoList = [];
             (row.wfModelExecuteList || []).forEach((element,index) => {
+                let userIds;
+                if(element.userType=='ROLE'){
+                    userIds = 'All';
+                }else{
+                    userIds = element.userId?element.userId.toString():'';
+                }
                 newExecuteList.push({
                     type: row.executeType,
                     userCompanyId: element.userCompanyId?element.userCompanyId.toString():'',
-                    userId:element.userId?element.userId.toString():'',
+                    userId:userIds,
                     userRoleId: element.userRoleId?element.userRoleId.toString():'',
-                    userDeptId: element.deptId,
-                    userType: element.userType=='All',
                     wfModelExecutePermissionArray: element.wfModelExecutePermissionArray?element.wfModelExecutePermissionArray.split(','):[],
                     businessCode:element.businessCode,
                 })
@@ -335,13 +342,13 @@ export default class AddNewNode extends Component{
                     type: values.executeType,
                     userCompanyId: element.userCompanyId,
                     userCompanyName: companyItem?companyItem.name:'',
-                    userId: element.userId,
-                    userName: oprateItem?oprateItem.name:'',
+                    userId: element.userId=='All'||element.userId==''?'':element.userId,
+                    userName: (element.userId=='All'||element.userId=='')?'':oprateItem.name,
                     userRoleId: element.userRoleId,
                     userRoleName: roleItem?roleItem.name:'',
                     userDeptId: oprateItem?oprateItem.deptId:'',
                     userDeptName: oprateItem?oprateItem.deptName:'',
-                    userType: (element.userRoleId=='All' && element.userId!='')?'ROLE':'PERSONAL',
+                    userType: (element.userId=='All'||element.userId=='' && element.userRoleId!='')?'ROLE':'PERSONAL',
                     wfModelExecutePermissionArray: element.wfModelExecutePermissionArray?element.wfModelExecutePermissionArray.join(','):'',
                     businessCode:element.businessCode,
                 })

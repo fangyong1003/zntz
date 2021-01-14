@@ -1,4 +1,4 @@
-const dateTime = value=>{//yyyy-mm-dd hh:mm:ss
+export const dateTime = value=>{//yyyy-mm-dd hh:mm:ss
     if(value){
         let d = new Date(parseInt(value)),
             year = d.getFullYear(),
@@ -10,7 +10,7 @@ const dateTime = value=>{//yyyy-mm-dd hh:mm:ss
         return  year+ '-' + month + '-' + day + ' ' + hour + ':' + minutes + ':' + seconds;
     }
 }
-const formatDate = value=>{//yyyy-mm-dd
+export const formatDate = value=>{//yyyy-mm-dd
     if(value){
         let d = new Date(parseInt(value)),
             year = d.getFullYear(),
@@ -19,6 +19,10 @@ const formatDate = value=>{//yyyy-mm-dd
         return  year+ '-' + month + '-' + day;
     }
 }
-
-
-export { dateTime, formatDate}
+export const tableStyleFun = (index)=>{//表格斑马控制
+    let className = 'lightRowStyle';
+    if (index % 2 === 1){
+        className = 'DeepRowStyle';
+    };
+    return className;
+}

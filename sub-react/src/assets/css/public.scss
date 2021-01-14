@@ -5,6 +5,7 @@
     border-radius: 20px;
     border: none;
     padding: 0 29px;
+    margin-right:10px;
     &:hover{
         background: #ba9152;
     }
@@ -13,14 +14,26 @@
     margin-bottom:20px;
     .ant-select,.ant-input,.ant-picker,.ant-select-selector{
         width: 160px;
-        height: 40px;
+        height: 40px!important;
         border-radius: 4px;
     }
     .ant-select-selection-item,
     .ant-form-item-label{
-        line-height: 40px;
+        line-height: 40px!important;
     }
     .ant-col{
         margin-bottom:10px;
+    }
+}
+
+.common_table{
+    .lightRowStyle{
+        background: #fff;
+    }
+    .DeepRowStyle{
+        background: #f8f8f8;
+    }
+    .ant-table-cell{
+        border: none;
     }
 }

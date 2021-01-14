@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Pagination, Modal, Input, Popconfirm } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Pagination, Modal, Input, Popconfirm, Card } from 'antd';
 import * as API from '@api/index'
 export default class WorkFlowConfig extends Component {
     formRef = React.createRef()
@@ -175,15 +175,17 @@ export default class WorkFlowConfig extends Component {
 	render(){
 		return (
 			<div className="workflowConfig">
-                <Row style={{marginBottom:'20px'}}>
-                    <Col span={24} style={{textAlign:'right'}}>
-                        <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
-                    </Col>
-                </Row>
+                <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                    <Row>
+                        <Col span={24} style={{textAlign:'right'}}>
+                            <Button type="primary" onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>
+                        </Col>
+                    </Row>
+                </Card>
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
+                            <Table className="common_table" columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
                         </Spin>
                     </Col>
 				</Row>

@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Select, DatePicker, Card } from 'antd';
 import * as API from '@api/index'
+import { tableStyleFun } from '@public/'
 import '@assets/css/statementList.scss'
 const { Option } = Select;
 export default class StatementList extends Component {
@@ -209,7 +210,7 @@ export default class StatementList extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
+                            <Table className="common_table" columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>
