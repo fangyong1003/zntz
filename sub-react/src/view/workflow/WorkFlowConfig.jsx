@@ -175,7 +175,7 @@ export default class WorkFlowConfig extends Component {
 	render(){
 		return (
 			<div className="workflowConfig">
-                <Row>
+                <Row style={{marginBottom:'20px'}}>
                     <Col span={24} style={{textAlign:'right'}}>
                         <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
                     </Col>

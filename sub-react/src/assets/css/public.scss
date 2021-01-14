@@ -1,0 +1,26 @@
+.goldBtn{//金色按钮
+    font-size: 14px;
+    height: 40px;
+    background: #ba9152;
+    border-radius: 20px;
+    border: none;
+    padding: 0 29px;
+    &:hover{
+        background: #ba9152;
+    }
+}
+.common_cardStyle{//input select
+    margin-bottom:20px;
+    .ant-select,.ant-input,.ant-picker,.ant-select-selector{
+        width: 160px;
+        height: 40px;
+        border-radius: 4px;
+    }
+    .ant-select-selection-item,
+    .ant-form-item-label{
+        line-height: 40px;
+    }
+    .ant-col{
+        margin-bottom:10px;
+    }
+}

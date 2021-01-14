@@ -5,6 +5,7 @@ import {withRouter} from "react-router-dom";
 import 'antd/dist/antd.css';
 import '../style/index.css';
 import '@assets/css/system.scss';
+import '@assets/css/public.scss';
 import LogoImg from '@assets/image/innerLogo.png'
 import * as API from '@api/index'
 import { Layout, Menu, Dropdown, message} from 'antd';

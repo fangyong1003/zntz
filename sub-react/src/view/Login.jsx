@@ -206,7 +206,7 @@ export default class Login extends Component {
 		}
 		try{
 			await this.firstformRef.current.validateFields();
-			API.POST('/sys/v1/login/email/verify',{
+			API.GET('/sys/v1/login/email/verify',{
 				email:this.state.email,
 				code:this.state.emailCodes,
 			}).then(res=>{

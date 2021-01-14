@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card } from 'antd';
 import * as API from '@api/index'
 export default class BalanceList extends Component {
     state = {
@@ -90,18 +90,20 @@ export default class BalanceList extends Component {
 	render(){
 		return (
 			<div className="balanceList">
-                <Row style={{marginBottom:'20px'}}>
-                    <Form layout="inline" className="filterForm">
-                        <Col>
-                            <Form.Item label="名称">
-                                <Input placeholder="请输入账户名称查询" value={this.state.bankAccountName} onChange={this.nameChange}/>
-                            </Form.Item>
-                        </Col>
-                        <Col>
-                            <Button type="primary" onClick={this.search}>查询</Button>
-                        </Col>
-                    </Form>
-                </Row>
+                <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                    <Row>
+                        <Form layout="inline" className="filterForm">
+                            <Col>
+                                <Form.Item label="名称">
+                                    <Input placeholder="请输入账户名称查询" value={this.state.bankAccountName} onChange={this.nameChange}/>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Button type="primary" onClick={this.search} className="goldBtn">查询</Button>
+                            </Col>
+                        </Form>
+                    </Row>
+                </Card>
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">

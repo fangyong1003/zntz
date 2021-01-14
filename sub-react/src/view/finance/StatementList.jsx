@@ -1,9 +1,10 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Select, DatePicker, Space, Card } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Select, DatePicker, Card } from 'antd';
 import * as API from '@api/index'
 import '@assets/css/statementList.scss'
 const { Option } = Select;
 export default class StatementList extends Component {
+    formRef = React.createRef()
     state = {
         list: [
             {
@@ -55,17 +56,34 @@ export default class StatementList extends Component {
         total:0,
         pageNum:1,
         pageSize:10,
+        accountOption:[],
+        formValue:{
+            accountId:'',
+            beginDate:'',
+            endDate:'',
+            type:'',
+            upAmount:'',
+            lowAmount:'',
+        },
     }
 	UNSAFE_componentWillMount(){
-        this.getList();
+        this.getAccountOption();
     }
 	getList = ()=>{
+        if(this.state.formValue.accountId==''||this.state.formValue.accountId==undefined){
+            message.warning('查询账户不能为空')
+            return
+        }
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/finance/account/dailyaccount`,{
-            bankAccountName:this.state.bankAccountName,
-            customerName:'',
+            accountId:this.state.formValue.accountId,
+            beginDate:this.state.formValue.beginDate,
+            endDate:this.state.formValue.endDate,
+            type:this.state.formValue.type,
+            upAmount:this.state.formValue.upAmount,
+            lowAmount:this.state.formValue.lowAmount,
 		}).then(res=>{
             this.setState({
                 loading:false,
@@ -82,48 +100,110 @@ export default class StatementList extends Component {
 			}
 		})
     }
-    search = () => {
+	getAccountOption = ()=>{
+		API.GET(`/${API.ApiPath}/v1/finance/account/all`).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    accountOption:res.data.list||[],
+                })
+			}else{
+                this.setState({
+                    accountOption:[],
+                })
+				message.error(res.msg)
+			}
+		})
+    }
+    search = async () => {
+        const values = await this.formRef.current.getFieldsValue('formValue');
+        this.state.formValue.accountId = values.accountId;
+        this.state.formValue.type = values.type;
+        this.setState({
+            formValue:this.state.formValue,
+        })
         this.getList(1);
     }
-    nameChange = event => {
+    beginChange = (valueObj,value) => {
+        let newValue = this.state.formValue;
+        newValue.beginDate = value;
         this.setState({
-            bankAccountName:event.target.value,
+            formValue:newValue,
+        })
+    }
+    endChange = (valueObj,value) => {
+        let newValue = this.state.formValue;
+        newValue.endDate = value;
+        this.setState({
+            formValue:newValue,
+        })
+    }
+    lowAmountChange = e => {
+        let newValue = this.state.formValue;
+        newValue.lowAmount = e.target.value;
+        this.setState({
+            formValue:newValue,
+        })
+    }
+    upAmountChange = e => {
+        let newValue = this.state.formValue;
+        newValue.upAmount = e.target.value;
+        this.setState({
+            formValue:newValue,
         })
     }
 	render(){
 		return (
 			<div className="StatementList">
-                <Card bordered={false} hoverable={true} className="cardStyle">
-                    <Row wrap={true}>
-                        <Col span={24}>
-                            <Form layout="inline">
-                                <Space>
-                                    <Form.Item label="查询账户：">
-                                        <Select defaultValue="lucy">
-                                            <Option value="jack">Jack</Option>
-                                            <Option value="lucy">Lucy</Option>
-                                        </Select> 
+                <Card bordered={false} hoverable={true} className="common_cardStyle">
+                    <Row>
+                        <Form ref={this.formRef} layout="inline" name="formValue" onFinish={this.search}>
+                            <Col>
+                                <Form.Item label="查询账户：" name="accountId">
+                                    <Select allowClear={true}>
+                                        {
+                                            this.state.accountOption.map(item=><Option value={item.id}>{item.typeStr}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Form.Item label="交易类型：" name="type">
+                                    <Select allowClear={true}>
+                                        <Option value="">全部</Option>
+                                        <Option value={0}>收入</Option>
+                                        <Option value={1}>支出</Option>
+                                    </Select> 
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Form.Item label="账户名称：">
+                                    <Input placeholder="请输入账户名查询"/>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Form.Item label="查询日期：" style={{width:"430px"}}>
+                                    <Form.Item style={{display:"inline-block"}}>
+                                        <DatePicker placeholder="开始日期" format="YYYY-MM-DD" onChange={this.beginChange}/>-
                                     </Form.Item>
-                                    <Form.Item label="交易类型：">
-                                        <Select defaultValue="lucy">
-                                            <Option value="jack">Jack</Option>
-                                            <Option value="lucy">Lucy</Option>
-                                        </Select> 
+                                    <Form.Item style={{display:"inline-block"}}>
+                                        <DatePicker placeholder="结束日期" format="YYYY-MM-DD" onChange={this.endChange}/>
                                     </Form.Item>
-                                    <Form.Item label="账户名称：">
-                                        <Input placeholder="请输入账户名查询" value={this.state.bankAccountName} onChange={this.nameChange}/>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Form.Item label="查询金额" style={{width:"430px"}}>
+                                    <Form.Item style={{display:"inline-block"}}>
+                                        <Input placeholder="请输入金额" onChange={this.lowAmountChange}/>-
                                     </Form.Item>
-                                    <Form.Item label="查询日期：" style={{width:'500px'}}>
-                                        <DatePicker placeholder="开始日期"/>-<DatePicker placeholder="结束日期"/>
+                                    <Form.Item style={{display:"inline-block"}}>
+                                        <Input placeholder="请输入金额" onChange={this.upAmountChange}/>
                                     </Form.Item>
-                                    <Form.Item label="查询金额" style={{width:'500px'}}>
-                                        <Input placeholder="请输入金额" value={this.state.bankAccountName}/>-
-                                        <Input placeholder="请输入金额" value={this.state.bankAccountName}/>
-                                    </Form.Item>
-                                    <Button type="primary" onClick={this.search}>查询</Button>
-                                </Space>
-                            </Form>
-                        </Col>
+                                </Form.Item>
+                            </Col>
+                            <Col>
+                                <Button type="primary" onClick={this.search} className="goldBtn">查询</Button>
+                            </Col>
+                        </Form>
                     </Row>
                 </Card>
 				<Row style={{marginBottom:20}}>
