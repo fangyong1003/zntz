@@ -316,7 +316,6 @@ export default class AddNewNode extends Component{
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
-            console.log(values);
             let newExecuteList = [];
             let newInfoList = [];
             (values.wfModelExecuteList || []).forEach((element,index) => {
