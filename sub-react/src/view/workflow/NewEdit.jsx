@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Table, Button, message } from 'antd';
 import * as API from '@api/index'
+import { tableStyleFun } from '@public/'
 import AddNewNode from '@view/workflow/AddNewNode.jsx'
 import NodeConfig from '@view/workflow/NodeConfig.jsx'
 const { Option } = Select
@@ -315,12 +316,12 @@ export default class NewEdit extends Component{
                         <Divider/>
                         <Row style={{marginBottom:20}}>
                             <Col span={24} style={{textAlign:'right'}}>
-                                <Button onClick={()=>{this.$AddNewNode.openDialog(1)}}>新增节点</Button>
+                                <Button onClick={()=>{this.$AddNewNode.openDialog(1)}} className="goldBtn">新增节点</Button>
                             </Col>
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Table bordered={true} columns={this.state.list} dataSource={this.state.listData} pagination={false}/>
+                                <Table bordered={true} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                             </Col>
                         </Row>
                     </Form>

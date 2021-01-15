@@ -184,10 +184,14 @@ export default class AddNewNode extends Component{
             let newInfoList = [];
             (row.wfModelExecuteList || []).forEach((element,index) => {
                 let userIds;
-                if(element.userType=='ROLE'){
-                    userIds = 'All';
+                if(element.userRoleId=='' || element.userRoleId==undefined){
+                    userIds = '';
                 }else{
-                    userIds = element.userId?element.userId.toString():'';
+                    if(element.userId=='' || element.userId==undefined){
+                        userIds='All'
+                    }else{
+                        userIds =element.userId.toString();
+                    }
                 }
                 newExecuteList.push({
                     type: row.executeType,

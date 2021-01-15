@@ -55,4 +55,7 @@ $goldColor: #BA9152;//金色
     .ant-table-cell{
         border: none;
     }
+    .ant-table-tbody > tr.ant-table-row:hover > td{
+        background: #F7F2EB;
+    }
 }

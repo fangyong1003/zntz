@@ -213,7 +213,7 @@ export default class NodeConfig extends Component{
                                                     judgeTypes:'',
                                                     targetTaskId:'',
                                                 });
-                                            }} icon={<PlusOutlined/>}>新增出口模块</Button>
+                                            }} icon={<PlusOutlined/>} className="goldBtn">新增出口模块</Button>
                                         </Col>
                                     </Row>
                                     {fields.map((field,index) => (

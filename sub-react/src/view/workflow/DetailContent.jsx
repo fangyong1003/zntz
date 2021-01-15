@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col , Form, Divider, Table, Button } from 'antd';
+import { tableStyleFun } from '@public/'
 import NodeDetail from '@view/workflow/NodeDetail.jsx'
 export default class DetailMsg extends Component{
     formRef = React.createRef()
@@ -98,7 +99,7 @@ export default class DetailMsg extends Component{
                     <Divider/>
                     <Row>
                         <Col span={24}>
-                            <Table bordered={true} columns={this.state.list} dataSource={infoMsg.wfModelTaskList||[]} pagination={false}/>
+                            <Table bordered={true} className="common_table" columns={this.state.list} dataSource={infoMsg.wfModelTaskList||[]} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Col>
                     </Row>
                 </Form>
