@@ -1,0 +1,46 @@
+.AddNewNode{
+    $goldColor: #BA9152;//金色
+    .ant-select,.ant-input,.ant-picker,.ant-select-selector{
+        width: 250px;
+        height: 40px!important;
+        border-radius: 4px;
+        &:hover{
+            border-color: $goldColor;
+        }
+    }
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+        border-radius: 4px;
+        &:hover{
+            border-color: $goldColor;
+        }
+    }
+    .ant-select-selection-item,
+    .ant-form-item-label{
+        line-height: 40px!important;
+    }
+    .addBtn{
+        height: 40px;
+        border: 1px solid #dddddd;
+        border-radius: 20px;
+        color: #595959;
+        font-size: 12px;
+        &:hover{
+            color: #595959;
+        }
+    }
+    .circleBtn{
+        min-width:20px;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        color: #dddddd;
+        border-color: #dddddd;
+        span{
+            width: 20px;
+            font-size: 20px;
+            position: absolute;
+            top: -4px;
+            left: 0px;
+        }
+    }
+}
