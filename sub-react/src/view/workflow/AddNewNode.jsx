@@ -442,7 +442,7 @@ export default class AddNewNode extends Component{
                                                     <Form.Item key={faterField.key} name={[fileInnerField.name, 'rangeValue']}>
                                                         <Input placeholder="请输入值区间" style={{width:'228px'}}/>
                                                     </Form.Item>
-                                                    <Space style={{position:'absolute',top:0,left:'246px'}}>
+                                                    <Space style={{position:'absolute',top:'10px',left:'246px'}}>
                                                         <Button className="circleBtn" onClick={() => add({rangeValue:''})} shape="circle">+</Button>
                                                         {
                                                             index>0?
