@@ -58,7 +58,7 @@ export default class NodeDetail extends Component{
         )
         return(
             <div>
-                <Modal title="查看节点信息" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.closeDialogs} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
+                <Modal title="查看" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.closeDialogs} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
                     <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} >
                         <Row>
                             <Col span={12}>

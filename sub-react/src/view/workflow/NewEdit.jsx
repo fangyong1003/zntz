@@ -2,6 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Table, Button, message } from 'antd';
 import * as API from '@api/index'
 import { tableStyleFun } from '@public/'
+import '@assets/css/AddNewNode.scss';
 import AddNewNode from '@view/workflow/AddNewNode.jsx'
 import NodeConfig from '@view/workflow/NodeConfig.jsx'
 const { Option } = Select
@@ -278,7 +279,7 @@ export default class NewEdit extends Component{
     render(){
         return(
             <div>
-                <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+                <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} className="AddNewNode" onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
                     <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits} initialValues={{noticeStatus:1}}>
                         <Row>
                             <Col span={12}>
@@ -306,7 +307,7 @@ export default class NewEdit extends Component{
                             </Col>
                             <Col span={12}>
                                 <Form.Item label="流程结束通知所有人：" name="noticeStatus" rules={[{required: true,message: '请选择流程结束通知所有人'}]}>
-                                    <Radio.Group >
+                                    <Radio.Group className="goldRadio">
                                         <Radio value={1}>是</Radio>
                                         <Radio value={0}>否</Radio>
                                     </Radio.Group>
@@ -321,7 +322,7 @@ export default class NewEdit extends Component{
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Table bordered={true} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                <Table bordered={false} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                             </Col>
                         </Row>
                     </Form>

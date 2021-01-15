@@ -29,6 +29,19 @@ $goldColor: #BA9152;//金色
         width: 160px;
         height: 40px!important;
         border-radius: 4px;
+        overflow: hidden;
+        &:hover{
+            border-color: $goldColor;
+        }
+        .ant-card-body{
+            padding: 15px 0;
+        }
+    }
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+        border-radius: 4px;
+        &:hover{
+            border-color: $goldColor;
+        }
     }
     .ant-select-selection-item,
     .ant-form-item-label{
@@ -57,5 +70,74 @@ $goldColor: #BA9152;//金色
     }
     .ant-table-tbody > tr.ant-table-row:hover > td{
         background: #F7F2EB;
+    }
+}
+.goldCheckBox{
+    .ant-checkbox-checked .ant-checkbox-inner{
+        background-color: $goldColor;
+        border-color: $goldColor;
+        &:hover{
+            border-color: $goldColor;
+        }
+    }
+    .ant-checkbox-checked::after,
+    .ant-checkbox-wrapper:hover .ant-checkbox-inner,
+    .ant-checkbox:hover .ant-checkbox-inner{
+        border-color: $goldColor;
+    }
+}
+.goldRadio{
+    .ant-radio-checked{
+        .ant-radio-checked::after,
+        .ant-radio-inner{
+            border-color: $goldColor;
+        }
+        .ant-radio-inner::after{
+            background-color: $goldColor;
+        }
+    }
+    .ant-radio:hover .ant-radio-inner{
+        border-color: $goldColor;
+    }
+}
+
+.ant-layout{
+    $bgColor:#373D41;
+    $darkColor:#1E2324;
+    .ant-layout-header,
+    .ant-layout-sider-trigger{
+        background: $bgColor;
+    }
+    .ant-layout-sider{
+        background: $bgColor;
+        padding-left: 20px;
+        .ant-menu{
+            margin-top: 15px;
+            .ant-menu-dark,
+            .ant-menu-submenu{
+                background: $bgColor;
+            }
+            .ant-menu-inline{
+                background:$darkColor;
+                border-radius: 0  0 20px 20px;
+            }
+            .ant-menu-submenu-open{
+                border-radius: 20px;
+                background:$darkColor;
+                .ant-menu-submenu-title{
+                    background: #D61F2B;
+                    border-radius: 20px;
+                }
+            }
+        }
+        .ant-menu .ant-menu-item-selected:first-child{
+            background:$bgColor!important;
+        }
+        .ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected{
+            background:$darkColor!important;
+        }
+        .ant-menu.ant-menu-dark{
+            background: $bgColor!important;
+        }
     }
 }

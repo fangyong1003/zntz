@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
 import {Row, Col, Select , Modal, Form, Input, Divider, Checkbox, Button, message, Space } from 'antd';
-import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
+import { PlusOutlined } from '@ant-design/icons'
 import * as API from '@api/index'
+import '@assets/css/AddNewNode.scss';
 const { Option } = Select
 
 export default class AddNewNode extends Component{
@@ -442,10 +443,10 @@ export default class AddNewNode extends Component{
                                                         <Input placeholder="请输入值区间" style={{width:'228px'}}/>
                                                     </Form.Item>
                                                     <Space style={{position:'absolute',top:0,left:'246px'}}>
-                                                        <Button type="primary" onClick={() => add({rangeValue:''})} icon={<PlusOutlined/>}>新增</Button>
+                                                        <Button className="circleBtn" onClick={() => add({rangeValue:''})} shape="circle">+</Button>
                                                         {
                                                             index>0?
-                                                            (<Button type="danger" onClick={() => remove(fileInnerField.name)} icon={<DeleteOutlined/>} >删除</Button>):
+                                                            (<Button className="circleBtn" onClick={() => remove(fileInnerField.name)} shape="circle">-</Button>):
                                                             null
                                                         }
                                                     </Space>
@@ -475,17 +476,17 @@ export default class AddNewNode extends Component{
                                                     <Input placeholder="请输入附属资料名称"/>
                                                 </Form.Item>
                                             </Col>
-                                            <Col span={12} pull={3} style={{marginBottom:'-20px'}}>
+                                            <Col span={12} pull={2} style={{marginBottom:'-20px'}}>
                                                 <Form.Item {...innerField} key={outerField.key}>
                                                     <Form.Item key={outerField.key} name={[innerField.name, 'required']} fieldKey={[innerField.fieldKey, 'required']}>
-                                                        <Checkbox.Group>
+                                                        <Checkbox.Group className="goldCheckBox">
                                                             <Checkbox value={true}>必填</Checkbox>
                                                         </Checkbox.Group>
                                                     </Form.Item>
-                                                    <Space style={{position:'absolute',top:0,left:'60px'}}>
+                                                    <Space style={{position:'absolute',top:'5px',left:'60px'}}>
                                                         {
                                                             index==0?
-                                                            (<Button type="primary" onClick={() => {add({
+                                                            (<Button onClick={() => {add({
                                                                     dataName:'',
                                                                     dataType:'',
                                                                     required:'',
@@ -496,8 +497,8 @@ export default class AddNewNode extends Component{
                                                                     ],
                                                                 });
                                                                 this.isDisabled(fields.length);
-                                                            }} icon={<PlusOutlined/>} disabled={this.state.isCheckDisabled}>新增</Button>):
-                                                            (<Button type="danger" onClick={() => remove(innerField.name)} icon={<DeleteOutlined/>}>删除</Button>)
+                                                            }} disabled={this.state.isCheckDisabled} shape="circle" className="circleBtn">+</Button>):
+                                                            (<Button onClick={() => remove(innerField.name)} shape="circle" className="circleBtn">-</Button>)
                                                         }
                                                     </Space>
                                                 </Form.Item>
@@ -534,7 +535,7 @@ export default class AddNewNode extends Component{
             )
         }
         return(
-            <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+            <Modal title={this.state.title} maskClosable={false} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
                 <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }}
                     initialValues={
                         {
@@ -609,7 +610,7 @@ export default class AddNewNode extends Component{
                                                         index==0?null:(
                                                             <Row>
                                                                 <Col span={24} style={{textAlign:'right'}}>{}
-                                                                    <Button type="danger" onClick={() => remove(field.name)} icon={<DeleteOutlined/>}>删除</Button>
+                                                                    <Button type="danger" onClick={() => remove(field.name)}>删除</Button>
                                                                 </Col>
                                                             </Row>
                                                         )
@@ -637,7 +638,7 @@ export default class AddNewNode extends Component{
                                                                         </Select>
                                                                     </Form.Item>
                                                                 </Col>
-                                                                <Col span={12} pull={3}>
+                                                                <Col span={12} pull={2}>
                                                                     <Form.Item {...field} name={[field.name, 'userId']} fieldKey={[field.fieldKey, 'userId']}>
                                                                         <Select>
                                                                             {
@@ -654,7 +655,7 @@ export default class AddNewNode extends Component{
                                                         <Row>
                                                             <Col span={24} style={{marginLeft:'-95px'}}>
                                                                 <Form.Item label="操作权限：" {...field} name={[field.name, 'wfModelExecutePermissionArray']} fieldKey={[field.fieldKey, 'wfModelExecutePermissionArray']}>
-                                                                    <Checkbox.Group>
+                                                                    <Checkbox.Group className="goldCheckBox">
                                                                         {
                                                                             (this.state.formOption[index].authList || []).map(item=><Checkbox value={item.code} key={item.id}>{item.name}</Checkbox>)
                                                                         }
@@ -706,7 +707,7 @@ export default class AddNewNode extends Component{
                                                                 }]
                                                             });
                                                             this.updateOptions();
-                                                        }} icon={<PlusOutlined/>}>添加其他人员</Button>
+                                                        }} icon={<PlusOutlined/>} className="addBtn">添加其他人员</Button>
                                                     </Col>
                                                 </Row>
                                             ):null

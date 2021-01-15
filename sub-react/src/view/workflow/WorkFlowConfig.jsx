@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Pagination, Modal, Input, Popconfirm, Card } from 'antd';
 import { tableStyleFun } from '@public/'
+import '@assets/css/AddNewNode.scss';
 import * as API from '@api/index'
 export default class WorkFlowConfig extends Component {
     formRef = React.createRef()
@@ -175,7 +176,7 @@ export default class WorkFlowConfig extends Component {
     }
 	render(){
 		return (
-			<div className="workflowConfig">
+			<div>
                 <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Col span={24} style={{textAlign:'right'}}>
@@ -195,7 +196,7 @@ export default class WorkFlowConfig extends Component {
                         <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
-                <Modal title={this.state.title} forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{Width:'540px'}}>
+                <Modal title={this.state.title} forceRender className="AddNewNode" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{Width:'540px'}}>
                     <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} name="basic" onFinish={this.formSubmits} style={{marginTop:'20px'}}>
                         <Row>
                             <Col span={24}>
