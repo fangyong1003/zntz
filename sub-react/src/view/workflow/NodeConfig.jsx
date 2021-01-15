@@ -38,9 +38,10 @@ export default class NodeConfig extends Component{
         let exitArr = row.wfModelTaskExitList || [];
         let editValue = [];
         if(exitArr.length>0){
-            exitArr.forEach(element=>{
+            exitArr.forEach((element,index)=>{
                 if(!editValue.find(item=>item.targetTaskId==element.targetTaskId)){
                     editValue.push({
+                        conditionType: element.conditionType,
                         code: element.code,
                         conditionTarget: element.conditionTarget,
                         judgeType: element.judgeType,
@@ -48,11 +49,12 @@ export default class NodeConfig extends Component{
                         targetTaskId: element.targetTaskId,
                     })
                 }else{
-                    for(let index=0; index<editValue.length; index++){
-                        if(element.targetTaskId==editValue[index].targetTaskId){
-                            editValue[index].codes = element.code;
-                            editValue[index].conditionTargets = element.conditionTarget;
-                            editValue[index].judgeTypes = element.judgeType;
+                    for(let indexs=0; indexs<editValue.length; indexs++){
+                        if(element.targetTaskId==editValue[indexs].targetTaskId){
+                            editValue[indexs].conditionTypes = element.conditionType;
+                            editValue[indexs].codes = element.code;
+                            editValue[indexs].conditionTargets = element.conditionTarget;
+                            editValue[indexs].judgeTypes = element.judgeType;
                         }
                     }
                 }
@@ -69,12 +71,19 @@ export default class NodeConfig extends Component{
                 targetTaskId:'',
             }]
         }
+        let typeArrTemp = [];
+        editValue.forEach((element,index) => {
+            typeArrTemp[index] = {
+                type1: element.conditionType,
+                type2: element.conditionTypes,
+            }
+        });
         this.formRef.current.setFieldsValue({wfModelTaskExitList:editValue});
         this.setState({
             visible:true,
-            typeArr:[],
             fatherIndex:index,
             nodeRow:row,
+            typeArr:[...typeArrTemp],
         });
     }
     getOptions = () => {
@@ -202,12 +211,32 @@ export default class NodeConfig extends Component{
             typeArr:[],
         });
     }
-    codeChange = (id,obj,index) => {
-        this.state.typeArr[index] = obj.conditionType;
+    codeChange = (id,obj,index,type) => {
+        let code;
+        let optionchoose;
+        this.state.typeArr[index] = {
+            type1:this.state.typeArr[index]?this.state.typeArr[index].type1:'',
+            type2:this.state.typeArr[index]?this.state.typeArr[index].type2:'',
+        }
+        if(type==1){//code
+            code = this.formRef.current.getFieldValue('wfModelTaskExitList')[index].code;
+            optionchoose = this.state.options.find(item=>item.code==code);
+            this.state.typeArr[index].type1 = optionchoose.conditionType;
+        }else if(type==2){//codes
+            code = this.formRef.current.getFieldValue('wfModelTaskExitList')[index].codes;
+            optionchoose = this.state.options.find(item=>item.code==code);
+            this.state.typeArr[index].type2 = optionchoose.conditionType;
+        }
         this.setState({
             typeArr:this.state.typeArr,
-      });
-    }    
+        });
+    }
+    clearTypeArr = index => {
+        this.state.typeArr.splice(index,1);
+        this.setState({
+            typeArr:this.state.typeArr,
+        });
+    }
     render(){
         const targetNodeOption = this.props.nodeDataCount || [];
         return(
@@ -256,17 +285,17 @@ export default class NodeConfig extends Component{
                                                         <Col span={24}>
                                                             {
                                                                 index>0?
-                                                                <Button type="danger" onClick={() => remove(field.name)} icon={<DeleteOutlined/>}/>:
-                                                                <Button onClick={() => this.clearFun()} style={{backgroundColor:'orange',color:'#fff'}} icon={<DeleteOutlined/>}/>
+                                                                <Button type="danger" onClick={() => {remove(field.name);this.clearTypeArr(index)}} icon={<DeleteOutlined/>}/>:
+                                                                <Button onClick={() =>{this.clearFun();this.setState({typeArr:[]})}} style={{backgroundColor:'orange',color:'#fff'}} icon={<DeleteOutlined/>}/>
                                                             }
                                                         </Col>
                                                     </Row>
                                                     <Row>
                                                         <Col span={12}>
                                                             <Form.Item label="出口条件：" {...field} name={[field.name, 'code']} fieldKey={[field.fieldKey, 'code']} key={field.key}>
-                                                                <Select onChange={(...arg)=>this.codeChange(...arg,index)}>
+                                                                <Select onChange={(...arg)=>this.codeChange(...arg,index,1)}>
                                                                     {
-                                                                        this.state.options.map(item=><Option value={item.code} key={item.code} conditionType={item.conditionType}>{item.code}</Option>)
+                                                                        this.state.options.map(item=><Option value={item.code} key={item.code}>{item.code}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -277,7 +306,7 @@ export default class NodeConfig extends Component{
                                                             <Form.Item {...field} name={[field.name, 'judgeType']} fieldKey={[field.fieldKey, 'judgeType']}  key={field.key} shouldUpdate={(prevValues, currentValues) => (prevValues.wfModelTaskExitList[index]?prevValues.wfModelTaskExitList[index].code:'')!=(currentValues.wfModelTaskExitList[index]?currentValues.wfModelTaskExitList[index].code:'')}>
                                                                 <Select>
                                                                     {
-                                                                        this.state.typeArr[index]=="STR"?
+                                                                        (this.state.typeArr[index]&&this.state.typeArr[index].type1?this.state.typeArr[index].type1:'')=="STR"?
                                                                         this.state.option1.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>):
                                                                         this.state.option2.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                                                     }
@@ -303,9 +332,9 @@ export default class NodeConfig extends Component{
                                                     <Row>
                                                         <Col span={12}>
                                                             <Form.Item label="出口条件：" {...field} name={[field.name, 'codes']} fieldKey={[field.fieldKey, 'codes']} key={field.key}>
-                                                                <Select>
+                                                                <Select onChange={(...arg)=>this.codeChange(...arg,index,2)}>
                                                                     {
-                                                                        this.state.options.map(item=><Option value={item.code} key={item.code} conditionType={item.conditionType}>{item.code}</Option>)
+                                                                        this.state.options.map(item=><Option value={item.code} key={item.code}>{item.code}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -314,9 +343,9 @@ export default class NodeConfig extends Component{
                                                     <Row>
                                                         <Col span={12} style={{marginLeft:'126px'}}>
                                                             <Form.Item {...field} name={[field.name, 'judgeTypes']} fieldKey={[field.fieldKey, 'judgeTypes']} key={field.key}>
-                                                                <Select onChange={(...arg)=>this.codeChange(...arg,index)}>
+                                                                <Select>
                                                                     {
-                                                                        this.state.typeArr[index]=="STR"?
+                                                                        (this.state.typeArr[index]&&this.state.typeArr[index].type2?this.state.typeArr[index].type2:'')=="STR"?
                                                                         this.state.option1.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>):
                                                                         this.state.option2.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                                                     }

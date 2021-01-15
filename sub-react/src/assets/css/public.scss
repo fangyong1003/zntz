@@ -135,6 +135,7 @@ $goldColor: #BA9152;//金色
         }
         .ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected{
             background:$darkColor!important;
+            border-radius: 20px;
         }
         .ant-menu.ant-menu-dark{
             background: $bgColor!important;
