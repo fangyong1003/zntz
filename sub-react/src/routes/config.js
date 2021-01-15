@@ -18,6 +18,7 @@ import FinanceList from '@view/finance/FinanceList.jsx';
 import FinanceVerify from '@view/finance/FinanceVerify.jsx';
 import PayManage from '@view/finance/PayManage.jsx';
 import StatementList from '@view/finance/StatementList.jsx';
+import WorkBench from '@view/WorkBench.jsx';
 //工作态路由结构
 const routes = [
   {
@@ -29,6 +30,16 @@ const routes = [
     path: "/",
     component: System,
     routes: [
+      {
+        path: "/workbench",
+        component: WorkBench,
+        exact: true,
+      },
+      {
+        path: "/auth/menu",
+        component: Menu,
+        exact: true,
+      },
       {
         path: "/auth/menu",
         component: Menu,
@@ -121,6 +132,11 @@ const routes = [
 
 //配置实际结构
 const mockroute = [
+  {
+    path: "/workbench",
+    component: WorkBench,
+    name:'工作台',
+  },
   {
     path:'/auth',
     name:'权限管理',
