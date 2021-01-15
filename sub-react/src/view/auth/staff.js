@@ -222,7 +222,7 @@ class Staff extends Component {
 	}
 
   getDept = () => {
-    API.POST('/sys/v1/dept/list',{status:'',pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/sys/v1/dept/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           deptOption:res.data.list||[],

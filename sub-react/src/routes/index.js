@@ -1,5 +1,7 @@
-import {routes} from './config';
 import React, {Component} from 'react';
+import * as API from '@api/index';
+import Login from '@view/Login.jsx';
+import System from '@view/System.js';
 import {
   HashRouter as Router,
   Switch,
@@ -8,12 +10,56 @@ import {
 } from "react-router-dom";
 /*一级路由*/
 
+
+
 class First extends Component {
+  state={
+    router:[]
+  }
+  componentWillMount(){
+    this.getRouter();
+  }
+  getRouter(){
+   API.GET('/sys/v1/menu/list').then((res)=>{
+     if(res.code === '000000'){
+       let pp =res.data;
+       let tt =[];
+       for(var i in pp){
+         for(var j in pp[i].menuChilds){
+           let x =require(`../${pp[i].menuChilds[j].path}`).default;
+           tt.push(
+             {
+                 path: pp[i].menuChilds[j].href,
+                 component:x,
+                 exact: true,
+               }
+           )
+           let routes = [
+             {
+               path: "/login",
+               component: Login,
+               exact: true,
+             },
+             {
+               path: "/",
+               component: System,
+               routes:[]
+             }
+           ];
+           routes[1].routes =tt;
+           this.setState({
+             router:routes
+           })
+         }
+       }
+     }
+   })
+  };
   render(){
     return (
       <Router>
         <Switch>
-          {routes.map((route, i) => {
+          {this.state.router.map((route, i) => {
               if(route.path=='/login'){
                 return (<RouteWithSubRoutes key={i} {...route} />)
               }else{
@@ -32,13 +78,43 @@ class First extends Component {
 }
 /*二级路由*/
 class SystemRouter extends Component {
+  state={
+    router:[]
+  }
+  componentWillMount(){
+    this.getRouter();
+  }
+  getRouter(){
+   API.GET('/sys/v1/menu/list').then((res)=>{
+     if(res.code === '000000'){
+       let pp =res.data;
+       let tt =[];
+       for(var i in pp){
+         for(var j in pp[i].menuChilds){
+           let x =require(`../${pp[i].menuChilds[j].path}`).default;
+           tt.push(
+             {
+                 path: pp[i].menuChilds[j].href,
+                 component:x,
+                 exact: true,
+               }
+           )
+           this.setState({
+             router:tt
+           })
+         }
+       }
+     }
+   })
+  };
   render(){
     return (
         <Switch>
-          {routes[1].routes.map((route, i) => {
+          {this.state.router.map((route, i) => {
               if(route.path=='/login'){
                 return (<RouteWithSubRoutes key={i} {...route} />)
               }else{
+                  console.log(route.component);
                 return (
                   <PrivateRoute key={i} path={route.path}>
                     <route.component/>

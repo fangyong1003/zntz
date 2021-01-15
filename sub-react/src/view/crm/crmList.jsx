@@ -2,7 +2,6 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
 import * as API from '../../api/index'
-import '@assets/css/apply.scss';
 const layout = {
   labelCol: {
     span: 7,

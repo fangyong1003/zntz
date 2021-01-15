@@ -1,4 +1,5 @@
 import React, { Component } from 'react'
+import Loadable from 'react-loadable'
 import * as API from '@api/index'
 import loginLogo from '@assets/image/loginlogo.png'
 import userPhone from '@assets/image/username.png'
@@ -7,7 +8,7 @@ import pwdshow from '@assets/image/pwdshow.png'
 import pwdhide from '@assets/image/pwdhide.png'
 import validCode from '@assets/image/validCode.png'
 import resetSuccess from '@assets/image/resetSuccess.png'
-import '@assets/css/login.scss';
+import '@assets/css/login.scss'
 import { Tabs, Form, Input, Steps, message } from 'antd';
 const { TabPane } = Tabs;
 const { Step } = Steps;
@@ -141,7 +142,7 @@ export default class Login extends Component {
 				phones:'',
 				code:'',
 			})
-			
+
 		}
 	}
 	codeLogin = ()=>{
@@ -173,6 +174,7 @@ export default class Login extends Component {
 		}).then(res=>{
 			if(res.code==='000000'){
 				window.localStorage.setItem('user',JSON.stringify(res.data))
+				this.getRouters();
 				message.success(res.msg)
 				this.props.history.push('/')
 			}else{
@@ -279,6 +281,46 @@ export default class Login extends Component {
 			pwdEqualError:'',
 		})
 	};
+
+
+
+
+	 getRouters(){
+	  API.GET('/sys/v1/menu/list').then((res)=>{
+	    if(res.code === '000000'){
+					window.localStorage.setItem('mockroute',JSON.stringify(this.routerfilter(res.data)))
+	    }
+	  })
+	};
+
+	 routerfilter(data){
+	  let arr = [];
+	  for (var i = 0; i < data.length; i++) {
+	    arr[i] = {
+	      path:data[i].path,
+	      name:data[i].name,
+	      component: '',
+	      iconCls: data[i].iconCls,
+	      remark:data[i].remark
+	    }
+	    var children = data[i].menuChilds;
+	    if(children.length>0){
+	      arr[i]= Object.assign({}, arr[i], {children:[]})
+	      for (var j = 0; j < children.length; j++) {
+					let y =require(`../${children[j].path}`).default;
+					console.log(y);
+	        arr[i].children[j] = {
+	                path: children[j].href,
+	                component:y,
+	                name: children[j].name,
+	        }
+	      }
+	    }
+	  }
+	  return arr;
+	};
+
+
     render(){
 		let currentState;
 		let publicHtml;
