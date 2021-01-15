@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import { Modal, message, Form, Input, Row, Col, Button, Select, Radio, Card } from 'antd';
-import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
+import { DeleteOutlined } from '@ant-design/icons'
+import '@assets/css/AddNewNode.scss';
 import * as API from '@api/index'
 const { Option } = Select;
 export default class NodeConfig extends Component{
@@ -125,29 +126,60 @@ export default class NodeConfig extends Component{
                         logicalSymbolCode:element.logicalSymbolCode
                     }]
                 }else{
-                    let tempArr = [
-                        {
-                            id:"",
-                            processId: "",
-                            targetTaskId: "",
-                            taskId: "",
-                            conditionTarget: element.conditionTarget,
-                            judgeType: element.judgeType,
-                            targetTaskId: element.targetTaskId,
-                            code: element.code,
-                            logicalSymbolCode:element.logicalSymbolCode
-                        },{
-                            id:'',
-                            processId: "",
-                            targetTaskId: "",
-                            taskId: "",
-                            conditionTarget: element.conditionTargets,
-                            judgeType: element.judgeTypes,
-                            targetTaskId: element.targetTaskId,
-                            code: element.codes,
-                            logicalSymbolCode:element.logicalSymbolCode
-                        }
-                    ]
+                    let tempArr;
+                    if(element.code!=''&&element.code!=undefined&&element.codes!=''&&element.codes!=undefined){
+                        tempArr = [
+                            {
+                                id:"",
+                                processId: "",
+                                targetTaskId: "",
+                                taskId: "",
+                                conditionTarget: element.conditionTarget,
+                                judgeType: element.judgeType,
+                                targetTaskId: element.targetTaskId,
+                                code: element.code,
+                                logicalSymbolCode:element.logicalSymbolCode
+                            },{
+                                id:'',
+                                processId: "",
+                                targetTaskId: "",
+                                taskId: "",
+                                conditionTarget: element.conditionTargets,
+                                judgeType: element.judgeTypes,
+                                targetTaskId: element.targetTaskId,
+                                code: element.codes,
+                                logicalSymbolCode:element.logicalSymbolCode
+                            }
+                        ]
+                    }else if(element.code!=''&&element.code!=undefined){        
+                         tempArr = [
+                            {
+                                id:"",
+                                processId: "",
+                                targetTaskId: "",
+                                taskId: "",
+                                conditionTarget: element.conditionTarget,
+                                judgeType: element.judgeType,
+                                targetTaskId: element.targetTaskId,
+                                code: element.code,
+                                logicalSymbolCode:element.logicalSymbolCode
+                            }
+                        ]
+                    }else if(element.codes!=''&&element.codes!=undefined){        
+                        tempArr = [
+                           {
+                               id:"",
+                               processId: "",
+                               targetTaskId: "",
+                               taskId: "",
+                               conditionTarget: element.conditionTarget,
+                               judgeType: element.judgeType,
+                               targetTaskId: element.targetTaskId,
+                               code: element.code,
+                               logicalSymbolCode:element.logicalSymbolCode
+                           }
+                       ]
+                   }
                     newArr.push(...tempArr)
                 }
             });
@@ -180,7 +212,7 @@ export default class NodeConfig extends Component{
         const targetNodeOption = this.props.nodeDataCount || [];
         return(
             <div>
-                <Modal title="出口条件" maskClosable={false} forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
+                <Modal title="出口条件" maskClosable={false} forceRender className="AddNewNode" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
                     <Form ref={this.formRef} name="basic" labelCol={{ span: 7 }} wrapperCol={{ span: 12 }} onFinish={this.formSubmits}
                         initialValues={
                             {
@@ -213,7 +245,7 @@ export default class NodeConfig extends Component{
                                                     judgeTypes:'',
                                                     targetTaskId:'',
                                                 });
-                                            }} icon={<PlusOutlined/>} className="goldBtn">新增出口模块</Button>
+                                            }} className="goldBtn">新增出口模块</Button>
                                         </Col>
                                     </Row>
                                     {fields.map((field,index) => (
@@ -234,7 +266,7 @@ export default class NodeConfig extends Component{
                                                             <Form.Item label="出口条件：" {...field} name={[field.name, 'code']} fieldKey={[field.fieldKey, 'code']} key={field.key}>
                                                                 <Select onChange={(...arg)=>this.codeChange(...arg,index)}>
                                                                     {
-                                                                        this.state.options.map(item=><Option value={item.id} key={item.id} conditionType={item.conditionType}>{item.code}</Option>)
+                                                                        this.state.options.map(item=><Option value={item.code} key={item.code} conditionType={item.conditionType}>{item.code}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -252,7 +284,7 @@ export default class NodeConfig extends Component{
                                                                 </Select>
                                                             </Form.Item>
                                                         </Col>
-                                                        <Col span={12} style={{marginLeft:'-190px'}}>
+                                                        <Col span={12} style={{marginLeft:'-150px'}}>
                                                             <Form.Item {...field} name={[field.name, 'conditionTarget']} fieldKey={[field.fieldKey, 'conditionTarget']} key={field.key}>
                                                                 <Input placeholder="请用,分隔条件"/>
                                                             </Form.Item>
@@ -273,7 +305,7 @@ export default class NodeConfig extends Component{
                                                             <Form.Item label="出口条件：" {...field} name={[field.name, 'codes']} fieldKey={[field.fieldKey, 'codes']} key={field.key}>
                                                                 <Select>
                                                                     {
-                                                                        this.state.options.map(item=><Option value={item.id} key={item.id}>{item.code}</Option>)
+                                                                        this.state.options.map(item=><Option value={item.code} key={item.code} conditionType={item.conditionType}>{item.code}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -291,7 +323,7 @@ export default class NodeConfig extends Component{
                                                                 </Select>
                                                             </Form.Item>
                                                         </Col>
-                                                        <Col span={12} style={{marginLeft:'-190px'}}>
+                                                        <Col span={12} style={{marginLeft:'-150px'}}>
                                                             <Form.Item {...field} name={[field.name, 'conditionTargets']} fieldKey={[field.fieldKey, 'conditionTargets']} key={field.key}>
                                                                 <Input placeholder="请用,分隔条件"/>
                                                             </Form.Item>
