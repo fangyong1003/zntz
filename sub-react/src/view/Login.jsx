@@ -174,7 +174,6 @@ export default class Login extends Component {
 		}).then(res=>{
 			if(res.code==='000000'){
 				window.localStorage.setItem('user',JSON.stringify(res.data))
-				this.getRouter();
 				this.getRouters();
 				message.success(res.msg)
 				this.props.history.push('/')
@@ -284,28 +283,7 @@ export default class Login extends Component {
 	};
 
 
-	 getRouter(){
-	  API.GET('/sys/v1/menu/list').then((res)=>{
-	    if(res.code === '000000'){
-	      let pp =res.data;
-	      let tt =[];
-	      for(var i in pp){
-	        for(var j in pp[i].menuChilds){
-						let x =require(`../${pp[i].menuChilds[j].path}`).default;
-						console.log(x);
-	        tt.push(
-	          {
-	              path: pp[i].menuChilds[j].href,
-	              component:x,
-	              exact: true,
-	            }
-	        )
-	        }
-	      }
-	      	window.localStorage.setItem('router',JSON.stringify(tt))
-	    }
-	  })
-	};
+
 
 	 getRouters(){
 	  API.GET('/sys/v1/menu/list').then((res)=>{

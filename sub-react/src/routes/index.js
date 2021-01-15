@@ -1,4 +1,3 @@
-import {routes} from './config';
 import React, {Component} from 'react';
 import * as API from '@api/index';
 import Login from '@view/Login.jsx';
@@ -57,7 +56,6 @@ class First extends Component {
    })
   };
   render(){
-    console.log(routes);
     return (
       <Router>
         <Switch>
