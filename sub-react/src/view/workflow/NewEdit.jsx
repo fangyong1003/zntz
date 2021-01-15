@@ -44,9 +44,9 @@ export default class NewEdit extends Component{
                 render: (text,record,index) =>
                     (
                         <span key={index}>
-                            <Button type="link" size="small" onClick={()=>{this.$AddNewNode.openDialog(2,record,index)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>编辑</Button>
-                            <Button type="link" size="small" onClick={()=>{this.$NodeConfig.openConfig(record,index)}} style={{display:(record.type!='END_NODE')?'':'none'}}>配置</Button>
-                            <Button type="link" size="small" onClick={()=>{this.deleteItem(record,index)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>删除</Button>
+                            <Button type="link" className="goldLink" size="small" onClick={()=>{this.$AddNewNode.openDialog(2,record,index)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>编辑</Button>
+                            <Button type="link" className="goldLink" size="small" onClick={()=>{this.$NodeConfig.openConfig(record,index)}} style={{display:(record.type!='END_NODE')?'':'none'}}>配置</Button>
+                            <Button type="link" className="goldLink" size="small" onClick={()=>{this.deleteItem(record,index)}} style={{display:(record.type!='START_NODE'&&record.type!='END_NODE')?'':'none'}}>删除</Button>
                         </span>
                     )
 			},

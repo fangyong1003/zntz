@@ -4,7 +4,7 @@ import * as API from '@api/index'
 import NewEdit from '@view/workflow/NewEdit.jsx'
 import DetailMsg from '@view/workflow/DetailMsg.jsx'
 import WorkflowVerify from '@view/workflow/WorkflowVerify.jsx'
-import { dateTime } from '@public/'
+import { dateTime, tableStyleFun } from '@public/'
 import '@assets/css/workflowlist.scss';
 const { Option } = Select
 export default class WorkFlowList extends Component {
@@ -56,18 +56,18 @@ export default class WorkFlowList extends Component {
                 fixed: 'right',
 				render: (text,index) => 
 					<span key={index}>
-						<Button type="link" size="small" onClick={()=>{this.startStop(text,0)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>启用</Button>
-						<Button type="link" size="small" onClick={()=>{this.startStop(text,1)}} style={{display:text.status==2?'':'none'}}>禁用</Button>
-						<Button type="link" size="small" onClick={()=>{this.verify(text,0)}} style={{display:text.status==1?'':'none'}}>启用审核</Button>
-						<Button type="link" size="small" onClick={()=>{this.verify(text,1)}} style={{display:text.status==3?'':'none'}}>禁用审核</Button>
-						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>编辑</Button>
-						<Button type="link" size="small" onClick={()=>{this.lookDetail(text,2)}}>查看</Button>
+						<Button type="link" className="goldLink" size="small" onClick={()=>{this.startStop(text,0)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>启用</Button>
+						<Button type="link" className="goldLink" size="small" onClick={()=>{this.startStop(text,1)}} style={{display:text.status==2?'':'none'}}>禁用</Button>
+						<Button type="link" className="goldLink" size="small" onClick={()=>{this.verify(text,0)}} style={{display:text.status==1?'':'none'}}>启用审核</Button>
+						<Button type="link" className="goldLink" size="small" onClick={()=>{this.verify(text,1)}} style={{display:text.status==3?'':'none'}}>禁用审核</Button>
+						<Button type="link" className="goldLink" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>编辑</Button>
+						<Button type="link" className="goldLink" size="small" onClick={()=>{this.lookDetail(text,2)}}>查看</Button>
                         <Popconfirm
                             title={`是否确定删除【${text.name}】`}
                             onConfirm={()=>{this.delete(text)}}
                             okText="确 定"
                             cancelText="取 消">
-                            <Button type="link" size="small" style={{display:(text.status==0||text.status==4)?'':'none'}}>删除</Button>
+                            <Button className="goldLink" type="link" size="small" style={{display:(text.status==0||text.status==4)?'':'none'}}>删除</Button>
                         </Popconfirm>
 					</span>
 			},
@@ -76,7 +76,7 @@ export default class WorkFlowList extends Component {
         status:'',
         type:'',
         name:'',
-        lsitData:[],
+        listData:[],
         total:0,
         pageNum:1,
         pageSize:10,
@@ -174,13 +174,13 @@ export default class WorkFlowList extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    lsitData:res.data.list||[],
+                    listData:res.data.list||[],
                     total:res.data.total || 0,
                     pageNum:page || 1
                 })
 			}else{
                 this.setState({
-                    lsitData:[],
+                    listData:[],
                     total:0,
                 })
 				message.error(res.msg)
@@ -254,10 +254,10 @@ export default class WorkFlowList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col>
-                                <Button type="primary" onClick={this.search} className="goldBtn">查询</Button>
+                                <Button onClick={this.search} className="goldBtn">查询</Button>
                             </Col>
                             <Col>
-                                <Button type="primary" onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>
+                                <Button onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>
                             </Col>
                         </Form>
                     </Row>
@@ -265,7 +265,7 @@ export default class WorkFlowList extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table className="common_table" columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
+                            <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>

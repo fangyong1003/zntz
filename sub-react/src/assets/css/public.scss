@@ -1,13 +1,26 @@
+$goldColor: #BA9152;//金色
 .goldBtn{//金色按钮
     font-size: 14px;
     height: 40px;
-    background: #ba9152;
+    background: $goldColor;
     border-radius: 20px;
     border: none;
     padding: 0 29px;
     margin-right:10px;
-    &:hover{
-        background: #ba9152;
+    color: #fff;
+    &:hover,
+    &:active,
+    &:focus{
+        background: $goldColor;
+        color: #fff;
+    }
+}
+.goldLink{//金色Link按钮
+    color: $goldColor;
+    &:hover,
+    &:active,
+    &:focus{
+        color: $goldColor;
     }
 }
 .common_cardStyle{//input select
@@ -29,9 +42,15 @@
 .common_table{
     .lightRowStyle{
         background: #fff;
+        .ant-table-cell-fix-right{
+            background: #fff;
+        }
     }
     .DeepRowStyle{
         background: #f8f8f8;
+        .ant-table-cell-fix-right{
+            background: #f8f8f8;
+        }
     }
     .ant-table-cell{
         border: none;

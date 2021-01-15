@@ -40,7 +40,7 @@ export default class DetailMsg extends Component{
                     (text.type!='START_NODE'&&text.type!='END_NODE')?
                     (
                         <span key={index}>
-						    <Button type="link" size="small" onClick={()=>{this.lookNodeDetail(text)}}>查看</Button>
+						    <Button type="link" className="goldLink" size="small" onClick={()=>{this.lookNodeDetail(text)}}>查看</Button>
                         </span>
                     )
                     :null

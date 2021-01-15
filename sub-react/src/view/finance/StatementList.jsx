@@ -53,7 +53,7 @@ export default class StatementList extends Component {
         ],
         loading:false,
         bankAccountName:'',
-        lsitData:[],
+        listData:[],
         total:0,
         pageNum:1,
         pageSize:10,
@@ -91,11 +91,11 @@ export default class StatementList extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    lsitData:res.data.list||[],
+                    listData:res.data.list || [],
                 })
 			}else{
                 this.setState({
-                    lsitData:[],
+                    listData:[],
                 })
 				message.error(res.msg)
 			}
@@ -202,7 +202,7 @@ export default class StatementList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col>
-                                <Button type="primary" onClick={this.search} className="goldBtn">查询</Button>
+                                <Button onClick={this.search} className="goldBtn">查询</Button>
                             </Col>
                         </Form>
                     </Row>
@@ -210,7 +210,7 @@ export default class StatementList extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table className="common_table" columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>

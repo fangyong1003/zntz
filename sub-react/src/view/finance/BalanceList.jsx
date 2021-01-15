@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card } from 'antd';
+import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 export default class BalanceList extends Component {
     state = {
@@ -37,7 +38,7 @@ export default class BalanceList extends Component {
         ],
         loading:false,
         bankAccountName:'',
-        lsitData:[],
+        listData:[],
         total:0,
         pageNum:1,
         pageSize:10,
@@ -60,13 +61,13 @@ export default class BalanceList extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    lsitData:res.data.list||[],
+                    listData:res.data.list||[],
                     total:res.data.total || 0,
                     pageNum:page || 1
                 })
 			}else{
                 this.setState({
-                    lsitData:[],
+                    listData:[],
                     total:0,
                 })
 				message.error(res.msg)
@@ -99,7 +100,7 @@ export default class BalanceList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col>
-                                <Button type="primary" onClick={this.search} className="goldBtn">查询</Button>
+                                <Button onClick={this.search} className="goldBtn">查询</Button>
                             </Col>
                         </Form>
                     </Row>
@@ -107,7 +108,7 @@ export default class BalanceList extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table className="common_table" columns={this.state.list} dataSource={this.state.lsitData} pagination={false} scroll={{ x: 1500 }}/>
+                            <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>

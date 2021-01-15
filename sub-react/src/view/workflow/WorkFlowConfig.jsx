@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Pagination, Modal, Input, Popconfirm, Card } from 'antd';
+import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 export default class WorkFlowConfig extends Component {
     formRef = React.createRef()
@@ -43,26 +44,26 @@ export default class WorkFlowConfig extends Component {
                 fixed: 'right',
 				render: (text,index) => 
 					<span key={index}>
-						<Button type="link" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:text.status==1?'':'none'}}>编辑</Button>
+						<Button type="link" className="goldLink" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:text.status==1?'':'none'}}>编辑</Button>
                         <Popconfirm
                             title={`是否确定启用【${text.name}】`}
                             onConfirm={()=>{this.startStop(true,text)}}
                             okText="确 定"
                             cancelText="取 消">
-						    <Button type="link" size="small" style={{display:text.status==1?'':'none'}}>启用</Button>
+						    <Button type="link" className="goldLink" size="small" style={{display:text.status==1?'':'none'}}>启用</Button>
                         </Popconfirm>
                         <Popconfirm
                             title={`是否确定禁用【${text.name}】`}
                             onConfirm={()=>{this.startStop(false,text)}}
                             okText="确 定"
                             cancelText="取 消">
-                            <Button type="link" size="small" style={{display:text.status==0?'':'none'}}>禁用</Button>
+                            <Button type="link" className="goldLink" size="small" style={{display:text.status==0?'':'none'}}>禁用</Button>
                         </Popconfirm>
 					</span>
 			},
         ],
         loading:false,
-        lsitData:[],
+        listData:[],
         total:0,
         pageNum:1,
         pageSize:10,
@@ -97,12 +98,12 @@ export default class WorkFlowConfig extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    lsitData:res.data.list||[],
+                    listData:res.data.list||[],
                     total:res.data.total || 0,
                 })
 			}else{
                 this.setState({
-                    lsitData:[],
+                    listData:[],
                     total:0,
                 })
 				message.error(res.msg)
@@ -178,14 +179,14 @@ export default class WorkFlowConfig extends Component {
                 <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Col span={24} style={{textAlign:'right'}}>
-                            <Button type="primary" onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>
+                            <Button onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>
                         </Col>
                     </Row>
                 </Card>
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table className="common_table" columns={this.state.list} dataSource={this.state.lsitData} pagination={false}/>
+                            <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>

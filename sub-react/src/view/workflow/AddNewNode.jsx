@@ -320,6 +320,20 @@ export default class AddNewNode extends Component{
             isCheckDisabled:isAdd
         })
     }
+    objectValueAllEmpty = (object) => {
+        let isEmpty = true;
+        Object.keys(object).forEach(function(objKey){
+            if(objKey!='dataRange'){
+                if(object[objKey] != null && object[objKey] != "" && object[objKey] != undefined){
+                    isEmpty = false;
+                }
+            }
+        });
+        if(isEmpty){//值全为空
+            return true;
+        }
+        return false;
+    }
     handleSubmits = async () => {
         try{
             const values = await this.formRef.current.validateFields();
@@ -354,21 +368,23 @@ export default class AddNewNode extends Component{
                 })
                 if(element.wfModelExecuteInfoList){
                     (element.wfModelExecuteInfoList || []).forEach(elements => {
-                        let range = [];
-                        let rangeList = [];
-                        (elements.dataRange || []).forEach(item => {
-                            range.push(item.rangeValue)
-                            rangeList.push({
-                                dataValue:item.rangeValue
+                        if(!this.objectValueAllEmpty(elements)){
+                            let range = [];
+                            let rangeList = [];
+                            (elements.dataRange || []).forEach(item => {
+                                range.push(item.rangeValue)
+                                rangeList.push({
+                                    dataValue:item.rangeValue
+                                })
                             })
-                        })
-                        newInfoList.push({
-                            dataName: elements.dataName,
-                            dataRange: range.join(','),
-                            dataRangeList: rangeList,
-                            dataType: elements.dataType,
-                            required: elements[0]?1:0,
-                        })
+                            newInfoList.push({
+                                dataName: elements.dataName,
+                                dataRange: range.join(','),
+                                dataRangeList: rangeList,
+                                dataType: elements.dataType,
+                                required: elements[0]?1:0,
+                            })
+                        }
                     })
                 }else{
                     newInfoList = []
