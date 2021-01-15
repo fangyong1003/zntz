@@ -14,12 +14,24 @@ import {
 
 class First extends Component {
   state={
-    router:[]
+    router:[
+      {
+        path: "/login",
+        component: Login,
+        exact: true,
+      },
+      {
+        path: "/",
+        component: System,
+        routes:[]
+      }
+    ]
   }
   componentWillMount(){
     this.getRouter();
   }
   getRouter(){
+    console.log(111);
    API.GET('/sys/v1/menu/list').then((res)=>{
      if(res.code === '000000'){
        let pp =res.data;
@@ -53,7 +65,9 @@ class First extends Component {
          }
        }
      }
-   })
+   }), function (err) {
+     console.log(err);
+   }
   };
   render(){
     return (
