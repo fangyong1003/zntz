@@ -93,12 +93,20 @@ class Apply extends Component {
           {label:'启用',value:2},
           {label:'失败',value:3},
         ],
+        bankList:[
+          {
+            bankNo:'',
+            bankName:'',
+            bankAccountNo:'',
+            bankAccountName:''
+          },
+        ],
         isShow:true, //true 显示列表 false显示操作
         type:'PERSON'
       }
   	componentWillMount(){
   		this.getList();
-      console.log(styles);
+      console.log(this.formRef.current);
   	}
 
   statusStr =(status)=>{
@@ -223,6 +231,110 @@ class Apply extends Component {
          onChange: (current) => this.pageChange(current), //点击当前页码
      }
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
+
+    let tt=[];
+    this.state.bankList.map((item,i) =>tt.push(
+      <tr key={i}>
+        <td>{item.bankAccountName}</td>
+        <td>{item.bankNo}</td>
+        <td>{item.bankName}</td>
+        <td>{item.bankAccountNo}</td>
+        <td>
+          <span>新增</span>
+          <span>删除</span>
+        </td>
+      </tr>
+    ))
+
+  let qq =[]
+  if(this.state.type=='PERSON'){
+    qq.push(
+      <Row gutter={24} >
+          <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
+            <Col span={8} >
+              <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col span={8} >
+              <Form.Item  label="客户类型"  name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+                  <Select  onChange={this.onGenderChange}>
+                    <Select.Option  value="COMPANY">企业</Select.Option>
+                    <Select.Option  value="PERSON">个人</Select.Option>
+                  </Select>
+              </Form.Item>
+            </Col>
+            <Col span={8} >
+              <Form.Item  label="客户性质" >{'外部客户'}</Form.Item>
+            </Col>
+            <Col span={8} >
+              <Form.Item  label="证件类型"  >
+                {this.state.type=='PERSON'?'身份证':'营业执照'}
+              </Form.Item>
+            </Col>
+            <Col span={8} >
+              <Form.Item  label="证件号"  name="certNumber" rules={[{required: true,message: '请填写证件号',},]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col span={8} >
+              <Form.Item  label="手机号"  name="phoneNumber" rules={[{required: true,message: '请填写手机号',},]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col span={8} >
+                <Form.Item  label="座机号"  name="seatNumber" rules={[{required: true,message: '请填写座机号',},]}>
+                  <Input />
+                </Form.Item>
+            </Col>
+            <Col span={8} >
+                <Form.Item  label="变更依据"  >
+                </Form.Item>
+            </Col>
+            <Col span={8} >
+              <Form.Item  label="其他资料"  >
+              </Form.Item>
+            </Col></Row>
+      )
+  }else{
+    qq.push(<Row gutter={24} >
+        <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
+          <Col span={8} >
+            <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={8} >
+            <Form.Item  label="客户类型"  name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+                <Select  onChange={this.onGenderChange}>
+                  <Select.Option  value="COMPANY">企业</Select.Option>
+                  <Select.Option  value="PERSON">个人</Select.Option>
+                </Select>
+            </Form.Item>
+          </Col>
+          <Col span={8} >
+            <Form.Item  label="客户性质" >{'外部客户'}</Form.Item>
+          </Col>
+          <Col span={8} >
+            <Form.Item  label="证件类型"  >
+              {this.state.type=='PERSON'?'身份证':'营业执照'}
+            </Form.Item>
+          </Col>
+          <Col span={8} >
+            <Form.Item  label="证件号"  name="certNumber" rules={[{required: true,message: '请填写证件号',},]}>
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={8} >
+            <Form.Item  label="法人是否实控人"  name="certNumber" >
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>)
+  }
+
+
+
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.addOredit} ${this.state.isShow?styles.is_show:''}`}>
@@ -232,108 +344,39 @@ class Apply extends Component {
                  ref={this.formRef}
                 onFinish={this.onFinish}
               >
-              <Row gutter={24} >
-                  <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
-                    <Col span={8} >
-                      <Form.Item  label="客户名称"  name="name"
-                          rules={[
-                            {
-                              required: true,
-                              message: '请填写客户名称',
-                            },
-                          ]}
-                          >
-                        <Input />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8} >
-                      <Form.Item  label="客户类型"  name="type"
-                          rules={[
-                            {
-                              required: true,
-                              message: '请填写客户名称',
-                            },
-                          ]}
-                          >
-                          <Select  onChange={this.onGenderChange}>
-                            <Select.Option  value="COMPANY">企业</Select.Option>
-                            <Select.Option  value="PERSON">个人</Select.Option>
-                          </Select>
-                      </Form.Item>
-                    </Col>
-                    <Col span={8} >
-                      <Form.Item  label="客户性质" >{'外部客户'}</Form.Item>
-                    </Col>
-                    <Col span={8} >
-                      <Form.Item  label="证件类型"  >
-                        {this.state.type=='PERSON'?'身份证':'营业执照'}
-                      </Form.Item>
-                    </Col>
-                    <Col span={8} >
-                      <Form.Item  label="证件号"  name="certNumber"
-                          rules={[
-                            {
-                              required: true,
-                              message: '请填写证件号',
-                            },
-                          ]}
-                          >
-                        <Input />
-                      </Form.Item>
-                    </Col>
-                  <Col span={8} >
-                      <Form.Item  label="手机号"  name="phoneNumber"
-                          rules={[
-                            {
-                              required: true,
-                              message: '请填写手机号',
-                            },
-                          ]}
-                          >
-                        <Input />
-                      </Form.Item>
-                    </Col>
-                    <Col span={8} >
-                        <Form.Item  label="座机号"  name="seatNumber"
-                            rules={[
-                              {
-                                required: true,
-                                message: '请填写座机号',
-                              },
-                            ]}
-                            >
-                          <Input />
-                        </Form.Item>
-                      </Col>
-                      <Col span={8} >
-                          <Form.Item  label="变更依据"  >
-
-                          </Form.Item>
-                        </Col>
-                        <Col span={8} >
-                          <Form.Item  label="其他资料"  >
-
-                          </Form.Item>
-                        </Col>
-                </Row>
+              {qq}
                  <table className={styles.tableStyle}>
                    <tbody>
-                     <tr>
-                        <td >班级</td>
+                     <tr >
+                        <td colSpan={5} className={styles.tabTitle}>银行账户信息</td>
                     </tr>
                     <tr>
-                        <td>一班</td>
-                        <td>2012-5-10</td>
-                        <td>标题1</td>
+                        <td>户名</td>
+                        <td>银行账号</td>
+                        <td>开户名称</td>
+                        <td>开户行号</td>
+                        <td>操作</td>
                     </tr>
-                    <tr>
-                        <td>二班</td>
-                        <td>2012-5-20</td>
-                        <td>标题2</td>
-                    </tr>
+                    {tt}
                    </tbody>
                  </table>
-                 <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
+                  <Col span={24} ><Button type="primary" onClick={()=>{this.setState({isShow:true})}}>修订记录</Button></Col>
+                   <Col span={24} >
+                     <Form.Item  label="审批说明"   rules={[
+                         {
+                           required: true,
+                           message: '请填写审批说明',
+                         },
+                       ]} >
+                         <Input />
+                     </Form.Item>
+                   </Col>
+                   <Col span={24} >
+                     <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
+                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>保存</Button>
+                     <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>提交（校验）</Button>
+                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>提交（不校验）</Button>
+                   </Col>
               </Form>
         </div>
         <div  className={`${this.state.isShow?'':styles.is_show}`}>
@@ -352,13 +395,13 @@ class Apply extends Component {
                   </Form.Item>
               </Col>
               <Col>
-                  <Button type="primary" onClick={() =>this.getList()}>查询</Button>
-                  <Button type="primary" onClick={() =>this.resets()}>重置</Button>
+                  <Button className={styles.tt} type="primary" onClick={() =>this.getList()}>查询</Button>
+                  <Button className={styles.tt} type="primary" onClick={() =>this.resets()}>重置</Button>
               </Col>
               <Col>
-                  <Button  type="primary" onClick={()=>{this.change()}}>变更客户性质</Button>
-                  <Button  type="primary" onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
-                  <Button  type="primary" onClick={()=>{this.addItem(1)}}>新增外部客户</Button>
+                  <Button className={styles.tt}  type="primary" onClick={()=>{this.change()}}>变更客户性质</Button>
+                  <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
+                  <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(1)}}>新增外部客户</Button>
               </Col>
             </Row>
           </Form>
