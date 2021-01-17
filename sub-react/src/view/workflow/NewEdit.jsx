@@ -102,10 +102,9 @@ export default class NewEdit extends Component{
             });
         }else{//编辑
             let listData = JSON.parse(JSON.stringify(this.state.listData));
-            listData[handleIndex] = childValue
-            listData.forEach((element,index)=>{
-                element.tempId = index-100;
-            })
+            listData[handleIndex] = childValue;
+            listData[handleIndex].tempId = this.state.listData[handleIndex].tempId;
+            listData[handleIndex].id = this.state.listData[handleIndex].id;
             this.setState({
                 listData: listData||[],
             });
@@ -326,7 +325,7 @@ export default class NewEdit extends Component{
                             </Col>
                         </Row>
                     </Form>
-                </Modal>                
+                </Modal>
                 <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList} getChildValue={this.getChildNodeData} workFlowInfo={this.state.nodeDetailInfo} editType={this.state.editType}/>
                 <NodeConfig onRef={(ref)=> {this.$NodeConfig=ref}} nodeDataCount={this.state.listData} getChildValue={this.getChildExitData} workFlowInfo={this.state.nodeDetailInfo} editType={this.state.editType}/>
             </div>
