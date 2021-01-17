@@ -105,6 +105,7 @@ export default class NewEdit extends Component{
             listData[handleIndex] = childValue;
             listData[handleIndex].tempId = this.state.listData[handleIndex].tempId;
             listData[handleIndex].id = this.state.listData[handleIndex].id;
+            listData[handleIndex].wfModelTaskExitList = this.state.listData[handleIndex].wfModelTaskExitList;
             this.setState({
                 listData: listData||[],
             });
@@ -150,7 +151,6 @@ export default class NewEdit extends Component{
     }
     openDialog = async (type,row) => {
         await this.formRef.current.resetFields();
-        
         let newListData = [
             {
                 name:'开始节点',
@@ -211,7 +211,7 @@ export default class NewEdit extends Component{
                     noticeStatus:parseInt(res.data.noticeStatus),
                     type:res.data.type,
                 });
-                this.setState({
+                this.setState({ 
                     listData:res.data.wfModelTaskList,
                     nodeDetailInfo:res.data,
                 });

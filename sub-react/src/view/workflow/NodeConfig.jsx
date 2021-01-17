@@ -135,7 +135,7 @@ export default class NodeConfig extends Component{
                         logicalSymbolCode:element.logicalSymbolCode
                     }]
                 }else{
-                    let tempArr;
+                    let tempArr = [];
                     if(element.code!=''&&element.code!=undefined&&element.codes!=''&&element.codes!=undefined){
                         tempArr = [
                             {
@@ -160,7 +160,7 @@ export default class NodeConfig extends Component{
                                 logicalSymbolCode:element.logicalSymbolCode
                             }
                         ]
-                    }else if(element.code!=''&&element.code!=undefined){        
+                    }else if(element.code!=''&&element.code!=undefined){
                          tempArr = [
                             {
                                 id:"",
@@ -174,21 +174,21 @@ export default class NodeConfig extends Component{
                                 logicalSymbolCode:element.logicalSymbolCode
                             }
                         ]
-                    }else if(element.codes!=''&&element.codes!=undefined){        
+                    }else if(element.codes!=''&&element.codes!=undefined){
                         tempArr = [
                            {
                                id:"",
                                processId: "",
                                targetTaskId: "",
                                taskId: "",
-                               conditionTarget: element.conditionTarget,
-                               judgeType: element.judgeType,
+                               conditionTarget: element.conditionTargets,
+                               judgeType: element.judgeTypes,
                                targetTaskId: element.targetTaskId,
-                               code: element.code,
+                               code: element.codes,
                                logicalSymbolCode:element.logicalSymbolCode
                            }
                        ]
-                   }
+                    }
                     newArr.push(...tempArr)
                 }
             });
