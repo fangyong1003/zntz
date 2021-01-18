@@ -162,7 +162,7 @@ export default class StatementList extends Component {
                                 <Form.Item label="查询账户：" name="accountId">
                                     <Select allowClear={true}>
                                         {
-                                            this.state.accountOption.map(item=><Option value={item.id}>{item.typeStr}</Option>)
+                                            this.state.accountOption.map(item=><Option value={item.id} key={item.id}>{item.typeStr}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
