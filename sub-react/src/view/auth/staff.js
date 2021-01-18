@@ -93,7 +93,7 @@ class Staff extends Component {
                      </Popconfirm>
                      :
                      <Popconfirm
-                        title="请确认是否启用该部门！"
+                        title="请确认是否启用该员工！"
                         onConfirm={() => this.sets(true,record.id)}
                         okText="确定"
                         cancelText="否"
@@ -222,8 +222,9 @@ class Staff extends Component {
 	}
 
   getDept = () => {
-    API.POST('/sys/v1/dept/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/sys/v1/dept/list',{status:0,searchName:'',pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
+        console.log(1111);
         this.setState({
           deptOption:res.data.list||[],
         })

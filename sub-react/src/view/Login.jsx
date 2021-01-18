@@ -255,7 +255,7 @@ export default class Login extends Component {
 				pwdEqualError:'',
 			})
 		}
-		API.POST('/sys/v1/login/email/forget/pwd',{
+		API.GET('/sys/v1/login/email/forget/pwd',{
 			newPwd:this.state.newPwd,
 			reqNo:this.state.reqNo,
 		}).then(res=>{
