@@ -67,7 +67,7 @@ export default class StatementList extends Component {
             lowAmount:'',
         },
     }
-	componentdidmount(){
+    UNSAFE_componentWillMount(){
         this.getAccountOption();
     }
 	getList = ()=>{
