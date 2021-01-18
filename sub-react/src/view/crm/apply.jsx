@@ -139,8 +139,6 @@ class Apply extends Component {
         name:'你好啊',
         type:'PERSON'
       });
-
-
 	}
 
   editItem =(record) =>{
@@ -169,6 +167,7 @@ class Apply extends Component {
     if(this.formRef1.current){
       fieldsValue = await this.formRef1.current.validateFields();
     }
+    console.log(fieldsValue);
     this.setState({
       loading:true,
     })
@@ -230,9 +229,11 @@ class Apply extends Component {
     })
   }
 
-  onFinish = async(values) => {
-
-
+  onFinish = async(values,index) => {
+    console.log(values,index);
+    if(index==3){
+       const fieldsValue = await this.formRef.current.validateFields();
+    }
   }
 
   changeleagl=(e)=>{
@@ -251,7 +252,7 @@ class Apply extends Component {
 
 
   delColumn=(i)=>{
-  let pp = this.state.bankList.splice(index, 1);
+  let pp = this.state.bankList.splice(i, 1);
     if(i==0){
       let tt ={
         bankAccountName:'',
@@ -280,7 +281,6 @@ class Apply extends Component {
   }
 
 	render(){
-    let pp=[];
     const paginationProps = {
          showSizeChanger: false,//设置每页显示数据条数
          showQuickJumper: false,
@@ -289,18 +289,17 @@ class Apply extends Component {
          total: this.state.total,  //数据的总的条数
          onChange: (current) => this.pageChange(current), //点击当前页码
      }
-    this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
-      <tr key={i}>
+      <tr  key={i}>
         <td>{item.bankAccountName}</td>
         <td>{item.bankNo}</td>
         <td>{item.bankName}</td>
         <td>{item.bankAccountNo}</td>
         <td>
           {i==0?<span><PlusCircleOutlined onClick={()=>this.addColumn(i)}/></span>:''}
-          <span><MinusCircleOutlined onClick={()=>this.delColumn(i)}/></span>
+          <span><MinusCircleOutlined  onClick={()=>this.delColumn(i)}/></span>
         </td>
       </tr>
     ))
@@ -479,11 +478,11 @@ class Apply extends Component {
                    </tbody>
                  </table>
                   <Col span={24} ><Button type="primary" onClick={()=>{this.setState({isShow:true})}}>修订记录</Button></Col>
-                   <Col span={24} style={{textAlign:"center"}}>
+                   <Col span={24} className={styles.btns} >
                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
-                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>保存</Button>
-                     <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>提交（校验）</Button>
-                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>提交（不校验）</Button>
+                      <Button type="primary" onClick={()=>{this.onFinish(1)}}>保存</Button>
+                     <Button type="primary" onClick={()=>{this.onFinish(2)}}>提交（校验）</Button>
+                      <Button type="primary" onClick={()=>{this.onFinish(3)}}>提交（不校验）</Button>
                    </Col>
               </Form>
         </div>
@@ -498,7 +497,8 @@ class Apply extends Component {
               <Col>
                   <Form.Item label="客户类型："   name="type">
                       <Select >
-                          {pp}
+                        <Select.Option  value="COMPANY">企业</Select.Option>
+                        <Select.Option  value="PERSON">个人</Select.Option>
                       </Select>
                   </Form.Item>
               </Col>

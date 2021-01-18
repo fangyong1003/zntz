@@ -31,7 +31,6 @@ class First extends Component {
     this.getRouter();
   }
   getRouter(){
-    console.log(111);
    API.GET('/sys/v1/menu/list').then((res)=>{
      if(res.code === '000000'){
        let pp =res.data;
@@ -126,7 +125,6 @@ class SystemRouter extends Component {
               if(route.path=='/login'){
                 return (<RouteWithSubRoutes key={i} {...route} />)
               }else{
-                  console.log(route.component);
                 return (
                   <PrivateRoute key={i} path={route.path}>
                     <route.component/>

@@ -136,7 +136,6 @@ class Role extends Component {
 				for(let i in res.data){
 					res.data[i].name   = res.data[i].remark
 				}
-				console.log(res.data);
 				this.setState({
 					allMenu: res.data,
 				});
@@ -213,7 +212,6 @@ class Role extends Component {
 			loading:true,
 		})
 		API.POST('/sys/v1/role/list',{pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
-			console.log(res);
 			if(res.code === '000000'){
 				this.setState({
 					data:res.data.list||[],
@@ -236,7 +234,6 @@ class Role extends Component {
     this.setState({
       page:pagination
     })
-    console.log(this.state.page);
     setTimeout(()=>{
           	this.getList();
         },0);
@@ -256,7 +253,6 @@ class Role extends Component {
 	}
 	onFinish = async(values) => {
 		 const fieldsValue = await this.formRef.current.validateFields();
-      console.log(fieldsValue);
      this.setState({
            confirmLoading:true
      });
@@ -463,7 +459,6 @@ class Role extends Component {
     });
     let addArrayAuth= [],
     			deleteArrayAuth = [];
-          console.log(111);
     		if(this.state.menuIds.sort().toString() === this.state.resData.sort().toString()){
             message.warning('权限未发生变化，无需提交');
             this.setState({

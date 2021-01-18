@@ -85,7 +85,6 @@ class Menu extends Component {
 
 	getList(){
 			API.GET('/sys/v1/menu/allList').then((res)=>{
-				console.log(res);
 				if(res.code === '000000'){
 					let pp = res.data;
 					pp.map((item) =>{
@@ -152,7 +151,6 @@ class Menu extends Component {
 //提交
 	onFinish = async(values) => {
 		 const fieldsValue = await this.formRef.current.validateFields();
-     console.log(fieldsValue);
 		 if(fieldsValue){
 			 this.setState({
 						 confirmLoading:true
