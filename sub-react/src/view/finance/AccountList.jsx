@@ -88,7 +88,7 @@ export default class AccountList extends Component {
             type:'',
             customerName:'',
         },
-        showToggle:true,
+        showToggle:false,
         rowData:'',
     }
 	UNSAFE_componentWillMount(){
@@ -148,62 +148,60 @@ export default class AccountList extends Component {
             showToggle:!this.state.showToggle,
             rowData:record,
         })
+        console.log(this.state.showToggle)
     }
 	render(){
 		return (
 			<div>
-                {
-                    this.state.showToggle?
-                    <div>
-                        <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
-                            <Row>
-                                <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
-                                    <Col>
-                                        <Form.Item label="名称" name="customerName">
-                                            <Input placeholder="请输入客户名称查询"/>
-                                        </Form.Item>
-                                    </Col>
-                                    <Col>
-                                        <Form.Item label="账户类型：" name="type">
-                                            <Select allowClear={true}>
-                                                {
-                                                    this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                                }
-                                                
-                                            </Select> 
-                                        </Form.Item>
-                                    </Col>
-                                    <Col>
-                                        <Button onClick={this.search} className="goldBtn">查询</Button>
-                                    </Col>
-                                    <Col>
-                                        <Button onClick={this.reset} className="goldBtn">重置</Button>
-                                    </Col>
-                                </Form>
-                            </Row>
-                        </Card>
-                        <Row style={{marginBottom:20}}>
-                            <Col span={24}>
-                                <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                    <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
-                                </Spin>
-                            </Col>
+                <div style={{display:`${this.state.showToggle?'none':''}`}}>
+                    <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                        <Row>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                <Col>
+                                    <Form.Item label="名称" name="customerName">
+                                        <Input placeholder="请输入客户名称查询"/>
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Form.Item label="账户类型：" name="type">
+                                        <Select allowClear={true}>
+                                            {
+                                                this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                            }
+                                            
+                                        </Select> 
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.search} className="goldBtn">查询</Button>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                </Col>
+                            </Form>
                         </Row>
-                        <Row style={{textAlign:'right'}}>
-                            <Col span={24}>
-                                <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
-                            </Col>
-                        </Row>
-                    </div>:
-                    <div className="fullScreenModal">
-                        <p className="fullScreenTitle">查看</p>
-                        <AccountDetail rowData={this.state.rowData}/>
-                        <div className="FuscreenFooter">
-                            <Button className="defaultBtn" onClick={this.toggleModal}>取 消</Button>
-                            <Button className="goldBtn" onClick={this.toggleModal}>确 认</Button>
-                        </div>
+                    </Card>
+                    <Row style={{marginBottom:20}}>
+                        <Col span={24}>
+                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            </Spin>
+                        </Col>
+                    </Row>
+                    <Row style={{textAlign:'right'}}>
+                        <Col span={24}>
+                            <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                        </Col>
+                    </Row>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle?'':'none'}`}}>
+                    <p className="fullScreenTitle">查看</p>
+                    <AccountDetail rowData={this.state.rowData}/>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.toggleModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.toggleModal}>确 认</Button>
                     </div>
-                }
+                </div>
 			</div>
 		)
     }
