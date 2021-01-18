@@ -40,7 +40,7 @@ export default class WorkFlowConfig extends Component {
 			{
 				title: '操作',
 				dataIndex: '',
-				key: '',
+				key: 'id',
                 width:200,
                 fixed: 'right',
 				render: (text,index) => 

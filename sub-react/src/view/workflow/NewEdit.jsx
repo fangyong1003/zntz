@@ -40,8 +40,8 @@ export default class NewEdit extends Component{
             },
 			{
 				title: '操作',
-				dataIndex: 'type',
-				key: 'type',
+				dataIndex: '',
+				key: 'index',
                 width:150,
                 render: (text,record,index) =>
                     (

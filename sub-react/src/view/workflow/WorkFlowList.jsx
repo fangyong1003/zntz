@@ -51,7 +51,7 @@ export default class WorkFlowList extends Component {
 			{
 				title: '操作',
 				dataIndex: '',
-				key: '',
+				key: 'id',
                 width:250,
                 fixed: 'right',
 				render: (text,index) => 

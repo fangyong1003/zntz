@@ -35,7 +35,7 @@ export default class DetailMsg extends Component{
 			{
 				title: '操作',
 				dataIndex: '',
-				key: '',
+				key: 'index',
                 width:150,
                 render: (text,index) =>
                     (text.type!='START_NODE'&&text.type!='END_NODE')?

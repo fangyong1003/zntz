@@ -1,19 +1,36 @@
 $goldColor: #BA9152;//金色
-.goldBtn{//金色按钮
+.goldBtn,
+.defaultBtn{//按钮
     font-size: 14px;
     height: 40px;
-    background: $goldColor;
     border-radius: 20px;
     border: none;
     padding: 0 29px;
     margin-right:10px;
     color: #fff;
+}
+.goldBtn{//金色按钮
+    color: #fff;
+    background: $goldColor;
     &:hover,
     &:active,
     &:focus{
-        background: $goldColor;
         color: #fff;
+        background: $goldColor;
     }
+}
+.defaultBtn{//普通按钮
+    color: #595959;
+    border: 1px solid #DDD;
+    background: #fff;
+    &:hover,
+    &:active,
+    &:focus{
+        color: #595959;
+        border: 1px solid #DDD;
+        background: #fff;
+    }
+
 }
 .goldLink{//金色Link按钮
     color: $goldColor;
@@ -110,7 +127,6 @@ $goldColor: #BA9152;//金色
     }
     .ant-layout-sider{
         background: $bgColor;
-        padding-left: 20px;
         .ant-menu{
             margin-top: 15px;
             .ant-menu-dark,
@@ -140,5 +156,41 @@ $goldColor: #BA9152;//金色
         .ant-menu.ant-menu-dark{
             background: $bgColor!important;
         }
+    }
+}
+
+.fullScreenModal{//全屏弹框
+    background: #fff;
+    border-radius: 6px;
+    .fullScreenTitle{
+        font-size: 16px;
+        color: #36393F;
+        height: 54px;
+        line-height: 54px;
+        background: #faf9f8;
+        border-radius: 4px;
+        padding: 0 20px;
+    }
+    .FuscreenFooter{
+        text-align: center;
+        margin-top: 40px;
+    }
+}
+.commonTable{
+    width: 100%;
+    border-radius: 4px;
+    tr td{
+        height: 40px;
+        text-align: left;
+        border: 1px solid #DCDFE6;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+    tr td:nth-child(even){
+        width: 354px;
+    }
+    tr td:nth-child(odd){
+        width: 245px;
+        background: #faf9f8;
     }
 }
