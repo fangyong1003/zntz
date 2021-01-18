@@ -93,7 +93,7 @@ class Staff extends Component {
                      </Popconfirm>
                      :
                      <Popconfirm
-                        title="请确认是否启用该部门！"
+                        title="请确认是否启用该员工！"
                         onConfirm={() => this.sets(true,record.id)}
                         okText="确定"
                         cancelText="否"
@@ -146,7 +146,6 @@ class Staff extends Component {
 	}
 
 	addItem = (type,record) => {
-    console.log(record);
 		if(type===1){
 			this.setState({
 				visible: true,
@@ -158,7 +157,6 @@ class Staff extends Component {
 				visible: true,
 				title:'编辑',
 		  });
-        console.log(111);
         this.formRef.current.resetFields();
         this.formRef.current.setFieldsValue({
             id:record.id,
@@ -208,7 +206,6 @@ class Staff extends Component {
       loading:true,
     })
     API.POST('/sys/v1/operator/list',{nameOrPhoneNum:this.state.nameOrPhoneNum,pageNum:this.state.page,pageSize:10}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
@@ -222,7 +219,7 @@ class Staff extends Component {
 	}
 
   getDept = () => {
-    API.POST('/sys/v1/dept/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/sys/v1/dept/list',{status:0,searchName:'',pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           deptOption:res.data.list||[],
@@ -255,7 +252,6 @@ class Staff extends Component {
     this.setState({
       page:pagination
     })
-    console.log(this.state.page);
     setTimeout(()=>{
           	this.getList();
         },0);
@@ -271,7 +267,6 @@ class Staff extends Component {
 		 const fieldsValue = await this.formRef.current.validateFields();
      fieldsValue.roleIdStrings = fieldsValue.roleIdStrings.join(',');
      fieldsValue.entryTime = moment(fieldsValue.entryTime).format('YYYY-MM-DD');
-      console.log(fieldsValue);
      this.setState({
            confirmLoading:true
      });

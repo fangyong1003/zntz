@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
-import {Row,Upload,Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row,Upload,Col, Table, message, Spin, Button, Popconfirm, Modal,Radio, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
-import { UploadOutlined } from '@ant-design/icons';
+import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined } from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 const layout = {
@@ -69,7 +69,7 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     <a onClick={()=>this.addItem(2,record)}>编辑</a>
+                     <a onClick={()=>this.editItem(record)}>编辑</a>
                      <a onClick={()=>this.del(record.id)}>删除</a>
                      <a onClick={()=>this.show(record)}>查看</a>
                 </Space>
@@ -102,7 +102,9 @@ class Apply extends Component {
           },
         ],
         isShow:true, //true 显示列表 false显示操作
-        type:'PERSON'
+        isleagle:false,
+        type:'PERSON',
+        nature:'INTERNAL'
       }
   	componentWillMount(){
   		this.getList();
@@ -126,15 +128,26 @@ class Apply extends Component {
     }
   }
 
-	addItem = (type,record) => {
+	addItem = async(type) => {
     this.setState({
       isShow:false,
-      title:type==1?'新增客户':'编辑客户'
+      title:'新增客户',
+      type:'PERSON',
+      nature:type==1?'INTERNAL':'EXTERNAL'
+    });
+    await	this.formRef.current.setFieldsValue({
+        name:'你好啊',
+        type:'PERSON'
+      });
+	}
+
+  editItem =(record) =>{
+    this.setState({
+      isShow:false,
+      title:'编辑客户',
     });
 
-
-
-	}
+  }
 
   change =()=>{
 
@@ -154,6 +167,7 @@ class Apply extends Component {
     if(this.formRef1.current){
       fieldsValue = await this.formRef1.current.validateFields();
     }
+    console.log(fieldsValue);
     this.setState({
       loading:true,
     })
@@ -215,13 +229,58 @@ class Apply extends Component {
     })
   }
 
-  onFinish = async(values) => {
+  onFinish = async(values,index) => {
+    console.log(values,index);
+    if(index==3){
+       const fieldsValue = await this.formRef.current.validateFields();
+    }
+  }
 
+  changeleagl=(e)=>{
+    if(e.target.value==1){
+      //是
+      this.setState({
+        isleagle:true
+      })
+    }else{
+      //否
+      this.setState({
+        isleagle:false
+      })
+    }
+  }
+
+
+  delColumn=(i)=>{
+  let pp = this.state.bankList.splice(i, 1);
+    if(i==0){
+      let tt ={
+        bankAccountName:'',
+        bankNo:'',
+        bankName:'',
+        bankAccountNo:''
+      }
+      pp.push(tt);
+    }
+    this.setState({
+      bankList:pp
+    })
+  }
+  addColumn=(i)=>{
+    let oo =this.state.bankList;
+    oo.push({
+        bankAccountName:'',
+        bankNo:'',
+        bankName:'',
+        bankAccountNo:''
+      })
+    this.setState({
+      bankList:oo
+    })
 
   }
 
 	render(){
-    let pp=[];
     const paginationProps = {
          showSizeChanger: false,//设置每页显示数据条数
          showQuickJumper: false,
@@ -230,23 +289,23 @@ class Apply extends Component {
          total: this.state.total,  //数据的总的条数
          onChange: (current) => this.pageChange(current), //点击当前页码
      }
-    this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
-      <tr key={i}>
+      <tr  key={i}>
         <td>{item.bankAccountName}</td>
         <td>{item.bankNo}</td>
         <td>{item.bankName}</td>
         <td>{item.bankAccountNo}</td>
         <td>
-          <span>新增</span>
-          <span>删除</span>
+          {i==0?<span><PlusCircleOutlined onClick={()=>this.addColumn(i)}/></span>:''}
+          <span><MinusCircleOutlined  onClick={()=>this.delColumn(i)}/></span>
         </td>
       </tr>
     ))
 
   let qq =[]
+  console.log(this.state.type);
   if(this.state.type=='PERSON'){
     qq.push(
       <Row gutter={24} >
@@ -258,14 +317,14 @@ class Apply extends Component {
             </Col>
             <Col span={8} >
               <Form.Item  label="客户类型"  name="type" rules={[{required: true,message: '请选择客户类型',},]}>
-                  <Select  onChange={this.onGenderChange}>
+                  <Select  onChange={this.onGenderChange} >
                     <Select.Option  value="COMPANY">企业</Select.Option>
                     <Select.Option  value="PERSON">个人</Select.Option>
                   </Select>
               </Form.Item>
             </Col>
             <Col span={8} >
-              <Form.Item  label="客户性质" >{'外部客户'}</Form.Item>
+              <Form.Item  label="客户性质" >{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
             </Col>
             <Col span={8} >
               <Form.Item  label="证件类型"  >
@@ -326,10 +385,68 @@ class Apply extends Component {
             </Form.Item>
           </Col>
           <Col span={8} >
-            <Form.Item  label="法人是否实控人"  name="certNumber" >
+            <Form.Item  label="法人是否实控人"  name="legalActualConsistent" >
+              <Radio.Group onChange={this.changeleagl} >
+                 <Radio value={1}>是</Radio>
+                 <Radio value={0}>否</Radio>
+               </Radio.Group>
+            </Form.Item>
+          </Col>
+          <Col span={8} >
+            <Form.Item  label="法人姓名"  name="legalName" rules={[{required: true,message: '请填写法人姓名',},]}>
               <Input />
             </Form.Item>
           </Col>
+          <Col span={8} >
+            <Form.Item  label="法人身份证号"  name="legalIdNo" rules={[{required: true,message: '请填写法人身份证号',},]}>
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={8} >  </Col>
+            { this.state.isleagle?'':
+                  <Col span={8} >
+                    <Form.Item  label="实控人姓名"  name="actualName" rules={[{required: true,message: '请填写实控人姓名',},]}>
+                      <Input />
+                    </Form.Item>
+                  </Col>
+            }
+            { this.state.isleagle?'':
+                <Col span={8} >
+                  <Form.Item  label="实控人身份证号"  name="actualIdNo" rules={[{required: true,message: '请填写实控人身份证号',},]}>
+                    <Input />
+                  </Form.Item>
+                </Col>
+            }
+            { this.state.isleagle?'':
+                <Col span={8} ></Col>
+            }
+            <Col span={8} >
+              <Form.Item  label="联系人姓名"  name="relatedName" rules={[{required: true,message: '请填写联系人姓名',},]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col span={8} >
+              <Form.Item  label="联系人电话"  name="relatedIdNo" rules={[{required: true,message: '请填写联系人电话',},]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col span={8} >  </Col>
+              <Col span={8} >
+                  <Form.Item  label="营业执照"  >
+                  </Form.Item>
+              </Col>
+              <Col span={8} >
+                  <Form.Item  label="法人身份证"  >
+                  </Form.Item>
+              </Col>
+              <Col span={8} >
+                  <Form.Item  label="失控人身份证"  >
+                  </Form.Item>
+              </Col>
+              <Col span={8} >
+                  <Form.Item  label="其他资料"  >
+                  </Form.Item>
+              </Col>
         </Row>)
   }
 
@@ -361,26 +478,16 @@ class Apply extends Component {
                    </tbody>
                  </table>
                   <Col span={24} ><Button type="primary" onClick={()=>{this.setState({isShow:true})}}>修订记录</Button></Col>
-                   <Col span={24} >
-                     <Form.Item  label="审批说明"   rules={[
-                         {
-                           required: true,
-                           message: '请填写审批说明',
-                         },
-                       ]} >
-                         <Input />
-                     </Form.Item>
-                   </Col>
-                   <Col span={24} >
+                   <Col span={24} className={styles.btns} >
                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
-                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>保存</Button>
-                     <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>提交（校验）</Button>
-                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>提交（不校验）</Button>
+                      <Button type="primary" onClick={()=>{this.onFinish(1)}}>保存</Button>
+                     <Button type="primary" onClick={()=>{this.onFinish(2)}}>提交（校验）</Button>
+                      <Button type="primary" onClick={()=>{this.onFinish(3)}}>提交（不校验）</Button>
                    </Col>
               </Form>
         </div>
         <div  className={`${this.state.isShow?'':styles.is_show}`}>
-          <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className={styles.filterForm}>
+          <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm}>
             <Row>
               <Col>
                   <Form.Item label="名称"   name="searchName">
@@ -390,7 +497,8 @@ class Apply extends Component {
               <Col>
                   <Form.Item label="客户类型："   name="type">
                       <Select >
-                          {pp}
+                        <Select.Option  value="COMPANY">企业</Select.Option>
+                        <Select.Option  value="PERSON">个人</Select.Option>
                       </Select>
                   </Form.Item>
               </Col>
@@ -401,7 +509,7 @@ class Apply extends Component {
               <Col>
                   <Button className={styles.tt}  type="primary" onClick={()=>{this.change()}}>变更客户性质</Button>
                   <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
-                  <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(1)}}>新增外部客户</Button>
+                  <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
               </Col>
             </Row>
           </Form>

@@ -108,7 +108,6 @@ class Dept extends Component {
 	}
 
 	addItem = (type,record) => {
-    console.log(record);
 		if(type===1){
 			this.setState({
 				visible: true,
@@ -156,7 +155,6 @@ class Dept extends Component {
       loading:true,
     })
     API.POST('/sys/v1/dept/list',{status:this.state.status,pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
@@ -172,7 +170,6 @@ class Dept extends Component {
   handleSearch = value => {
     if (value) {
     API.POST('/sys/v1/operator/list',{nameOrPhoneNum:value,pageNum:1,pageSize:15}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           perOption:res.data.list||[],
@@ -190,7 +187,6 @@ class Dept extends Component {
     this.setState({
       page:pagination
     })
-    console.log(this.state.page);
     setTimeout(()=>{
           	this.getList();
         },0);
@@ -204,7 +200,6 @@ class Dept extends Component {
 
   onFinish = async(values) => {
 		 const fieldsValue = await this.formRef.current.validateFields();
-     console.log(fieldsValue);
      this.setState({
            confirmLoading:true
      });
