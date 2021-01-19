@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row,Upload,Col, Table, message, Spin, Button, Popconfirm, Modal,Radio, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
-import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined } from '@ant-design/icons';
+import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 const layout = {
@@ -21,33 +21,37 @@ class Apply extends Component {
             title: '客户编号',
             dataIndex: 'customerNo',
             key: 'customerNo',
-            width:100
+            width:180
           },
           {
             title: '客户名称',
             dataIndex: 'name',
             key: 'name',
+            width:150
           },
           {
             title: '证件类型',
+              width:120,
             render:(text,record) =>(<div>{record.type=='PERSON'?'身份证号':'社会信用代码'}</div>)
           },
           {
             title: '证件号',
             dataIndex: 'certNumber',
             key: 'certNumber',
+              width:180
           },
           {
             title: '客户类型',
             dataIndex: 'type',
             key: 'type',
+              width:120,
             render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
           },
           {
             title: '联系人姓名',
             dataIndex: 'relatedName',
             key: 'relatedName',
-            width:180
+            width:120
           },
           {
             title: '联系人电话',
@@ -65,13 +69,23 @@ class Apply extends Component {
           {
             title: '操作',
             key: 'action',
-            width:120,
+            width:180,
+              fixed: 'right',
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     <a onClick={()=>this.editItem(record)}>编辑</a>
-                     <a onClick={()=>this.del(record.id)}>删除</a>
-                     <a onClick={()=>this.show(record)}>查看</a>
+                     <Col><a onClick={()=>this.editItem(record)}>编辑</a></Col>
+                     <Col>
+                       <Popconfirm
+                          title="请确认是否删除该员工！"
+                          onConfirm={() => this.delt(record.customerNo)}
+                          okText="确定"
+                          cancelText="否"
+                        >
+                         <a >删除</a>
+                        </Popconfirm>
+                      </Col>
+                     <Col><a onClick={()=>this.show(record)}>查看</a></Col>
                 </Space>
               )
             },
@@ -79,9 +93,9 @@ class Apply extends Component {
         ],
         title:'新增',
         loading:false,
-        confirmLoading:false,
         data:[],
-        status:'',
+        type1:'',
+        searchName:'',
         page:1,
         pageSize:10,
         total:1,
@@ -101,14 +115,14 @@ class Apply extends Component {
             bankAccountName:''
           },
         ],
-        isShow:true, //true 显示列表 false显示操作
+        rdList:[],
+        isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
         type:'PERSON',
         nature:'INTERNAL'
       }
   	componentWillMount(){
   		this.getList();
-      console.log(this.formRef.current);
   	}
 
   statusStr =(status)=>{
@@ -130,7 +144,7 @@ class Apply extends Component {
 
 	addItem = async(type) => {
     this.setState({
-      isShow:false,
+      isShow:2,
       title:'新增客户',
       type:'PERSON',
       nature:type==1?'INTERNAL':'EXTERNAL'
@@ -141,20 +155,104 @@ class Apply extends Component {
       });
 	}
 
-  editItem =(record) =>{
+  editItem =async(record) =>{
+    console.log(record);
     this.setState({
-      isShow:false,
+      isShow:2,
       title:'编辑客户',
+      type:record.type
     });
+    await	this.formRef.current.setFieldsValue({
+        name:record.name,
+        certNumber:record.certNumber,
+        customerNo:record.customerNo,
+        relatedName:record.relatedName,
+        relatedNumber:record.relatedNumber,
+        type:record.type,
+        status:record.status
+      });
+      this.getDetail(record.customerNo,record.type);
+  }
 
+
+
+  getDetail= async(customerNo,type)=>{
+    API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
+      if(res.code === '000000'){
+        let datas =res.data;
+        console.log(datas);
+        if(type=='PERSON'){
+          //个人
+            this.formRef.current.setFieldsValue({
+              certPath:datas.certPath,
+              nature:datas.nature,
+              otherPath:datas.otherPath,
+              phoneNumber:datas.phoneNumber,
+              seatNumber:datas.seatNumber,
+              customerBankFormList:datas.customerBankApplyWrappers||[],
+            });
+            this.setState({
+              bankList:datas.customerBankApplyWrappers||[{
+                  bankNo:'',
+                  bankName:'',
+                  bankAccountNo:'',
+                  bankAccountName:''
+                },],
+                rdList:datas.recordViewWrappers||[]
+            })
+        }else{
+          //企业
+          	this.formRef.current.setFieldsValue({
+            actualIdNo:datas.actualIdNo,
+            actualName:datas.actualName,
+            actualPath:datas.actualPath,
+            certPath:datas.certPath,
+            customerBankFormList:datas.customerBankApplyWrappers||[],
+            legalActualConsistent:datas.legalActualConsistent,
+            legalIdNo:datas.legalIdNo,
+            legalName:datas.legalName,
+            legalPath:datas.legalPath,
+            nature:datas.nature,
+            otherPath:datas.otherPath,
+            phoneNumber:datas.phoneNumber,
+            seatNumber:datas.seatNumber
+            });
+            this.setState({
+              bankList:datas.customerBankApplyWrappers||[{
+                  bankNo:'',
+                  bankName:'',
+                  bankAccountNo:'',
+                  bankAccountName:''
+                }],
+              rdList:datas.recordViewWrappers||[]
+            })
+        }
+
+      }else{
+        message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
+      }
+    })
   }
 
   change =()=>{
 
   }
 
-  del =(id) =>{
-
+  del =(customerNo) =>{
+    API.POST('/znd/v1/customer/apply/delete',{customerNo:customerNo}).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        this.getList();
+      }else{
+        message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
+      }
+    })
   }
 
   show =(obj) =>{
@@ -162,20 +260,15 @@ class Apply extends Component {
 
   }
 
-	getList = async(e) => {
-    let fieldsValue;
-    if(this.formRef1.current){
-      fieldsValue = await this.formRef1.current.validateFields();
-    }
-    console.log(fieldsValue);
+	getList = () => {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/apply/list',{...fieldsValue,pageNum:this.state.page,pageSize:10}).then((res)=>{
+    API.POST('/znd/v1/customer/apply/list',{searchName:this.state.searchName,type:this.state.type1,pageNum:this.state.page,pageSize:10}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
-          data:res.data.list||[],
+          data:res.data.applySearchDTOList||[],
           loading:false,
           total:res.data.totalCount
         })
@@ -201,7 +294,7 @@ class Apply extends Component {
   }
   handleCancel =()=>{
     this.setState({
-      isShow:true
+      isShow:1
     })
   }
 
@@ -214,7 +307,7 @@ class Apply extends Component {
 
   handleChange1 =(e)=>{
     this.setState({
-      type:e
+      type1:e
     })
   }
 
@@ -229,11 +322,84 @@ class Apply extends Component {
     })
   }
 
-  onFinish = async(values,index) => {
-    console.log(values,index);
-    if(index==3){
+  onFinish = async(index) => {
+      console.log(this.formRef);
+    if(index==2){
+        //提交验证
        const fieldsValue = await this.formRef.current.validateFields();
     }
+    let params;
+    //个人
+    if(this.formRef.current.getFieldsValue().type=='PERSON'){
+      params ={
+        ...this.formRef.current.getFieldsValue(),
+        customerNo:'',
+        processModelId:'',
+        certPath:'',
+        otherPath:'',
+        nature:this.state.nature,
+        operType:index,
+        email:'',
+        checkFlag:'',
+        mustSubmit:'',
+        customerBankFormList:this.state.bankList,
+        executeId:'',
+        executeInfoParams:'',
+        goBackTaskId:'',
+        operationType:'',
+        params:'',
+        processId:'',
+        remark:'',
+      }
+    }else{
+      params ={
+        ...this.formRef.current.getFieldsValue(),
+        customerNo:'',
+        processModelId:'',
+        certPath:'',
+        otherPath:'',
+        nature:this.state.nature,
+        operType:index,
+        email:'',
+        checkFlag:'',
+        mustSubmit:'',
+        customerBankFormList:this.state.bankList,
+        customerEntRelateForm:{
+          actualCustomerNo:'',
+          actualIdNo:this.formRef.current.getFieldsValue().actualIdNo,
+          actualName:this.formRef.current.getFieldsValue().actualName,
+          legalActualConsistent:this.formRef.current.getFieldsValue().legalActualConsistent,
+          legalCustomerNo:'',
+          legalIdNo:this.formRef.current.getFieldsValue().legalIdNo,
+          legalName:this.formRef.current.getFieldsValue().legalName,
+          relatedCustomerNo:'',
+          relatedIdNo:this.formRef.current.getFieldsValue().relatedIdNo,
+          relatedName:this.formRef.current.getFieldsValue().relatedName,
+        },
+        executeId:'',
+        executeInfoParams:'',
+        goBackTaskId:'',
+        operationType:'',
+        params:'',
+        processId:'',
+        remark:'',
+      }
+    }
+
+    console.log(params);
+    API.POST('/znd/v1/customer/apply/person',params).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        this.setState({
+
+        })
+      }else{
+        message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
+      }
+    })
   }
 
   changeleagl=(e)=>{
@@ -252,19 +418,16 @@ class Apply extends Component {
 
 
   delColumn=(i)=>{
-  let pp = this.state.bankList.splice(i, 1);
-    if(i==0){
-      let tt ={
-        bankAccountName:'',
-        bankNo:'',
-        bankName:'',
-        bankAccountNo:''
-      }
-      pp.push(tt);
+    var items = this.state.bankList;
+    if(items.length!=1){
+      items.splice(i, 1);
+      this.setState({
+        bankList:items
+      })
+    }else{
+      message.error('至少保留一项');
     }
-    this.setState({
-      bankList:pp
-    })
+
   }
   addColumn=(i)=>{
     let oo =this.state.bankList;
@@ -279,8 +442,61 @@ class Apply extends Component {
     })
 
   }
+  //获取银行索引
+  getBank=(name,i)=>{
+    API.GET('/znd/v1/customer/bank/list',{fullName:name}).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        let item = this.state.bankList;
+        item[i].bankAccountNo = res.data[0].lineNumber;
+        this.setState({
+          bankList:item
+        })
+      }else{
+        message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
+      }
+    })
+  }
+
+  setBankName =(e,i)=>{
+    let item = this.state.bankList;
+    item[i].bankName = e.target.value;
+    this.getBank(e.target.value,i);
+    this.setState({
+      bankList:item
+    })
+  }
+
+  setBankNo =(e,i)=>{
+    let item = this.state.bankList;
+    item[i].bankNo = e.target.value;
+    this.setState({
+      bankList:item
+    })
+  }
+
+  setBankAccount=(e,i)=>{
+    let item = this.state.bankList;
+    item[i].bankAccountNo = e.target.value;
+    this.setState({
+      bankList:item
+    })
+  }
+
+  showRecord=()=>{
+    this.setState({
+      titles:'修改记录',
+      isShow:3
+    })
+
+
+  }
 
 	render(){
+    //分页
     const paginationProps = {
          showSizeChanger: false,//设置每页显示数据条数
          showQuickJumper: false,
@@ -290,13 +506,14 @@ class Apply extends Component {
          onChange: (current) => this.pageChange(current), //点击当前页码
      }
 
+    //银行
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
       <tr  key={i}>
-        <td>{item.bankAccountName}</td>
-        <td>{item.bankNo}</td>
-        <td>{item.bankName}</td>
-        <td>{item.bankAccountNo}</td>
+        <td></td>
+        <td><Input value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
+        <td><Input value={item.bankName} onChange={(...arg)=>this.setBankName(...arg,i)}/></td>
+        <td><Input value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccount(...arg,i)}/></td>
         <td>
           {i==0?<span><PlusCircleOutlined onClick={()=>this.addColumn(i)}/></span>:''}
           <span><MinusCircleOutlined  onClick={()=>this.delColumn(i)}/></span>
@@ -304,8 +521,42 @@ class Apply extends Component {
       </tr>
     ))
 
+
+    //记录
+    let recordList =[];
+    this.state.rdList.map((items,j) =>recordList.push(
+      <table className={styles.tableStyle} key={j}>
+        <tbody>
+         <tr>
+             <td className={styles.oddNum}>修订人<CaretUpOutlined style={{color: '#ba9152'}}/><CaretDownOutlined style={{color:'#ba9152'}}/></td>
+             <td>{items.applyOperatorName}</td>
+             <td className={styles.oddNum}>修订时间</td>
+             <td>{items.updateTime}</td>
+             <td className={styles.oddNum}>审批记录</td>
+             <td><a className={styles.shows}>查看</a></td>
+         </tr>
+        </tbody>
+        <tfoot >
+          <tr>
+              <td className={styles.tdtitle} colSpan={2}>修订字段</td>
+              <td className={styles.tdtitle} colSpan={2}>更新前</td>
+              <td className={styles.tdtitle} colSpan={2}>更新后</td>
+          </tr>
+          {
+               items.modifyRecordViewWrappers.map((secondItem,y) =>(
+                 <tr key={y}>
+                     <td colSpan={2}>{secondItem.fieldTitle}</td>
+                     <td colSpan={2}>{secondItem.fieldBefore}</td>
+                     <td colSpan={2}>{secondItem.fieldAfter}</td>
+                 </tr>
+               )
+             )
+           }
+        </tfoot>
+      </table>
+    ))
+
   let qq =[]
-  console.log(this.state.type);
   if(this.state.type=='PERSON'){
     qq.push(
       <Row gutter={24} >
@@ -385,10 +636,10 @@ class Apply extends Component {
             </Form.Item>
           </Col>
           <Col span={8} >
-            <Form.Item  label="法人是否实控人"  name="legalActualConsistent" >
+            <Form.Item rules={[{required: true,message: '请选择是否实控人',},]}  label="法人是否实控人"  name="legalActualConsistent" >
               <Radio.Group onChange={this.changeleagl} >
-                 <Radio value={1}>是</Radio>
-                 <Radio value={0}>否</Radio>
+                 <Radio value={'1'}>是</Radio>
+                 <Radio value={'0'}>否</Radio>
                </Radio.Group>
             </Form.Item>
           </Col>
@@ -440,7 +691,7 @@ class Apply extends Component {
                   </Form.Item>
               </Col>
               <Col span={8} >
-                  <Form.Item  label="失控人身份证"  >
+                  <Form.Item  label="实控人身份证"  >
                   </Form.Item>
               </Col>
               <Col span={8} >
@@ -452,9 +703,10 @@ class Apply extends Component {
 
 
 
+
 		return (
 			<div className={`${styles.applyList}`}>
-        <div  className={`${styles.addOredit} ${this.state.isShow?styles.is_show:''}`}>
+        <div  className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
             <div className={styles.titles}>{this.state.title}</div>
             <Form
                 {...layout}
@@ -477,26 +729,27 @@ class Apply extends Component {
                     {tt}
                    </tbody>
                  </table>
-                  <Col span={24} ><Button type="primary" onClick={()=>{this.setState({isShow:true})}}>修订记录</Button></Col>
+                  <Col span={24} ><Button type="primary" onClick={()=>this.showRecord()}>修订记录</Button></Col>
                    <Col span={24} className={styles.btns} >
                      <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
-                      <Button type="primary" onClick={()=>{this.onFinish(1)}}>保存</Button>
-                     <Button type="primary" onClick={()=>{this.onFinish(2)}}>提交（校验）</Button>
-                      <Button type="primary" onClick={()=>{this.onFinish(3)}}>提交（不校验）</Button>
+                      <Button type="primary" onClick={()=>this.onFinish(1)}>保存</Button>
+                     <Button type="primary" onClick={()=>this.onFinish(2)}>提交（校验）</Button>
+                      <Button type="primary" onClick={()=>this.onFinish(3)}>提交（不校验）</Button>
                    </Col>
               </Form>
         </div>
-        <div  className={`${this.state.isShow?'':styles.is_show}`}>
-          <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm}>
+        <div  className={`${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
+          <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm} >
             <Row>
               <Col>
                   <Form.Item label="名称"   name="searchName">
-                      <Input placeholder="请输入客户名称/证件号查询"   />
+                      <Input placeholder="请输入客户名称/证件号查询" onChange={this.handleChange}  />
                   </Form.Item>
               </Col>
               <Col>
-                  <Form.Item label="客户类型："   name="type">
-                      <Select >
+                  <Form.Item label="客户类型："   name="type1">
+                      <Select onChange={this.handleChange1} >
+                        <Select.Option  value="">全部</Select.Option>
                         <Select.Option  value="COMPANY">企业</Select.Option>
                         <Select.Option  value="PERSON">个人</Select.Option>
                       </Select>
@@ -506,7 +759,7 @@ class Apply extends Component {
                   <Button className={styles.tt} type="primary" onClick={() =>this.getList()}>查询</Button>
                   <Button className={styles.tt} type="primary" onClick={() =>this.resets()}>重置</Button>
               </Col>
-              <Col>
+              <Col className={styles.rightBtn}>
                   <Button className={styles.tt}  type="primary" onClick={()=>{this.change()}}>变更客户性质</Button>
                   <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
                   <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
@@ -515,9 +768,14 @@ class Apply extends Component {
           </Form>
   				<Row className="DeptList" style={{marginBottom:20}}>
   						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-                <Table rowKey={e => e.id}  columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
+                <Table rowKey={e => e.name}  scroll={{ x: 1500,}} columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
   						</Spin>
   				</Row>
+      </div>
+      <div  className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
+        <div className={styles.titles}>{this.state.title}</div>
+        {recordList}
+        <Button type="primary" onClick={()=>{this.setState({isShow:2})}}>取消</Button>
       </div>
 			</div>
 		)
