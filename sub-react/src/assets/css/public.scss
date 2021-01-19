@@ -9,6 +9,20 @@ $goldColor: #BA9152;//金色
     margin-right:10px;
     color: #fff;
 }
+.goldBorderBtn{
+  color:  $goldColor;
+  background:#fff;
+  height:40px;
+  border-radius:20px;
+  border:1px solid $goldColor;
+  &:hover,
+  &:active,
+  &:focus{
+      color:$goldColor;
+      border:1px solid $goldColor;
+      background:#fff ;
+  }
+}
 .goldBtn{//金色按钮
     color: #fff;
     background: $goldColor;
@@ -43,9 +57,10 @@ $goldColor: #BA9152;//金色
 .common_cardStyle{//input select
     margin-bottom:20px;
     .ant-select,.ant-input,.ant-picker,.ant-select-selector{
-        width: 160px;
+        width: 260px;
         height: 40px!important;
         border-radius: 4px;
+        font-size:14px;
         overflow: hidden;
         &:hover{
             border-color: $goldColor;
@@ -211,4 +226,10 @@ $goldColor: #BA9152;//金色
         width: 245px;
         background: #faf9f8;
     }
+}
+.ant-pagination-item-active a{
+  color:$goldColor !important;
+}
+.ant-pagination-item-active{
+  border-color:$goldColor !important;
 }

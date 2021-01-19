@@ -360,7 +360,7 @@ class Dept extends Component {
 
         <Row style={{marginBottom:20}} align="right">
               <Col style={{width:'250px'}}>
-                <Input placeholder="请输入关键字进行查询"  onChange={(e)=>this.setVals(e)}/>
+                <Input placeholder="请输入部门名称进行查询"  onChange={(e)=>this.setVals(e)}/>
               </Col>
               <Col className="searchs"><Button type="primary" onClick={() =>this.getList()}>查询</Button></Col>
               <div  className="adds"><Button type="primary" onClick={() =>this.addItem(1)}>新增</Button></div>

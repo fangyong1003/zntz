@@ -594,7 +594,7 @@ class Role extends Component {
 										},
 									]}
 									>
-								<Input />
+								<Input disabled={this.state.title=='编辑'}/>
 							</Form.Item>
 							<Form.Item label="岗位描述" name="remark">
 									<Input />
@@ -619,7 +619,7 @@ class Role extends Component {
 		</Modal>
       <Row style={{marginBottom:20}} align="right">
             <Col style={{width:'250px'}}>
-              <Input placeholder="请输入关键字进行查询"  onChange={(e)=>this.setVals(e)}/>
+              <Input placeholder="请输入岗位名称进行查询"  onChange={(e)=>this.setVals(e)}/>
             </Col>
             <Col className="searchs"><Button type="primary" onClick={() =>this.getList()}>查询</Button></Col>
             <div  className="adds"><Button type="primary" onClick={() =>this.addItem(1)}>新增</Button></div>

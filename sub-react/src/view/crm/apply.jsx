@@ -1,9 +1,10 @@
 import React, {Component} from 'react'
-import {Row,Upload,Col, Table, message, Spin, Button, Popconfirm, Modal,Radio, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Radio, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
+import '@assets/css/public.scss'
 const layout = {
   labelCol: {
     span: 8,
@@ -75,7 +76,7 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     <Col><a onClick={()=>this.editItem(record)}>编辑</a></Col>
+                     <Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>
                      <Col>
                        <Popconfirm
                           title="请确认是否删除该员工！"
@@ -83,10 +84,10 @@ class Apply extends Component {
                           okText="确定"
                           cancelText="否"
                         >
-                         <a >删除</a>
+                         <a className="goldLink">删除</a>
                         </Popconfirm>
                       </Col>
-                     <Col><a onClick={()=>this.show(record)}>查看</a></Col>
+                     <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                 </Space>
               )
             },
@@ -751,6 +752,7 @@ class Apply extends Component {
               </Form>
         </div>
         <div  className={`${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
+          <Card bordered={false} hoverable={true}  className="common_cardStyle">
           <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm} >
             <Row>
               <Col>
@@ -768,17 +770,18 @@ class Apply extends Component {
                   </Form.Item>
               </Col>
               <Col>
-                  <Button className={styles.tt} type="primary" onClick={() =>this.getList()}>查询</Button>
-                  <Button className={styles.tt} type="primary" onClick={() =>this.resets()}>重置</Button>
+                  <Button className={`${styles.tt} goldBtn`}  onClick={() =>this.getList()}>查询</Button>
+                  <Button className={`${styles.tt} defaultBtn` }  onClick={() =>this.resets()}>重置</Button>
               </Col>
               <Col className={styles.rightBtn}>
-                  <Button className={styles.tt}  type="primary" onClick={()=>{this.change()}}>变更客户性质</Button>
-                  <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
-                  <Button className={styles.tt}  type="primary" onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
+                  <Button className={`${styles.tt} goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>
+                  <Button className={`${styles.tt} goldBorderBtn`}  onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
+                  <Button className={`${styles.tt} goldBorderBtn`} onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
               </Col>
             </Row>
           </Form>
-  				<Row className="DeptList" style={{marginBottom:20}}>
+        </Card>
+  				<Row className="DeptList" style={{margin:20}}>
   						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
                 <Table rowKey={e => e.name}  scroll={{ x: 1500,}} columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
   						</Spin>

@@ -1,8 +1,9 @@
 import React, {Component} from 'react'
-import {Row, Col,Table, message, Spin, Button, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row, Col,Table, message, Spin, Button, Modal, Card,Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
+import '@assets/css/public.scss'
 const layout = {
   labelCol: {
     span: 7,
@@ -73,7 +74,7 @@ class CrmList extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col><a onClick={()=>this.show(record)}>查看</a></Col>
+                    <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                 </Space>
               )
             },
@@ -196,25 +197,27 @@ class CrmList extends Component {
           </Form>
         </Modal>
         <div  className={`${styles.card_container}`}>
-          <Form layout="inline" className={styles.filterForm}>
-              <Col>
-                  <Form.Item   >
-                      <Input placeholder="请输入工作流名称查询" value={this.state.searchName} onChange={this.handleChange}  />
-                  </Form.Item>
-              </Col>
-              <Col>
-                  <Form.Item label="客户类型" >
-                      <Select  value={this.state.type} onChange={this.handleselect} >
-                          {pp}
-                      </Select>
-                  </Form.Item>
-              </Col>
-              <Col>
-                  <Button type="primary" className={styles.tt} onClick={() =>this.getList()}>查询</Button>
-                  <Button type="primary" className={styles.tt} onClick={() =>this.resets()}>重置</Button>
-              </Col>
-          </Form>
-          <Row className="DeptList" style={{marginBottom:20}}>
+          <Card bordered={false} hoverable={true}  className="common_cardStyle">
+            <Form layout="inline" className={styles.filterForm}>
+                <Col>
+                    <Form.Item   >
+                        <Input size="large"  placeholder="请输入工作流名称查询" value={this.state.searchName} onChange={this.handleChange}  />
+                    </Form.Item>
+                </Col>
+                <Col>
+                    <Form.Item label="客户类型" >
+                        <Select  size="large"  value={this.state.type} onChange={this.handleselect} >
+                            {pp}
+                        </Select>
+                    </Form.Item>
+                </Col>
+                <Col>
+                    <Button  shape="round" className={`${styles.tt} goldBtn`} onClick={() =>this.getList()}>查询</Button>
+                    <Button  shape="round" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets()}>重置</Button>
+                </Col>
+            </Form>
+          </Card>
+          <Row className="DeptList" style={{margin:20}}>
              <Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
                 <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
              </Spin>

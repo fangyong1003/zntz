@@ -1,8 +1,9 @@
 import React, {Component} from 'react'
-import {Row, Col,Tabs,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row, Col,Tabs,Table,Card,message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
+import '@assets/css/public.scss'
 const layout = {
   labelCol: {
     span: 7,
@@ -74,8 +75,8 @@ class CrmVerify extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col> <a onClick={()=>this.addItem(2,record)}>审批</a></Col>
-                    <Col><a onClick={()=>this.addItem(2,record)}>查看</a></Col>
+                    <Col> <a className="goldLink" onClick={()=>this.addItem(2,record)}>审批</a></Col>
+                    <Col><a className="goldLink" onClick={()=>this.addItem(2,record)}>查看</a></Col>
                 </Space>
               )
             },
@@ -254,6 +255,7 @@ class CrmVerify extends Component {
         <div  className={`${styles.card_container}`}>
         <Tabs type="card">
            <TabPane tab="未审批" key="1">
+             <Card bordered={false} hoverable={true} className="common_cardStyle">
              <Form layout="inline" className={styles.filterForm}>
                  <Col>
                      <Form.Item   >
@@ -268,17 +270,19 @@ class CrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={styles.tt} onClick={() =>this.getList()}>查询</Button>
-                     <Button type="primary" className={styles.tt} onClick={() =>this.resets()}>重置</Button>
+                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList()}>查询</Button>
+                     <Button type="primary" className={`${styles.tt} defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
              </Form>
-             <Row className="DeptList" style={{marginBottom:20}}>
+           </Card>
+             <Row className="DeptList" style={{margin:20}}>
      						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
                    <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
      						</Spin>
      				</Row>
            </TabPane>
            <TabPane tab="已审批" key="2">
+             <Card bordered={false} hoverable={true} className="common_cardStyle">
              <Form layout="inline"  className={styles.filterForm}>
                  <Col>
                      <Form.Item >
@@ -293,11 +297,12 @@ class CrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={styles.tt} onClick={() =>this.getList()}>查询</Button>
-                     <Button type="primary" className={styles.tt} onClick={() =>this.resets()}>重置</Button>
+                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList()}>查询</Button>
+                     <Button type="primary" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets()}>重置</Button>
                  </Col>
              </Form>
-             <Row className="DeptList" style={{marginBottom:20}}>
+           </Card>
+             <Row className="DeptList" style={{margin:20}}>
                 <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
                    <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data1} onChange={this.pageChange1}  pagination={{ ...this.state.page1}}/>
                 </Spin>
