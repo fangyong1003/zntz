@@ -131,6 +131,7 @@ export default class AccountApply extends Component {
         searchCurName:'',
         searchBankName:'',
         bankOption:[],
+        changeType:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList(1);
@@ -296,6 +297,26 @@ export default class AccountApply extends Component {
             rowData:record||'',
         })
     }
+    typeChange = value => {
+        console.log(value);
+        this.setState({
+            changeType:value,
+        })
+    }
+    submitToApply(){
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
+            if(res.code=='000000'){
+                this.getList(1);
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                })
+                message.success(res.msg);
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
         let id; 
@@ -316,7 +337,7 @@ export default class AccountApply extends Component {
             bankAccountNo:values.bankAccountNo,
             bankName:values.bankName,
             bankNo:values.bankNo,
-            bankNameAlias:values.bankNameAlias.label,
+            bankNameAlias:values.bankNameAlias?values.bankNameAlias.label:'',
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
@@ -398,7 +419,7 @@ export default class AccountApply extends Component {
                         <Row>
                             <Col span={8}>
                                 <Form.Item label="账户类型：" name="type">
-                                    <Select>
+                                    <Select onChange={this.typeChange}>
                                         {
                                             this.state.typeOption.map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
                                         }
@@ -420,38 +441,58 @@ export default class AccountApply extends Component {
                                 </Form.Item>
                             </Col>
                         </Row>
-                        <Row>
-                            <Col span={8}>
-                                <Form.Item label="银行账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Input placeholder="请输入"/>
-                                </Form.Item>
-                            </Col>
-                            <Col span={8}>
-                                <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
-                                        {
-                                            this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
-                                        }
-                                    </Select>
-                                </Form.Item>
-                            </Col>
-                            <Col span={8}>
-                                <Form.Item label="开户行行号：" name="bankNo" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Input placeholder="请输入"/>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span={8}>
-                                <Form.Item label="银企支付：" name="direct" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Select>
-                                        {
-                                            this.state.payOption.map(item=><Option value={item.shortCode} key={item.shortCode}>{item.fullName}</Option>)
-                                        }
-                                    </Select>
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                        {
+                            this.state.changeType!='SA'?(
+                                <div>
+                                    <Row>
+                                        <Col span={8}>
+                                            <Form.Item label="银行账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
+                                                <Input placeholder="请输入"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col span={8}>
+                                            <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
+                                                <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                                    {
+                                                        this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                    }
+                                                </Select>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col span={8}>
+                                            <Form.Item label="开户行行号：" name="bankNo" rules={[{ required: true, message: '不能为空' }]}>
+                                                <Input placeholder="请输入"/>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={8}>
+                                            <Form.Item label="银企支付：" name="direct" rules={[{ required: true, message: '不能为空' }]}>
+                                                <Select>
+                                                    {
+                                                        this.state.payOption.map(item=><Option value={item.shortCode} key={item.shortCode}>{item.fullName}</Option>)
+                                                    }
+                                                </Select>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                            </div>):(
+                                <div>
+                                    <Row>
+                                        <Col span={8}>
+                                            <Form.Item label="资金账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
+                                                <Input placeholder="请输入"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col span={8}>
+                                            <Form.Item label="券商名称：" name="bankName" rules={[{ required: true, message: '不能为空' }]}>
+                                                <Input placeholder="请输入"/>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                </div>
+                            )
+                        }
                         <Row>
                             <Col span={8}>
                                 <Form.Item label="申请说明：" name="applyRemark">
