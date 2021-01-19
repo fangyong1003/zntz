@@ -827,7 +827,7 @@ class Apply extends Component {
           </Form>
         <Col style={{textAlign:'center'}}>
           <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
-          <Button className="goldBtn" onClick={()=>{this.changeType}}>确定</Button>
+          <Button className="goldBtn" onClick={this.changeType}>确定</Button>
       </Col>
       </div>
       <div  className={`${styles.addOredit} ${this.state.isShow==5?styles.is_show:styles.is_hide}`}>
