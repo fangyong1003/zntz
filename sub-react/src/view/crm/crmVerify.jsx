@@ -4,6 +4,7 @@ import {observer} from 'mobx-react'
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
+import CrmShow from '../../components/crm/crmShow.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -75,8 +76,72 @@ class CrmVerify extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col> <a className="goldLink" onClick={()=>this.addItem(2,record)}>审批</a></Col>
-                    <Col><a className="goldLink" onClick={()=>this.addItem(2,record)}>查看</a></Col>
+                    <Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>
+                    <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
+                </Space>
+              )
+            },
+          },
+        ],
+        list1: [
+          {
+            title: '客户编号',
+            dataIndex: 'customerNo',
+            key: 'customerNo',
+            width:190
+          },
+          {
+            title: '客户名称',
+            dataIndex: 'name',
+            key: 'name',
+            width:200,
+          },
+          {
+            title: '证件类型',
+            width:150,
+            render:(text,record) =>(<div>{record.type=='PERSON'?'身份证号':'社会信用代码'}</div>)
+          },
+          {
+            title: '证件号',
+            dataIndex: 'certNumber',
+            key: 'certNumber',
+            width:180,
+          },
+          {
+            title: '客户类型',
+            dataIndex: 'type',
+            width:120,
+            key: 'type',
+            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
+          },
+          {
+            title: '联系人姓名',
+            dataIndex: 'relatedName',
+            key: 'relatedName',
+            width:120
+          },
+          {
+            title: '联系人电话',
+            dataIndex: 'relatedNumber',
+            key: 'relatedNumber',
+            width:150
+          },
+          {
+            title: '状态',
+            dataIndex: 'status',
+            key: 'status',
+            width:80,
+            render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
+          },
+          {
+            title: '操作',
+            key: 'action',
+            width:120,
+              fixed: 'right',
+            render: (text, record) => {
+              return (
+                <Space size="middle">
+                    <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                 </Space>
               )
             },
@@ -100,6 +165,9 @@ class CrmVerify extends Component {
         pageSize1:10,
         total1:1,
         disableds:false,
+        columns:{},
+        workFlow:{},
+        isShow:false,
         typeOption:[
           {label:'全部',value:-1},
           {label:'草稿',value:0},
@@ -113,29 +181,23 @@ class CrmVerify extends Component {
       this.getList1();
   	}
 
-  statusStr =(status)=>{
-    switch (status) {
-      case 0:
-        return '草稿'
-        break;
-      case 1:
-        return '审批中'
-        break;
-      case 2:
-        return '启用'
-        break;
-      case 3:
-        return '失败'
-        break;
+    statusStr =(status)=>{
+      switch (status) {
+        case '0':
+          return '草稿'
+          break;
+        case '1':
+          return '审批中'
+          break;
+        case '2':
+          return '启用'
+          break;
+        case '3':
+          return '失败'
+          break;
+      }
     }
-  }
 
-	addItem = (type,record) => {
-
-	}
-  sets =(obj,id) =>{
-
-  }
 
 	getList = async() => {
     this.setState({
@@ -150,6 +212,9 @@ class CrmVerify extends Component {
           total:res.data.totalCount
         })
       }else{
+        this.setState({
+          loading:false,
+        })
         message.error(res.msg);
       }
     })
@@ -170,10 +235,72 @@ class CrmVerify extends Component {
         })
       }else{
         message.error(res.msg);
+        this.setState({
+          loading1:false,
+        })
       }
     })
   }
 
+  show=(obj)=>{
+    this.getDetailAl(obj.customerNo,obj.type);
+    this.setState({
+      isShow:true,
+      title:'查看客户',
+    })
+  }
+
+  verify=(obj)=>{
+    this.getDetail(obj.customerNo,obj.type);
+    this.getWorkFlow(obj.processId);
+    this.setState({
+      isShow:true,
+      title:'审批客户',
+    })
+  }
+
+  getDetail= async(customerNo,type)=>{
+    API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
+      if(res.code === '000000'){
+        let datas =res.data;
+        this.setState({
+          columns:datas
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
+  getWorkFlow=(processId)=>{
+    API.GET('/znd/v1/approval/common/use/apply/process',{processId:processId}).then((res)=>{
+      if(res.code === '000000'){
+        let datas =res.data;
+        this.setState({
+          workFlow:datas
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+
+  }
+
+  getDetailAl= async(customerNo,type)=>{
+    API.GET('/znd/v1/customer/view',{customerNo:customerNo}).then((res)=>{
+      if(res.code === '000000'){
+        let datas =res.data;
+        this.setState({
+          columns:datas
+        })
+      }else{
+        message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
+      }
+    })
+  }
 
   pageChange =  (pagination, filters, sorter) =>{
     this.setState({
@@ -222,37 +349,14 @@ class CrmVerify extends Component {
 
   }
 
-  onFinish = async(values) => {
 
-
-  }
 
 	render(){
     let pp=[];
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
 			<div className={`${styles.applyList}`}>
-        <Modal
-          title={this.state.title}
-          forceRender
-          visible={this.state.visible}
-          onOk={this.onFinish}
-          confirmLoading={this.state.confirmLoading}
-          onCancel={this.handleCancel}
-          okText="确认"
-          maskClosable={false}
-          cancelText="取消"
-          width={540}
-        >
-        <Form
-            {...layout}
-             ref={this.formRef}
-            onFinish={this.onFinish}
-          >
-
-          </Form>
-        </Modal>
-        <div  className={`${styles.card_container}`}>
+        <div  className={`${styles.card_container} ${this.state.isShow?styles.is_hide:styles.is_show}`}>
         <Tabs type="card">
            <TabPane tab="未审批" key="1">
              <Card bordered={false} hoverable={true} className="common_cardStyle">
@@ -304,11 +408,20 @@ class CrmVerify extends Component {
            </Card>
              <Row className="DeptList" style={{margin:20}}>
                 <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
-                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data1} onChange={this.pageChange1}  pagination={{ ...this.state.page1}}/>
+                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1} onChange={this.pageChange1}  pagination={{ ...this.state.page1}}/>
                 </Spin>
             </Row>
            </TabPane>
          </Tabs>
+       </div>
+
+       <div className={`${styles.addOredit} ${this.state.isShow?styles.is_show:styles.is_hide}`}>
+         <div className={styles.titles}>{this.state.title}</div>
+         <CrmShow column={this.state.columns}/>
+         <Col span={24} ><Button className="goldBorderBtn" >修订记录</Button></Col>
+         <Col className={`${this.state.title=="查看客户"?styles.is_show:styles.is_hide}`} style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:false})}}>关闭</Button></Col>
+         <div className={styles.titles} style={{marginTop:'40px'}}>审批节点名称</div>
+
        </div>
 
 			</div>

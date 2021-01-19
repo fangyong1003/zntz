@@ -132,16 +132,16 @@ class Apply extends Component {
 
   statusStr =(status)=>{
     switch (status) {
-      case 0:
+      case '0':
         return '草稿'
         break;
-      case 1:
+      case '1':
         return '审批中'
         break;
-      case 2:
+      case '2':
         return '启用'
         break;
-      case 3:
+      case '3':
         return '失败'
         break;
     }

@@ -4,6 +4,7 @@ import {observer} from 'mobx-react'
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
+import CrmShow from '../../components/crm/crmShow.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -15,7 +16,6 @@ const layout = {
 class CrmList extends Component {
   formRef = React.createRef();
       state={
-        visibles:false,
         list: [
           {
             title: '客户编号',
@@ -84,13 +84,14 @@ class CrmList extends Component {
         searchName:'',
         loading:false,
         confirmLoading:false,
-        visible:false,
         data:[],
         type:-1,
         page:1,
         pageSize:10,
         total:1,
         disableds:false,
+        columns:{},
+        isShow:false,
         typeOption:[
           {label:'全部',value:-1},
           {label:'草稿',value:0},
@@ -103,22 +104,22 @@ class CrmList extends Component {
   		this.getList();
   	}
 
-  statusStr =(status)=>{
-    switch (status) {
-      case 0:
-        return '草稿'
-        break;
-      case 1:
-        return '审批中'
-        break;
-      case 2:
-        return '启用'
-        break;
-      case 3:
-        return '失败'
-        break;
+    statusStr =(status)=>{
+      switch (status) {
+        case '0':
+          return '草稿'
+          break;
+        case '1':
+          return '审批中'
+          break;
+        case '2':
+          return '启用'
+          break;
+        case '3':
+          return '失败'
+          break;
+      }
     }
-  }
 
 	getList = async() => {
     this.setState({
@@ -138,8 +139,28 @@ class CrmList extends Component {
     })
 	}
 
-  show=(obj)=>{
+  getDetail= async(customerNo,type)=>{
+    API.GET('/znd/v1/customer/view',{customerNo:customerNo}).then((res)=>{
+      if(res.code === '000000'){
+        let datas =res.data;
+        this.setState({
+          columns:datas
+        })
+      }else{
+        message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
+      }
+    })
+  }
 
+  show=(obj)=>{
+    this.getDetail(obj.customerNo,obj.type);
+    this.setState({
+      isShow:true,
+      title:'查看客户',
+    })
   }
 
   pageChange =  (pagination, filters, sorter) =>{
@@ -166,7 +187,10 @@ class CrmList extends Component {
 
 
   resets =()=>{
-
+    this.setState({
+      searchName:'',
+      type:-1
+    })
   }
 
 
@@ -176,7 +200,7 @@ class CrmList extends Component {
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
 			<div className={`${styles.applyList}`}>
-        <div  className={`${styles.card_container}`}>
+        <div  className={`${styles.card_container} ${this.state.isShow?styles.is_hide:styles.is_show}`}>
           <Card bordered={false} hoverable={true}  className="common_cardStyle">
             <Form layout="inline" className={styles.filterForm}>
                 <Col>
@@ -203,7 +227,12 @@ class CrmList extends Component {
              </Spin>
          </Row>
        </div>
-
+       <div className={`${styles.addOredit} ${this.state.isShow?styles.is_show:styles.is_hide}`}>
+         <div className={styles.titles}>{this.state.title}</div>
+         <CrmShow column={this.state.columns}/>
+         <Col span={24} ><Button className="goldBorderBtn" >修订记录</Button></Col>
+         <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:false})}}>关闭</Button></Col>
+       </div>
 			</div>
 		)
   }
