@@ -1,18 +1,19 @@
 .applyList{
     .addOredit{
       .titles{
-        background: #f8f8f8;
         height:54px;
         line-height:54px;
         padding-left:20px;
         font-weight: 500;
         margin-bottom:20px;
-        color: rgba(0,0,0,0.85);
+        background: #f8f8f8;
         border-radius: 4px 4px 0px 0px;
-        box-shadow: 0px 2px 9px 0px rgba(0,0,0,0.03);
       }
     }
     .is_show{
+      display: block !important ;
+    }
+    .is_hide{
       display: none !important ;
     }
     .filterForm{
@@ -32,15 +33,26 @@
   width:100%;
   border-collapse: collapse;
   margin-bottom: 10px;
+  table-layout: fixed;
   .tabTitle{
     color: #000;
     text-align: center;
     font-size: 16px;
     font-weight: 500;
   }
+  .oddNum{
+    background: #faf9f8;
+    color: #595959;
+  }
+  .tdtitle{
+    font-size: 16px;
+    color:#595959;
+    font-weight: 600;
+  }
   td{
     padding: 5px;
     padding-left: 20px;
+    font-size: 14px;
     text-align: left;
     box-sizing: border-box;
     border: 1px solid #DCDFE6;
@@ -54,4 +66,10 @@
   button{
     margin:20px;
   }
+}
+.rightBtn{
+  margin-left:auto
+}
+.shows{
+  color:rgba(186,145,82,1)
 }
