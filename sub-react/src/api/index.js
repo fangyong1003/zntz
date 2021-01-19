@@ -1,5 +1,4 @@
 import axios from 'axios'
-
 axios.defaults.withCredentials = false;
 axios.defaults.headers.post['Content-Type'] = 'application/json;charset=UTF-8';//配置请求头
 //添加一个请求拦截器
@@ -14,15 +13,13 @@ axios.interceptors.request.use(function (config) {
 axios.interceptors.response.use(function(response){
   if (response.data && response.data.code){
     if(response.data.code=='201003'){//session过期
-      window.location.href = '/login';
       window.localStorage.removeItem('user');
       window.localStorage.removeItem('mockroute');
+      window.location.hash="/login"
     }else{
       return response
     }
-    return response
   }else{
-    window.location.href = '/login';
     window.localStorage.removeItem('user');
     window.localStorage.removeItem('mockroute');
   }

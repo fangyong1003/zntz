@@ -12,6 +12,7 @@ module.exports = {
       ['@api']: path.resolve(__dirname, './src/api'),
       ['@view']: path.resolve(__dirname, './src/view'),
       ['@public']: path.resolve(__dirname, './src/public'),
+      ['@component']: path.resolve(__dirname, './src/component'),
     };
     config.output.library = `${name}-[name]`;
     config.output.libraryTarget = 'umd';
