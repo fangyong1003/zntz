@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row, Col,Table, message, Spin, Button, Modal, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
 import * as API from '../../api/index'
+import styles from '@assets/css/apply.module.scss';
 const layout = {
   labelCol: {
     span: 7,
@@ -10,9 +11,8 @@ const layout = {
     span: 12,
   },
 };
-class Apply extends Component {
+class CrmList extends Component {
   formRef = React.createRef();
-  formRef1 = React.createRef();
       state={
         visibles:false,
         list: [
@@ -20,25 +20,29 @@ class Apply extends Component {
             title: '客户编号',
             dataIndex: 'customerNo',
             key: 'customerNo',
-            width:100
+            width:190
           },
           {
             title: '客户名称',
             dataIndex: 'name',
             key: 'name',
+            width:200,
           },
           {
             title: '证件类型',
+            width:150,
             render:(text,record) =>(<div>{record.type=='PERSON'?'身份证号':'社会信用代码'}</div>)
           },
           {
             title: '证件号',
             dataIndex: 'certNumber',
             key: 'certNumber',
+            width:180,
           },
           {
             title: '客户类型',
             dataIndex: 'type',
+            width:120,
             key: 'type',
             render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
           },
@@ -46,7 +50,7 @@ class Apply extends Component {
             title: '联系人姓名',
             dataIndex: 'relatedName',
             key: 'relatedName',
-            width:180
+            width:120
           },
           {
             title: '联系人电话',
@@ -65,23 +69,23 @@ class Apply extends Component {
             title: '操作',
             key: 'action',
             width:120,
+              fixed: 'right',
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     <a onClick={()=>this.addItem(2,record)}>编辑</a>
-                     <a onClick={()=>this.addItem(2,record)}>删除</a>
-                     <a onClick={()=>this.addItem(2,record)}>查看</a>
+                    <Col><a onClick={()=>this.show(record)}>查看</a></Col>
                 </Space>
               )
             },
           },
         ],
         title:'新增',
+        searchName:'',
         loading:false,
         confirmLoading:false,
         visible:false,
         data:[],
-        status:'',
+        type:-1,
         page:1,
         pageSize:10,
         total:1,
@@ -115,22 +119,11 @@ class Apply extends Component {
     }
   }
 
-	addItem = (type,record) => {
-
-	}
-  sets =(obj,id) =>{
-
-  }
-
-	getList = async(e) => {
-    let fieldsValue;
-    if(this.formRef1.current){
-      fieldsValue = await this.formRef1.current.validateFields();
-    }
+	getList = async() => {
     this.setState({
-      loading:false,
+      loading:true,
     })
-    API.POST('/znd/v1/customer/apply/list',{...fieldsValue,pageNum:this.state.page,pageSize:10}).then((res)=>{
+    API.POST('/znd/v1/customer/list',{searchName:this.state.searchName,type:this.state.type,pageNum:this.state.page,pageSize:10}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -144,7 +137,9 @@ class Apply extends Component {
     })
 	}
 
+  show=(obj)=>{
 
+  }
 
   pageChange =  (pagination, filters, sorter) =>{
     this.setState({
@@ -152,40 +147,34 @@ class Apply extends Component {
     });
 		this.getList();
   }
-  handleCancel =()=>{
-    this.setState({
-      visible:false
-    })
-  }
+
 
   handleChange =(e,value)=>{
-    console.log(e.target.value);
     this.setState({
       searchName:e.target.value
     })
   }
 
-  handleChange1 =(e)=>{
+
+  handleselect =(e)=>{
+    console.log(e);
     this.setState({
       type:e
     })
   }
 
+
   resets =()=>{
-    console.log(this.formRef1.current);
-    this.formRef1.current.resetFields()
-  }
-
-  onFinish = async(values) => {
-
 
   }
+
+
 
 	render(){
     let pp=[];
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
-			<div className="applyList">
+			<div className={`${styles.applyList}`}>
         <Modal
           title={this.state.title}
           forceRender
@@ -206,35 +195,35 @@ class Apply extends Component {
 
           </Form>
         </Modal>
-        <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className="filterForm">
-            <Col>
-                <Form.Item label="名称"   name="searchName">
-                    <Input placeholder="请输入工作流名称查询"   />
-                </Form.Item>
-            </Col>
-            <Col>
-                <Form.Item label="客户类型："   name="type">
-                    <Select >
-                        {pp}
-                    </Select>
-                </Form.Item>
-            </Col>
-            <Col>
-                <Button type="primary" onClick={() =>this.getList()}>查询</Button>
-                <Button type="primary" onClick={() =>this.resets()}>重置</Button>
-            </Col>
-            <Col>
-                <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
-            </Col>
-        </Form>
-				<Row className="DeptList" style={{marginBottom:20}}>
-						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
-						</Spin>
-				</Row>
+        <div  className={`${styles.card_container}`}>
+          <Form layout="inline" className={styles.filterForm}>
+              <Col>
+                  <Form.Item   >
+                      <Input placeholder="请输入工作流名称查询" value={this.state.searchName} onChange={this.handleChange}  />
+                  </Form.Item>
+              </Col>
+              <Col>
+                  <Form.Item label="客户类型" >
+                      <Select  value={this.state.type} onChange={this.handleselect} >
+                          {pp}
+                      </Select>
+                  </Form.Item>
+              </Col>
+              <Col>
+                  <Button type="primary" className={styles.tt} onClick={() =>this.getList()}>查询</Button>
+                  <Button type="primary" className={styles.tt} onClick={() =>this.resets()}>重置</Button>
+              </Col>
+          </Form>
+          <Row className="DeptList" style={{marginBottom:20}}>
+             <Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
+                <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+             </Spin>
+         </Row>
+       </div>
+
 			</div>
 		)
   }
 }
 
-export default Apply
+export default CrmList

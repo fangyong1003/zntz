@@ -754,7 +754,7 @@ class Apply extends Component {
           <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm} >
             <Row>
               <Col>
-                  <Form.Item label="名称"   name="searchName">
+                  <Form.Item   name="searchName">
                       <Input placeholder="请输入客户名称/证件号查询" onChange={this.handleChange}  />
                   </Form.Item>
               </Col>

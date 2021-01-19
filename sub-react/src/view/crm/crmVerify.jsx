@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row, Col,Tabs,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
 import * as API from '../../api/index'
+import styles from '@assets/css/apply.module.scss';
 const layout = {
   labelCol: {
     span: 7,
@@ -10,9 +11,9 @@ const layout = {
     span: 12,
   },
 };
+const { TabPane } = Tabs;
 class CrmVerify extends Component {
   formRef = React.createRef();
-  formRef1 = React.createRef();
       state={
         visibles:false,
         list: [
@@ -20,25 +21,29 @@ class CrmVerify extends Component {
             title: '客户编号',
             dataIndex: 'customerNo',
             key: 'customerNo',
-            width:100
+            width:190
           },
           {
             title: '客户名称',
             dataIndex: 'name',
             key: 'name',
+            width:200,
           },
           {
             title: '证件类型',
+            width:150,
             render:(text,record) =>(<div>{record.type=='PERSON'?'身份证号':'社会信用代码'}</div>)
           },
           {
             title: '证件号',
             dataIndex: 'certNumber',
             key: 'certNumber',
+            width:180,
           },
           {
             title: '客户类型',
             dataIndex: 'type',
+            width:120,
             key: 'type',
             render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
           },
@@ -46,7 +51,7 @@ class CrmVerify extends Component {
             title: '联系人姓名',
             dataIndex: 'relatedName',
             key: 'relatedName',
-            width:180
+            width:120
           },
           {
             title: '联系人电话',
@@ -65,26 +70,34 @@ class CrmVerify extends Component {
             title: '操作',
             key: 'action',
             width:120,
+              fixed: 'right',
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     <a onClick={()=>this.addItem(2,record)}>编辑</a>
-                     <a onClick={()=>this.addItem(2,record)}>删除</a>
-                     <a onClick={()=>this.addItem(2,record)}>查看</a>
+                    <Col> <a onClick={()=>this.addItem(2,record)}>审批</a></Col>
+                    <Col><a onClick={()=>this.addItem(2,record)}>查看</a></Col>
                 </Space>
               )
             },
           },
         ],
         title:'新增',
+        searchName1:'',
+        searchName:'',
         loading:false,
+        loading1:false,
         confirmLoading:false,
         visible:false,
         data:[],
-        status:'',
+        data1:[],
+        type:-1,
+        type1:-1,
         page:1,
         pageSize:10,
         total:1,
+        page1:1,
+        pageSize1:10,
+        total1:1,
         disableds:false,
         typeOption:[
           {label:'全部',value:-1},
@@ -96,6 +109,7 @@ class CrmVerify extends Component {
       }
   	componentWillMount(){
   		this.getList();
+      this.getList1();
   	}
 
   statusStr =(status)=>{
@@ -122,15 +136,11 @@ class CrmVerify extends Component {
 
   }
 
-	getList = async(e) => {
-    let fieldsValue;
-    if(this.formRef1.current){
-      fieldsValue = await this.formRef1.current.validateFields();
-    }
+	getList = async() => {
     this.setState({
-      loading:false,
+      loading:true,
     })
-    API.POST('/znd/v1/customer/apply/list',{...fieldsValue,pageNum:this.state.page,pageSize:10}).then((res)=>{
+    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:this.state.page,pageSize:10}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -144,6 +154,24 @@ class CrmVerify extends Component {
     })
 	}
 
+  getList1 = async() => {
+    let fieldsValue;
+    this.setState({
+      loading1:true,
+    })
+    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:this.state.page1,pageSize:10}).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        this.setState({
+          data1:res.data.list||[],
+          loading1:false,
+          total1:res.data.total
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
 
 
   pageChange =  (pagination, filters, sorter) =>{
@@ -152,6 +180,13 @@ class CrmVerify extends Component {
     });
 		this.getList();
   }
+
+  pageChange1 =  (pagination, filters, sorter) =>{
+    this.setState({
+      page1:pagination.page
+    });
+    this.getList1();
+  }
   handleCancel =()=>{
     this.setState({
       visible:false
@@ -159,21 +194,31 @@ class CrmVerify extends Component {
   }
 
   handleChange =(e,value)=>{
-    console.log(e.target.value);
     this.setState({
       searchName:e.target.value
     })
   }
 
-  handleChange1 =(e)=>{
+  handleChange1 =(e,value)=>{
+    this.setState({
+      searchName1:e.target.value
+    })
+  }
+
+  handleselect =(e)=>{
+    console.log(e);
     this.setState({
       type:e
     })
   }
+  handleselect1 =(e)=>{
+    this.setState({
+      type1:e
+    })
+  }
 
   resets =()=>{
-    console.log(this.formRef1.current);
-    this.formRef1.current.resetFields()
+
   }
 
   onFinish = async(values) => {
@@ -185,7 +230,7 @@ class CrmVerify extends Component {
     let pp=[];
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
-			<div className="applyList">
+			<div className={`${styles.applyList}`}>
         <Modal
           title={this.state.title}
           forceRender
@@ -206,32 +251,61 @@ class CrmVerify extends Component {
 
           </Form>
         </Modal>
-        <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className="filterForm">
-            <Col>
-                <Form.Item label="名称"   name="searchName">
-                    <Input placeholder="请输入工作流名称查询"   />
-                </Form.Item>
-            </Col>
-            <Col>
-                <Form.Item label="客户类型："   name="type">
-                    <Select >
-                        {pp}
-                    </Select>
-                </Form.Item>
-            </Col>
-            <Col>
-                <Button type="primary" onClick={() =>this.getList()}>查询</Button>
-                <Button type="primary" onClick={() =>this.resets()}>重置</Button>
-            </Col>
-            <Col>
-                <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
-            </Col>
-        </Form>
-				<Row className="DeptList" style={{marginBottom:20}}>
-						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
-						</Spin>
-				</Row>
+        <div  className={`${styles.card_container}`}>
+        <Tabs type="card">
+           <TabPane tab="未审批" key="1">
+             <Form layout="inline" className={styles.filterForm}>
+                 <Col>
+                     <Form.Item   >
+                         <Input placeholder="请输入工作流名称查询" value={this.state.searchName} onChange={this.handleChange}  />
+                     </Form.Item>
+                 </Col>
+                 <Col>
+                     <Form.Item label="客户类型" >
+                         <Select  value={this.state.type} onChange={this.handleselect} >
+                             {pp}
+                         </Select>
+                     </Form.Item>
+                 </Col>
+                 <Col>
+                     <Button type="primary" className={styles.tt} onClick={() =>this.getList()}>查询</Button>
+                     <Button type="primary" className={styles.tt} onClick={() =>this.resets()}>重置</Button>
+                 </Col>
+             </Form>
+             <Row className="DeptList" style={{marginBottom:20}}>
+     						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
+                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+     						</Spin>
+     				</Row>
+           </TabPane>
+           <TabPane tab="已审批" key="2">
+             <Form layout="inline"  className={styles.filterForm}>
+                 <Col>
+                     <Form.Item >
+                         <Input placeholder="请输入工作流名称查询" value={this.state.searchName1} onChange={this.handleChange1}   />
+                     </Form.Item>
+                 </Col>
+                 <Col>
+                     <Form.Item label="客户类型："  >
+                         <Select value={this.state.type1} onChange={this.handleselect1}>
+                             {pp}
+                         </Select>
+                     </Form.Item>
+                 </Col>
+                 <Col>
+                     <Button type="primary" className={styles.tt} onClick={() =>this.getList()}>查询</Button>
+                     <Button type="primary" className={styles.tt} onClick={() =>this.resets()}>重置</Button>
+                 </Col>
+             </Form>
+             <Row className="DeptList" style={{marginBottom:20}}>
+                <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
+                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data1} onChange={this.pageChange1}  pagination={{ ...this.state.page1}}/>
+                </Spin>
+            </Row>
+           </TabPane>
+         </Tabs>
+       </div>
+
 			</div>
 		)
   }
