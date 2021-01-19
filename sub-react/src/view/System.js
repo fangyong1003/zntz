@@ -74,7 +74,7 @@ class System extends Component  {
               <div style={{marginTop:'20px',marginLeft:'30px',cursor:'pointer'}}>
                 <img src={LogoImg}/>
               </div>
-                <Menu theme="dark" defaultSelectedKeys={['1']} mode="inline"   onClick={this.handleClick}>
+                <Menu theme="dark" defaultSelectedKeys={['1']} mode="inline" style={{marginTop:'20px'}}  onClick={this.handleClick}>
                   {this.state.menuTreeNode}
                 </Menu>
               </Sider>
