@@ -55,15 +55,19 @@ export default class AccountApply extends Component {
                 render:(text,record,index)=>
                     <div>
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
-                        <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
-                        <Popconfirm
-                            title="请确认是否删除数据！"
-                            onConfirm={() => this.delete(record)}
-                            okText="确定"
-                            cancelText="取消"
-                        >
-                        <Button type="link" className="goldLink" size="small">删除</Button>
-                        </Popconfirm>
+                        {
+                            record.status==0?(<div>
+                                <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
+                                <Popconfirm
+                                    title="请确认是否删除数据！"
+                                    onConfirm={() => this.delete(record)}
+                                    okText="确定"
+                                    cancelText="取消"
+                                >
+                                    <Button type="link" className="goldLink" size="small">删除</Button>
+                                </Popconfirm>
+                            </div>):null
+                        }
                     </div>
             },
         ],
@@ -303,8 +307,10 @@ export default class AccountApply extends Component {
             changeType:value,
         })
     }
-    submitToApply(){
-		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
+    submitToApply(id){
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/submit`,{
+            applyId:id,
+        }).then(res=>{
             if(res.code=='000000'){
                 this.getList(1);
                 this.setState({
@@ -317,25 +323,31 @@ export default class AccountApply extends Component {
 			}
 		})
     }
+    submitToEdit(values,operationType,id){
+    }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
         let id; 
+        let baseAccountId; 
         let operationType;
         if(this.state.editTitle=='编辑'){
             id = this.state.rowData.id;
+            baseAccountId = this.state.rowData.baseAccountId;
             operationType = this.state.rowData.operationType;
         }else if(this.state.editTitle=='新增'){
             id = '';
+            baseAccountId = '';
             operationType = 'ADD';
         }
         let para = {
-            baseAccountId:id,
+            id:id,
+            baseAccountId:baseAccountId,
             operationType:operationType,
             type:values.type,
             customerNo:values.customerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
-            bankName:values.bankName,
+            bankName:values.bankNameAlias.label,
             bankNo:values.bankNo,
             bankNameAlias:values.bankNameAlias?values.bankNameAlias.label:'',
             direct:values.direct,
@@ -343,11 +355,7 @@ export default class AccountApply extends Component {
         }
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
-                this.getList(1);
-                this.setState({
-                    showToggle:1,
-                    pageNum:1,
-                })
+                this.submitToApply(this.state.rowData.id);
                 message.success(res.msg);
 			}else{
 				message.error(res.msg)
