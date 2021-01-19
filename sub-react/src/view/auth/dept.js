@@ -94,7 +94,7 @@ class Dept extends Component {
         detailValue:'',
         visible:false,
         data:[],
-        status:0,
+        status:-1,
         page:1,
         pageSize:10,
         total:1,

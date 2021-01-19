@@ -176,26 +176,6 @@ class CrmList extends Component {
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
 			<div className={`${styles.applyList}`}>
-        <Modal
-          title={this.state.title}
-          forceRender
-          visible={this.state.visible}
-          onOk={this.onFinish}
-          confirmLoading={this.state.confirmLoading}
-          onCancel={this.handleCancel}
-          okText="确认"
-          maskClosable={false}
-          cancelText="取消"
-          width={540}
-        >
-        <Form
-            {...layout}
-             ref={this.formRef}
-            onFinish={this.onFinish}
-          >
-
-          </Form>
-        </Modal>
         <div  className={`${styles.card_container}`}>
           <Card bordered={false} hoverable={true}  className="common_cardStyle">
             <Form layout="inline" className={styles.filterForm}>

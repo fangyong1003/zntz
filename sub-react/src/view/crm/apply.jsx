@@ -5,6 +5,7 @@ import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
+import CrmShow from '../../components/crm/crmShow.jsx'
 const layout = {
   labelCol: {
     span: 8,
@@ -95,6 +96,7 @@ class Apply extends Component {
         ],
         title:'新增',
         loading:false,
+        flag:false,
         data:[],
         type1:'',
         searchName:'',
@@ -121,7 +123,8 @@ class Apply extends Component {
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
         type:'PERSON',
-        nature:'INTERNAL'
+        nature:'INTERNAL',
+        columns:{}
       }
   	componentWillMount(){
   		this.getList();
@@ -162,7 +165,7 @@ class Apply extends Component {
     this.setState({
       isShow:2,
       title:'编辑客户',
-      type:record.type
+      type:record.type,
     });
     await	this.formRef.current.setFieldsValue({
         name:record.name,
@@ -200,7 +203,8 @@ class Apply extends Component {
                   bankAccountNo:'',
                   bankAccountName:''
                 },],
-                rdList:datas.recordViewWrappers||[]
+                rdList:datas.recordViewWrappers||[],
+                columns:datas
             })
         }else{
           //企业
@@ -226,7 +230,8 @@ class Apply extends Component {
                   bankAccountNo:'',
                   bankAccountName:''
                 }],
-              rdList:datas.recordViewWrappers||[]
+              rdList:datas.recordViewWrappers||[],
+              columns:datas
             })
         }
 
@@ -241,7 +246,7 @@ class Apply extends Component {
 
   change =()=>{
     this.setState({
-      titles:'变更客户性质',
+      title:'变更客户性质',
       isShow:4
     })
   }
@@ -261,8 +266,11 @@ class Apply extends Component {
   }
 
   show =(obj) =>{
-
-
+    this.getDetail(obj.customerNo,obj.type);
+    this.setState({
+      isShow:5,
+      title:'查看客户',
+    })
   }
 
 	getList = () => {
@@ -491,13 +499,28 @@ class Apply extends Component {
     })
   }
 
-  showRecord=()=>{
+  showRecord=(flag)=>{
     this.setState({
-      titles:'修改记录',
-      isShow:3
+      title:'修改记录',
+      isShow:3,
+      flag:flag
     })
+  }
 
-
+  cancelRecord =()=>{
+    if(this.state.flag){
+      //编辑返回
+      this.setState({
+        title:'编辑',
+        isShow:2
+      })
+    }else{
+      //查看返回
+      this.setState({
+        title:'查看客户',
+        isShow:5
+      })
+    }
   }
 
 
@@ -572,7 +595,7 @@ class Apply extends Component {
   let qq =[]
   if(this.state.type=='PERSON'){
     qq.push(
-      <Row gutter={24} >
+      <Row gutter={24} key={1}>
           <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
             <Col span={8} >
               <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
@@ -620,7 +643,7 @@ class Apply extends Component {
             </Col></Row>
       )
   }else{
-    qq.push(<Row gutter={24} >
+    qq.push(<Row gutter={24} key={2}>
         <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
           <Col span={8} >
             <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
@@ -715,8 +738,6 @@ class Apply extends Component {
   }
 
 
-
-
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
@@ -742,12 +763,12 @@ class Apply extends Component {
                     {tt}
                    </tbody>
                  </table>
-                  <Col span={24} ><Button type="primary" onClick={()=>this.showRecord()}>修订记录</Button></Col>
+                  <Col span={24} ><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
                    <Col span={24} className={styles.btns} >
-                     <Button type="primary" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
-                      <Button type="primary" onClick={()=>this.onFinish(1)}>保存</Button>
-                     <Button type="primary" onClick={()=>this.onFinish(2)}>提交（校验）</Button>
-                      <Button type="primary" onClick={()=>this.onFinish(3)}>提交（不校验）</Button>
+                    <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
+                    <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
+                    <Button className="goldBtn"onClick={()=>this.onFinish(2)}>提交（校验）</Button>
+                    <Button className="goldBtn" onClick={()=>this.onFinish(3)}>提交（不校验）</Button>
                    </Col>
               </Form>
         </div>
@@ -790,7 +811,7 @@ class Apply extends Component {
       <div  className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
         {recordList}
-        <Button type="primary" onClick={()=>{this.setState({isShow:2})}}>取消</Button>
+        <Button className="goldBorderBtn" onClick={this.cancelRecord}>取消</Button>
       </div>
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
@@ -804,8 +825,16 @@ class Apply extends Component {
               </Form.Item>
             </Col>
           </Form>
-        <Button type="primary" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
-        <Button type="primary" onClick={()=>{this.changeType}}>确定</Button>
+        <Col style={{textAlign:'center'}}>
+          <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
+          <Button className="goldBtn" onClick={()=>{this.changeType}}>确定</Button>
+      </Col>
+      </div>
+      <div  className={`${styles.addOredit} ${this.state.isShow==5?styles.is_show:styles.is_hide}`}>
+        <div className={styles.titles}>{this.state.title}</div>
+        <CrmShow column={this.state.columns}/>
+          <Col span={24} ><Button className="goldBorderBtn" onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
+        <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
       </div>
 			</div>
 		)
