@@ -136,12 +136,17 @@ export default class AccountList extends Component {
         this.getList(page);
     }
     reset = () => {
+        let clearForm = {
+            type:'',
+            customerName:'',
+        }
+        this.searchFormRef.current.resetFields();
         this.setState({
-            searchFormValue:{
-                type:'',
-                customerName:'',
-            }
+            searchFormValue:clearForm,
+            pageNum:1,
+
         })
+        this.getList(1);
     }
     toggleModal = record =>{
         this.setState({

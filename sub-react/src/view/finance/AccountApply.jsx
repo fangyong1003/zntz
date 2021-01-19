@@ -4,9 +4,11 @@ import AccountDetail from '@view/finance/AccountDetail.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
+const { TextArea } = Input;
 const { Option } = Select;
-export default class AccountList extends Component {
-    searchFormRef = React.createRef()
+export default class AccountApply extends Component {
+    searchFormRef = React.createRef();
+    submitformRef = React.createRef();
     state = {
         list: [
             {
@@ -49,16 +51,13 @@ export default class AccountList extends Component {
                 title: '操作',
                 dataIndex: '',
                 key: 'id',
-                width:100,
-                render:(
-                    (text,record,index)=>{
-                        <div>
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.toggleModal(record)}>查看</Button>
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.delete(record)}>删除</Button>
-                        </div>
-                    }
-                )
+                width:180,
+                render:(text,record,index)=>
+                    <div>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.delete(record)}>删除</Button>
+                    </div>
             },
         ],
         loading:false,
@@ -67,10 +66,6 @@ export default class AccountList extends Component {
         pageNum:1,
         pageSize:10,
         typeOption:[
-            {
-                label:'全部',
-                value:'',
-            },
             {
                 label:'银行账户-一般户',
                 value:'BGA',
@@ -96,17 +91,71 @@ export default class AccountList extends Component {
             type:'',
             customerName:'',
         },
-        showToggle:true,
+        showToggle:1,
         rowData:'',
+        editTitle:'新增',
+        payOption:[],
+        curtormerOption:[],
+        searchCurName:'',
+        searchBankName:'',
+        bankOption:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList(1);
+    }
+	getPayOption = ()=>{
+		API.GET(`/${API.ApiPath}/v1/finance/account/beds`).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    payOption:res.data||[],
+                })
+			}else{
+                this.setState({
+                    payOption:[],
+                })
+				message.error(res.msg)
+			}
+		})
+    }
+    handleCurSearch = value => {
+        API.GET(`/${API.ApiPath}/v1/customer/get`,{name:value}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    curtormerOption:res.data||[],
+                    searchCurName:value,
+                })
+            }else{
+                this.setState({
+                    curtormerOption:[],
+                })
+            }
+        })
+    };
+	handleBankSearch = value=>{//银行卡模糊搜索
+		API.GET(`/${API.ApiPath}/v1/customer//bank/list`,{fullName:value}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    searchBankName:value,
+                    bankOption:res.data||[]
+                })
+			}else{
+                this.setState({
+                    bankOption:res.data||[]
+                })
+				message.error(res.msg)
+			}
+		})
+    }
+    bankChange = objValue =>{
+        this.submitformRef.current.setFieldsValue({
+            bankNo:objValue.value,
+        })
     }
 	getList = (page)=>{
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/finance/account`,{
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/mine`,{
 			pageNum:page || 1,
             pageSize:this.state.pageSize,
             customerName:this.state.searchFormValue.customerName,
@@ -143,82 +192,218 @@ export default class AccountList extends Component {
         })
         this.getList(page);
     }
-    toggleModal = record =>{
+    reset = () => {
+        let clearForm = {
+            type:'',
+            customerName:'',
+        }
+        this.searchFormRef.current.resetFields();
         this.setState({
-            showToggle:!this.state.showToggle,
+            searchFormValue:clearForm,
+            pageNum:1,
+
+        })
+        this.getList(1);
+    }
+    lookDetail = record =>{
+        this.setState({
+            showToggle:2,
             rowData:record,
         })
     }
-    reset = () => {
+    closeModal = () =>{
         this.setState({
-            searchFormValue:{
-                type:'',
-                customerName:'',
-            }
+            showToggle:1,
         })
     }
-    add = (type,record) => {
-
-    }
     delete = (record) => {
-        
+    }
+    cancelSubmit = async () => {
+        await this.submitformRef.current.resetFields();
+        this.setState({
+            showToggle:1,
+        })
+    }
+    add = async (type,record) => {
+        this.getPayOption();
+        await this.submitformRef.current.resetFields();
+        let title = type==1?'新增':'编辑';
+        if(type==2){
+            this.submitformRef.current.setFieldsValue({
+                baseAccountId:record.baseAccountId,
+                operationType:record.operationType,
+                type:record.type,
+                customerNo:record.customerNo,
+                bankAccountName:record.bankAccountName,
+                bankAccountNo:record.bankAccountNo,
+                bankName:record.bankName,
+                bankNo:record.bankNo,
+                bankNameAlias:record.bankNameAlias,
+                direct:record.direct,
+                applyRemark:record.applyRemark,
+                operationType:record.operationType,
+            })
+        }
+        this.setState({
+            showToggle:3,
+            editTitle:title,
+            rowData:record||'',
+        })
+    }
+    submitForm = async () => {
+        const values = await this.submitformRef.current.validateFields();
+        values.operationType = 'ADD'
+        if(this.state.editTitle=='编辑'){
+            values.id = this.state.rowData.id;
+        }else if(this.state.editTitle=='新增'){
+            values.id = '';
+        }
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,values).then(res=>{
+            if(res.code=='000000'){
+                this.getList(1);
+                this.setState({
+                    pageNum:1,
+                })
+                message.success(res.msg);
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
 	render(){
+        const formItemLayout = {
+            labelCol: { span: 5 },
+            wrapperCol: { span: 14 },
+        };
+        this.state.typeOption.push({label:'全部',value:'',})
+        const searchTypeOption = this.state.typeOption;
 		return (
-			<div>
-                {
-                    this.state.showToggle?
-                    <div>
-                        <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
-                            <Row>
-                                <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
-                                    <Col>
-                                        <Form.Item label="名称" name="customerName">
-                                            <Input placeholder="请输入客户名称查询"/>
-                                        </Form.Item>
-                                    </Col>
-                                    <Col>
-                                        <Form.Item label="账户类型：" name="type">
-                                            <Select allowClear={true}>
-                                                {
-                                                    this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                                }
-                                                
-                                            </Select> 
-                                        </Form.Item>
-                                    </Col>
-                                    <Col>
-                                        <Button onClick={this.search} className="goldBtn">查询</Button>
-                                        <Button onClick={this.reset} className="goldBtn">重置</Button>
-                                    </Col>
-                                    <Col>
-                                        <Button onClick={this.add(1)} className="goldBtn">新增</Button>
-                                    </Col>
-                                </Form>
-                            </Row>
-                        </Card>
-                        <Row style={{marginBottom:20}}>
-                            <Col span={24}>
-                                <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                    <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
-                                </Spin>
-                            </Col>
+            <div>
+                <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
+                    <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                        <Row>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                <Col>
+                                    <Form.Item label="名称" name="customerName">
+                                        <Input placeholder="请输入客户名称查询"/>
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Form.Item label="账户类型：" name="type">
+                                        <Select allowClear={true}>
+                                            {
+                                                searchTypeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                            }
+                                            
+                                        </Select> 
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.search} className="goldBtn">查询</Button>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                </Col>
+                                <Col>
+                                    <Button onClick={()=>this.add(1)} className="goldBtn">新增</Button>
+                                </Col>
+                            </Form>
                         </Row>
-                        <Row style={{textAlign:'right'}}>
-                            <Col span={24}>
-                                <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
-                            </Col>
-                        </Row>
-                    </div>:
-                    <div className="fullScreenModal">
-                        <p className="fullScreenTitle">查看</p>
-                        <AccountDetail rowData={this.state.rowData}/>
-                        <div className="FuscreenFooter">
-                            <Button className="defaultBtn" onClick={this.toggleModal}>取 消</Button>
-                            <Button className="goldBtn" onClick={this.toggleModal}>确 认</Button>
-                        </div>
+                    </Card>
+                    <Row style={{marginBottom:20}}>
+                        <Col span={24}>
+                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            </Spin>
+                        </Col>
+                    </Row>
+                    <Row style={{textAlign:'right'}}>
+                        <Col span={24}>
+                            <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                        </Col>
+                    </Row>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
+                    <p className="fullScreenTitle">查看</p>
+                    <AccountDetail rowData={this.state.rowData}/>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.closeModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.closeModal}>确 认</Button>
                     </div>
-                }
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">{this.state.editTitle}</p>
+                    <Form {...formItemLayout} ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle">
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="账户类型：" name="type">
+                                    <Select>
+                                        {
+                                            this.state.typeOption.map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="客户：" name="customerNo" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select showSearch filterOption={false} filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName}>
+                                        {
+                                            this.state.curtormerOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="户名：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="银行账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="开户行名称：" name="bankName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select showSearch labelInValue filterOption={false} filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                        {
+                                            this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumbers}>{item.branchAlias}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="开户行行号：" name="bankNo" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="银企支付：" name="direct" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select>
+                                        {
+                                            this.state.payOption.map(item=><Option value={item.shortCode} key={item.shortCode}>{item.fullName}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="申请说明：" name="applyRemark">
+                                    <TextArea rows={5} placeholder="请输入申请说明"/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitForm}>确 认</Button>
+                    </div>
+                </div>
 			</div>
 		)
     }

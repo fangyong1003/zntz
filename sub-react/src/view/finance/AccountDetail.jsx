@@ -8,7 +8,7 @@ export default class AccountDetail extends Component {
                 <tbody>
                     <tr>
                         <td>账户类型</td>
-                        <td>{rowData.typeStr}</td>
+                        {/* <td>{rowData.typeStr || ''}</td> */}
                         <td>客户</td>
                         <td>{rowData.customerName}</td>
                     </tr>

@@ -68,6 +68,25 @@ $goldColor: #BA9152;//金色
         margin-bottom:10px;
     }
 }
+.common_formStyle{
+    .ant-select,.ant-input,.ant-picker,.ant-select-selector{
+        width: 250px;
+        height: 40px!important;
+        border-radius: 4px;
+        &:hover{
+            border-color: $goldColor;
+        }
+    }
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+        border-radius: 4px;
+        &:hover{
+            border-color: $goldColor;
+        }
+    }
+    .ant-form-item-label{
+        line-height: 40px!important;
+    }
+}
 
 .common_table{
     .lightRowStyle{
