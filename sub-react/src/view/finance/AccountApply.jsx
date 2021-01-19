@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
@@ -56,7 +56,14 @@ export default class AccountApply extends Component {
                     <div>
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
-                        <Button type="link" className="goldLink" size="small" onClick={()=>this.delete(record)}>删除</Button>
+                        <Popconfirm
+                            title="请确认是否删除数据！"
+                            onConfirm={() => this.delete(record)}
+                            okText="确定"
+                            cancelText="取消"
+                        >
+                        <Button type="link" className="goldLink" size="small">删除</Button>
+                        </Popconfirm>
                     </div>
             },
         ],
@@ -65,6 +72,31 @@ export default class AccountApply extends Component {
         total:0,
         pageNum:1,
         pageSize:10,
+        searchTypeOption:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'银行账户-一般户',
+                value:'BGA',
+            },
+            {
+                label:'银行账户-基本户',
+                value:'BBA',
+            },
+            {
+                label:'银行账户-监管户',
+                value:'BSA',
+            },
+            {
+                label:'证券账户',
+                value:'SA',
+            },
+            {
+                label:'银行账户-虚拟户',
+                value:'BVA',
+            },],
         typeOption:[
             {
                 label:'银行账户-一般户',
@@ -118,7 +150,7 @@ export default class AccountApply extends Component {
 		})
     }
     handleCurSearch = value => {
-        API.GET(`/${API.ApiPath}/v1/customer/get`,{name:value}).then(res=>{
+        API.GET(`/${API.ApiPath}/v1/customer/get/nature`,{name:value}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     curtormerOption:res.data||[],
@@ -217,6 +249,16 @@ export default class AccountApply extends Component {
         })
     }
     delete = (record) => {
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/delete`,{
+            applyId:record.id,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.getList(1);
+				message.success('操作成功')
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
     cancelSubmit = async () => {
         await this.submitformRef.current.resetFields();
@@ -243,6 +285,10 @@ export default class AccountApply extends Component {
                 applyRemark:record.applyRemark,
                 operationType:record.operationType,
             })
+            this.setState({
+                searchBankName:record.bankNameAlias,
+                searchCurName:record.customerName,
+            })
         }
         this.setState({
             showToggle:3,
@@ -252,16 +298,33 @@ export default class AccountApply extends Component {
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-        values.operationType = 'ADD'
+        let id; 
+        let operationType;
         if(this.state.editTitle=='编辑'){
-            values.id = this.state.rowData.id;
+            id = this.state.rowData.id;
+            operationType = this.state.rowData.operationType;
         }else if(this.state.editTitle=='新增'){
-            values.id = '';
+            id = '';
+            operationType = 'ADD';
         }
-		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,values).then(res=>{
+        let para = {
+            baseAccountId:id,
+            operationType:operationType,
+            type:values.type,
+            customerNo:values.customerNo,
+            bankAccountName:values.bankAccountName,
+            bankAccountNo:values.bankAccountNo,
+            bankName:values.bankName,
+            bankNo:values.bankNo,
+            bankNameAlias:values.bankNameAlias.label,
+            direct:values.direct,
+            applyRemark:values.applyRemark,
+        }
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
                 this.getList(1);
                 this.setState({
+                    showToggle:1,
                     pageNum:1,
                 })
                 message.success(res.msg);
@@ -275,8 +338,6 @@ export default class AccountApply extends Component {
             labelCol: { span: 5 },
             wrapperCol: { span: 14 },
         };
-        this.state.typeOption.push({label:'全部',value:'',})
-        const searchTypeOption = this.state.typeOption;
 		return (
             <div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -292,7 +353,7 @@ export default class AccountApply extends Component {
                                     <Form.Item label="账户类型：" name="type">
                                         <Select allowClear={true}>
                                             {
-                                                searchTypeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                this.state.searchTypeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                             }
                                             
                                         </Select> 
@@ -346,9 +407,9 @@ export default class AccountApply extends Component {
                             </Col>
                             <Col span={8}>
                                 <Form.Item label="客户：" name="customerNo" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Select showSearch filterOption={false} filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName}>
+                                    <Select showSearch filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName}>
                                         {
-                                            this.state.curtormerOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                            this.state.curtormerOption.map(item=><Option value={item.customerNo} key={item.id}>{item.name}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -366,10 +427,10 @@ export default class AccountApply extends Component {
                                 </Form.Item>
                             </Col>
                             <Col span={8}>
-                                <Form.Item label="开户行名称：" name="bankName" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Select showSearch labelInValue filterOption={false} filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
                                         {
-                                            this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumbers}>{item.branchAlias}</Option>)
+                                            this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
