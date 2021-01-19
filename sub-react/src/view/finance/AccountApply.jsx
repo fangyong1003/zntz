@@ -49,8 +49,6 @@ export default class AccountApply extends Component {
             },
             {
                 title: '操作',
-                dataIndex: '',
-                key: 'id',
                 width:180,
                 render:(text,record,index)=>
                     <div>
@@ -323,8 +321,6 @@ export default class AccountApply extends Component {
 			}
 		})
     }
-    submitToEdit(values,operationType,id){
-    }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
         let id; 
@@ -355,8 +351,15 @@ export default class AccountApply extends Component {
         }
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
-                this.submitToApply(this.state.rowData.id);
-                message.success(res.msg);
+                if(this.state.editTitle=='编辑'){
+                    this.submitToApply(this.state.rowData.id);
+                }else{
+                    this.getList(1);
+                    this.setState({
+                        showToggle:1,
+                        pageNum:1,
+                    })
+                }
 			}else{
 				message.error(res.msg)
 			}
@@ -460,7 +463,7 @@ export default class AccountApply extends Component {
                                         </Col>
                                         <Col span={8}>
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
-                                                <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                                <Select showSearch labelInValue={true} filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
                                                     {
                                                         this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
                                                     }
