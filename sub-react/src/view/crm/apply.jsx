@@ -15,6 +15,7 @@ const layout = {
 class Apply extends Component {
   formRef = React.createRef();
   formRef1 = React.createRef();
+  formRef2 = React.createRef();
       state={
         list: [
           {
@@ -238,7 +239,10 @@ class Apply extends Component {
   }
 
   change =()=>{
-
+    this.setState({
+      titles:'变更客户性质',
+      isShow:4
+    })
   }
 
   del =(customerNo) =>{
@@ -493,6 +497,14 @@ class Apply extends Component {
     })
 
 
+  }
+
+
+  changeType=()=>{
+    const fieldsValue = this.formRef.current.validateFields();
+    this.setState({
+      isShow:1
+    })
   }
 
 	render(){
@@ -776,6 +788,21 @@ class Apply extends Component {
         <div className={styles.titles}>{this.state.title}</div>
         {recordList}
         <Button type="primary" onClick={()=>{this.setState({isShow:2})}}>取消</Button>
+      </div>
+      <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
+        <div className={styles.titles}>{this.state.title}</div>
+          <Form
+            {...layout}
+             ref={this.formRef2}
+            onFinish={this.changeType}>
+            <Col span={8}>
+              <Form.Item  label="客户名称"  rules={[{required: true,message: '请填写客户名称',},]}>
+                <Input />
+              </Form.Item>
+            </Col>
+          </Form>
+        <Button type="primary" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
+        <Button type="primary" onClick={()=>{this.changeType}}>确定</Button>
       </div>
 			</div>
 		)

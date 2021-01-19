@@ -1,0 +1,240 @@
+import React, {Component} from 'react'
+import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {observer} from 'mobx-react'
+import * as API from '../../api/index'
+const layout = {
+  labelCol: {
+    span: 7,
+  },
+  wrapperCol: {
+    span: 12,
+  },
+};
+class CrmVerify extends Component {
+  formRef = React.createRef();
+  formRef1 = React.createRef();
+      state={
+        visibles:false,
+        list: [
+          {
+            title: '客户编号',
+            dataIndex: 'customerNo',
+            key: 'customerNo',
+            width:100
+          },
+          {
+            title: '客户名称',
+            dataIndex: 'name',
+            key: 'name',
+          },
+          {
+            title: '证件类型',
+            render:(text,record) =>(<div>{record.type=='PERSON'?'身份证号':'社会信用代码'}</div>)
+          },
+          {
+            title: '证件号',
+            dataIndex: 'certNumber',
+            key: 'certNumber',
+          },
+          {
+            title: '客户类型',
+            dataIndex: 'type',
+            key: 'type',
+            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
+          },
+          {
+            title: '联系人姓名',
+            dataIndex: 'relatedName',
+            key: 'relatedName',
+            width:180
+          },
+          {
+            title: '联系人电话',
+            dataIndex: 'relatedNumber',
+            key: 'relatedNumber',
+            width:150
+          },
+          {
+            title: '状态',
+            dataIndex: 'status',
+            key: 'status',
+            width:80,
+            render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
+          },
+          {
+            title: '操作',
+            key: 'action',
+            width:120,
+            render: (text, record) => {
+              return (
+                <Space size="middle">
+                     <a onClick={()=>this.addItem(2,record)}>编辑</a>
+                     <a onClick={()=>this.addItem(2,record)}>删除</a>
+                     <a onClick={()=>this.addItem(2,record)}>查看</a>
+                </Space>
+              )
+            },
+          },
+        ],
+        title:'新增',
+        loading:false,
+        confirmLoading:false,
+        visible:false,
+        data:[],
+        status:'',
+        page:1,
+        pageSize:10,
+        total:1,
+        disableds:false,
+        typeOption:[
+          {label:'全部',value:-1},
+          {label:'草稿',value:0},
+          {label:'审批中',value:1},
+          {label:'启用',value:2},
+          {label:'失败',value:3},
+        ],
+      }
+  	componentWillMount(){
+  		this.getList();
+  	}
+
+  statusStr =(status)=>{
+    switch (status) {
+      case 0:
+        return '草稿'
+        break;
+      case 1:
+        return '审批中'
+        break;
+      case 2:
+        return '启用'
+        break;
+      case 3:
+        return '失败'
+        break;
+    }
+  }
+
+	addItem = (type,record) => {
+
+	}
+  sets =(obj,id) =>{
+
+  }
+
+	getList = async(e) => {
+    let fieldsValue;
+    if(this.formRef1.current){
+      fieldsValue = await this.formRef1.current.validateFields();
+    }
+    this.setState({
+      loading:false,
+    })
+    API.POST('/znd/v1/customer/apply/list',{...fieldsValue,pageNum:this.state.page,pageSize:10}).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        this.setState({
+          data:res.data.list||[],
+          loading:false,
+          total:res.data.totalCount
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+	}
+
+
+
+  pageChange =  (pagination, filters, sorter) =>{
+    this.setState({
+      page:pagination.page
+    });
+		this.getList();
+  }
+  handleCancel =()=>{
+    this.setState({
+      visible:false
+    })
+  }
+
+  handleChange =(e,value)=>{
+    console.log(e.target.value);
+    this.setState({
+      searchName:e.target.value
+    })
+  }
+
+  handleChange1 =(e)=>{
+    this.setState({
+      type:e
+    })
+  }
+
+  resets =()=>{
+    console.log(this.formRef1.current);
+    this.formRef1.current.resetFields()
+  }
+
+  onFinish = async(values) => {
+
+
+  }
+
+	render(){
+    let pp=[];
+    this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
+		return (
+			<div className="applyList">
+        <Modal
+          title={this.state.title}
+          forceRender
+          visible={this.state.visible}
+          onOk={this.onFinish}
+          confirmLoading={this.state.confirmLoading}
+          onCancel={this.handleCancel}
+          okText="确认"
+          maskClosable={false}
+          cancelText="取消"
+          width={540}
+        >
+        <Form
+            {...layout}
+             ref={this.formRef}
+            onFinish={this.onFinish}
+          >
+
+          </Form>
+        </Modal>
+        <Form layout="inline" initialValues={{type:-1}} ref={this.formRef1} className="filterForm">
+            <Col>
+                <Form.Item label="名称"   name="searchName">
+                    <Input placeholder="请输入工作流名称查询"   />
+                </Form.Item>
+            </Col>
+            <Col>
+                <Form.Item label="客户类型："   name="type">
+                    <Select >
+                        {pp}
+                    </Select>
+                </Form.Item>
+            </Col>
+            <Col>
+                <Button type="primary" onClick={() =>this.getList()}>查询</Button>
+                <Button type="primary" onClick={() =>this.resets()}>重置</Button>
+            </Col>
+            <Col>
+                <Button type="primary" onClick={()=>{this.addItem(1)}}>新增</Button>
+            </Col>
+        </Form>
+				<Row className="DeptList" style={{marginBottom:20}}>
+						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
+              <Table  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+						</Spin>
+				</Row>
+			</div>
+		)
+  }
+}
+
+export default CrmVerify
