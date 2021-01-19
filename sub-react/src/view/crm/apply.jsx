@@ -805,7 +805,7 @@ class Apply extends Component {
             </Col>
           </Form>
         <Button type="primary" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
-        <Button type="primary" onClick={this.changeType}>确定</Button>
+        <Button type="primary" onClick={()=>{this.changeType}}>确定</Button>
       </div>
 			</div>
 		)
