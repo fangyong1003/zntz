@@ -20,6 +20,7 @@ axios.interceptors.response.use(function(response){
     }else{
       return response
     }
+    return response
   }else{
     window.location.href = '/login';
     window.localStorage.removeItem('user');
