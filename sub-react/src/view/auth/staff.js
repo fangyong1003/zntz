@@ -219,7 +219,7 @@ class Staff extends Component {
 	}
 
   getDept = () => {
-    API.POST('/sys/v1/dept/list',{status:0,searchName:'',pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/sys/v1/dept/list',{status:-1,searchName:'',pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           deptOption:res.data.list||[],
@@ -231,7 +231,7 @@ class Staff extends Component {
   }
 
   getRole = () => {
-    API.GET('/sys/v1/role/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/sys/v1/role/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           perOption:res.data.list||[],
