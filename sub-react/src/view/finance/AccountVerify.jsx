@@ -1,10 +1,12 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Tabs } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
+import WorkflowVerify from '@component/WorkflowVerify.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { Option } = Select;
+const { TabPane } = Tabs;
 export default class AccountVerify extends Component {
     searchFormRef = React.createRef()
     state = {
@@ -47,10 +49,14 @@ export default class AccountVerify extends Component {
             },
             {
                 title: '操作',
-                dataIndex: '',
-                key: 'id',
                 width:100,
-                render:(text,record,index)=><Button type="link" className="goldLink" size="small" onClick={()=>this.toggleModal(record)}>查看</Button>
+                render:(text,record,index)=>
+                    <div>
+                        {
+                            this.state.tabKey==1?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                        }
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                    </div>
             },
         ],
         loading:false,
@@ -88,17 +94,27 @@ export default class AccountVerify extends Component {
             type:'',
             customerName:'',
         },
-        showToggle:false,
+        showToggle:1,
         rowData:'',
+        tabKey:1,
     }
 	UNSAFE_componentWillMount(){
         this.getList(1);
+    }
+    toVerify = record => {
+        this.$WorkflowVerify.getWorkflowData(record);
+        this.setState({
+            rowData:record,
+            showToggle:3,
+        })
     }
 	getList = (page)=>{
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/finance/account`,{
+        let UrlStrDoing = `/${API.ApiPath}/v1/finance/account/apply/doing`;
+        let UrlStrDone = `/${API.ApiPath}/v1/finance/account/apply/done`;
+		API.POST(this.state.tabKey==1?UrlStrDoing:UrlStrDone,{
 			pageNum:page || 1,
             pageSize:this.state.pageSize,
             customerName:this.state.searchFormValue.customerName,
@@ -118,7 +134,6 @@ export default class AccountVerify extends Component {
                     listData:[],
                     total:0,
                 })
-				message.error(res.msg)
 			}
 		})
     }
@@ -148,63 +163,132 @@ export default class AccountVerify extends Component {
         })
         this.getList(1);
     }
-    toggleModal = record =>{
+    lookDetail = record =>{
         this.setState({
-            showToggle:!this.state.showToggle,
+            showToggle:2,
             rowData:record,
         })
-        console.log(this.state.showToggle)
+    }
+    cancelModal = record =>{
+        this.setState({
+            showToggle:1,
+        })
+    }
+    tabCallBack = async (key) => {
+        await this.searchFormRef.current.resetFields();
+        this.setState({
+            pageNum:1,
+            total:0,
+            listData:[],
+            tabKey:key,
+        })
+        this.getList(1);
     }
 	render(){
 		return (
 			<div>
-                <div style={{display:`${this.state.showToggle?'none':''}`}}>
-                    <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
-                        <Row>
-                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
-                                <Col>
-                                    <Form.Item label="名称" name="customerName">
-                                        <Input placeholder="请输入客户名称查询"/>
-                                    </Form.Item>
+                <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
+                    <Tabs defaultActiveKey="1" onChange={this.tabCallBack}>
+                        <TabPane tab="待处理" key="1">
+                            <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                                <Row>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                        <Col>
+                                            <Form.Item label="名称" name="customerName">
+                                                <Input placeholder="请输入客户名称查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item label="账户类型：" name="type">
+                                                <Select allowClear={true}>
+                                                    {
+                                                        this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                    
+                                                </Select> 
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.search} className="goldBtn">查询</Button>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                        </Col>
+                                    </Form>
+                                </Row>
+                            </Card>
+                            <Row style={{marginBottom:20}}>
+                                <Col span={24}>
+                                    <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                        <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                    </Spin>
                                 </Col>
-                                <Col>
-                                    <Form.Item label="账户类型：" name="type">
-                                        <Select allowClear={true}>
-                                            {
-                                                this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                            }
-                                            
-                                        </Select> 
-                                    </Form.Item>
+                            </Row>
+                            <Row style={{textAlign:'right'}}>
+                                <Col span={24}>
+                                    <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                                 </Col>
-                                <Col>
-                                    <Button onClick={this.search} className="goldBtn">查询</Button>
+                            </Row>
+                        </TabPane>
+                        <TabPane tab="已处理" key="2">
+                            <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                                <Row>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                        <Col>
+                                            <Form.Item label="名称" name="customerName">
+                                                <Input placeholder="请输入客户名称查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item label="账户类型：" name="type">
+                                                <Select allowClear={true}>
+                                                    {
+                                                        this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                    
+                                                </Select> 
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.search} className="goldBtn">查询</Button>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                        </Col>
+                                    </Form>
+                                </Row>
+                            </Card>
+                            <Row style={{marginBottom:20}}>
+                                <Col span={24}>
+                                    <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                        <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                    </Spin>
                                 </Col>
-                                <Col>
-                                    <Button onClick={this.reset} className="goldBtn">重置</Button>
+                            </Row>
+                            <Row style={{textAlign:'right'}}>
+                                <Col span={24}>
+                                    <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                                 </Col>
-                            </Form>
-                        </Row>
-                    </Card>
-                    <Row style={{marginBottom:20}}>
-                        <Col span={24}>
-                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
-                            </Spin>
-                        </Col>
-                    </Row>
-                    <Row style={{textAlign:'right'}}>
-                        <Col span={24}>
-                            <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
-                        </Col>
-                    </Row>
+                            </Row>
+                        </TabPane>
+                    </Tabs>
                 </div>
-                <div className="fullScreenModal" style={{display:`${this.state.showToggle?'':'none'}`}}>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <AccountDetail rowData={this.state.rowData}/>
+                    <AccountDetail rowData={this.state.rowData} type={1}/>
                     <div className="FuscreenFooter">
-                        <Button className="defaultBtn" onClick={this.toggleModal}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.toggleModal}>确 认</Button>
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.cancelModal}>确 认</Button>
+                    </div>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">审批</p>
+                    <AccountDetail rowData={this.state.rowData} type={1}/>
+                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <p className="fullScreenTitle">审批记录</p>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.cancelModal}>确 认</Button>
                     </div>
                 </div>
 			</div>

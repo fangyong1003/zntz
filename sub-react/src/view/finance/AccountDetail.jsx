@@ -28,6 +28,13 @@ export default class AccountDetail extends Component {
                         <td>银企支付</td>
                         <td colSpan={3}>{rowData.direct}</td>
                     </tr>
+                    {
+                        this.props.type==1?
+                        <tr>
+                            <td>申请说明</td>
+                            <td colSpan={3}>{rowData.applyRemark}</td>
+                        </tr>:null
+                    }
                 </tbody>
             </table>
         )

@@ -1,0 +1,207 @@
+import React, {Component} from 'react'
+import {Row, Col, message, Button, Radio, Form, Input, Upload, Select, Checkbox} from 'antd';
+import * as API from '@api/index'
+const { Option } = Select;
+const { TextArea } = Input;
+export default class WorkflowVerify extends Component {
+    formRef = React.createRef()
+    state = {
+        workflowData:'',
+        fileList:[],
+        verifyTypeValue:'',
+    }
+    UNSAFE_componentWillMount(){
+    }
+    componentDidMount(){
+        this.props.onRef(this)
+    }
+    getWorkflowData = (record) => {
+		API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    workflowData:res.data,
+                })
+			}else{
+                this.setState({
+                    workflowData:'',
+                })
+				message.error(res.msg)
+			}
+		})
+    }
+    submitForm = async () => {
+        const { workflowData } = this.state;
+        const values = await this.formRef.current.validateFields();
+        //组装数据
+        let formData={
+            executeId:workflowData.executeId,
+            goBackTaskId:values.goBackTaskId,
+            operationType:values.operationType,
+            processId:workflowData.processId,
+            remark:values.remark,
+            returnFlag:values.operationType=='GO_BACK'?1:0,
+            executeInfoParams:[],
+            params:[],
+        };
+        for(let objKey in values){
+            if(objKey.includes('fileVal')){//如果是附件
+                if(Array.isArray(values[objKey])){//值数组
+                    formData.executeInfoParams.push({
+                        id:objKey?objKey.replace('fileVal',''):'',
+                        dataVal:values[objKey]?values[objKey].join(','):'',
+                        dataName:'',
+                    })
+                }else{//值非数组
+                    let dataVals = values[objKey]?values[objKey]:''
+                    let newDataVal=[];
+                    if(Array.isArray(dataVals.fileList)&&dataVals.fileList.length>0){
+                        (dataVals.fileList||[]).forEach(item=>{
+                            newDataVal.push(item.response.data.url)
+                        });
+                    }
+                    formData.executeInfoParams.push({
+                        id:objKey?objKey.replace('fileVal',''):'',
+                        dataVal:newDataVal?newDataVal.join(','):'',
+                        dataName:'',
+                    })
+                }
+            }
+            if(objKey.includes('params')){//如果是出口条件
+                let paramsKey = objKey?objKey.replace('params',''):'';
+                let paramsVal = values[objKey];
+                let paramsObj = {};
+                paramsObj[paramsKey] = paramsVal;
+                formData.params.push(paramsObj);
+            }
+        }
+        (formData.executeInfoParams||[]).forEach((element,index) => {
+            let matchItem = (workflowData.executeInfoList || []).find(item=>element.id==item.id)
+            formData.executeInfoParams[index].dataName = matchItem.dataName;
+
+        });
+        console.log(formData)
+    }
+    verifyTypeChange = e => {
+        this.setState({
+            verifyTypeValue:e.target.value,
+        })
+    }
+    render(){
+        const { workflowData, fileList } = this.state;
+        const fileChange = (info,faterIndex) => {
+            let newFileList = fileList;
+            if(info.file.status != 'uploading'){
+                newFileList[faterIndex] = info.fileList;
+                this.setState({
+                    fileList:newFileList,
+                })
+            }
+        }
+        const FileArrRender = function(props){
+            const { itemData,faterIndex } = props
+            switch(itemData.dataType){
+                case 'TXT':
+                    return(
+                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                            <Input/>
+                        </Form.Item>
+                        )
+                case 'SELECT':
+                    return(
+                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                            <Select allowClear={true}>
+                                {   
+                                    itemData.dataRange?
+                                    (itemData.dataRange.split(',') || []).map(item=><Option value={item} key={item}>{item}</Option>):null
+                                }
+                            </Select> 
+                        </Form.Item>
+                    )
+                case 'CHECKBOX':
+                    return(
+                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                            <Checkbox.Group>
+                            {
+                                itemData.dataRange?
+                                (itemData.dataRange.split(',') || []).map(item=><Checkbox value={item} key={item}>{item}</Checkbox>):null
+                            }
+                            </Checkbox.Group>
+                        </Form.Item>
+                    )
+                case 'FILE':
+                    return(
+                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                            <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,faterIndex)}} fileList={fileList[faterIndex]}>
+                                <Button>上传文件</Button>
+                            </Upload>
+                        </Form.Item>
+                    )
+            }
+        }
+        return(
+            <div>
+                <p className="fullScreenTitle">{workflowData.taskName}</p>
+                <Form ref={this.formRef} name="searchform" onFinish={this.submitForm}>
+                    <Row>
+                        <Col>
+                            <Form.Item label="审批意见：" name="operationType" rules={[{ required: true, message: '审批意见不能为空' }]}>
+                                <Radio.Group onChange={this.verifyTypeChange}>
+                                    {
+                                        (workflowData.executePermissionList || []).map(item=><Radio value={item.code} key={item.id}>{item.name}</Radio>)
+                                    }
+                                </Radio.Group>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    {
+                        (workflowData.executeInfoList || []).map((item,index)=>
+                            <Row>
+                                <Col>
+                                    {<FileArrRender itemData={item} faterIndex={index}/>}
+                                </Col>
+                            </Row>
+                        )
+                    }
+                    {
+                        this.state.verifyTypeValue=='GO_BACK'?
+                        <Row>
+                            <Col>
+                                <Form.Item label="退回：" name="goBackTaskId" rules={[{ required: true, message: '退回节点不能为空' }]}>
+                                    <Select allowClear={true}>
+                                        {   
+                                            (workflowData.completeSimpleInfoList || []).map(item=><Option value={item.taskId} key={item.taskId}>{item.taskName}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                        </Row>:null
+                    }
+                    {
+                        (workflowData.taskExitSimpleInfoList||[]).map((item,index)=>
+                            <Row key={index}>
+                                <Col>
+                                    <Form.Item label={`${item.conditionName}：`} name={`params${item.code}`} rules={[{ required: true, message: `${item.conditionName}不能为空` }]}>
+                                        <Select allowClear={true}>
+                                            {   
+                                                item.conditionTarget?
+                                                (item.conditionTarget.split(',') || []).map(elements=><Option value={elements.code} key={elements}>{elements}</Option>):null
+                                            }
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        )
+                    }
+                    <Row>
+                        <Col>
+                            <Form.Item label="备注：" name="remark">
+                                <TextArea rows={5} placeholder="请输入备注"/>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                </Form>
+                <button onClick={this.submitForm}>提交一下</button>
+            </div>
+        )
+    }
+}

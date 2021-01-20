@@ -387,7 +387,6 @@ export default class AccountApply extends Component {
                                             {
                                                 this.state.searchTypeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                             }
-                                            
                                         </Select> 
                                     </Form.Item>
                                 </Col>
@@ -418,7 +417,7 @@ export default class AccountApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <AccountDetail rowData={this.state.rowData}/>
+                    <AccountDetail rowData={this.state.rowData} type={2}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closeModal}>取 消</Button>
                         <Button className="goldBtn" onClick={this.closeModal}>确 认</Button>

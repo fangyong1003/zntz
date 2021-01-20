@@ -199,7 +199,7 @@ export default class AccountList extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <AccountDetail rowData={this.state.rowData}/>
+                    <AccountDetail rowData={this.state.rowData} type={2}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.toggleModal}>取 消</Button>
                         <Button className="goldBtn" onClick={this.toggleModal}>确 认</Button>
