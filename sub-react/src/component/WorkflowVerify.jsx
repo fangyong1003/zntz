@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, message, Button, Radio, Form, Input, Upload, Select, Checkbox} from 'antd';
 import * as API from '@api/index'
+import '@assets/css/public.scss'
 const { Option } = Select;
 const { TextArea } = Input;
 export default class WorkflowVerify extends Component {
@@ -102,50 +103,70 @@ export default class WorkflowVerify extends Component {
             switch(itemData.dataType){
                 case 'TXT':
                     return(
-                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                            <Input/>
-                        </Form.Item>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                    <Input/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
                         )
                 case 'SELECT':
                     return(
-                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                            <Select allowClear={true}>
-                                {   
-                                    itemData.dataRange?
-                                    (itemData.dataRange.split(',') || []).map(item=><Option value={item} key={item}>{item}</Option>):null
-                                }
-                            </Select> 
-                        </Form.Item>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                    <Select allowClear={true}>
+                                        {   
+                                            itemData.dataRange?
+                                            (itemData.dataRange.split(',') || []).map(item=><Option value={item} key={item}>{item}</Option>):null
+                                        }
+                                    </Select> 
+                                </Form.Item>
+                            </Col>
+                        </Row>
                     )
                 case 'CHECKBOX':
                     return(
-                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                            <Checkbox.Group>
-                            {
-                                itemData.dataRange?
-                                (itemData.dataRange.split(',') || []).map(item=><Checkbox value={item} key={item}>{item}</Checkbox>):null
-                            }
-                            </Checkbox.Group>
-                        </Form.Item>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                    <Checkbox.Group className="goldCheckBox">
+                                    {
+                                        itemData.dataRange?
+                                        (itemData.dataRange.split(',') || []).map(item=><Checkbox value={item} key={item}>{item}</Checkbox>):null
+                                    }
+                                    </Checkbox.Group>
+                                </Form.Item>
+                            </Col>
+                        </Row>
                     )
                 case 'FILE':
                     return(
-                        <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                            <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,faterIndex)}} fileList={fileList[faterIndex]}>
-                                <Button>上传文件</Button>
-                            </Upload>
-                        </Form.Item>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,faterIndex)}} fileList={fileList[faterIndex]}>
+                                        <Button ClassNmae="goldBtn" size="small">上传文件</Button>
+                                    </Upload>
+                                </Form.Item>
+                            </Col>
+                        </Row>
                     )
             }
         }
+        const layout = {
+            labelCol: { span: 2 },
+            wrapperCol: { span: 21 },
+        };
         return(
             <div>
-                <p className="fullScreenTitle">{workflowData.taskName}</p>
-                <Form ref={this.formRef} name="searchform" onFinish={this.submitForm}>
+                <p className="fullScreenTitle" style={{marginTop:'20px'}}>{workflowData.taskName}</p>
+                <Form {...layout} ref={this.formRef} name="searchform" onFinish={this.submitForm} className="common_formStyle">
                     <Row>
-                        <Col>
+                        <Col span={24}>
                             <Form.Item label="审批意见：" name="operationType" rules={[{ required: true, message: '审批意见不能为空' }]}>
-                                <Radio.Group onChange={this.verifyTypeChange}>
+                                <Radio.Group onChange={this.verifyTypeChange} className="goldRadio">
                                     {
                                         (workflowData.executePermissionList || []).map(item=><Radio value={item.code} key={item.id}>{item.name}</Radio>)
                                     }
@@ -154,18 +175,13 @@ export default class WorkflowVerify extends Component {
                         </Col>
                     </Row>
                     {
-                        (workflowData.executeInfoList || []).map((item,index)=>
-                            <Row>
-                                <Col>
-                                    {<FileArrRender itemData={item} faterIndex={index}/>}
-                                </Col>
-                            </Row>
+                        (workflowData.executeInfoList || []).map((item,index)=><FileArrRender itemData={item} faterIndex={index}/>
                         )
                     }
                     {
                         this.state.verifyTypeValue=='GO_BACK'?
                         <Row>
-                            <Col>
+                            <Col span={24}>
                                 <Form.Item label="退回：" name="goBackTaskId" rules={[{ required: true, message: '退回节点不能为空' }]}>
                                     <Select allowClear={true}>
                                         {   
@@ -179,7 +195,7 @@ export default class WorkflowVerify extends Component {
                     {
                         (workflowData.taskExitSimpleInfoList||[]).map((item,index)=>
                             <Row key={index}>
-                                <Col>
+                                <Col span={24}>
                                     <Form.Item label={`${item.conditionName}：`} name={`params${item.code}`} rules={[{ required: true, message: `${item.conditionName}不能为空` }]}>
                                         <Select allowClear={true}>
                                             {   
@@ -193,14 +209,13 @@ export default class WorkflowVerify extends Component {
                         )
                     }
                     <Row>
-                        <Col>
+                        <Col span={24}>
                             <Form.Item label="备注：" name="remark">
                                 <TextArea rows={5} placeholder="请输入备注"/>
                             </Form.Item>
                         </Col>
                     </Row>
                 </Form>
-                <button onClick={this.submitForm}>提交一下</button>
             </div>
         )
     }
