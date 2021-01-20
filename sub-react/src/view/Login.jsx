@@ -308,7 +308,6 @@ export default class Login extends Component {
 	      arr[i]= Object.assign({}, arr[i], {children:[]})
 	      for (var j = 0; j < children.length; j++) {
 					let y =require(`../${children[j].path}`).default;
-					console.log(y);
 	        arr[i].children[j] = {
 	                path: children[j].href,
 	                component:y,

@@ -48,11 +48,11 @@ class System extends Component  {
   };
   handleClick = e => {
     console.log(mockroute);
-    let pp;
+    let pp =[];
     for(var i in mockroute){
       for(var j in mockroute[i].children){
         if(mockroute[i].children[j].path == e.key){
-          pp = mockroute[i].children[j].meta;
+          pp = mockroute[i].children[j].meta||[];
           console.log(pp);
         }
     }
