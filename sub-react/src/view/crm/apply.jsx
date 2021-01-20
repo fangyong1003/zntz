@@ -79,18 +79,21 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     {ishasBtn(this.props.match,'编辑')?<Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>:''}
-                     <Col>
-                       <Popconfirm
-                          title="请确认是否删除该员工！"
-                          onConfirm={() => this.delt(record.customerNo)}
-                          okText="确定"
-                          cancelText="否"
-                        >
-                         <a className="goldLink">删除</a>
-                        </Popconfirm>
-                      </Col>
-                     <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
+                     {ishasBtn(this.props.location.state,'编辑')?<Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>:''}
+                     {
+                       ishasBtn(this.props.location.state,'删除')?
+                       <Col>
+                         <Popconfirm
+                            title="请确认是否删除该员工！"
+                            onConfirm={() => this.delt(record.customerNo)}
+                            okText="确定"
+                            cancelText="否"
+                          >
+                           <a className="goldLink">删除</a>
+                          </Popconfirm>
+                        </Col>:''
+                     }
+                     {ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''}
                 </Space>
               )
             },

@@ -2,12 +2,14 @@ import React, {Component} from 'react'
 import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
 import {observer} from 'mobx-react'
 import './dept.scss'
+import { withRouter } from 'react-router-dom'
 import * as API from '../../api/index'
 import 'moment/locale/zh-cn';
 import moment from 'moment';
 import { dateTime } from '@public/'
 import '@assets/css/public.scss'
 import locale from 'antd/es/date-picker/locale/zh_CN';
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -144,6 +146,7 @@ class Staff extends Component {
 		this.getList();
     this.getDept();
     this.getRole();
+    console.log(this);
 	}
 
 	addItem = (type,record) => {
@@ -481,4 +484,4 @@ class Staff extends Component {
 		)
   }
 }
-export default Staff
+export default withRouter(Staff)

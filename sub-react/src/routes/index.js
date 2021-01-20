@@ -126,7 +126,7 @@ class SystemRouter extends Component {
                 return (<RouteWithSubRoutes key={i} {...route} />)
               }else{
                 return (
-                  <PrivateRoute key={i} path={route.path}>
+                  <PrivateRoute key={i} path={route.path} >
                     <route.component/>
                   </PrivateRoute>
                 )

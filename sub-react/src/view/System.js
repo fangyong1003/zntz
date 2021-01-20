@@ -33,20 +33,38 @@ class System extends Component  {
           )
         }else{
           return(
-            <Menu.Item key={item.path} title={item.name}>
+            <Menu.Item key={item.path} title={item.name} >
               {item.name}
             </Menu.Item>
           )
         }
       })
   }
+
+
+
   onCollapse = collapsed => {
     this.setState({ collapsed });
   };
   handleClick = e => {
-    console.log(this.props);
-    this.props.history.push(e.key)
+    console.log(mockroute);
+    let pp;
+    for(var i in mockroute){
+      for(var j in mockroute[i].children){
+        if(mockroute[i].children[j].path == e.key){
+          pp = mockroute[i].children[j].meta;
+          console.log(pp);
+        }
+    }
+  }
+    this.props.history.push({
+      pathname:e.key,
+      state:pp
+    })
   };
+
+
+
   onClick = ({ key }) => {
     if(key==1){
       API.GET('/sys/v1/login/logout').then(res=>{

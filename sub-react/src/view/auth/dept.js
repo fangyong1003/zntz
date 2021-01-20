@@ -3,6 +3,8 @@ import {Row, Col, Table,Card, message, Spin, Button, Popconfirm, Modal, Form, In
 import {observer} from 'mobx-react'
 import './dept.scss'
 import '@assets/css/public.scss'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '../../api/index'
 const layout = {
   labelCol: {
@@ -108,6 +110,7 @@ class Dept extends Component {
 	componentWillMount(){
 		this.getList();
     this.getDataList();
+    console.log(this);
 	}
 
 	addItem = (type,record) => {
@@ -399,4 +402,4 @@ class Dept extends Component {
   }
 }
 
-export default Dept
+export default withRouter(Dept)
