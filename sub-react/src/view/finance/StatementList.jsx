@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Select, DatePicker, Card } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Select, DatePicker, Card, Pagination } from 'antd';
 import * as API from '@api/index'
 import { tableStyleFun } from '@public/'
 import '@assets/css/statementList.scss'
@@ -70,7 +70,7 @@ export default class StatementList extends Component {
     UNSAFE_componentWillMount(){
         this.getAccountOption();
     }
-	getList = ()=>{
+	getList = page=>{
         if(this.state.formValue.accountId==''||this.state.formValue.accountId==undefined){
             message.warning('查询账户不能为空')
             return
@@ -85,6 +85,8 @@ export default class StatementList extends Component {
             type:this.state.formValue.type,
             upAmount:this.state.formValue.upAmount,
             lowAmount:this.state.formValue.lowAmount,
+            pageNum:this.state.pageNum,
+            pageSize:this.state.pageSize,
 		}).then(res=>{
             this.setState({
                 loading:false,
@@ -92,6 +94,8 @@ export default class StatementList extends Component {
             if(res.code=='000000'){
                 this.setState({
                     listData:res.data.list || [],
+                    total:res.data.total || 0,
+                    pageNum:page || 1
                 })
 			}else{
                 this.setState({
@@ -152,6 +156,12 @@ export default class StatementList extends Component {
             formValue:newValue,
         })
     }
+    pageChange = page => {
+        this.setState({
+            pageNum:page,
+        })
+        this.getList(page);
+    }
 	render(){
 		return (
 			<div className="StatementList">
@@ -162,7 +172,7 @@ export default class StatementList extends Component {
                                 <Form.Item label="查询账户：" name="accountId">
                                     <Select allowClear={true}>
                                         {
-                                            this.state.accountOption.map(item=><Option value={item.id} key={item.id}>{item.typeStr}</Option>)
+                                            this.state.accountOption.map(item=><Option value={item.bankAccountNo} key={item.id}>{`${item.bankName}-${item.bankAccountNo}`}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -212,6 +222,11 @@ export default class StatementList extends Component {
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
                             <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
+                    </Col>
+				</Row>
+				<Row style={{textAlign:'right'}}>
+                    <Col span={24}>
+                        <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
 			</div>
