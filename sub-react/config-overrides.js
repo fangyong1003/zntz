@@ -13,6 +13,7 @@ module.exports = {
       ['@view']: path.resolve(__dirname, './src/view'),
       ['@public']: path.resolve(__dirname, './src/public'),
       ['@component']: path.resolve(__dirname, './src/component'),
+      ['@']: path.resolve(__dirname, './src'),
     };
     config.output.library = `${name}-[name]`;
     config.output.libraryTarget = 'umd';
