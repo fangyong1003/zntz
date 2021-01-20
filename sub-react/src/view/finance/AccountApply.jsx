@@ -183,15 +183,6 @@ export default class AccountApply extends Component {
 			}
 		})
     }
-    bankChange = value =>{
-        console.log(value)
-            this.setState({
-                editBankNo:value,
-            })
-        this.submitformRef.current.setFieldsValue({
-            bankNo:value,
-        })
-    }
 	getList = (page)=>{
         this.setState({
             loading:true,
@@ -280,6 +271,14 @@ export default class AccountApply extends Component {
             editCustomerNo:value,
         })
     }
+    bankChange = objVal =>{
+            this.setState({
+                editBankNo:objVal.value,
+            })
+        this.submitformRef.current.setFieldsValue({
+            bankNo:objVal.value,
+        })
+    }
     add = async (type,record) => {
         this.getPayOption();
         await this.submitformRef.current.resetFields();
@@ -293,14 +292,16 @@ export default class AccountApply extends Component {
                 bankAccountNo:record.bankAccountNo,
                 bankName:record.bankName,
                 bankNo:record.bankNo,
-                bankNameAlias:record.bankNameAlias,
+                bankNameAlias:{
+                    label:record.bankNameAlias,
+                    value:record.bankNo,
+                    key:record.bankNo,
+                },
                 direct:record.direct,
                 applyRemark:record.applyRemark,
                 operationType:record.operationType,
             })
             this.setState({
-                searchBankName:record.bankNameAlias,
-                searchCurName:record.customerName,
                 editBankNo:record.bankNo,
                 editCustomerNo:record.customerNo,
             })
@@ -349,9 +350,14 @@ export default class AccountApply extends Component {
             id = '';
             baseAccountId = '';
             operationType = 'ADD';
-            customerNo = customerNo;
-            bankNo = bankNo;
+            customerNo = '';
+            bankNo = '';
+            this.setState({
+                editBankNo:'',
+                editCustomerNo:'',
+            })
         }
+        let bankName = values.bankNameAlias?values.bankNameAlias.label:'';
         let para = {
             id:id,
             baseAccountId:baseAccountId,
@@ -360,13 +366,12 @@ export default class AccountApply extends Component {
             customerNo:customerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
-            bankName:values.bankNameAlias.label,
+            bankName:bankName,
             bankNo:bankNo,
-            bankNameAlias:values.bankNameAlias?values.bankNameAlias.label:'',
+            bankNameAlias:bankName,
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
-        console.log(para);
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
                 if(this.state.editTitle=='编辑'){
@@ -458,7 +463,7 @@ export default class AccountApply extends Component {
                                 <Form.Item label="客户：" name="customerName" rules={[{ required: true, message: '不能为空' }]}>
                                     <Select showSearch filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName} onChange={this.curChange}>
                                         {
-                                            this.state.curtormerOption.map(item=><Option value={item.customerName} key={item.customerNo} label={item.customerNo}>{item.name}</Option>)
+                                            this.state.curtormerOption.map(item=><Option value={item.customerName} key={item.customerNo}>{item.name}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -480,9 +485,9 @@ export default class AccountApply extends Component {
                                         </Col>
                                         <Col span={8}>
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
-                                                <Select showSearch filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                                <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
                                                     {
-                                                        this.state.bankOption.map(item=><Option value={item.bankNameAlias} key={item.lineNumber} label={item.lineNumber}>{item.branchAlias}</Option>)
+                                                        this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -524,7 +529,7 @@ export default class AccountApply extends Component {
                         <Row>
                             <Col span={8}>
                                 <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]}>
-                                    <TextArea rows={5} placeholder="请输入申请说明" style={{width:'250px'}}/>
+                                    <TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入申请说明" style={{width:'250px'}} maxLength={200}/>
                                 </Form.Item>
                             </Col>
                         </Row>
