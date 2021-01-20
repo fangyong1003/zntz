@@ -21,7 +21,7 @@ export default class WorkflowVerify extends Component {
        this.setState({
             fileList:[],
             verifyTypeValue:'',
-            workflowData:'',
+            workflowData:{},
        })
 		API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
             if(res.code=='000000'){
@@ -78,13 +78,12 @@ export default class WorkflowVerify extends Component {
                 let paramsVal = values[objKey];
                 let paramsObj = {};
                 paramsObj[paramsKey] = paramsVal;
-                formData.params.push(paramsObj);
+                formData.params = paramsObj;
             }
         }
         (formData.executeInfoParams||[]).forEach((element,index) => {
             let matchItem = (workflowData.executeInfoList || []).find(item=>element.id==item.id)
             formData.executeInfoParams[index].dataName = matchItem.dataName;
-
         });
        return formData
     }

@@ -169,7 +169,7 @@ export default class AccountApply extends Component {
         })
     };
 	handleBankSearch = value=>{//银行卡模糊搜索
-		API.GET(`/${API.ApiPath}/v1/customer//bank/list`,{fullName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list`,{fullName:value}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     searchBankName:value,

@@ -138,7 +138,7 @@ export default class AccountVerify extends Component {
 		})
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform')
+        const values = await this.searchFormRef.current.getFieldsValue('searchform');
         this.setState({
             searchFormValue:values,
         })
@@ -176,6 +176,7 @@ export default class AccountVerify extends Component {
     }
     submitVerify = async () =>{
         const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.applyId = this.state.rowData.id;
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
             if(res.code=='000000'){
                 this.getList(1);
