@@ -224,11 +224,14 @@ export default class AddNewNode extends Component{
                             dataName: elements.dataName,
                             dataRange: rangeList,
                             dataType: elements.dataType,
-                            required: elements=='1'?[true]:[false],
+                            required: Number(elements.required)==1?[true]:[false],
                         })
-                        let dataTypeDeep = [];
-                        dataTypeDeep = this.state.dataTypeVerify
-                        dataTypeDeep[index] = {isTrueDataType:[]};
+                        let dataTypeDeep = this.state.dataTypeVerify
+                        if(dataTypeDeep[index]){
+                            dataTypeDeep[index] = {isTrueDataType:dataTypeDeep[index].isTrueDataType};
+                        }else{
+                            dataTypeDeep[index] = {isTrueDataType:[]};
+                        }
                         if(elements.dataType=='CHECKBOX'||elements.dataType=='SELECT'){
                             dataTypeDeep[index].isTrueDataType[currentIndex] = true;
                         }else{
@@ -301,9 +304,7 @@ export default class AddNewNode extends Component{
         this.formRef.current.setFieldsValue({executeType:values,name:preValue});
     }
     fileTypeChange = (objValue,obj,parentIndex,currentIndex) => {
-        let dataTypeDeep = [];
-        dataTypeDeep = this.state.dataTypeVerify
-        dataTypeDeep[parentIndex] = {isTrueDataType:[]};
+        let dataTypeDeep = this.state.dataTypeVerify
         if(objValue=='CHECKBOX'||objValue=='SELECT'){
             dataTypeDeep[parentIndex].isTrueDataType[currentIndex] = true;
         }else{
@@ -312,14 +313,23 @@ export default class AddNewNode extends Component{
         this.setState({
             dataTypeVerify:dataTypeDeep
         })
-       let values = this.formRef.current.getFieldValue('wfModelExecuteList');
+        let values = this.formRef.current.getFieldValue('wfModelExecuteList');
         values[parentIndex].wfModelExecuteInfoList[currentIndex].dataRange = [{rangeValue:''}];
         this.formRef.current.setFieldsValue({wfModelExecuteList:values});
     }
     isDisabled = (len) => {
-        let isAdd = false;
+        let isAdd;
         if(len>1){
             isAdd = true;
+        }
+        this.setState({
+            isCheckDisabled:isAdd
+        })
+    }
+    reduceIsDisabled = (len) => {
+        let isAdd;
+        if(len<3){
+            isAdd = false;
         }
         this.setState({
             isCheckDisabled:isAdd
@@ -387,7 +397,7 @@ export default class AddNewNode extends Component{
                                 dataRange: range.join(','),
                                 dataRangeList: rangeList,
                                 dataType: elements.dataType,
-                                required: elements[0]?1:0,
+                                required: elements.required[0]?1:0,
                             })
                         }
                     })
@@ -498,7 +508,7 @@ export default class AddNewNode extends Component{
                                                                 });
                                                                 this.isDisabled(fields.length);
                                                             }} disabled={this.state.isCheckDisabled} shape="circle" className="circleBtn">+</Button>):
-                                                            (<Button onClick={() => remove(innerField.name)} shape="circle" className="circleBtn">-</Button>)
+                                                            (<Button onClick={() => {remove(innerField.name);this.reduceIsDisabled(fields.length);}} shape="circle" className="circleBtn">-</Button>)
                                                         }
                                                     </Space>
                                                 </Form.Item>

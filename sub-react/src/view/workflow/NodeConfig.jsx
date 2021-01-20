@@ -286,8 +286,8 @@ export default class NodeConfig extends Component{
                                                         <Col span={24}>
                                                             {
                                                                 index>0?
-                                                                <Button type="danger" onClick={() => {remove(field.name);this.clearTypeArr(index)}} icon={<DeleteOutlined/>}/>:
-                                                                <Button onClick={() =>{this.clearFun();this.setState({typeArr:[]})}} style={{backgroundColor:'orange',color:'#fff'}} icon={<DeleteOutlined/>}/>
+                                                                <Button onClick={() => {remove(field.name);this.clearTypeArr(index)}} style={{backgroundColor:'#F4F4F4',color:'red',border:'none'}}>删除</Button>:
+                                                                <Button onClick={() =>{this.clearFun();this.setState({typeArr:[]})}} style={{backgroundColor:'#F4F4F4',color:'#BA9152',border:'none'}}>清除</Button>
                                                             }
                                                         </Col>
                                                     </Row>

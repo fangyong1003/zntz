@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
-import {Row, Col , Modal, Form } from 'antd';
+import {Row, Col , Modal, Form, Card } from 'antd';
+import '@assets/css/public.scss'
 export default class NodeDetail extends Component{
     formRef = React.createRef()
     state={
@@ -20,61 +21,84 @@ export default class NodeDetail extends Component{
 		  	visible: false,
         });
     }
+    codeToStr = code => {
+        let arr = code.split(',') || [];
+        let newArr = [];
+        arr.forEach(element=>{
+            switch(element){
+                case 'PASS':
+                    newArr.push('通过')
+                    return
+                case 'NOT_PASS':
+                    newArr.push('不通过')
+                    return
+                case 'GO_BACK':
+                    newArr.push('退回')
+                    return
+                case 'ONE_VETO':
+                    newArr.push('一票否决')
+                    return
+                case 'DELAY':
+                    newArr.push('续议')
+                    return
+            }
+        })
+        return newArr.join(',')
+    }
     render(){
         let rowData = this.state.row;
         let nodePerson = (
             (rowData.wfModelExecuteList || []).map(item=>(
-                <div key={item.id}>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="企业名称：">{item.userCompanyName}</Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item label="执行角色：">{item.userName}</Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="操作权限：">{item.wfModelExecutePermissionArray}</Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item label="业务编码：">{item.businessCode}</Form.Item>
-                        </Col>
-                    </Row>
-                    {
-                        (item.wfModelExecuteList || []).map(items=>(
-                            <Row key={items.id}>
-                                <Col span={12}>
-                                    <Form.Item label="附属资料名称：">{items.dataName}</Form.Item>
-                                </Col>
-                                <Col span={12}>
-                                    <Form.Item label="附属资料类型：">{items.dataType}</Form.Item>
-                                </Col>
-                            </Row>
-                        ))
-                    }
-                </div>
+                <Card key={item.id} style={{marginTop:'20px'}}>
+                    <table className="commonTable" key={item.id}>
+                        <tbody>
+                            <tr>
+                                <td>企业名称</td>
+                                <td>{item.userCompanyName}</td>
+                                <td>执行角色</td>
+                                <td>{`${item.userRoleName}(${item.userName})`}</td>
+                            </tr>
+                            <tr>
+                                <td>操作权限</td>
+                                <td>{this.codeToStr(item.wfModelExecutePermissionArray||'')}</td>
+                                <td>业务编码</td>
+                                <td>{item.businessCode}</td>
+                            </tr>
+                            {
+                                (item.wfModelExecuteInfoList || []).map(items=>(
+                                    <tr key={items.id}>
+                                        <td>附属资料名称</td>
+                                        <td>{items.dataName}</td>
+                                        <td>附属资料类型</td>
+                                        <td>{items.dataType}</td>
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </Card>
             ))
         )
         return(
             <div>
                 <Modal title="查看" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.closeDialogs} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
-                    <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} >
-                        <Row>
-                            <Col span={12}>
-                                <Form.Item label="节点名称：">{rowData.name}</Form.Item>
-                            </Col>
-                            <Col span={12}>
-                                <Form.Item label="节点类型：">{rowData.executeTypeStr}</Form.Item>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span={12}>
-                                <Form.Item label="业务编码：">{rowData.businessCode}</Form.Item>
-                            </Col>
-                        </Row>
-                        {nodePerson}
-                    </Form>
+                    <Card>
+                        <table className="commonTable">
+                            <tbody>
+                                <tr>
+                                    <td>节点名称</td>
+                                    <td>{rowData.name}</td>
+                                    <td>节点类型</td>
+                                    <td>{rowData.executeTypeStr}</td>
+                                </tr>
+                                <tr>
+                                    <td>业务编码</td>
+                                    <td colSpan={3}>{rowData.businessCode}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </Card>
+                    {nodePerson}
                 </Modal>                
             </div>
         )
