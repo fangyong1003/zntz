@@ -184,9 +184,6 @@ export default class AccountVerify extends Component {
                     pageNum:1,
                 })
 			}else{
-                this.setState({
-                    workflowData:'',
-                })
 				message.error(res.msg)
 			}
 		})
