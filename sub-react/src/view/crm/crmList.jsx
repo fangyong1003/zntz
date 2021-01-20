@@ -91,7 +91,7 @@ class CrmList extends Component {
         total:1,
         disableds:false,
         columns:{},
-        isShow:false,
+        isShow:1,
         typeOption:[
           {label:'全部',value:-1},
           {label:'草稿',value:0},
@@ -158,7 +158,7 @@ class CrmList extends Component {
   show=(obj)=>{
     this.getDetail(obj.customerNo,obj.type);
     this.setState({
-      isShow:true,
+      isShow:2,
       title:'查看客户',
     })
   }
@@ -194,13 +194,58 @@ class CrmList extends Component {
   }
 
 
+  showRecord=(flag)=>{
+    this.setState({
+      title:'修订记录',
+      isShow:3,
+    })
+  }
+
 
 	render(){
+
+    //记录
+    let recordList =[];
+    if(this.state.columns.recordViewWrappers){
+      this.state.columns.recordViewWrappers.map((items,j) =>recordList.push(
+        <table className={styles.tableStyle} key={j}>
+          <tbody>
+           <tr>
+               <td className={styles.oddNum}>修订人<CaretUpOutlined style={{color: '#ba9152'}}/><CaretDownOutlined style={{color:'#ba9152'}}/></td>
+               <td>{items.applyOperatorName}</td>
+               <td className={styles.oddNum}>修订时间</td>
+               <td>{items.updateTime}</td>
+               <td className={styles.oddNum}>审批记录</td>
+               <td><a className={styles.shows}>查看</a></td>
+           </tr>
+          </tbody>
+          <tfoot >
+            <tr>
+                <td className={styles.tdtitle} colSpan={2}>修订字段</td>
+                <td className={styles.tdtitle} colSpan={2}>更新前</td>
+                <td className={styles.tdtitle} colSpan={2}>更新后</td>
+            </tr>
+            {
+                 items.modifyRecordViewWrappers.map((secondItem,y) =>(
+                   <tr key={y}>
+                       <td colSpan={2}>{secondItem.fieldTitle}</td>
+                       <td colSpan={2}>{secondItem.fieldBefore}</td>
+                       <td colSpan={2}>{secondItem.fieldAfter}</td>
+                   </tr>
+                 )
+               )
+             }
+          </tfoot>
+        </table>
+      ))
+    }
+
+
     let pp=[];
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
 			<div className={`${styles.applyList}`}>
-        <div  className={`${styles.card_container} ${this.state.isShow?styles.is_hide:styles.is_show}`}>
+        <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Card bordered={false} hoverable={true}  className="common_cardStyle">
             <Form layout="inline" className={styles.filterForm}>
                 <Col>
@@ -227,11 +272,16 @@ class CrmList extends Component {
              </Spin>
          </Row>
        </div>
-       <div className={`${styles.addOredit} ${this.state.isShow?styles.is_show:styles.is_hide}`}>
+       <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
          <CrmShow column={this.state.columns}/>
-         <Col span={24} ><Button className="goldBorderBtn" >修订记录</Button></Col>
-         <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:false})}}>关闭</Button></Col>
+         <Col span={24} ><Button className="goldBorderBtn" onClick={()=>this.showRecord()}>修订记录</Button></Col>
+         <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
+       </div>
+       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
+         <div className={styles.titles}>{this.state.title}</div>
+         {recordList}
+         <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
        </div>
 			</div>
 		)
