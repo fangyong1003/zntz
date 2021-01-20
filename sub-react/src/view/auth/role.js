@@ -556,9 +556,15 @@ class Role extends Component {
           onOk={this.onFinish}
           confirmLoading={this.state.confirmLoading}
           onCancel={this.handleCancel}
-          okText="确认"
           maskClosable={false}
-          cancelText="取消"
+          footer={[
+            <Button className="defaultBtn" onClick={this.handleCancel}>
+              取消
+            </Button>,
+            <Button className="goldBtn" onClick={this.onFinish}>
+              确定
+            </Button>,
+          ]}
           width={540}
         >
         <Form
