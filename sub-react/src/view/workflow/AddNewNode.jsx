@@ -224,7 +224,7 @@ export default class AddNewNode extends Component{
                             dataName: elements.dataName,
                             dataRange: rangeList,
                             dataType: elements.dataType,
-                            required: elements=='1'?[true]:[false],
+                            required: Number(elements.required)==1?[true]:[false],
                         })
                         let dataTypeDeep = [];
                         dataTypeDeep = this.state.dataTypeVerify
@@ -387,7 +387,7 @@ export default class AddNewNode extends Component{
                                 dataRange: range.join(','),
                                 dataRangeList: rangeList,
                                 dataType: elements.dataType,
-                                required: elements[0]?1:0,
+                                required: elements.required[0]?1:0,
                             })
                         }
                     })
