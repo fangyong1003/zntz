@@ -317,9 +317,18 @@ export default class AddNewNode extends Component{
         this.formRef.current.setFieldsValue({wfModelExecuteList:values});
     }
     isDisabled = (len) => {
-        let isAdd = false;
+        let isAdd;
         if(len>1){
             isAdd = true;
+        }
+        this.setState({
+            isCheckDisabled:isAdd
+        })
+    }
+    reduceIsDisabled = (len) => {
+        let isAdd;
+        if(len<3){
+            isAdd = false;
         }
         this.setState({
             isCheckDisabled:isAdd
@@ -498,7 +507,7 @@ export default class AddNewNode extends Component{
                                                                 });
                                                                 this.isDisabled(fields.length);
                                                             }} disabled={this.state.isCheckDisabled} shape="circle" className="circleBtn">+</Button>):
-                                                            (<Button onClick={() => remove(innerField.name)} shape="circle" className="circleBtn">-</Button>)
+                                                            (<Button onClick={() => {remove(innerField.name);this.reduceIsDisabled(fields.length);}} shape="circle" className="circleBtn">-</Button>)
                                                         }
                                                     </Space>
                                                 </Form.Item>
