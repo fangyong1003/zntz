@@ -1,11 +1,12 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
 import {observer} from 'mobx-react'
 import './dept.scss'
 import * as API from '../../api/index'
 import 'moment/locale/zh-cn';
 import moment from 'moment';
 import { dateTime } from '@public/'
+import '@assets/css/public.scss'
 import locale from 'antd/es/date-picker/locale/zh_CN';
 const layout = {
   labelCol: {
@@ -89,7 +90,7 @@ class Staff extends Component {
                        okText="确定"
                        cancelText="否"
                      >
-                       <a >禁用</a>
+                       <a className="goldLink">禁用</a>
                      </Popconfirm>
                      :
                      <Popconfirm
@@ -98,7 +99,7 @@ class Staff extends Component {
                         okText="确定"
                         cancelText="否"
                       >
-                        <a >启用</a>
+                        <a className="goldLink">启用</a>
                       </Popconfirm>
                   }
                   <div>
@@ -108,18 +109,18 @@ class Staff extends Component {
                        okText="确定"
                        cancelText="否"
                      >
-                      <a >删除</a>
+                      <a className="goldLink">删除</a>
                      </Popconfirm>
                   </div>
-                  <div><a  onClick={()=>this.resetPass(record.id)}>重置密码</a></div>
+                  <div><a className="goldLink" onClick={()=>this.resetPass(record.id)}>重置密码</a></div>
                 </div>
               );
 
               return (
                 <Space size="middle">
-                     <a onClick={()=>this.addItem(2,record)}>编辑</a>
+                     <a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>
                        <Popover  placement="bottom" content={content}  trigger="hover">
-                         <a>更多</a>
+                         <a className="goldLink">更多</a>
                        </Popover>
                 </Space>
               )
@@ -343,9 +344,15 @@ class Staff extends Component {
           onOk={this.onFinish}
           confirmLoading={this.state.confirmLoading}
           onCancel={this.handleCancel}
-          okText="确认"
           maskClosable={false}
-          cancelText="取消"
+          footer={[
+            <Button className="defaultBtn" onClick={this.handleCancel}>
+              取消
+            </Button>,
+            <Button className="goldBtn" onClick={this.onFinish}>
+              确定
+            </Button>,
+          ]}
           width={540}
         >
         <Form
@@ -456,14 +463,16 @@ class Staff extends Component {
               </Form.Item>
           </Form>
         </Modal>
-			<Row style={{marginBottom:20}} align="right">
-            <Col style={{width:'250px'}}>
-              <Input placeholder="请输入员工姓名/手机号进行查询"  onChange={(e)=>this.setVals(e)}/>
-            </Col>
-            <Col className="searchs"><Button type="primary" onClick={() =>this.getList()}>查询</Button></Col>
-					  <div  className="adds"><Button type="primary" onClick={() =>this.addItem(1)}>新增</Button></div>
-			</Row>
-				<Row className="DeptList" style={{marginBottom:20}}>
+          <Card bordered={false} hoverable={true}  className="common_cardStyle">
+      			<Row  align="right">
+                  <Col style={{width:'250px'}}>
+                    <Input placeholder="请输入员工姓名/手机号进行查询"  onChange={(e)=>this.setVals(e)}/>
+                  </Col>
+                  <Col className="searchs"><Button className="goldBtn" onClick={() =>this.getList()}>查询</Button></Col>
+      					  <div  className="adds"><Button className="goldBorderBtn" onClick={() =>this.addItem(1)}>新增</Button></div>
+      			</Row>
+          </Card>
+				<Row className="DeptList" style={{margin:20}}>
 						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
               <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
 						</Spin>

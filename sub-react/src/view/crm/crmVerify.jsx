@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col,Tabs,Table,Card,message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
+import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
@@ -167,7 +168,7 @@ class CrmVerify extends Component {
         disableds:false,
         columns:{},
         workFlow:{},
-        isShow:false,
+        isShow:1,
         typeOption:[
           {label:'全部',value:-1},
           {label:'草稿',value:0},
@@ -175,6 +176,7 @@ class CrmVerify extends Component {
           {label:'启用',value:2},
           {label:'失败',value:3},
         ],
+        flag:false
       }
   	componentWillMount(){
   		this.getList();
@@ -245,7 +247,7 @@ class CrmVerify extends Component {
   show=(obj)=>{
     this.getDetailAl(obj.customerNo,obj.type);
     this.setState({
-      isShow:true,
+      isShow:2,
       title:'查看客户',
     })
   }
@@ -254,7 +256,7 @@ class CrmVerify extends Component {
     this.getDetail(obj.customerNo,obj.type);
     this.getWorkFlow(obj.processId);
     this.setState({
-      isShow:true,
+      isShow:3,
       title:'审批客户',
     })
   }
@@ -346,17 +348,72 @@ class CrmVerify extends Component {
   }
 
   resets =()=>{
-
+    this.setState({
+      type:-1,
+      searchName:''
+    })
   }
 
+  resets1 =()=>{
+    this.setState({
+      type1:-1,
+      searchName1:''
+    })
+  }
 
+  showRecord=(flag)=>{
+    this.setState({
+      title:'修订记录',
+      isShow:4,
+      flag:flag
+    })
+  }
 
 	render(){
+
+    //记录
+    let recordList =[];
+    if(this.state.columns.recordViewWrappers){
+      this.state.columns.recordViewWrappers.map((items,j) =>recordList.push(
+        <table className={styles.tableStyle} key={j}>
+          <tbody>
+           <tr>
+               <td className={styles.oddNum}>修订人<CaretUpOutlined style={{color: '#ba9152'}}/><CaretDownOutlined style={{color:'#ba9152'}}/></td>
+               <td>{items.applyOperatorName}</td>
+               <td className={styles.oddNum}>修订时间</td>
+               <td>{items.updateTime}</td>
+               <td className={styles.oddNum}>审批记录</td>
+               <td><a className={styles.shows} >查看</a></td>
+           </tr>
+          </tbody>
+          <tfoot >
+            <tr>
+                <td className={styles.tdtitle} colSpan={2}>修订字段</td>
+                <td className={styles.tdtitle} colSpan={2}>更新前</td>
+                <td className={styles.tdtitle} colSpan={2}>更新后</td>
+            </tr>
+            {
+                 items.modifyRecordViewWrappers.map((secondItem,y) =>(
+                   <tr key={y}>
+                       <td colSpan={2}>{secondItem.fieldTitle}</td>
+                       <td colSpan={2}>{secondItem.fieldBefore}</td>
+                       <td colSpan={2}>{secondItem.fieldAfter}</td>
+                   </tr>
+                 )
+               )
+             }
+          </tfoot>
+        </table>
+      ))
+    }
+
+
+
     let pp=[];
     this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
 		return (
 			<div className={`${styles.applyList}`}>
-        <div  className={`${styles.card_container} ${this.state.isShow?styles.is_hide:styles.is_show}`}>
+        <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
         <Tabs type="card">
            <TabPane tab="未审批" key="1">
              <Card bordered={false} hoverable={true} className="common_cardStyle">
@@ -402,7 +459,7 @@ class CrmVerify extends Component {
                  </Col>
                  <Col>
                      <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList()}>查询</Button>
-                     <Button type="primary" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets()}>重置</Button>
+                     <Button type="primary" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
            </Card>
@@ -415,16 +472,29 @@ class CrmVerify extends Component {
          </Tabs>
        </div>
 
-       <div className={`${styles.addOredit} ${this.state.isShow?styles.is_show:styles.is_hide}`}>
+       <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
          <CrmShow column={this.state.columns}/>
-         <Col span={24} ><Button className="goldBorderBtn" >修订记录</Button></Col>
-         <Col className={`${this.state.title=="查看客户"?styles.is_show:styles.is_hide}`} style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:false})}}>关闭</Button></Col>
-         <div className={styles.titles} style={{marginTop:'40px'}}>审批节点名称</div>
+         <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
+         <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
 
        </div>
 
-			</div>
+
+      <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
+        <div className={styles.titles}>{this.state.title}</div>
+        <CrmShow column={this.state.columns}/>
+        <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
+        <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div>
+
+      </div>
+
+      <div className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
+        <div className={styles.titles}>{this.state.title}</div>
+        {recordList}
+        <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
+      </div>
+     </div>
 		)
   }
 }

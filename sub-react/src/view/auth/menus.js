@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
-import {Row,Modal,Space,Button,Input,Select,Form,TreeSelect,message} from 'antd';
+import {Row,Modal,Card,Space,Button,Input,Select,Form,TreeSelect,message} from 'antd';
 import {observer} from 'mobx-react'
 import './menus.scss'
+import '@assets/css/public.scss'
 import * as API from '../../api/index'
 const { TreeNode } = TreeSelect;
 const layout = {
@@ -320,9 +321,9 @@ class Menu extends Component {
                    <span style={{width:'300px'}}>{item.href}</span>
                    <span>{item.remark}</span>
                    <span className="btns">
-                    <a onClick={() =>this.edit(1,index)}>编辑</a>
-                    <a onClick={() =>this.adds(1,index)}>添加</a>
-                    <a onClick={() =>this.del(item.id)}>删除</a>
+                    <a className="goldLink" onClick={() =>this.edit(1,index)}>编辑</a>
+                    <a className="goldLink" onClick={() =>this.adds(1,index)}>添加</a>
+                    <a className="goldLink" onClick={() =>this.del(item.id)}>删除</a>
                    </span>
                    {
                        item.menuChilds.map((secondItem, i) =>
@@ -336,9 +337,9 @@ class Menu extends Component {
                              <span style={{width:'300px'}}>{secondItem.href}</span>
                              <span>{secondItem.remark}</span>
                              <span className="btns">
-															 <a  onClick={() =>this.edit(2,index,i)}>编辑</a>
-															 <a onClick={() =>this.adds(2,index,i)}>添加</a>
-															 <a  onClick={() =>this.del(secondItem.id)}>删除</a>
+															 <a className="goldLink"  onClick={() =>this.edit(2,index,i)}>编辑</a>
+															 <a className="goldLink" onClick={() =>this.adds(2,index,i)}>添加</a>
+															 <a className="goldLink"  onClick={() =>this.del(secondItem.id)}>删除</a>
                              </span>
 
                              {
@@ -352,8 +353,8 @@ class Menu extends Component {
                                        <span style={{width:'300px'}}>{thirdItem.href}</span>
                                        <span>{thirdItem.remark}</span>
                                        <span className="btns">
-																				 <a  onClick={() =>this.edit(3,index,i,j)}>编辑</a>
-																				 <a  onClick={() =>this.del(thirdItem.id)}>删除</a>
+																				 <a className="goldLink" onClick={() =>this.edit(3,index,i,j)}>编辑</a>
+																				 <a  className="goldLink" onClick={() =>this.del(thirdItem.id)}>删除</a>
                                        </span>
                                    </li>
                                 </ul>
@@ -394,9 +395,15 @@ class Menu extends Component {
 		        onOk={this.onFinish}
 						confirmLoading={this.state.confirmLoading}
 		        onCancel={this.handleCancel}
-						okText="确认"
+            footer={[
+              <Button className="defaultBtn" onClick={this.handleCancel}>
+                取消
+              </Button>,
+              <Button className="goldBtn" onClick={this.onFinish}>
+                确定
+              </Button>,
+            ]}
 						maskClosable={false}
-				 		cancelText="取消"
 						width={800}
 		      >
 					<Form
@@ -540,10 +547,12 @@ class Menu extends Component {
 							</Form.Item>
 						</Form>
 		      </Modal>
-  			<Row style={{marginBottom:20}}>
-  					<Button type="primary" onClick={() =>this.adds(0)}>新增</Button>
-  			</Row>
-  				<Row style={{marginBottom:20}}>
+          <Card bordered={false} hoverable={true}  className="common_cardStyle">
+      			<Row >
+      					<Button className='goldBtn' onClick={() =>this.adds(0)}>新增</Button>
+      			</Row>
+          </Card>
+  				<Row style={{margin:20}}>
           <ul className="menuList">
               <li className="title">
                 <span>菜单名称</span>

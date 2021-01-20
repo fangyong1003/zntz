@@ -77,7 +77,7 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     <Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>
+                     {<Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>}
                      <Col>
                        <Popconfirm
                           title="请确认是否删除该员工！"
@@ -196,6 +196,9 @@ class Apply extends Component {
               seatNumber:datas.seatNumber,
               customerBankFormList:datas.customerBankApplyWrappers||[],
             });
+            for(var i in datas.recordViewWrappers){
+              datas.recordViewWrappers[i].flag =false;
+            }
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
@@ -223,6 +226,9 @@ class Apply extends Component {
             phoneNumber:datas.phoneNumber,
             seatNumber:datas.seatNumber
             });
+            for(var i in datas.recordViewWrappers){
+              datas.recordViewWrappers[i].flag =false;
+            }
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
@@ -501,10 +507,15 @@ class Apply extends Component {
 
   showRecord=(flag)=>{
     this.setState({
-      title:'修改记录',
+      title:'修订记录',
       isShow:3,
       flag:flag
     })
+  }
+
+  showDetail=(processId)=>{
+
+
   }
 
   cancelRecord =()=>{
@@ -528,6 +539,14 @@ class Apply extends Component {
     const fieldsValue = this.formRef.current.validateFields();
     this.setState({
       isShow:1
+    })
+  }
+
+  changeBlock =(j)=>{
+    let pp =this.state.columns.recordViewWrappers;
+    pp[j].flag =!pp[j].flag;
+    this.setState({
+      rdList:pp
     })
   }
 
@@ -560,19 +579,28 @@ class Apply extends Component {
 
     //记录
     let recordList =[];
+
     this.state.rdList.map((items,j) =>recordList.push(
       <table className={styles.tableStyle} key={j}>
         <tbody>
          <tr>
-             <td className={styles.oddNum}>修订人<CaretUpOutlined style={{color: '#ba9152'}}/><CaretDownOutlined style={{color:'#ba9152'}}/></td>
+             <td  className={styles.oddNum} onClick={()=>this.changeBlock(j)}>
+                 修订人
+                 <span className={`${items.flag?styles.is_showInline:styles.is_hide}`}>
+                   <CaretUpOutlined   style={{color: '#ba9152'}}/>
+                 </span>
+                 <span className={`${!items.flag?styles.is_showInline:styles.is_hide}`} >
+                 <CaretDownOutlined style={{color:'#ba9152'}}/>
+               </span>
+             </td>
              <td>{items.applyOperatorName}</td>
              <td className={styles.oddNum}>修订时间</td>
              <td>{items.updateTime}</td>
              <td className={styles.oddNum}>审批记录</td>
-             <td><a className={styles.shows}>查看</a></td>
+             <td><a className={styles.shows} onClick={()=>this.showDetail(items.processId)}>查看</a></td>
          </tr>
         </tbody>
-        <tfoot >
+        <tbody className={`${items.flag?'':styles.is_hide}`}>
           <tr>
               <td className={styles.tdtitle} colSpan={2}>修订字段</td>
               <td className={styles.tdtitle} colSpan={2}>更新前</td>
@@ -588,7 +616,7 @@ class Apply extends Component {
                )
              )
            }
-        </tfoot>
+        </tbody>
       </table>
     ))
 
@@ -777,13 +805,13 @@ class Apply extends Component {
           <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm} >
             <Row>
               <Col>
-                  <Form.Item   name="searchName">
-                      <Input placeholder="请输入客户名称/证件号查询" onChange={this.handleChange}  />
+                  <Form.Item  >
+                      <Input placeholder="请输入客户名称/证件号查询" value={this.state.searchName} onChange={this.handleChange}  />
                   </Form.Item>
               </Col>
               <Col>
-                  <Form.Item label="客户类型："   name="type1">
-                      <Select onChange={this.handleChange1} >
+                  <Form.Item label="客户类型：" >
+                      <Select onChange={this.handleChange1} value={this.state.type1}>
                         <Select.Option  value="">全部</Select.Option>
                         <Select.Option  value="COMPANY">企业</Select.Option>
                         <Select.Option  value="PERSON">个人</Select.Option>
