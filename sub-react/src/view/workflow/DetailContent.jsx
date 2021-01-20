@@ -20,17 +20,17 @@ export default class DetailMsg extends Component{
             },
             {
                 title: '执行角色',
-                dataIndex: 'userName',
-                key: 'userName',
-                width:150,
-                render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
-            },
-            {
-                title: '执行人',
                 dataIndex: 'userRoleName',
                 key: 'userRoleName',
                 width:150,
                 render:(text,record,index) =>(<div>{this.returuserRoleName(record.wfModelExecuteList || '')}</div>)
+            },
+            {
+                title: '执行人',
+                dataIndex: 'userName',
+                key: 'userName',
+                width:150,
+                render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
             },
 			{
 				title: '操作',
