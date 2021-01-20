@@ -1,11 +1,12 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
 import {observer} from 'mobx-react'
 import './dept.scss'
 import * as API from '../../api/index'
 import 'moment/locale/zh-cn';
 import moment from 'moment';
 import { dateTime } from '@public/'
+import '@assets/css/public.scss'
 import locale from 'antd/es/date-picker/locale/zh_CN';
 const layout = {
   labelCol: {

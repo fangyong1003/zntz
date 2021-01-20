@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row, Col, Table,Card, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
 import './dept.scss'
+import '@assets/css/public.scss'
 import * as API from '../../api/index'
 const layout = {
   labelCol: {
@@ -61,7 +62,7 @@ class Dept extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     {record.status=='0'?'':<a onClick={()=>this.addItem(2,record)}>编辑</a>}
+                     {record.status=='0'?'':<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>}
                      {record.status=='0'?
                        <Popconfirm
                           title="请确认是否禁用该部门！"
@@ -69,7 +70,7 @@ class Dept extends Component {
                           okText="确定"
                           cancelText="否"
                         >
-                          <a >禁用</a>
+                          <a className="goldLink">禁用</a>
                         </Popconfirm>
                         :
                         <Popconfirm
@@ -78,7 +79,7 @@ class Dept extends Component {
                            okText="确定"
                            cancelText="否"
                          >
-                           <a >启用</a>
+                           <a className="goldLink">启用</a>
                          </Popconfirm>
 
                        // <a onClick={()=>this.sets(1)}>禁用</a>:<a onClick={()=>this.sets(0)}>启用</a>
@@ -357,15 +358,16 @@ class Dept extends Component {
               </Form.Item>
           </Form>
         </Modal>
-
-        <Row style={{marginBottom:20}} align="right">
-              <Col style={{width:'250px'}}>
-                <Input placeholder="请输入部门名称进行查询"  onChange={(e)=>this.setVals(e)}/>
-              </Col>
-              <Col className="searchs"><Button type="primary" onClick={() =>this.getList()}>查询</Button></Col>
-              <div  className="adds"><Button type="primary" onClick={() =>this.addItem(1)}>新增</Button></div>
-        </Row>
-				<Row className="DeptList" style={{marginBottom:20}}>
+        <Card bordered={false} hoverable={true}  className="common_cardStyle">
+          <Row  align="right">
+                <Col style={{width:'250px'}}>
+                  <Input placeholder="请输入部门名称进行查询"  onChange={(e)=>this.setVals(e)}/>
+                </Col>
+                <Col className="searchs"><Button className='goldBtn' onClick={() =>this.getList()}>查询</Button></Col>
+                <div  className="adds"><Button className='defaultBtn' onClick={() =>this.addItem(1)}>新增</Button></div>
+          </Row>
+        </Card>
+				<Row className="DeptList" style={{margin:20}}>
 						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
               <Table  rowKey={e => e.id}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
 						</Spin>
