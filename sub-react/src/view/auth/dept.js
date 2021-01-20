@@ -95,6 +95,7 @@ class Dept extends Component {
         detailValue:'',
         visible:false,
         data:[],
+        datas:[],
         status:-1,
         page:1,
         pageSize:10,
@@ -106,6 +107,7 @@ class Dept extends Component {
       }
 	componentWillMount(){
 		this.getList();
+    this.getDataList();
 	}
 
 	addItem = (type,record) => {
@@ -167,6 +169,18 @@ class Dept extends Component {
       }
     })
 	}
+
+  getDataList=()=>{
+    API.POST('/sys/v1/dept/list',{status:-1,pageNum:1,pageSize:100,searchName:''}).then((res)=>{
+      if(res.code === '000000'){
+        this.setState({
+          datas:res.data.list||[],
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
 
   handleSearch = value => {
     if (value) {
@@ -250,16 +264,17 @@ class Dept extends Component {
          total: this.state.total,  //数据的总的条数
          onChange: (current) => this.pageChange(current), //点击当前页码
      }
-      let stageList = [];
-    if ( this.state.data &&  this.state.data.length > 0) {
-            this.state.data.map((item, index) => (
+
+    let stageList = [];
+    if ( this.state.datas &&  this.state.datas.length > 0) {
+            this.state.datas.map((item, index) => (
                stageList.push(
                  	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
                )
              )
            )
-         }
-          const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);
+    }
+    const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);
 		return (
 			<div>
         <Modal

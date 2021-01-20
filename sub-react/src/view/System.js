@@ -52,7 +52,7 @@ class System extends Component  {
       API.GET('/sys/v1/login/logout').then(res=>{
         if(res.code=='000000'){
          this.props.history.push('/login')
-         window.localStorage.removeItem('user');
+         window.localStorage.clear();
         }else{
           message.error(res.msg)
         }

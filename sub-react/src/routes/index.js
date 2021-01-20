@@ -43,26 +43,26 @@ class First extends Component {
                  path: pp[i].menuChilds[j].href,
                  component:x,
                  exact: true,
-               }
+            }
            )
-           let routes = [
-             {
-               path: "/login",
-               component: Login,
-               exact: true,
-             },
-             {
-               path: "/",
-               component: System,
-               routes:[]
-             }
-           ];
-           routes[1].routes =tt;
-           this.setState({
-             router:routes
-           })
          }
        }
+       let routes = [
+         {
+           path: "/login",
+           component: Login,
+           exact: true,
+         },
+         {
+           path: "/",
+           component: System,
+           routes:[]
+         }
+       ];
+       routes[1].routes =tt;
+       this.setState({
+         router:routes
+       })
      }
    })
   };

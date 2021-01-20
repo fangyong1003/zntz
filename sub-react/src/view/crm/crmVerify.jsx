@@ -6,6 +6,7 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
+import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -142,7 +143,7 @@ class CrmVerify extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
+                    <Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>
                 </Space>
               )
             },
@@ -169,6 +170,7 @@ class CrmVerify extends Component {
         columns:{},
         workFlow:{},
         isShow:1,
+        isModalVisible:false,
         typeOption:[
           {label:'全部',value:-1},
           {label:'草稿',value:0},
@@ -245,20 +247,31 @@ class CrmVerify extends Component {
   }
 
   show=(obj)=>{
-    this.getDetailAl(obj.customerNo,obj.type);
     this.setState({
       isShow:2,
       title:'查看客户',
+      columns:{}
     })
+    this.getDetail(obj.customerNo,obj.type);
+  }
+
+  show1=(obj)=>{
+    this.setState({
+      isShow:2,
+      title:'查看客户',
+      columns:{}
+    })
+    this.getDetailAl(obj.customerNo,obj.type);
   }
 
   verify=(obj)=>{
-    this.getDetail(obj.customerNo,obj.type);
-    this.getWorkFlow(obj.processId);
     this.setState({
       isShow:3,
       title:'审批客户',
+      columns:{}
     })
+    this.getDetail(obj.customerNo,obj.type);
+    this.getWorkFlow(obj.processId);
   }
 
   getDetail= async(customerNo,type)=>{
@@ -369,6 +382,26 @@ class CrmVerify extends Component {
     })
   }
 
+  showDetail=(processId)=>{
+    this.setState({
+      isModalVisible:true,
+      processId:processId
+    })
+  }
+  hdCancel =()=>{
+    this.setState({
+      isModalVisible:false
+    })
+  }
+
+  changeBlock =(j)=>{
+    let pp =this.state.columns.recordViewWrappers;
+    pp[j].flag =!pp[j].flag;
+    this.setState({
+      rdList:pp
+    })
+  }
+
 	render(){
 
     //记录
@@ -378,15 +411,22 @@ class CrmVerify extends Component {
         <table className={styles.tableStyle} key={j}>
           <tbody>
            <tr>
-               <td className={styles.oddNum}>修订人<CaretUpOutlined style={{color: '#ba9152'}}/><CaretDownOutlined style={{color:'#ba9152'}}/></td>
+               <td className={styles.oddNum} onClick={()=>this.changeBlock(j)}>修订人
+                 <span className={`${items.flag?styles.is_showInline:styles.is_hide}`}>
+                   <CaretUpOutlined   style={{color: '#ba9152'}}/>
+                 </span>
+                 <span className={`${!items.flag?styles.is_showInline:styles.is_hide}`} >
+                 <CaretDownOutlined style={{color:'#ba9152'}}/>
+               </span>
+               </td>
                <td>{items.applyOperatorName}</td>
                <td className={styles.oddNum}>修订时间</td>
                <td>{items.updateTime}</td>
                <td className={styles.oddNum}>审批记录</td>
-               <td><a className={styles.shows} >查看</a></td>
+               <td><a className={styles.shows}  onClick={()=>this.showDetail(items.processId)}>查看</a></td>
            </tr>
           </tbody>
-          <tfoot >
+          <tfoot className={`${items.flag?'':styles.is_hide}`}>
             <tr>
                 <td className={styles.tdtitle} colSpan={2}>修订字段</td>
                 <td className={styles.tdtitle} colSpan={2}>更新前</td>
@@ -494,6 +534,9 @@ class CrmVerify extends Component {
         {recordList}
         <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
       </div>
+      <Modal title="审批记录" width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel}>
+        <WorkFlowRd processId={this.state.processId}/>
+      </Modal>
      </div>
 		)
   }

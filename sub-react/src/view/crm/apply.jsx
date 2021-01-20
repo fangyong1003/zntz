@@ -6,6 +6,8 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 const layout = {
   labelCol: {
     span: 8,
@@ -77,7 +79,7 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     {<Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>}
+                     {ishasBtn(this.props.match,'编辑')?<Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>:''}
                      <Col>
                        <Popconfirm
                           title="请确认是否删除该员工！"
@@ -128,6 +130,7 @@ class Apply extends Component {
       }
   	componentWillMount(){
   		this.getList();
+      console.log(this)
   	}
 
   statusStr =(status)=>{
@@ -869,4 +872,4 @@ class Apply extends Component {
   }
 }
 
-export default Apply
+export default withRouter(Apply)
