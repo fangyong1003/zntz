@@ -2,6 +2,8 @@ import React, {Component} from 'react'
 import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Popover,Collapse,Checkbox } from 'antd';
 import {observer} from 'mobx-react'
 import * as API from '../../api/index'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import './dept.scss'
 import '@assets/css/public.scss'
 import { dateTime } from '@public/'
@@ -110,6 +112,7 @@ class Role extends Component {
 	componentWillMount(){
 		this.getList();
 		this.getAll();//获取所有菜单
+    console.log(this);
 	}
 
 	sets =(status,id) =>{
@@ -643,4 +646,4 @@ class Role extends Component {
   }
 }
 
-export default Role
+export default withRouter(Role)

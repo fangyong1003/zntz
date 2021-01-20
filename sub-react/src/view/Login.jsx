@@ -313,6 +313,7 @@ export default class Login extends Component {
 	                path: children[j].href,
 	                component:y,
 	                name: children[j].name,
+									meta:children[j].meta
 	        }
 	      }
 	    }
