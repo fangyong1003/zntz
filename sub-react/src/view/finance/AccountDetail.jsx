@@ -8,7 +8,7 @@ export default class AccountDetail extends Component {
                 <tbody>
                     <tr>
                         <td>账户类型</td>
-                        <td>{rowData.typeStr}</td>
+                        <td>{rowData.typeName}</td>
                         <td>客户</td>
                         <td>{rowData.customerName}</td>
                     </tr>
@@ -26,7 +26,7 @@ export default class AccountDetail extends Component {
                     </tr>
                     <tr>
                         <td>银企支付</td>
-                        <td colSpan={3}>{rowData.direct}</td>
+                        <td colSpan={3}>{rowData.directName}</td>
                     </tr>
                     {
                         this.props.type==1?

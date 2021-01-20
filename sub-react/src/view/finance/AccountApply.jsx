@@ -13,8 +13,8 @@ export default class AccountApply extends Component {
         list: [
             {
                 title: '账户类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr',
+                dataIndex: 'typeName',
+                key: 'typeName',
                 width:150,
             },
             {
@@ -43,8 +43,8 @@ export default class AccountApply extends Component {
             },
             {
                 title: '银企支付',
-                dataIndex: 'direct',
-                key: 'direct',
+                dataIndex: 'directName',
+                key: 'directName',
                 width:100,
             },
             {
@@ -54,7 +54,7 @@ export default class AccountApply extends Component {
                     <div>
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         {
-                            record.status==0?(<div>
+                            record.status==0?(<span>
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
                                 <Popconfirm
                                     title="请确认是否删除数据！"
@@ -64,7 +64,7 @@ export default class AccountApply extends Component {
                                 >
                                     <Button type="link" className="goldLink" size="small">删除</Button>
                                 </Popconfirm>
-                            </div>):null
+                            </span>):null
                         }
                     </div>
             },
@@ -134,6 +134,8 @@ export default class AccountApply extends Component {
         searchBankName:'',
         bankOption:[],
         changeType:'',
+        editBankNo:'',
+        editCustomerNo:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList(1);
@@ -181,9 +183,13 @@ export default class AccountApply extends Component {
 			}
 		})
     }
-    bankChange = objValue =>{
+    bankChange = value =>{
+        console.log(value)
+            this.setState({
+                editBankNo:value,
+            })
         this.submitformRef.current.setFieldsValue({
-            bankNo:objValue.value,
+            bankNo:value,
         })
     }
 	getList = (page)=>{
@@ -269,16 +275,20 @@ export default class AccountApply extends Component {
             showToggle:1,
         })
     }
+    curChange = value => {
+        this.setState({
+            editCustomerNo:value,
+        })
+    }
     add = async (type,record) => {
         this.getPayOption();
         await this.submitformRef.current.resetFields();
         let title = type==1?'新增':'编辑';
         if(type==2){
             this.submitformRef.current.setFieldsValue({
-                baseAccountId:record.baseAccountId,
                 operationType:record.operationType,
                 type:record.type,
-                customerNo:record.customerNo,
+                customerName:record.customerName,
                 bankAccountName:record.bankAccountName,
                 bankAccountNo:record.bankAccountNo,
                 bankName:record.bankName,
@@ -291,6 +301,8 @@ export default class AccountApply extends Component {
             this.setState({
                 searchBankName:record.bankNameAlias,
                 searchCurName:record.customerName,
+                editBankNo:record.bankNo,
+                editCustomerNo:record.customerNo,
             })
         }
         this.setState({
@@ -300,7 +312,6 @@ export default class AccountApply extends Component {
         })
     }
     typeChange = value => {
-        console.log(value);
         this.setState({
             changeType:value,
         })
@@ -326,29 +337,36 @@ export default class AccountApply extends Component {
         let id; 
         let baseAccountId; 
         let operationType;
+        let customerNo;
+        let bankNo;
         if(this.state.editTitle=='编辑'){
             id = this.state.rowData.id;
             baseAccountId = this.state.rowData.baseAccountId;
-            operationType = this.state.rowData.operationType;
+            operationType = 'UPDATE';
+            bankNo = this.state.editBankNo;
+            customerNo = this.state.editCustomerNo;
         }else if(this.state.editTitle=='新增'){
             id = '';
             baseAccountId = '';
             operationType = 'ADD';
+            customerNo = customerNo;
+            bankNo = bankNo;
         }
         let para = {
             id:id,
             baseAccountId:baseAccountId,
             operationType:operationType,
             type:values.type,
-            customerNo:values.customerNo,
+            customerNo:customerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
             bankName:values.bankNameAlias.label,
-            bankNo:values.bankNo,
+            bankNo:bankNo,
             bankNameAlias:values.bankNameAlias?values.bankNameAlias.label:'',
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
+        console.log(para);
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
                 if(this.state.editTitle=='编辑'){
@@ -437,10 +455,10 @@ export default class AccountApply extends Component {
                                 </Form.Item>
                             </Col>
                             <Col span={8}>
-                                <Form.Item label="客户：" name="customerNo" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Select showSearch filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName}>
+                                <Form.Item label="客户：" name="customerName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select showSearch filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName} onChange={this.curChange}>
                                         {
-                                            this.state.curtormerOption.map(item=><Option value={item.customerNo} key={item.id}>{item.name}</Option>)
+                                            this.state.curtormerOption.map(item=><Option value={item.customerName} key={item.customerNo} label={item.customerNo}>{item.name}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -462,9 +480,9 @@ export default class AccountApply extends Component {
                                         </Col>
                                         <Col span={8}>
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
-                                                <Select showSearch labelInValue={true} filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                                <Select showSearch filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
                                                     {
-                                                        this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                        this.state.bankOption.map(item=><Option value={item.bankNameAlias} key={item.lineNumber} label={item.lineNumber}>{item.branchAlias}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -505,8 +523,8 @@ export default class AccountApply extends Component {
                         }
                         <Row>
                             <Col span={8}>
-                                <Form.Item label="申请说明：" name="applyRemark">
-                                    <TextArea rows={5} placeholder="请输入申请说明"/>
+                                <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]}>
+                                    <TextArea rows={5} placeholder="请输入申请说明" style={{width:'250px'}}/>
                                 </Form.Item>
                             </Col>
                         </Row>

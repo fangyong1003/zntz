@@ -41,8 +41,8 @@ export default class AccountList extends Component {
             },
             {
                 title: '银企支付',
-                dataIndex: 'direct',
-                key: 'direct',
+                dataIndex: 'directName',
+                key: 'directName',
                 width:100,
             },
             {

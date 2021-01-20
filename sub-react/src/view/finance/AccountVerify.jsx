@@ -13,8 +13,8 @@ export default class AccountVerify extends Component {
         list: [
             {
                 title: '账户类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr',
+                dataIndex: 'typeName',
+                key: 'typeName',
                 width:150,
             },
             {
@@ -43,8 +43,8 @@ export default class AccountVerify extends Component {
             },
             {
                 title: '银企支付',
-                dataIndex: 'direct',
-                key: 'direct',
+                dataIndex: 'directName',
+                key: 'directName',
                 width:100,
             },
             {
