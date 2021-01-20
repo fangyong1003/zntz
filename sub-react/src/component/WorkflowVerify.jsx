@@ -16,7 +16,13 @@ export default class WorkflowVerify extends Component {
     componentDidMount(){
         this.props.onRef(this)
     }
-    getWorkflowData = (record) => {
+    getWorkflowData = async record => {
+       await this.formRef.current.resetFields();
+       this.setState({
+            fileList:[],
+            verifyTypeValue:'',
+            workflowData:'',
+       })
 		API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -80,7 +86,7 @@ export default class WorkflowVerify extends Component {
             formData.executeInfoParams[index].dataName = matchItem.dataName;
 
         });
-        console.log(formData)
+       return formData
     }
     verifyTypeChange = e => {
         this.setState({
@@ -89,17 +95,17 @@ export default class WorkflowVerify extends Component {
     }
     render(){
         const { workflowData, fileList } = this.state;
-        const fileChange = (info,faterIndex) => {
+        const fileChange = (info,fatherIndex) => {
             let newFileList = fileList;
             if(info.file.status != 'uploading'){
-                newFileList[faterIndex] = info.fileList;
+                newFileList[fatherIndex] = info.fileList;
                 this.setState({
                     fileList:newFileList,
                 })
             }
         }
         const FileArrRender = function(props){
-            const { itemData,faterIndex } = props
+            const { itemData,fatherIndex } = props
             switch(itemData.dataType){
                 case 'TXT':
                     return(
@@ -146,8 +152,8 @@ export default class WorkflowVerify extends Component {
                         <Row>
                             <Col span={24}>
                                 <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,faterIndex)}} fileList={fileList[faterIndex]}>
-                                        <Button ClassNmae="goldBtn" size="small">上传文件</Button>
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,fatherIndex)}} fileList={fileList[fatherIndex]}>
+                                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
                                     </Upload>
                                 </Form.Item>
                             </Col>
@@ -175,7 +181,7 @@ export default class WorkflowVerify extends Component {
                         </Col>
                     </Row>
                     {
-                        (workflowData.executeInfoList || []).map((item,index)=><FileArrRender itemData={item} faterIndex={index}/>
+                        (workflowData.executeInfoList || []).map((item,index)=><FileArrRender itemData={item} fatherIndex={index}/>
                         )
                     }
                     {
@@ -210,8 +216,8 @@ export default class WorkflowVerify extends Component {
                     }
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="备注：" name="remark">
-                                <TextArea rows={5} placeholder="请输入备注"/>
+                            <Form.Item label="备注：" name="remark" rules={[{ required: true, message: '备注不能为空' }]}>
+                                <TextArea rows={5} placeholder="请输入备注" maxLength={500}/>
                             </Form.Item>
                         </Col>
                     </Row>

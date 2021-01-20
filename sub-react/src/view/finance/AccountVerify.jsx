@@ -174,6 +174,23 @@ export default class AccountVerify extends Component {
             showToggle:1,
         })
     }
+    submitVerify = async () =>{
+        const verifyData = await this.$WorkflowVerify.submitForm();
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.getList(1);
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                })
+			}else{
+                this.setState({
+                    workflowData:'',
+                })
+				message.error(res.msg)
+			}
+		})
+    }
     tabCallBack = async (key) => {
         await this.searchFormRef.current.resetFields();
         this.setState({
@@ -288,7 +305,7 @@ export default class AccountVerify extends Component {
                     <p className="fullScreenTitle">审批记录</p>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.cancelModal}>确 认</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                 </div>
 			</div>
