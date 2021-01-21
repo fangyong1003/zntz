@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import { Modal, message } from 'antd';
+import workBenchImg from '@assets/image/workBench.png'
 import * as API from '@api/index'
 export default class WorkBenck extends Component{
     formRef = React.createRef()
@@ -9,7 +9,8 @@ export default class WorkBenck extends Component{
     }
     render(){
         return(
-            <div>12312312
+            <div>
+                {/* <img src={workBenchImg} style={{position:'relative',top:0,left:0}}/> */}
             </div>
         )
     }
