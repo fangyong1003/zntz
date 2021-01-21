@@ -30,7 +30,11 @@ class workFlowRd extends Component {
     this.state.data.map((item,index) =>{
       pp.push(
         <div key={index} className ={`${styles.box}`}>
-          <div className={`${styles.operationName}`}><span>{item.operatorName}</span><div className={`${styles.roleName}`}>{item.roleName}</div></div>
+          <div className={`${styles.operationName}`}>
+            <div className={`${styles.circle}`}>{item.operatorName}</div>
+            <div className={`${styles.roleName}`}>{item.roleName}</div>
+            <div className={`${styles.line}`}></div>
+          </div>
           <div className={`${styles.content}`}>
               <div className={`${styles.contentBox}`}>
                 <div className={`${styles.left}`}>{item.taskName}</div>
