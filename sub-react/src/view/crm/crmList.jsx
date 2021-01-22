@@ -7,6 +7,7 @@ import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
+import { withRouter } from 'react-router-dom'
 const layout = {
   labelCol: {
     span: 7,
@@ -269,4 +270,4 @@ class CrmList extends Component {
   }
 }
 
-export default CrmList
+export default withRouter(CrmList)
