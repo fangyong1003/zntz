@@ -3,7 +3,7 @@ import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, S
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
-import { tableStyleFun, formatDate, filterQueryString } from '@public/'
+import { tableStyleFun, formatDate, filterQueryString, chineseStr } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import moment from 'moment';
@@ -106,6 +106,8 @@ export default class FinanceList extends Component {
         handleType:1,
         rowData:'',
         detail:'',
+        amountArr:[],
+        countNum:0,
     }
 	UNSAFE_componentWillMount(){
         this.getList(1);
@@ -242,6 +244,8 @@ export default class FinanceList extends Component {
     add = async (type,record) => {
         this.setState({
             handleType:type,
+            amountArr:[],
+            countNum:0,
         })
         if(type==1){//新增
             var user = JSON.parse(window.localStorage.getItem('user'));
@@ -261,6 +265,8 @@ export default class FinanceList extends Component {
                         deptName:res.data.applyOperatorDeptName,
                     })
                     let arr = [];
+                    let countNum = 0;
+                    let amountArr = [];
                     (res.data.detailList || []).forEach((element,index) => {
                         let options = {
                             customerNo:element.incomeCustomerNo
@@ -274,6 +280,8 @@ export default class FinanceList extends Component {
                             incomeCustomerBankId:element.incomeCustomerBankCardNo,
                             amount:element.amount
                         })
+                        countNum+=Number(element.amount);
+                        amountArr[index] = Number(element.amount);
                     });
                     let fileArr = res.data.voucher?res.data.voucher:'';
                     let fileNewArr = [];
@@ -287,9 +295,12 @@ export default class FinanceList extends Component {
                             }
                         })
                     })
+
                     this.setState({
                         rowData:record,
                         fileList:fileNewArr,
+                        countNum:countNum,
+                        amountArr:amountArr,
                     })
                     let values = {            
                         title:res.data.title,
@@ -336,6 +347,19 @@ export default class FinanceList extends Component {
         await this.submitformRef.current.resetFields();
         this.setState({
             showToggle:1,
+        })
+    }
+    amountChange = (e,index) => {
+        this.state.amountArr[index] = e.target.value;
+        this.setState({
+            amountArr:this.state.amountArr,
+        })
+        let countNum = 0;
+        (this.state.amountArr).forEach(element => {
+            countNum += Number(element);
+        });
+        this.setState({
+            countNum
         })
     }
     submitForm = async () => {//提交
@@ -556,13 +580,11 @@ export default class FinanceList extends Component {
                             </Col>
                         </Row>
                         <Row>
-                            <Col span={8}>
-                                <Form.Item label="用款总金额（小写）：">
-                                </Form.Item>
+                            <Col span={9}>
+                                <Form.Item label="用款总金额（小写）：" style={{lineHeight:'40px'}}>￥{this.state.countNum}元</Form.Item>
                             </Col>
-                            <Col span={8}>
-                                <Form.Item label="用款总金额（大写）：">
-                                </Form.Item>
+                            <Col span={9}>
+                                <Form.Item label="用款总金额（大写）：" style={{lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
                             </Col>
                         </Row>
                         <Row>
@@ -619,7 +641,7 @@ export default class FinanceList extends Component {
                                                         </td>
                                                         <td className="form_td">
                                                             <Form.Item name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']} className="common_table_form">
-                                                                <Input/>
+                                                                <Input onChange={e=>this.amountChange(e,index)}/>
                                                             </Form.Item>
                                                         </td>
                                                         <td className="form_td">

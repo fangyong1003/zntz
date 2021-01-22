@@ -272,9 +272,9 @@ export default class AccountApply extends Component {
         })
     }
     bankChange = objVal =>{
-            this.setState({
-                editBankNo:objVal.value,
-            })
+        this.setState({
+            editBankNo:objVal.value,
+        })
         this.submitformRef.current.setFieldsValue({
             bankNo:objVal.value,
         })
@@ -317,9 +317,9 @@ export default class AccountApply extends Component {
             changeType:value,
         })
     }
-    submitToApply(id){
+    submitToApply = () => {
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/submit`,{
-            applyId:id,
+            applyId:this.state.rowData.id,
         }).then(res=>{
             if(res.code=='000000'){
                 this.getList(1);
@@ -338,24 +338,14 @@ export default class AccountApply extends Component {
         let id; 
         let baseAccountId; 
         let operationType;
-        let customerNo;
-        let bankNo;
         if(this.state.editTitle=='编辑'){
             id = this.state.rowData.id;
             baseAccountId = this.state.rowData.baseAccountId;
             operationType = this.state.rowData.operationType;
-            bankNo = this.state.editBankNo;
-            customerNo = this.state.editCustomerNo;
         }else if(this.state.editTitle=='新增'){
             id = '';
-            baseAccountId = '';
+            baseAccountId = this.state.rowData.baseAccountId;
             operationType = 'ADD';
-            customerNo = '';
-            bankNo = '';
-            this.setState({
-                editBankNo:'',
-                editCustomerNo:'',
-            })
         }
         let bankName = values.bankNameAlias?values.bankNameAlias.label:'';
         let para = {
@@ -363,25 +353,22 @@ export default class AccountApply extends Component {
             baseAccountId:baseAccountId,
             operationType:operationType,
             type:values.type,
-            customerNo:customerNo,
+            customerNo:this.state.editCustomerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
             bankName:bankName,
-            bankNo:bankNo,
+            bankNo:this.state.editBankNo,
             bankNameAlias:bankName,
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
-                if(this.state.editTitle=='编辑'){
-                }else{
-                    this.getList(1);
-                    this.setState({
-                        showToggle:1,
-                        pageNum:1,
-                    })
-                }
+                this.getList(1);
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                })
 			}else{
 				message.error(res.msg)
 			}
@@ -536,8 +523,8 @@ export default class AccountApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
-                        <Button className="goldBtn" onClick={()=>this.submitToApply(this.state.rowData.id)}>保 存</Button>
-                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
+                        <Button className="defaultBtn" onClick={()=>this.submitForm(this.state.rowData.id)}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitToApply}>提 交</Button>
                     </div>
                 </div>
 			</div>
