@@ -8,6 +8,7 @@ import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
+const { TextArea } = Input;
 const layout = {
   labelCol: {
     span: 8,
@@ -85,7 +86,7 @@ class Apply extends Component {
                        ishasBtn(this.props.location.state,'删除')?
                        <Col>
                          <Popconfirm
-                            title="请确认是否删除该员工！"
+                            title="请确认是否删除该客户！"
                             onConfirm={() => this.delt(record.customerNo)}
                             okText="确定"
                             cancelText="否"
@@ -128,7 +129,9 @@ class Apply extends Component {
           },
         ],
         rdList:[],
-        checkIn:{},
+        checkIn:{
+
+        },
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
         type:'PERSON',
@@ -196,7 +199,17 @@ class Apply extends Component {
       this.getDetail(record.customerNo,record.type);
   }
 
+  delt =(customerNo)=>{
+    API.GET('/znd/v1/customer/apply/delete',{customerNo:customerNo}).then((res)=>{
+      if(res.code === '000000'){
+        message.success(res.msg);
+        this.getList();
+      }else{
+        message.error(res.msg);
+      }
 
+  })
+}
 
   getDetail= async(customerNo,type)=>{
     API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
@@ -417,7 +430,6 @@ class Apply extends Component {
       params ={
         ...this.formRef.current.getFieldsValue(),
         ...this.state.files,
-        customerNo:'',
         processModelId:'',
         nature:this.state.nature,
         operType:index,
@@ -426,11 +438,26 @@ class Apply extends Component {
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
       }
+      console.log(params);
+      API.POST('/znd/v1/customer/apply/person',params).then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+            message.success(res.msg);
+            this.setState({
+              isShow:1
+            })
+            this.getList();
+        }else{
+          message.error(res.msg);
+          this.setState({
+            loading:false,
+          })
+        }
+      })
     }else{
       params ={
         ...this.formRef.current.getFieldsValue(),
         ...this.state.files,
-        customerNo:'',
         processModelId:'',
         nature:this.state.nature,
         operType:index,
@@ -451,22 +478,24 @@ class Apply extends Component {
           relatedName:this.formRef.current.getFieldsValue().relatedName,
         },
       }
-    }
-    console.log(params);
-    API.POST('/znd/v1/customer/apply/person',params).then((res)=>{
-      console.log(res);
-      if(res.code === '000000'){
-          message.success(res.msg);
+      console.log(params);
+      API.POST('/znd/v1/customer/apply/ent',params).then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+            message.success(res.msg);
+            this.setState({
+              isShow:1
+            })
+            this.getList();
+        }else{
+          message.error(res.msg);
           this.setState({
-            isShow:1
+            loading:false,
           })
-      }else{
-        message.error(res.msg);
-        this.setState({
-          loading:false,
-        })
-      }
-    })
+        }
+      })
+    }
+
   }
 
   changeleagl=(e)=>{
@@ -577,12 +606,42 @@ class Apply extends Component {
     }
   }
 
+  getWorkFlow=(processId)=>{
+    API.GET('/znd/v1/approval/common/use/apply/process',{processId:processId}).then((res)=>{
+      if(res.code === '000000'){
+        let datas =res.data;
+        this.setState({
+          workFlow:datas
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+
+  }
 
   changeType=()=>{
-    const fieldsValue = this.formRef.current.validateFields();
-    this.setState({
-      isShow:1
+    const fieldsValue = this.formRef2.current.validateFields();
+    let params ={
+      ...this.state.checkIn,
+      operType:4
+    }
+    API.POST('/znd/v1/customer/apply/person',params).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+          message.success(res.msg);
+          this.setState({
+            isShow:1
+          })
+      }else{
+        message.error(res.msg);
+        this.setState({
+          loading:false,
+        })
+      }
     })
+
+
   }
 
   changeName=(e)=>{
@@ -697,7 +756,7 @@ class Apply extends Component {
             })
         }
     }
-    // console.log(value);
+
   };
 
 	render(){
@@ -784,7 +843,7 @@ class Apply extends Component {
   if(this.state.type=='PERSON'){
     qq.push(
       <Row gutter={24} key={1}>
-          <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
+          <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
             <Col span={8} >
               <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
                 <Input onChange={this.changeName}/>
@@ -838,7 +897,7 @@ class Apply extends Component {
       )
   }else{
     qq.push(<Row gutter={24} key={2}>
-        <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
+        <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
           <Col span={8} >
             <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
               <Input />
@@ -1026,46 +1085,61 @@ class Apply extends Component {
       </div>
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
-          <Form layout="inline" ref={this.formRef2} className={styles.filterForm} >
-            <Row gutter={24} key={1}>
-                <Col span={8}>
-                  <Form.Item  label="客户名称" name="name">
-                    <Select
-                      showSearch
-                      placeholder={this.state.placeholder}
-                      defaultActiveFirstOption={false}
-                      showArrow={false}
-                      filterOption={false}
-                      onSearch={this.handleSearch}
-                      onChange={this.handleChangeName}
-                      notFoundContent={null}
-                      >
-                      {options}
-                      </Select>
-                  </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item  label="客户类型" >
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item  label="客户性质" >
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item  label="证件类型" >
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item  label="证件号"  >
-                </Form.Item>
-              </Col>
-              <Col style={{textAlign:'center'}}>
-                <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
-                <Button className="goldBtn" onClick={this.changeType}>确定</Button>
-            </Col>
-          </Row>
-          </Form>
+          <Form
+              {...layout}
+               ref={this.formRef2}
+            >
+                <Row gutter={24} key={2}>
+                      <Col span={24}><Col span={8} >
+                        <Form.Item  label="客户名称" name="name" rules={[{ required: true, message: '身份证为必填项' }]}>
+                          <Select
+                            showSearch
+                            placeholder={this.state.placeholder}
+                            defaultActiveFirstOption={false}
+                            showArrow={false}
+                            filterOption={false}
+                            onSearch={this.handleSearch}
+                            onChange={this.handleChangeName}
+                            notFoundContent={null}
+                            >
+                            {options}
+                            </Select>
+                        </Form.Item>
+                      </Col>
+                    </Col>
+                      <Col span={8}>
+                        <Form.Item  label="客户类型" >
+                          {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'个人':'企业'}
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item  label="客户性质" >
+                          {this.state.checkIn.nature==null?'':this.state.checkIn.nature=='INTERNAL'?'内部':'外部'}
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item  label="证件类型" >
+                          {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'身份证':'营业执照'}
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item  label="证件号"  >
+                          {this.state.checkIn.certNumber}
+                        </Form.Item>
+                      </Col>
+                      <Col span={24}>
+                        <Col span={8}>
+                          <Form.Item  label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
+                              <TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入备注" style={{width:'250px'}} maxLength={500}/>
+                          </Form.Item>
+                        </Col>
+                      </Col>
+                </Row>
+                 <Col span={24} className={styles.btns} >
+                   <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
+                   <Button className="goldBtn" onClick={this.changeType}>确定</Button>
+                 </Col>
+            </Form>
       </div>
       <div  className={`${styles.addOredit} ${this.state.isShow==5?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
