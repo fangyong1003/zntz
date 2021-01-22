@@ -86,7 +86,7 @@ class CrmList extends Component {
         loading:false,
         confirmLoading:false,
         data:[],
-        type:-1,
+        type:'',
         page:1,
         pageSize:10,
         total:1,
@@ -94,7 +94,7 @@ class CrmList extends Component {
         columns:{},
         isShow:1,
         typeOption:[
-          {label:'全部',value:-1},
+          {label:'全部',value:''},
           {label:'草稿',value:0},
           {label:'审批中',value:1},
           {label:'启用',value:2},

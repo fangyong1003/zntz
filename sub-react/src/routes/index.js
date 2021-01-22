@@ -3,7 +3,7 @@ import * as API from '@api/index';
 import Login from '@view/Login.jsx';
 import System from '@view/System.js';
 import {
-  HashRouter as Router,
+  BrowserRouter as Router,
   Switch,
   Route,
   Redirect,

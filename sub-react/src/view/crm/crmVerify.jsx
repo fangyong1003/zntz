@@ -5,8 +5,10 @@ import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
+import '@assets/css/crmVerify.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkflowVerify from '@component/WorkflowVerify.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -78,7 +80,7 @@ class CrmVerify extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>
+                    <Col> <a className="goldLink" onClick={()=>this.Verify(record)}>审批</a></Col>
                     <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                 </Space>
               )
@@ -158,8 +160,8 @@ class CrmVerify extends Component {
         visible:false,
         data:[],
         data1:[],
-        type:-1,
-        type1:-1,
+        type:'',
+        type1:'',
         page:1,
         pageSize:10,
         total:1,
@@ -172,7 +174,7 @@ class CrmVerify extends Component {
         isShow:1,
         isModalVisible:false,
         typeOption:[
-          {label:'全部',value:-1},
+          {label:'全部',value:''},
           {label:'草稿',value:0},
           {label:'审批中',value:1},
           {label:'启用',value:2},
@@ -402,6 +404,37 @@ class CrmVerify extends Component {
     })
   }
 
+
+  Verify = record => {
+      this.$WorkflowVerify.getWorkflowData(record);
+      this.setState({
+          rowData:record,
+          isShow:3,
+          title:'审批'
+      })
+  }
+
+  cancelModal = record =>{
+      this.setState({
+          isShow:1,
+      })
+  }
+  submitVerify = async () =>{
+      const verifyData = await this.$WorkflowVerify.submitForm();
+      verifyData.applyId = this.state.rowData.id;
+  API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
+          if(res.code=='000000'){
+              this.getList();
+              this.setState({
+                  isShow:1,
+                  page:1,
+              })
+    }else{
+      message.error(res.msg)
+    }
+  })
+  }
+
 	render(){
 
     //记录
@@ -454,7 +487,7 @@ class CrmVerify extends Component {
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
-        <Tabs type="card">
+        <Tabs type="card" className="card">
            <TabPane tab="未审批" key="1">
              <Card bordered={false} hoverable={true} className="common_cardStyle">
              <Form layout="inline" className={styles.filterForm}>
@@ -526,7 +559,11 @@ class CrmVerify extends Component {
         <CrmShow column={this.state.columns}/>
         <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
         <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div>
-
+        <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+          <div style={{textAlign:'center'}}>
+              <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+              <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
+          </div>
       </div>
 
       <div className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
