@@ -938,7 +938,7 @@ class Apply extends Component {
             </Form.Item>
           </Col>
           <Col span={8} >
-            <Form.Item  label="法人身份证号"  name="legalIdNo" rules={[{required: true,message: '请填写法人身份证号',},]}>
+            <Form.Item  label="法人身份证号"  >
               <Input />
             </Form.Item>
           </Col>
@@ -952,7 +952,7 @@ class Apply extends Component {
             }
             { this.state.isleagle?'':
                 <Col span={8} >
-                  <Form.Item  label="实控人身份证号"  name="actualIdNo" rules={[{required: true,message: '请填写实控人身份证号',},]}>
+                  <Form.Item  label="实控人身份证号" >
                     <Input />
                   </Form.Item>
                 </Col>
@@ -979,17 +979,13 @@ class Apply extends Component {
                   </Form.Item>
               </Col>
               <Col span={8} >
-                  <Form.Item  label="法人身份证"  name="legalPath" rules={[{ required: true, message: '身份证为必填项' }]}>
-                    <Upload {...this.getFileUrl(2)}>
-                        <Button icon={<UploadOutlined />}>上传文件</Button>
-                      </Upload>
+                  <Form.Item  label="法人身份证" >
+
                   </Form.Item>
               </Col>
               <Col span={8} >
-                  <Form.Item  label="实控人身份证"  name="actualPath">
-                    <Upload {...this.getFileUrl(3)}>
-                        <Button icon={<UploadOutlined />}>上传文件</Button>
-                      </Upload>
+                  <Form.Item  label="实控人身份证" >
+                  
                   </Form.Item>
               </Col>
               <Col span={8} >

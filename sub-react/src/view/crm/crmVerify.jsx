@@ -6,9 +6,9 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
-import CrmShow from '../../components/crm/crmShow.jsx'
+import CrmShow from '@/components/crm/crmShow.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
-import WorkflowVerify from '@component/WorkflowVerify.jsx'
+import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 const layout = {
   labelCol: {
     span: 7,
