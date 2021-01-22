@@ -101,7 +101,7 @@ class Apply extends Component {
                         </Col>:''
                      }
                      {ishasBtn(this.props.location.state,'查看')?<Col>
-                       {record.status!='0'?<a className="goldLink" onClick={()=>this.show(record)}>查看</a>:''} 
+                       {record.status!='0'?<a className="goldLink" onClick={()=>this.show(record)}>查看</a>:''}
                    </Col>:''}
                 </Space>
               )
@@ -172,6 +172,7 @@ class Apply extends Component {
   }
 
 	addItem = async(type) => {
+    this.resetdatas();
     this.setState({
       isShow:2,
       title:'新增客户',
@@ -179,13 +180,15 @@ class Apply extends Component {
       nature:type==1?'INTERNAL':'EXTERNAL'
     });
     //设置默认个人
+    this.formRef.current.resetFields();
     await	this.formRef.current.setFieldsValue({
         type:'PERSON'
       });
 	}
 
   editItem =async(record) =>{
-    console.log(record);
+    this.resetdatas();
+    this.formRef.current.resetFields();
     this.setState({
       isShow:2,
       title:'编辑客户',
@@ -201,6 +204,26 @@ class Apply extends Component {
         status:record.status
       });
       this.getDetail(record.customerNo,record.type);
+  }
+
+  resetdatas(){
+    this.setState({
+      accountName:'',
+      bankList:[
+        {
+          bankNo:'',
+          bankName:'',
+          bankAccountNo:'',
+          bankAccountName:''
+        },
+      ],
+      columns:{},
+      accountName:'',
+      fileList:[],
+      fileList1:[],
+      legal:{},
+      actual:{}
+    })
   }
 
   delt =(customerNo)=>{
@@ -344,9 +367,11 @@ class Apply extends Component {
   }
 
   change =()=>{
+    this.formRef2.current.resetFields();
     this.setState({
       title:'变更客户性质',
-      isShow:4
+      isShow:4,
+      checkIn:{}
     })
   }
 
@@ -883,7 +908,7 @@ class Apply extends Component {
           <Select
               showSearch
               style={{ width: 200 }}
-              value={item.bankAccountName}
+              value={item.bankName}
               placeholder={this.state.placeholder}
               defaultActiveFirstOption={false}
               filterOption={false}
@@ -1026,7 +1051,7 @@ class Apply extends Component {
         <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
           <Col span={8} >
             <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
-              <Input />
+              <Input onChange={this.changeName}/>
             </Form.Item>
           </Col>
           <Col span={8} >
