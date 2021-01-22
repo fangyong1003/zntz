@@ -76,7 +76,7 @@ class CrmVerify extends Component {
               return (
                 <Space size="middle">
                     {
-                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.Verify(record)}>审批</a></Col>:''
+                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
@@ -248,10 +248,11 @@ class CrmVerify extends Component {
     this.setState({
       isShow:3,
       title:'审批客户',
-      columns:{}
+      columns:{},
+      rowData:obj
     })
+    this.$WorkflowVerify.getWorkflowData(obj);
     this.getDetail(obj.customerNo,obj.type);
-    this.getWorkFlow(obj.processId);
   }
 
   getDetail= async(customerNo,type)=>{
@@ -267,35 +268,6 @@ class CrmVerify extends Component {
     })
   }
 
-  getWorkFlow=(processId)=>{
-    API.GET('/znd/v1/approval/common/use/apply/process',{processId:processId}).then((res)=>{
-      if(res.code === '000000'){
-        let datas =res.data;
-        this.setState({
-          workFlow:datas
-        })
-      }else{
-        message.error(res.msg);
-      }
-    })
-
-  }
-
-  // getDetailAl= async(customerNo,type)=>{
-  //   API.GET('/znd/v1/customer/view',{customerNo:customerNo}).then((res)=>{
-  //     if(res.code === '000000'){
-  //       let datas =res.data;
-  //       this.setState({
-  //         columns:datas
-  //       })
-  //     }else{
-  //       message.error(res.msg);
-  //       this.setState({
-  //         loading:false,
-  //       })
-  //     }
-  //   })
-  // }
 
   pageChange =  (pagination, filters, sorter) =>{
     this.setState({
@@ -342,14 +314,14 @@ class CrmVerify extends Component {
 
   resets =()=>{
     this.setState({
-      type:-1,
+      type:'',
       searchName:''
     })
   }
 
   resets1 =()=>{
     this.setState({
-      type1:-1,
+      type1:'',
       searchName1:''
     })
   }
@@ -383,14 +355,14 @@ class CrmVerify extends Component {
   }
 
 
-  Verify = record => {
-      this.$WorkflowVerify.getWorkflowData(record);
-      this.setState({
-          rowData:record,
-          isShow:3,
-          title:'审批'
-      })
-  }
+  // Verify = record => {
+  //     this.$WorkflowVerify.getWorkflowData(record);
+  //     this.setState({
+  //         rowData:record,
+  //         isShow:3,
+  //         title:'审批'
+  //     })
+  // }
 
   cancelModal = record =>{
       this.setState({
@@ -460,8 +432,7 @@ class CrmVerify extends Component {
 
 
 
-    let pp=[];
-    this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
+
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
@@ -477,7 +448,9 @@ class CrmVerify extends Component {
                  <Col>
                      <Form.Item label="客户类型" >
                          <Select  value={this.state.type} onChange={this.handleselect} >
-                             {pp}
+                           <Select.Option  value="">全部</Select.Option>
+                           <Select.Option  value="COMPANY">企业</Select.Option>
+                           <Select.Option  value="PERSON">个人</Select.Option>
                          </Select>
                      </Form.Item>
                  </Col>
@@ -504,7 +477,9 @@ class CrmVerify extends Component {
                  <Col>
                      <Form.Item label="客户类型："  >
                          <Select value={this.state.type1} onChange={this.handleselect1}>
-                             {pp}
+                           <Select.Option  value="">全部</Select.Option>
+                           <Select.Option  value="COMPANY">企业</Select.Option>
+                           <Select.Option  value="PERSON">个人</Select.Option>
                          </Select>
                      </Form.Item>
                  </Col>

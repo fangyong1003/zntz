@@ -505,6 +505,7 @@ class Apply extends Component {
   forceSub =()=>{
     this.setState({
       mustSubmit:true,
+      confirm:false,
     })
     this.submits(this.state.index);
   }
@@ -780,11 +781,11 @@ class Apply extends Component {
     }
   }
 
-      cancels=()=>{
-        this.setState({
-          confirm:false
-        })
-      }
+    cancels=()=>{
+      this.setState({
+        confirm:false
+      })
+    }
 
 
   handleSearch = value => {
@@ -1170,7 +1171,7 @@ class Apply extends Component {
 		return (
 
 			<div className={`${styles.applyList}`}>
-        <Modal title="温馨提示" visible={this.state.confirm}  footer={null} width={440}>
+        <Modal title="温馨提示" visible={this.state.confirm} onCancel={this.cancels}  footer={null} width={440}>
            <div style={{textAlign:'center',marginBottom:20}}>信息校验不通过，是否强制提交</div>
            <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={this.cancels}>取消</Button>
            <Button className="goldBtn"  onClick={this.forceSub}>确定</Button></Col>
