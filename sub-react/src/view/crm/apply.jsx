@@ -82,7 +82,11 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     {ishasBtn(this.props.location.state,'编辑')?<Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>:''}
+                     {ishasBtn(this.props.location.state,'编辑')?<Col>
+                        {
+                          record.status=='0'||record.status=='2'?<a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a>:''
+                        }
+                     </Col>:''}
                      {
                        ishasBtn(this.props.location.state,'删除')?
                        <Col>
@@ -92,11 +96,13 @@ class Apply extends Component {
                             okText="确定"
                             cancelText="否"
                           >
-                           <a className="goldLink">删除</a>
+                          {record.status=='0'?<a className="goldLink">删除</a>:''}
                           </Popconfirm>
                         </Col>:''
                      }
-                     {ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''}
+                     {ishasBtn(this.props.location.state,'查看')?<Col>
+                       {record.status!='0'?<a className="goldLink" onClick={()=>this.show(record)}>查看</a>:''} 
+                   </Col>:''}
                 </Space>
               )
             },
@@ -728,7 +734,7 @@ class Apply extends Component {
   }
 
   fileChange1 =(info) =>{
-    if (info.file.status === 'done') {
+    if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
       this.setState({
         fileList1:info.fileList
@@ -739,7 +745,7 @@ class Apply extends Component {
   }
 
   fileChange =(info) =>{
-    if (info.file.status === 'done') {
+    if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
       this.setState({
         fileList:info.fileList

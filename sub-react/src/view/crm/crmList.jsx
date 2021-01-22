@@ -6,6 +6,7 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -61,13 +62,6 @@ class CrmList extends Component {
             width:150
           },
           {
-            title: '状态',
-            dataIndex: 'status',
-            key: 'status',
-            width:80,
-            render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
-          },
-          {
             title: '操作',
             key: 'action',
             width:120,
@@ -75,7 +69,9 @@ class CrmList extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
+                  {
+                    ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
+                  }
                 </Space>
               )
             },
@@ -105,22 +101,6 @@ class CrmList extends Component {
   		this.getList();
   	}
 
-    statusStr =(status)=>{
-      switch (status) {
-        case '0':
-          return '草稿'
-          break;
-        case '1':
-          return '审批中'
-          break;
-        case '2':
-          return '启用'
-          break;
-        case '3':
-          return '失败'
-          break;
-      }
-    }
 
 	getList = async() => {
     this.setState({

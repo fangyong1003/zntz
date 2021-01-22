@@ -9,6 +9,7 @@ import '@assets/css/crmVerify.scss'
 import CrmShow from '@/components/crm/crmShow.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -73,8 +74,12 @@ class CrmVerify extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col> <a className="goldLink" onClick={()=>this.Verify(record)}>审批</a></Col>
-                    <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
+                    {
+                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.Verify(record)}>审批</a></Col>:''
+                    }
+                    {
+                      ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
+                    }
                 </Space>
               )
             },
@@ -131,7 +136,9 @@ class CrmVerify extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                    <Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>
+                      {
+                        ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>:''
+                      }
                 </Space>
               )
             },
