@@ -82,7 +82,11 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     {ishasBtn(this.props.location.state,'编辑')?<Col><a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a></Col>:''}
+                     {ishasBtn(this.props.location.state,'编辑')?<Col>
+                        {
+                          record.status=='0'||record.status=='2'?<a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a>:''
+                        }
+                     </Col>:''}
                      {
                        ishasBtn(this.props.location.state,'删除')?
                        <Col>
@@ -92,11 +96,13 @@ class Apply extends Component {
                             okText="确定"
                             cancelText="否"
                           >
-                           <a className="goldLink">删除</a>
+                          {record.status=='0'?<a className="goldLink">删除</a>:''}
                           </Popconfirm>
                         </Col>:''
                      }
-                     {ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''}
+                     {ishasBtn(this.props.location.state,'查看')?<Col>
+                       {record.status!='0'?<a className="goldLink" onClick={()=>this.show(record)}>查看</a>:''}
+                   </Col>:''}
                 </Space>
               )
             },
@@ -166,6 +172,7 @@ class Apply extends Component {
   }
 
 	addItem = async(type) => {
+    this.resetdatas();
     this.setState({
       isShow:2,
       title:'新增客户',
@@ -173,13 +180,15 @@ class Apply extends Component {
       nature:type==1?'INTERNAL':'EXTERNAL'
     });
     //设置默认个人
+    this.formRef.current.resetFields();
     await	this.formRef.current.setFieldsValue({
         type:'PERSON'
       });
 	}
 
   editItem =async(record) =>{
-    console.log(record);
+    this.resetdatas();
+    this.formRef.current.resetFields();
     this.setState({
       isShow:2,
       title:'编辑客户',
@@ -195,6 +204,26 @@ class Apply extends Component {
         status:record.status
       });
       this.getDetail(record.customerNo,record.type);
+  }
+
+  resetdatas(){
+    this.setState({
+      accountName:'',
+      bankList:[
+        {
+          bankNo:'',
+          bankName:'',
+          bankAccountNo:'',
+          bankAccountName:''
+        },
+      ],
+      columns:{},
+      accountName:'',
+      fileList:[],
+      fileList1:[],
+      legal:{},
+      actual:{}
+    })
   }
 
   delt =(customerNo)=>{
@@ -338,9 +367,11 @@ class Apply extends Component {
   }
 
   change =()=>{
+    this.formRef2.current.resetFields();
     this.setState({
       title:'变更客户性质',
-      isShow:4
+      isShow:4,
+      checkIn:{}
     })
   }
 
@@ -440,7 +471,6 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       fieldsValue
        this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,companyName:this.formRef.current.getFieldsValue().name},index)
     }else{
       //不校验提交或者保存
@@ -729,7 +759,7 @@ class Apply extends Component {
   }
 
   fileChange1 =(info) =>{
-    if (info.file.status === 'done') {
+    if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
       this.setState({
         fileList1:info.fileList
@@ -740,7 +770,7 @@ class Apply extends Component {
   }
 
   fileChange =(info) =>{
-    if (info.file.status === 'done') {
+    if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
       this.setState({
         fileList:info.fileList
@@ -878,7 +908,7 @@ class Apply extends Component {
           <Select
               showSearch
               style={{ width: 200 }}
-              value={item.bankAccountName}
+              value={item.bankName}
               placeholder={this.state.placeholder}
               defaultActiveFirstOption={false}
               filterOption={false}
@@ -1021,7 +1051,7 @@ class Apply extends Component {
         <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
           <Col span={8} >
             <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
-              <Input />
+              <Input onChange={this.changeName}/>
             </Form.Item>
           </Col>
           <Col span={8} >
