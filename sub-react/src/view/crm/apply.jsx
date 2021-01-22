@@ -8,6 +8,7 @@ import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
+import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import {filterQueryString } from '@public/'
 const { TextArea } = Input;
 const layout = {
@@ -140,6 +141,7 @@ class Apply extends Component {
         checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
+        isModalVisible:false,
         type:'PERSON',
         nature:'INTERNAL',
         columns:{},
@@ -147,7 +149,8 @@ class Apply extends Component {
         fileList:[],
         fileList1:[],
         legal:{},
-        actual:{}
+        actual:{},
+        idis:false
       }
   	componentWillMount(){
   		this.getList();
@@ -177,7 +180,8 @@ class Apply extends Component {
       isShow:2,
       title:'新增客户',
       type:'PERSON',
-      nature:type==1?'INTERNAL':'EXTERNAL'
+      nature:type==1?'INTERNAL':'EXTERNAL',
+      idis:false
     });
     //设置默认个人
     this.formRef.current.resetFields();
@@ -193,6 +197,7 @@ class Apply extends Component {
       isShow:2,
       title:'编辑客户',
       type:record.type,
+      idis:true
     });
     await	this.formRef.current.setFieldsValue({
         name:record.name,
@@ -321,6 +326,7 @@ class Apply extends Component {
 
             let fileNewArr = [];
             let fileNewArr1 = [];
+              if(datas.certPath){
             (datas.certPath.split(',')||[]).forEach(element=>{
                 fileNewArr.push({
                     name:filterQueryString(element),
@@ -331,6 +337,8 @@ class Apply extends Component {
                     }
                 })
             })
+          }
+              if(datas.otherPath){
             (datas.otherPath.split(',')||[]).forEach(element=>{
                 fileNewArr.push({
                     name:filterQueryString(element),
@@ -340,7 +348,7 @@ class Apply extends Component {
                         }
                     }
                 })
-            })
+            })}
 
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
@@ -354,6 +362,18 @@ class Apply extends Component {
               accountName:datas.name,
               fileList:fileNewArr,
               fileList1:fileNewArr1,
+              legal:{
+                legalCustomerNo:datas.legalCustomerNo,
+                legalIdNo:datas.legalIdNo,
+                legalName:datas.legalName,
+                certPath:datas.legalPath
+              },
+              actual:{
+                actualCustomerNo:datas.actualCustomerNo,
+                actualIdNo:datas.actualIdNo,
+                actualName:datas.actualName,
+                certPath:datas.actualPath
+              }
             })
         }
 
@@ -677,10 +697,7 @@ class Apply extends Component {
     })
   }
 
-  showDetail=(processId)=>{
 
-
-  }
 
   cancelRecord =()=>{
     if(this.state.flag){
@@ -878,6 +895,26 @@ class Apply extends Component {
     }
   }
 
+  hdCancel =()=>{
+    this.setState({
+      isModalVisible:false
+    })
+  }
+
+  changeBlock =(j)=>{
+    let pp =this.state.columns.recordViewWrappers;
+    pp[j].flag =!pp[j].flag;
+    this.setState({
+      rdList:pp
+    })
+  }
+  showDetail=(processId)=>{
+    this.setState({
+      isModalVisible:true,
+      processId:processId
+    })
+  }
+
 	render(){
     //分页
     const paginationProps = {
@@ -936,46 +973,48 @@ class Apply extends Component {
 
 
     //记录
+    //记录
     let recordList =[];
-    this.state.rdList.map((items,j) =>recordList.push(
-      <table className={styles.tableStyle} key={j}>
-        <tbody>
-         <tr>
-             <td  className={styles.oddNum} onClick={()=>this.changeBlock(j)}>
-                 修订人
+    if(this.state.columns.recordViewWrappers){
+      this.state.columns.recordViewWrappers.map((items,j) =>recordList.push(
+        <table className={styles.tableStyle} key={j}>
+          <tbody>
+           <tr>
+               <td className={styles.oddNum} onClick={()=>this.changeBlock(j)}>修订人
                  <span className={`${items.flag?styles.is_showInline:styles.is_hide}`}>
                    <CaretUpOutlined   style={{color: '#ba9152'}}/>
                  </span>
                  <span className={`${!items.flag?styles.is_showInline:styles.is_hide}`} >
                  <CaretDownOutlined style={{color:'#ba9152'}}/>
                </span>
-             </td>
-             <td>{items.applyOperatorName}</td>
-             <td className={styles.oddNum}>修订时间</td>
-             <td>{items.updateTime}</td>
-             <td className={styles.oddNum}>审批记录</td>
-             <td><a className={styles.shows} onClick={()=>this.showDetail(items.processId)}>查看</a></td>
-         </tr>
-        </tbody>
-        <tbody className={`${items.flag?'':styles.is_hide}`}>
-          <tr>
-              <td className={styles.tdtitle} colSpan={2}>修订字段</td>
-              <td className={styles.tdtitle} colSpan={2}>更新前</td>
-              <td className={styles.tdtitle} colSpan={2}>更新后</td>
-          </tr>
-          {
-               items.modifyRecordViewWrappers.map((secondItem,y) =>(
-                 <tr key={y}>
-                     <td colSpan={2}>{secondItem.fieldTitle}</td>
-                     <td colSpan={2}>{secondItem.fieldBefore}</td>
-                     <td colSpan={2}>{secondItem.fieldAfter}</td>
-                 </tr>
+               </td>
+               <td>{items.applyOperatorName}</td>
+               <td className={styles.oddNum}>修订时间</td>
+               <td>{items.updateTime}</td>
+               <td className={styles.oddNum}>审批记录</td>
+               <td><a className={styles.shows}  onClick={()=>this.showDetail(items.processId)}>查看</a></td>
+           </tr>
+          </tbody>
+          <tfoot className={`${items.flag?'':styles.is_hide}`}>
+            <tr>
+                <td className={styles.tdtitle} colSpan={2}>修订字段</td>
+                <td className={styles.tdtitle} colSpan={2}>更新前</td>
+                <td className={styles.tdtitle} colSpan={2}>更新后</td>
+            </tr>
+            {
+                 items.modifyRecordViewWrappers.map((secondItem,y) =>(
+                   <tr key={y}>
+                       <td colSpan={2}>{secondItem.fieldTitle}</td>
+                       <td colSpan={2}>{secondItem.fieldBefore}</td>
+                       <td colSpan={2}>{secondItem.fieldAfter}</td>
+                   </tr>
+                 )
                )
-             )
-           }
-        </tbody>
-      </table>
-    ))
+             }
+          </tfoot>
+        </table>
+      ))
+    }
 
     let legalPath =[]
     if(this.state.legal.certPath){
@@ -1002,8 +1041,8 @@ class Apply extends Component {
               </Form.Item>
             </Col>
             <Col span={8} >
-              <Form.Item  label="客户类型"  name="type" rules={[{required: true,message: '请选择客户类型',},]}>
-                  <Select  onChange={this.onGenderChange} >
+              <Form.Item  label="客户类型"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+                  <Select disabled={this.state.idis} onChange={this.onGenderChange} >
                     <Select.Option  value="COMPANY">企业</Select.Option>
                     <Select.Option  value="PERSON">个人</Select.Option>
                   </Select>
@@ -1056,8 +1095,8 @@ class Apply extends Component {
             </Form.Item>
           </Col>
           <Col span={8} >
-            <Form.Item  label="客户类型"  name="type" rules={[{required: true,message: '请选择客户类型',},]}>
-                <Select  onChange={this.onGenderChange}>
+            <Form.Item  label="客户类型"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+                <Select disabled={this.state.idis} onChange={this.onGenderChange}>
                   <Select.Option  value="COMPANY">企业</Select.Option>
                   <Select.Option  value="PERSON">个人</Select.Option>
                 </Select>
@@ -1247,8 +1286,11 @@ class Apply extends Component {
       <div  className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
         {recordList}
-        <Button className="goldBorderBtn" onClick={this.cancelRecord}>取消</Button>
+        <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={this.cancelRecord}>关闭</Button></Col>
       </div>
+      <Modal title="审批记录" width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel}>
+        <WorkFlowRd processId={this.state.processId}/>
+      </Modal>
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
           <Form
