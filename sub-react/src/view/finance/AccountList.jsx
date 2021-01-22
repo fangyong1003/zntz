@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
+import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
@@ -149,7 +150,7 @@ export default class AccountList extends Component {
     toggleModal = record =>{
         this.setState({
             showToggle:!this.state.showToggle,
-            rowData:record,
+            rowData:record||'',
         })
     }
 	render(){
@@ -200,9 +201,10 @@ export default class AccountList extends Component {
                     <p className="fullScreenTitle">查看</p>
                     <AccountDetail rowData={this.state.rowData} type={2}/>
                     <div className="FuscreenFooter">
-                        <Button className="defaultBtn" onClick={this.toggleModal}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.toggleModal}>确 认</Button>
+                        <Button className="goldBtn" onClick={this.toggleModal}>关 闭</Button>
                     </div>
+                    <p className="fullScreenTitle">审批记录</p>
+                    <WorkFlowRd processId={this.state.rowData.processId}/>
                 </div>
 			</div>
 		)

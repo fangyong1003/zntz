@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
+import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
 import { tableStyleFun, formatDate, filterQueryString } from '@public/'
 import * as API from '@api/index'
@@ -95,7 +96,6 @@ export default class FinanceList extends Component {
             status:'',
         },
         showToggle:1,
-        rowData:'',
         fileList:[],
         options:[],
         searchCurName:'',
@@ -497,9 +497,10 @@ export default class FinanceList extends Component {
                     <p className="fullScreenTitle">查看</p>
                     <FinanceDetail detailMsg={this.state.detail}/>
                     <div className="FuscreenFooter">
-                        <Button className="defaultBtn" onClick={this.cancel}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.cancel}>确 认</Button>
+                        <Button className="goldBtn" onClick={this.cancel}>关 闭</Button>
                     </div>
+                    <p className="fullScreenTitle">审批记录</p>
+                    <WorkFlowRd processId={this.state.rowData.processId}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">用款审批单</p>
