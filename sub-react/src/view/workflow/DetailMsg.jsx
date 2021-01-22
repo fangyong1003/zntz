@@ -9,7 +9,7 @@ export default class DetailMsg extends Component{
         detailInfo:'',
         listStatus:'',
         rowData:'',
-        title:'查看节点信息'
+        title:'查看'
     }
     componentDidMount(){
         this.props.onRef(this)
@@ -64,7 +64,7 @@ export default class DetailMsg extends Component{
             })
         }else if(this.state.listStatus==2){//查看
             this.setState({
-                title: '查看节点信息',
+                title: '查看',
                   visible: false,
             });
         }

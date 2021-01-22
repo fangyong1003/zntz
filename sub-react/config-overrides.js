@@ -12,7 +12,7 @@ module.exports = {
       ['@api']: path.resolve(__dirname, './src/api'),
       ['@view']: path.resolve(__dirname, './src/view'),
       ['@public']: path.resolve(__dirname, './src/public'),
-      ['@component']: path.resolve(__dirname, './src/component'),
+      ['@components']: path.resolve(__dirname, './src/components'),
       ['@']: path.resolve(__dirname, './src'),
     };
     config.output.library = `${name}-[name]`;

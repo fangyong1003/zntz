@@ -179,7 +179,6 @@ export default class AccountApply extends Component {
                 this.setState({
                     bankOption:res.data||[]
                 })
-				message.error(res.msg)
 			}
 		})
     }
@@ -343,7 +342,7 @@ export default class AccountApply extends Component {
         if(this.state.editTitle=='编辑'){
             id = this.state.rowData.id;
             baseAccountId = this.state.rowData.baseAccountId;
-            operationType = 'UPDATE';
+            operationType = this.state.rowData.operationType;
             bankNo = this.state.editBankNo;
             customerNo = this.state.editCustomerNo;
         }else if(this.state.editTitle=='新增'){
@@ -375,7 +374,6 @@ export default class AccountApply extends Component {
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
                 if(this.state.editTitle=='编辑'){
-                    this.submitToApply(this.state.rowData.id);
                 }else{
                     this.getList(1);
                     this.setState({
@@ -454,7 +452,7 @@ export default class AccountApply extends Component {
                                 <Form.Item label="账户类型：" name="type">
                                     <Select onChange={this.typeChange}>
                                         {
-                                            this.state.typeOption.map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                            (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -463,7 +461,7 @@ export default class AccountApply extends Component {
                                 <Form.Item label="客户：" name="customerName" rules={[{ required: true, message: '不能为空' }]}>
                                     <Select showSearch filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName} onChange={this.curChange}>
                                         {
-                                            this.state.curtormerOption.map(item=><Option value={item.customerName} key={item.customerNo}>{item.name}</Option>)
+                                            (this.state.curtormerOption || []).map(item=><Option value={item.customerName} key={item.customerNo}>{item.name}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -487,7 +485,7 @@ export default class AccountApply extends Component {
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
                                                     {
-                                                        this.state.bankOption.map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                        (this.state.bankOption || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -536,7 +534,8 @@ export default class AccountApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.submitForm}>确 认</Button>
+                        <Button className="goldBtn" onClick={()=>this.submitToApply(this.state.rowData.id)}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
                     </div>
                 </div>
 			</div>

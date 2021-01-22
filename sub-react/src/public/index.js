@@ -26,3 +26,16 @@ export const tableStyleFun = (index)=>{//表格斑马控制
     };
     return className;
 }
+
+export const filterQueryString = (value)=>{//截取路径name
+    if(value){
+        let newVal = value.match(/([^?]+)$/)[1];
+        let reg = new RegExp("(^|&)fileName=([^&]*)(&|$)","i");
+        let r = newVal.match(reg);
+        if(r!=null){
+          return (r[2]);
+        }else{
+          return null;
+        }
+      }
+}

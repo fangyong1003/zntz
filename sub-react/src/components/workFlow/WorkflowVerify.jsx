@@ -48,7 +48,7 @@ export default class WorkflowVerify extends Component {
             remark:values.remark,
             returnFlag:values.operationType=='GO_BACK'?1:0,
             executeInfoParams:[],
-            params:[],
+            params:undefined,
         };
         for(let objKey in values){
             if(objKey.includes('fileVal')){//如果是附件

@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Tabs } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
-import WorkflowVerify from '@component/WorkflowVerify.jsx'
+import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
@@ -102,11 +102,11 @@ export default class AccountVerify extends Component {
         this.getList(1);
     }
     toVerify = record => {
-        this.$WorkflowVerify.getWorkflowData(record);
         this.setState({
             rowData:record,
             showToggle:3,
         })
+        this.$WorkflowVerify.getWorkflowData(record);
     }
 	getList = (page)=>{
         this.setState({
@@ -174,7 +174,7 @@ export default class AccountVerify extends Component {
             showToggle:1,
         })
     }
-    submitVerify = async () =>{
+    submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
         verifyData.applyId = this.state.rowData.id;
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{

@@ -151,7 +151,6 @@ export default class AccountList extends Component {
             showToggle:!this.state.showToggle,
             rowData:record,
         })
-        console.log(this.state.showToggle)
     }
 	render(){
 		return (

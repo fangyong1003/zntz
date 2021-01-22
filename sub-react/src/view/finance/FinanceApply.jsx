@@ -1,10 +1,667 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker } from 'antd';
+import FinanceDetail from '@view/finance/FinanceDetail.jsx'
+import { tableStyleFun, dateTime, formatDate, filterQueryString } from '@public/'
 import * as API from '@api/index'
-export default class Dept extends Component {
-    render(){
-        return(
-            <div>1231231</div>
-        )
+import '@assets/css/public.scss'
+import moment from 'moment';
+const { Option } = Select;
+const { TextArea } = Input;
+export default class FinanceList extends Component {
+    searchFormRef = React.createRef()
+    submitformRef = React.createRef()
+    state = {
+        list: [
+            {
+                title: '编号',
+                dataIndex: 'expenseNo',
+                key: 'expenseNo',
+                width:150,
+            },
+            {
+                title: '标题',
+                dataIndex: 'title',
+                key: 'title',
+                width:220,
+            },
+            {
+                title: '收款单位',
+                dataIndex: 'bankAccountName',
+                key: 'bankAccountName',
+                width:150,
+                render:(text,record,index)=><div>
+                    {
+                        (record.detailList||[]).map(item=><div>{item.incomeCustomerName}</div>)
+                    }
+                </div>
+            },
+            {
+                title: '用款金额（元）',
+                dataIndex: 'totalAmount',
+                key: 'totalAmount',
+                width:150,
+                render:(text,record,index)=><div>
+                    {
+                        (record.detailList||[]).map(item=><div>{item.amount}</div>)
+                    }
+                </div>
+            },
+            {
+                title: '账号',
+                dataIndex: 'bankAccountNo',
+                key: 'bankAccountNo',
+                width:180,
+                render:(text,record,index)=><div>
+                    {
+                        (record.detailList||[]).map(item=><div>{item.incomeCustomerBankCardNo}</div>)
+                    }
+                </div>
+            },
+            {
+                title: '用款日期',
+                dataIndex: 'paymentTime',
+                key: 'paymentTime',
+                width:180,
+                render:(text,record,index)=>formatDate(text)
+            },
+            {
+                title: '状态',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:100,
+            },
+            {
+                title: '操作',
+                width:150,
+                render:(text,record,index)=><div>
+                    {
+                        record.status==0?<>
+                            <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
+                            <Button type="link" className="goldLink" size="small" onClick={()=>this.delete(record)}>删除</Button>
+                        </>:
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                    }
+                </div>
+            },
+        ],
+        loading:false,
+        listData:[],
+        total:0,
+        pageNum:1,
+        pageSize:10,
+        searchFormValue:{
+            searchName:'',
+            status:'',
+        },
+        showToggle:1,
+        rowData:'',
+        fileList:[],
+        options:[],
+        searchCurName:'',
+        searchCurNames:'',
+        curtormerOption:[],
+        curtormerOptions:[],
+        curBankOption:[],
+        handleType:1,
+        rowData:'',
+        detail:'',
+    }
+	UNSAFE_componentWillMount(){
+        this.getList(1);
+        this.getOptionList();
+    }
+    delete = recored => {
+
+    }
+	getList = (page)=>{
+        this.setState({
+            loading:true,
+        })
+		API.POST(`/${API.ApiPath}/v1/finance/expense/apply/list`,{
+			pageNum:page || 1,
+            pageSize:this.state.pageSize,
+            searchName:this.state.searchFormValue.searchName,
+            status:this.state.searchFormValue.status,
+		}).then(res=>{
+            this.setState({
+                loading:false,
+            })
+            if(res.code=='000000'){
+                this.setState({
+                    listData:res.data.list||[],
+                    total:res.data.total || 0,
+                    pageNum:page || 1
+                })
+			}else{
+                this.setState({
+                    listData:[],
+                    total:0,
+                })
+				message.error(res.msg)
+			}
+		})
+    }
+	getOptionList = ()=>{
+		API.GET(`/${API.ApiPath}/v1/finance/expense/usage/list`).then(res=>{
+            if(res.code=='000000'){
+                let keyArr = Object.keys(res.data);
+                let option = [];
+                (keyArr || []).forEach(element => {
+                    option.push({
+                        label:res.data[element],
+                        value:element,
+                    })
+                });
+                this.setState({
+                    options:option,
+                })
+			}else{
+                this.setState({
+                    options:[],
+                })
+				message.error(res.msg)
+			}
+		})
+    }
+    handleCurSearch = (value,index,type,options) => {
+		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
+            if(res.code=='000000'){
+                this.state.curtormerOption[index] = res.data || [];
+                this.setState({
+                    curtormerOption:this.state.curtormerOption,
+                    searchCurName:value,
+                })
+                if(type==2){
+                    this.curChange('',options,index)
+                }
+			}else{
+                this.setState({
+                    curtormerOption:this.state.curtormerOption,
+                })
+			}
+		})
+    }
+    handleCurSearchs = (value,index) => {
+		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
+            if(res.code=='000000'){
+                this.state.curtormerOptions[index] = res.data || [];
+                this.setState({
+                    curtormerOptions:this.state.curtormerOptions,
+                    searchCurNames:value,
+                })
+			}else{
+                this.setState({
+                    curtormerOptions:this.state.curtormerOptions,
+                })
+			}
+		})
+    }
+    curChange = (value,option,index) => {
+        let arr = [];
+        (this.state.curtormerOption[index] || []).forEach(item=>{
+            if(option.customerNo==item.customerNo){
+                arr.push(item);
+            }
+        })
+        this.state.curBankOption[index] = arr;
+        this.setState({
+            curBankOption:this.state.curBankOption
+        })
+    }
+    bankChange = async (value,option) => {
+        const values = await this.submitformRef.current.getFieldsValue('detailList');
+        values.detailList[option.key].incomeCustomerBankId = option.bankNo;
+        this.submitformRef.current.setFieldsValue(values);
+    }
+    search = async () => {
+        const values = await this.searchFormRef.current.getFieldsValue()
+        this.setState({
+            searchFormValue:values,
+        })
+        this.getList(1);
+    }
+    pageChange = page => {
+        this.setState({
+            pageNum:page,
+        })
+        this.getList(page);
+    }
+    reset = () => {
+        let clearForm = {
+            searchName:'',
+            status:'',
+        }
+        this.searchFormRef.current.resetFields();
+        this.setState({
+            searchFormValue:clearForm,
+            pageNum:1,
+        })
+        this.getList(1);
+    }
+    add = async (type,record) => {
+        this.setState({
+            handleType:type,
+        })
+        if(type==1){//新增
+            var user = JSON.parse(window.localStorage.getItem('user'));
+            let date = new Date();
+            let str = `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日`
+            this.submitformRef.current.setFieldsValue({title:`用款审批-${user.name}-${str}`});
+            this.setState({
+                userName:user.name,
+                deptName:user.deptName,
+                rowData:'',
+            })
+        }else if(type==2){//编辑
+            API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        userName:res.data.applyOperatorName,
+                        deptName:res.data.applyOperatorDeptName,
+                    })
+                    let arr = [];
+                    (res.data.detailList || []).forEach((element,index) => {
+                        let options = {
+                            customerNo:element.incomeCustomerNo
+                        }
+                        this.handleCurSearch(element.incomeCustomerName,index,2,options);
+                        this.handleCurSearchs(element.expendCustomerName,index);
+                        arr.push({
+                            expendCustomerNo:element.expendCustomerNo,
+                            incomeCustomerNo:element.incomeCustomerNo,
+                            bankAccountName:element.incomeCustomerBankId,
+                            incomeCustomerBankId:element.incomeCustomerBankCardNo,
+                            amount:element.amount
+                        })
+                    });
+                    let fileArr = res.data.voucher?res.data.voucher:'';
+                    let fileNewArr = [];
+                    (fileArr.split(',')||[]).forEach(element=>{
+                        fileNewArr.push({
+                            name:filterQueryString(element),
+                            response:{
+                                data:{
+                                    url:element,
+                                }
+                            }
+                        })
+                    })
+                    this.setState({
+                        rowData:record,
+                        fileList:fileNewArr,
+                    })
+                    let values = {            
+                        title:res.data.title,
+                        type:res.data.type,
+                        paymentTime:res.data.paymentTime?moment(formatDate(res.data.paymentTime)):'',
+                        payType:res.data.payType,
+                        voucher:{fileList:fileNewArr},
+                        applyRemark:res.data.applyRemark,
+                        detailList:arr
+                    }
+                    this.submitformRef.current.setFieldsValue(values);
+                }else{
+                    message.error(res.msg)
+                }
+            })
+        }
+        this.setState({
+            fileList:[],
+            showToggle:3,
+            rowData:record||'',
+        })
+    }
+    lookDetail = record =>{
+        API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detail:res.data
+                })
+            }else{
+                message.error(res.msg)
+            }
+            })
+        this.setState({
+            showToggle:2,
+            rowData:record,
+        })
+    }
+    cancel = () =>{
+        this.setState({
+            showToggle:1,
+        })
+    }
+    cancelSubmit = async () => {
+        await this.submitformRef.current.resetFields();
+        this.setState({
+            showToggle:1,
+        })
+    }
+    submitForm = async () => {//提交
+        let id = this.state.rowData.id;
+        let expenseId = this.state.rowData.id;
+        const values = await this.submitformRef.current.validateFields();
+        let arr=[];
+        let file = [];
+        let amount = 0;
+        (values.detailList || []).forEach(element => {
+            arr.push({
+                expenseId:expenseId,
+                expendCustomerNo:element.expendCustomerNo,
+                incomeCustomerNo:element.incomeCustomerNo,
+                incomeCustomerBankId:element.bankAccountName,
+                amount:Number(element.amount)
+            })
+            amount += Number(element.amount);
+        });
+        (values.voucher?values.voucher.fileList:[]).forEach(element => {
+            file.push(element.response.data.url);
+        });
+        let formData = {
+            id:id,
+            title:values.title,
+            type:values.type,
+            paymentTime:moment(values.paymentTime || '').valueOf(),
+            payType:values.payType,
+            totalAmount:Number(amount),
+            voucher:file.join(','),
+            applyRemark:values.applyRemark,
+            detailList:arr
+        }
+		API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList(1);
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg)
+			}
+		})
+    }
+    saveForm = async () => {//保存
+        let id;
+        let expenseId;
+        if(this.state.handleType==1){//新增
+            id = '';
+            expenseId = '';
+        }else if(this.state.handleType==2){//编辑
+            id = this.state.rowData.id;
+            expenseId = this.state.rowData.id;
+        }
+        const values = await this.submitformRef.current.validateFields();
+        let arr=[];
+        let file = [];
+        let amount = 0;
+        (values.detailList || []).forEach(element => {
+            arr.push({
+                expenseId:expenseId,
+                expendCustomerNo:element.expendCustomerNo,
+                incomeCustomerNo:element.incomeCustomerNo,
+                incomeCustomerBankId:element.bankAccountName,
+                amount:element.amount
+            })
+            amount += element.amount;
+        });
+        (values.voucher?values.voucher.fileList:[]).forEach(element => {
+            file.push(element.response.data.url);
+        });
+        let formData = {
+            id:id,
+            title:values.title,
+            type:values.type,
+            paymentTime:moment(values.paymentTime || '').valueOf(),
+            payType:values.payType,
+            totalAmount:amount,
+            voucher:file.join(','),
+            applyRemark:values.applyRemark,
+            detailList:arr
+        }
+		API.POST(`/${API.ApiPath}/v1/finance/expense/save`,formData).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList(1);
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg)
+			}
+		})
+    }
+	render(){
+        const formItemLayout = {
+            labelCol: { span: 5 },
+            wrapperCol: { span: 14 },
+        };
+        const fileChange = (info) => {
+            if(info.file.status != 'uploading'){
+                console.log(info.fileList)
+                this.setState({
+                    fileList:info.fileList,
+                })
+            }
+        }
+		return (
+			<div>
+                <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
+                    <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                        <Row>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                <Col>
+                                    <Form.Item name="searchName">
+                                        <Input placeholder="请输入编号/收款单位查询"/>
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Form.Item label="状态：" name="status">
+                                        <Select allowClear={true}>
+                                            <Option value={0} key={0}>草稿</Option>
+                                            <Option value={1} key={1}>审批中</Option>
+                                            <Option value={2} key={2}>通过</Option>
+                                            <Option value={3} key={3}>不通过</Option>
+                                        </Select> 
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.search} className="goldBtn">查询</Button>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                </Col>
+                                <Col>
+                                    <Button className="goldBtn" onClick={()=>this.add(1)}>新增</Button>
+                                </Col>
+                                <Col>
+                                    <Button className="goldBtn">导出</Button>
+                                </Col>
+                            </Form>
+                        </Row>
+                    </Card>
+                    <Row style={{marginBottom:20}}>
+                        <Col span={24}>
+                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            </Spin>
+                        </Col>
+                    </Row>
+                    <Row style={{textAlign:'right'}}>
+                        <Col span={24}>
+                            <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                        </Col>
+                    </Row>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
+                    <p className="fullScreenTitle">查看</p>
+                    <FinanceDetail detailMsg={this.state.detail}/>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancel}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.cancel}>确 认</Button>
+                    </div>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">用款审批单</p>
+                    <Form {...formItemLayout} ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle"
+                        initialValues={{detailList:[{
+                            expendCustomerNo:'',
+                            bankAccountName:'',
+                            incomeCustomerNo:'',
+                            bankAccountName:'',
+                            incomeCustomerBankId:'',
+                            amount:'',
+                        }]}
+                    }>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="标题：" name="title">
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="发起人：">{this.state.userName}</Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="发起部门：">{this.state.deptName}</Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="关联信息：" name="relatedInfoId">
+                                    <Select allowClear={true}></Select> 
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="用款类别：" name="type" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select>
+                                        {
+                                            (this.state.options || []).map(item => <Option value={item.value} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="用款日期：" name="paymentTime" rules={[{ required: true, message: '不能为空' }]}>                                        
+                                    <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="付款方式：" name="payType" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="用款总金额（小写）：">
+                                </Form.Item>
+                            </Col>
+                            <Col span={8}>
+                                <Form.Item label="用款总金额（大写）：">
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td colSpan={5}>收款账户信息</td>
+                                </tr>
+                                <tr>
+                                    <td>用款单位名称</td>
+                                    <td>收款单位名称</td>
+                                    <td>开户银行</td>
+                                    <td>账号</td>
+                                    <td>用款金额（元）</td>
+                                    <td>操作</td>
+                                </tr>
+                                <Form.List name="detailList">
+                                    {(fields, { add, remove }) => (
+                                        <>
+                                        {fields.map((field,index) => (
+                                            <tr key={index}>
+                                                <td>
+                                                    <Form.Item name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']}>
+                                                        <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames}>
+                                                            {
+                                                                (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                            }
+                                                        </Select>                                                    
+                                                    </Form.Item>
+                                                </td>
+                                                <td>
+                                                    <Form.Item name={[field.name, 'incomeCustomerNo']} fieldKey={[field.fieldKey, 'incomeCustomerNo']}>
+                                                        <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearch(value,index,1)} value={this.state.searchCurName} onChange={(value,option)=>this.curChange(value,option,index)}>
+                                                            {
+                                                                (this.state.curtormerOption[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={index}>{item.bankAccountName}</Option>)
+                                                            }
+                                                        </Select>
+                                                    </Form.Item>
+                                                </td>
+                                                <td>
+                                                    <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']}>
+                                                        <Select onChange={this.bankChange}>
+                                                            {
+                                                                (this.state.curBankOption[index]||[]).map(item=><Option bankNo={item.bankNo} value={item.id} key={index}>{item.bankName}</Option>)
+                                                            }
+                                                        </Select>
+                                                    </Form.Item>
+                                                </td>
+                                                <td>
+                                                    <Form.Item name={[field.name, 'incomeCustomerBankId']} fieldKey={[field.fieldKey, 'incomeCustomerBankId']}>
+                                                        <Input/>
+                                                    </Form.Item>
+                                                </td>
+                                                <td>
+                                                    <Form.Item name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']}>
+                                                        <Input/>
+                                                    </Form.Item>
+                                                </td>
+                                                <td>
+                                                    <Form.Item>
+                                                        <Button onClick={()=>add({
+                                                            expendCustomerNo:'',
+                                                            bankAccountName:'',
+                                                            incomeCustomerNo:'',
+                                                            bankAccountName:'',
+                                                            incomeCustomerBankId:'',
+                                                            amount:'',
+                                                        })}>+</Button>
+                                                        <Button onClick={()=>remove(field.name)} style={{display:index!=0?'':'none'}}>-</Button>
+                                                    </Form.Item>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        </>
+                                    )}
+                                </Form.List>
+                            </tbody>
+                        </table>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="用款凭证：" name="voucher">
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange}>
+                                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                                    </Upload>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={8}>
+                                <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]}>
+                                    <TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入申请说明" style={{width:'250px'}} maxLength={200}/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.saveForm}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
+                    </div>
+                </div>
+            </div>
+		)
     }
 }
