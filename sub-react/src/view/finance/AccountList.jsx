@@ -110,7 +110,6 @@ export default class AccountList extends Component {
                 this.setState({
                     listData:res.data.list||[],
                     total:res.data.total || 0,
-                    pageNum:page || 1
                 })
 			}else{
                 this.setState({

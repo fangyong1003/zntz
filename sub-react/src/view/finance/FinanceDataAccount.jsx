@@ -89,6 +89,7 @@ export default class FinanceDataAccount extends Component {
         },()=>this.getList())
     }
 	getList = () => {
+        if(this.state.dateValue==''||this.state.dateValue==undefined) return
         this.setState({
             loading:true,
         })
@@ -114,6 +115,7 @@ export default class FinanceDataAccount extends Component {
 		})
     }
 	getCurList = e => {
+        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.dateValue==''||e.target.dateValue==undefined) return
 		API.GET(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
             searchTime:this.state.dateValue,
             amount:e.target.value,
@@ -130,6 +132,7 @@ export default class FinanceDataAccount extends Component {
 		})
     }
 	getBankList = e => {
+        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.dateValue==''||e.target.dateValue==undefined) return
 		API.GET(`/${API.ApiPath}/v1/finance/statistics/bank/balance`,{
             searchTime:this.state.dateValue,
             amount:e.target.value,
@@ -210,7 +213,7 @@ export default class FinanceDataAccount extends Component {
                                 <Form className="searchForm">
                                     <Col>
                                         <Form.Item label="设置筛选金额：">
-                                            <Input suffix="万元" onBlur={this.getCurList}/>
+                                            <Input suffix="万元" onChange={this.getCurList}/>
                                         </Form.Item>
                                     </Col>
                                 </Form>
@@ -237,7 +240,7 @@ export default class FinanceDataAccount extends Component {
                                 <Form className="searchForm">
                                     <Col>
                                         <Form.Item label="设置筛选金额：">
-                                            <Input suffix="万元" onBlur={this.getBankList}/>
+                                            <Input suffix="万元" onChange={this.getBankList}/>
                                         </Form.Item>
                                     </Col>
                                 </Form>
