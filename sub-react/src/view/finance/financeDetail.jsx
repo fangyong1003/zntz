@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
-import { chineseStr } from '@public/'
+import { Button } from 'antd';
+import { chineseStr, filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 export default class FinanceDetail extends Component {
     render(){
@@ -60,6 +61,22 @@ export default class FinanceDetail extends Component {
                                 <td key={item.id}>￥{item.amount}</td>
                             </tr>)
                         }
+                    </tbody>
+                </table>
+                <table className="commonTable">
+                    <tbody>
+                        <tr>
+                            <td>用款凭证</td>
+                            <td colSpan={3}>
+                                {
+                                    (detailMsg.voucher?detailMsg.voucher.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink">{filterQueryString(item)}</Button>)
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>申请说明</td>
+                            <td colSpan={3}>{detailMsg.applyRemark}</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
