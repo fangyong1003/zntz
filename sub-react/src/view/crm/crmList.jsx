@@ -130,7 +130,7 @@ class CrmList extends Component {
       console.log(res);
       if(res.code === '000000'){
         this.setState({
-          data:res.data.list||[],
+          data:res.data.listSearchDTOList||[],
           loading:false,
           total:res.data.totalCount
         })
@@ -251,7 +251,7 @@ class CrmList extends Component {
             <Form layout="inline" className={styles.filterForm}>
                 <Col>
                     <Form.Item   >
-                        <Input size="large"  placeholder="请输入工作流名称查询" value={this.state.searchName} onChange={this.handleChange}  />
+                        <Input size="large"  placeholder="请输入客户名称/证件号查询" value={this.state.searchName} onChange={this.handleChange}  />
                     </Form.Item>
                 </Col>
                 <Col>

@@ -66,13 +66,6 @@ class CrmVerify extends Component {
             width:150
           },
           {
-            title: '状态',
-            dataIndex: 'status',
-            key: 'status',
-            width:80,
-            render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
-          },
-          {
             title: '操作',
             key: 'action',
             width:120,
@@ -131,13 +124,6 @@ class CrmVerify extends Component {
             width:150
           },
           {
-            title: '状态',
-            dataIndex: 'status',
-            key: 'status',
-            width:80,
-            render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
-          },
-          {
             title: '操作',
             key: 'action',
             width:120,
@@ -187,22 +173,6 @@ class CrmVerify extends Component {
       this.getList1();
   	}
 
-    statusStr =(status)=>{
-      switch (status) {
-        case '0':
-          return '草稿'
-          break;
-        case '1':
-          return '审批中'
-          break;
-        case '2':
-          return '启用'
-          break;
-        case '3':
-          return '失败'
-          break;
-      }
-    }
 
 
 	getList = async() => {
@@ -263,7 +233,7 @@ class CrmVerify extends Component {
       title:'查看客户',
       columns:{}
     })
-    this.getDetailAl(obj.customerNo,obj.type);
+    this.getDetail(obj.customerNo,obj.type);
   }
 
   verify=(obj)=>{
@@ -303,21 +273,21 @@ class CrmVerify extends Component {
 
   }
 
-  getDetailAl= async(customerNo,type)=>{
-    API.GET('/znd/v1/customer/view',{customerNo:customerNo}).then((res)=>{
-      if(res.code === '000000'){
-        let datas =res.data;
-        this.setState({
-          columns:datas
-        })
-      }else{
-        message.error(res.msg);
-        this.setState({
-          loading:false,
-        })
-      }
-    })
-  }
+  // getDetailAl= async(customerNo,type)=>{
+  //   API.GET('/znd/v1/customer/view',{customerNo:customerNo}).then((res)=>{
+  //     if(res.code === '000000'){
+  //       let datas =res.data;
+  //       this.setState({
+  //         columns:datas
+  //       })
+  //     }else{
+  //       message.error(res.msg);
+  //       this.setState({
+  //         loading:false,
+  //       })
+  //     }
+  //   })
+  // }
 
   pageChange =  (pagination, filters, sorter) =>{
     this.setState({
@@ -493,7 +463,7 @@ class CrmVerify extends Component {
              <Form layout="inline" className={styles.filterForm}>
                  <Col>
                      <Form.Item   >
-                         <Input placeholder="请输入工作流名称查询" value={this.state.searchName} onChange={this.handleChange}  />
+                         <Input placeholder="请输入客户名称/证件号查询" value={this.state.searchName} onChange={this.handleChange}  />
                      </Form.Item>
                  </Col>
                  <Col>
@@ -520,7 +490,7 @@ class CrmVerify extends Component {
              <Form layout="inline"  className={styles.filterForm}>
                  <Col>
                      <Form.Item >
-                         <Input placeholder="请输入工作流名称查询" value={this.state.searchName1} onChange={this.handleChange1}   />
+                         <Input placeholder="请输入客户名称/证件号查询" value={this.state.searchName1} onChange={this.handleChange1}   />
                      </Form.Item>
                  </Col>
                  <Col>

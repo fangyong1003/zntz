@@ -8,6 +8,7 @@ import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
+import {filterQueryString } from '@public/'
 const { TextArea } = Input;
 const layout = {
   labelCol: {
@@ -113,6 +114,7 @@ class Apply extends Component {
         total:1,
         disableds:false,
         nameList:[],
+        bankOpList:[],
         typeOption:[
           {label:'全部',value:-1},
           {label:'草稿',value:0},
@@ -129,21 +131,17 @@ class Apply extends Component {
           },
         ],
         rdList:[],
-        checkIn:{
-
-        },
+        checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
         type:'PERSON',
         nature:'INTERNAL',
         columns:{},
         accountName:'',
-        files:{
-          certPath:'',
-          legalPath:'',
-          actualPath:'',
-          otherPath:''
-        }
+        fileList:[],
+        fileList1:[],
+        legal:{},
+        actual:{}
       }
   	componentWillMount(){
   		this.getList();
@@ -229,6 +227,35 @@ class Apply extends Component {
             for(var i in datas.recordViewWrappers){
               datas.recordViewWrappers[i].flag =false;
             }
+
+            let fileNewArr = [];
+            let fileNewArr1 = [];
+            if(datas.certPath){
+              (datas.certPath.split(',')||[]).forEach(element=>{
+                  fileNewArr.push({
+                      name:filterQueryString(element),
+                      response:{
+                          data:{
+                              url:element,
+                          }
+                      }
+                  })
+              })
+            }
+            if(datas.otherPath){
+              (datas.otherPath.split(',')||[]).forEach(element=>{
+                  fileNewArr.push({
+                      name:filterQueryString(element),
+                      response:{
+                          data:{
+                              url:element,
+                          }
+                      }
+                  })
+              })
+            }
+
+
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
@@ -238,7 +265,9 @@ class Apply extends Component {
                 },],
                 rdList:datas.recordViewWrappers||[],
                 columns:datas,
-                accountName:datas.name
+                accountName:datas.name,
+                fileList:fileNewArr,
+                fileList1:fileNewArr1,
             })
         }else{
           //企业
@@ -260,6 +289,30 @@ class Apply extends Component {
             for(var i in datas.recordViewWrappers){
               datas.recordViewWrappers[i].flag =false;
             }
+
+            let fileNewArr = [];
+            let fileNewArr1 = [];
+            (datas.certPath.split(',')||[]).forEach(element=>{
+                fileNewArr.push({
+                    name:filterQueryString(element),
+                    response:{
+                        data:{
+                            url:element,
+                        }
+                    }
+                })
+            })
+            (datas.otherPath.split(',')||[]).forEach(element=>{
+                fileNewArr.push({
+                    name:filterQueryString(element),
+                    response:{
+                        data:{
+                            url:element,
+                        }
+                    }
+                })
+            })
+
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
@@ -269,7 +322,9 @@ class Apply extends Component {
                 }],
               rdList:datas.recordViewWrappers||[],
               columns:datas,
-              accountName:datas.name
+              accountName:datas.name,
+              fileList:fileNewArr,
+              fileList1:fileNewArr1,
             })
         }
 
@@ -385,7 +440,8 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       this.checkCusm({...this.formRef.current.getFieldsValue(),companyName:this.formRef.current.getFieldsValue().name},index)
+       fieldsValue
+       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,companyName:this.formRef.current.getFieldsValue().name},index)
     }else{
       //不校验提交或者保存
       this.submits(index)
@@ -438,6 +494,22 @@ class Apply extends Component {
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
       }
+      let certPath =[]
+      if(params.certPath){
+        for(var i in params.certPath.fileList){
+          certPath.push(params.certPath.fileList[i].response.data.url);
+        }
+        params.certPath = certPath.join(',');
+      }
+
+      let otherPath =[]
+      if(params.otherPath){
+        for(var i in params.otherPath.fileList){
+          otherPath.push(params.otherPath.fileList[i].response.data.url);
+        }
+        params.otherPath =otherPath.join(',');
+      }
+
       console.log(params);
       API.POST('/znd/v1/customer/apply/person',params).then((res)=>{
         console.log(res);
@@ -466,17 +538,32 @@ class Apply extends Component {
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
         customerEntRelateForm:{
-          actualCustomerNo:'',
-          actualIdNo:this.formRef.current.getFieldsValue().actualIdNo,
-          actualName:this.formRef.current.getFieldsValue().actualName,
+          actualCustomerNo:this.state.actual.actualCustomerNo,
+          actualIdNo:this.state.actual.actualIdNo,
+          actualName:this.state.actual.actualName,
           legalActualConsistent:this.formRef.current.getFieldsValue().legalActualConsistent,
-          legalCustomerNo:'',
-          legalIdNo:this.formRef.current.getFieldsValue().legalIdNo,
-          legalName:this.formRef.current.getFieldsValue().legalName,
+          legalCustomerNo:this.state.legal.legalCustomerNo,
+          legalIdNo:this.state.legal.legalIdNo,
+          legalName:this.state.legal.legalName,
           relatedCustomerNo:'',
           relatedIdNo:this.formRef.current.getFieldsValue().relatedIdNo,
           relatedName:this.formRef.current.getFieldsValue().relatedName,
         },
+      }
+      let certPath =[]
+      if(params.certPath){
+        for(var i in params.certPath.fileList){
+          certPath.push(params.certPath.fileList[i].response.data.url);
+        }
+        params.certPath = certPath.join(',');
+      }
+
+      let otherPath =[]
+      if(params.otherPath){
+        for(var i in params.otherPath.fileList){
+          otherPath.push(params.otherPath.fileList[i].response.data.url);
+        }
+        params.otherPath =otherPath.join(',');
       }
       console.log(params);
       API.POST('/znd/v1/customer/apply/ent',params).then((res)=>{
@@ -539,37 +626,11 @@ class Apply extends Component {
     })
 
   }
-  //获取银行索引
-  getBank=(name,i)=>{
-    API.GET('/znd/v1/customer/bank/list',{fullName:name}).then((res)=>{
-      console.log(res);
-      if(res.code === '000000'){
-        let item = this.state.bankList;
-        item[i].bankAccountNo = res.data[0].lineNumber;
-        this.setState({
-          bankList:item
-        })
-      }else{
-        message.error(res.msg);
-        this.setState({
-          loading:false,
-        })
-      }
-    })
-  }
 
-  setBankName =(e,i)=>{
-    let item = this.state.bankList;
-    item[i].bankName = e.target.value;
-    this.getBank(e.target.value,i);
-    this.setState({
-      bankList:item
-    })
-  }
 
   setBankNo =(e,i)=>{
     let item = this.state.bankList;
-    item[i].bankNo = e.target.value;
+    item[i].bankAccountNo = e.target.value;
     this.setState({
       bankList:item
     })
@@ -667,62 +728,27 @@ class Apply extends Component {
     callback('必填项');
   }
 
+  fileChange1 =(info) =>{
+    if (info.file.status === 'done') {
+      message.success(`${info.file.name}上传成功`);
+      this.setState({
+        fileList1:info.fileList
+      })
+    } else if (info.file.status === 'error') {
+      message.error(`${info.file.name} 上传失败`);
+    }
+  }
 
-  getFileUrl = (pp) =>{
-          const _this = this;
-          const props = {
-            name: 'file',
-            action: '/znd/v1/upload/file',
-            fileList:this.state.fileList,
-            maxCount:1,
-            onChange(info) {
-              if (info.file.status !== 'uploading') {
-                console.log(info.file, info.fileList);
-              }
-              if (info.file.status === 'done') {
-                message.success(`${info.file.name}上传成功`);
-                let tt =_this.state.files
-                if(pp==1){
-                  tt.certPath =info.file.response.data.url;
-                }
-                if(pp==2){
-                  tt.legalPath=info.file.response.data.url;
-                }
-                if(pp==3){
-                  tt.actualPath=info.file.response.data.url;
-                }
-                if(pp==4){
-                  tt.otherPath=info.file.response.data.url;
-                }
-                _this.setState({
-                  files:tt
-                });
-              } else if (info.file.status === 'error') {
-                message.error(`${info.file.name} 上传失败`);
-              }
-            },
-          };
-          return props;
-        }
-
-      delFile =(file,pp)=>{
-      var tt =this.state.files;
-        if(pp==1){
-          tt.certPath =[];
-        }
-        if(pp==2){
-          tt.legalPath =[];
-        }
-        if(pp==3){
-          tt.actualPath =[];
-        }
-        if(pp==4){
-          tt.otherPath =[];
-        }
-        this.setState({
-          files:tt
-        })
-      }
+  fileChange =(info) =>{
+    if (info.file.status === 'done') {
+      message.success(`${info.file.name}上传成功`);
+      this.setState({
+        fileList:info.fileList
+      })
+    } else if (info.file.status === 'error') {
+      message.error(`${info.file.name} 上传失败`);
+    }
+  }
 
       cancels=()=>{
         this.setState({
@@ -748,6 +774,37 @@ class Apply extends Component {
     }
   };
 
+  handleSearchBank = value=> {
+    if (value) {
+      API.GET('/znd/v1/customer/bank/list',{fullName:value}).then((res)=>{
+        if(res.code === '000000'){
+          let item = res.data;
+          this.setState({
+            bankOpList:item
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    } else {
+      this.setState({ bankOpList: [] });
+    }
+  };
+
+  handleBank =(value,j,a) =>{
+    for(var i in this.state.bankOpList){
+        if(value ==this.state.bankOpList[i].lineNumber){
+          let pp =  this.state.bankList;
+          pp[a].bankNo = this.state.bankOpList[i].lineNumber;
+          pp[a].bankName = this.state.bankOpList[i].branchAlias;
+            this.setState({
+              bankList:pp
+            })
+        }
+    }
+  }
+
+
   handleChangeName = value => {
     for(var i in this.state.nameList){
         if(value ==this.state.nameList[i].customerNo){
@@ -756,8 +813,39 @@ class Apply extends Component {
             })
         }
     }
-
   };
+
+  handleLegal =value=>{
+    for(var i in this.state.nameList){
+        if(value ==this.state.nameList[i].customerNo){
+          let pp ={
+            legalCustomerNo:this.state.nameList[i].customerNo,
+            legalIdNo:this.state.nameList[i].certNumber,
+            legalName:this.state.nameList[i].name,
+            certPath:this.state.nameList[i].certPath
+          }
+            this.setState({
+              legal:pp
+            })
+        }
+    }
+  }
+
+  handleActual =value=>{
+    for(var i in this.state.nameList){
+        if(value ==this.state.nameList[i].customerNo){
+          let pp ={
+            actualCustomerNo:this.state.nameList[i].customerNo,
+            actualIdNo:this.state.nameList[i].certNumber,
+            actualName:this.state.nameList[i].name,
+            certPath:this.state.nameList[i].certPath
+          }
+            this.setState({
+              actual:pp
+            })
+        }
+    }
+  }
 
 	render(){
     //分页
@@ -773,14 +861,34 @@ class Apply extends Component {
 
     };
 
+    let banKoP =[];
+    if(this.state.bankOpList){
+      this.state.bankOpList.map((d,i) => banKoP.push(
+        <Select.Option key={d.lineNumber}>{d.branchAlias}</Select.Option>
+      ));
+    }
+
     //银行
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
       <tr  key={i}>
         <td>{this.state.accountName}</td>
-        <td><Input value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
-        <td><Input value={item.bankName} onChange={(...arg)=>this.setBankName(...arg,i)}/></td>
-        <td>{item.bankAccountNo}</td>
+        <td><Input value={item.bankAccountNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
+        <td style={{overflow:'hidden'}}>
+          <Select
+              showSearch
+              style={{ width: 200 }}
+              value={item.bankAccountName}
+              placeholder={this.state.placeholder}
+              defaultActiveFirstOption={false}
+              filterOption={false}
+              onSearch={this.handleSearchBank}
+              onChange={(...arg) =>this.handleBank(...arg,i)}
+              >
+              {banKoP}
+            </Select>
+        </td>
+        <td>{item.bankNo}</td>
         <td>
           <span ><MinusCircleOutlined style={{color: '#ba9152',fontSize:20}} onClick={()=>this.delColumn(i)}/></span>
           {i==0?<span style={{marginLeft:10}}><PlusCircleOutlined style={{color: '#ba9152',fontSize:20}}  onClick={()=>this.addColumn(i)}/></span>:''}
@@ -798,7 +906,6 @@ class Apply extends Component {
 
     //记录
     let recordList =[];
-
     this.state.rdList.map((items,j) =>recordList.push(
       <table className={styles.tableStyle} key={j}>
         <tbody>
@@ -838,6 +945,20 @@ class Apply extends Component {
         </tbody>
       </table>
     ))
+
+    let legalPath =[]
+    if(this.state.legal.certPath){
+      this.state.legal.certPath.split(',').map((item,i) =>{
+        legalPath.push(<div key={i}><a  className="goldLink" target="_blank" href={item}>法人身份证</a></div>)
+      })
+    }
+
+    let actualPath =[]
+    if(this.state.actual.certPath){
+      this.state.actual.certPath.split(',').map((item,j) =>{
+        actualPath.push(<div key={j}><a  className="goldLink" target="_blank" href={item}>实控人身份证</a></div>)
+      })
+    }
 
   let qq =[]
   if(this.state.type=='PERSON'){
@@ -882,15 +1003,15 @@ class Apply extends Component {
             </Col>
             <Col span={8} >
                 <Form.Item  label="身份证"  name="certPath"  rules={[{ required: true, message: '身份证为必填项' }]}>
-                  <Upload  {...this.getFileUrl(1)} onRemove={(...arg)=>this.delFile(...arg,1)}>
-                      <Button icon={<UploadOutlined />}>上传文件</Button>
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
                     </Upload>
                 </Form.Item>
             </Col>
             <Col span={8} >
               <Form.Item  label="其他资料"  name="otherPath" >
-                <Upload  {...this.getFileUrl(4)} onRemove={(...arg)=>this.delFile(...arg,4)}>
-                    <Button icon={<UploadOutlined />}>上传文件</Button>
+                  <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
+                      <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
                   </Upload>
               </Form.Item>
             </Col></Row>
@@ -934,26 +1055,44 @@ class Apply extends Component {
           </Col>
           <Col span={8} >
             <Form.Item  label="法人姓名"  name="legalName" rules={[{required: true,message: '请填写法人姓名',},]}>
-              <Input />
+              <Select
+                  showSearch
+                  placeholder={this.state.placeholder}
+                  defaultActiveFirstOption={false}
+                  filterOption={false}
+                  onSearch={this.handleSearch}
+                  onChange={this.handleLegal}
+                  >
+                  {options}
+                </Select>
             </Form.Item>
           </Col>
           <Col span={8} >
             <Form.Item  label="法人身份证号"  >
-              <Input />
+              {this.state.legal?this.state.legal.legalIdNo:''}
             </Form.Item>
           </Col>
           <Col span={8} >  </Col>
             { this.state.isleagle?'':
                   <Col span={8} >
                     <Form.Item  label="实控人姓名"  name="actualName" rules={[{required: true,message: '请填写实控人姓名',},]}>
-                      <Input />
+                      <Select
+                          showSearch
+                          placeholder={this.state.placeholder}
+                          defaultActiveFirstOption={false}
+                          filterOption={false}
+                          onSearch={this.handleSearch}
+                          onChange={this.handleActual}
+                          >
+                          {options}
+                        </Select>
                     </Form.Item>
                   </Col>
             }
             { this.state.isleagle?'':
                 <Col span={8} >
                   <Form.Item  label="实控人身份证号" >
-                    <Input />
+                      {this.state.actual?this.state.actual.actualIdNo:''}
                   </Form.Item>
                 </Col>
             }
@@ -973,26 +1112,26 @@ class Apply extends Component {
             <Col span={8} >  </Col>
               <Col span={8} >
                   <Form.Item  label="营业执照"  name="certPath" rules={[{ required: true, message: '身份证为必填项' }]}>
-                    <Upload {...this.getFileUrl(1)}>
-                        <Button icon={<UploadOutlined />}>上传文件</Button>
-                      </Upload>
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                    </Upload>
                   </Form.Item>
               </Col>
               <Col span={8} >
                   <Form.Item  label="法人身份证" >
-
+                    {legalPath}
                   </Form.Item>
               </Col>
               <Col span={8} >
                   <Form.Item  label="实控人身份证" >
-                  
+                    {actualPath}
                   </Form.Item>
               </Col>
               <Col span={8} >
                   <Form.Item  label="其他资料" name="otherPath" >
-                    <Upload {...this.getFileUrl(4)}>
-                        <Button icon={<UploadOutlined />}>上传文件</Button>
-                      </Upload>
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
+                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                    </Upload>
                   </Form.Item>
               </Col>
         </Row>)
