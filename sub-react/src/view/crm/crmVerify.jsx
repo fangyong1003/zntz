@@ -422,7 +422,7 @@ class CrmVerify extends Component {
   submitVerify = async () =>{
       const verifyData = await this.$WorkflowVerify.submitForm();
       verifyData.applyId = this.state.rowData.id;
-  API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
+  API.POST(`/${API.ApiPath}/v1/customer/approval/handle`,verifyData).then(res=>{
           if(res.code=='000000'){
               this.getList();
               this.setState({
