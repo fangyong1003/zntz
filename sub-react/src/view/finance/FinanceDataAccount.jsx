@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Card, Pagination, DatePicker } from 'antd';
 import moment from 'moment';
 import { tableStyleFun, formatDate } from '@public/'
-import { DonutChart } from 'bizcharts';
+import * as echarts from 'echarts';
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import '@assets/css/financeDataAccount.scss'
@@ -17,8 +17,8 @@ export default class FinanceDataAccount extends Component {
             },
             {
                 title: '总金额',
-                dataIndex: 'balance',
-                key: 'balance',
+                dataIndex: 'amount',
+                key: 'amount',
                 width:150,
             },
         ],
@@ -31,8 +31,8 @@ export default class FinanceDataAccount extends Component {
             },
             {
                 title: '账户余额',
-                dataIndex: 'balance',
-                key: 'balance',
+                dataIndex: 'amount',
+                key: 'amount',
                 width:150,
             },
         ],
@@ -71,11 +71,97 @@ export default class FinanceDataAccount extends Component {
         pageSize:10,
         total:0,
         dateValue:'',
+        chartOneLe:[],
+        chartTwoLe:[],
+    }
+    componentDidMount(){
     }
 	UNSAFE_componentWillMount(){
         this.setState({
             dateValue: formatDate(new Date().getTime())
         },()=>this.getList())
+    }
+    chartsOne = () => {
+        var myChart = echarts.init(document.getElementById('chartsOne'));
+        let option = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                right: 0,
+                top:0,
+                data: this.state.chartOneLe
+            },
+            series: [{
+                type: "pie",
+                radius: ['60%', '80%'],
+                avoidLabelOverlap: false,
+                right:60,
+                label: {
+                    normal: {
+                        show: false,
+                        position: 'center'
+                    },
+                    emphasis: {
+                        show: true,
+                        textStyle: {
+                            fontSize: '30',
+                            fontWeight: 'bold'
+                        }
+                    }
+                },
+                labelLine: {
+                    normal: {
+                        show: false
+                    }
+                },
+                data: this.state.curListData || []
+            }]
+        };
+        myChart.setOption(option);
+    }
+    chartsTwo = () => {
+        var myChart = echarts.init(document.getElementById('chartsTwo'));
+        let option = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: {
+                orient: 'vertical',
+                right: 0,
+                top:0,
+                data:this.state.chartTwoLe,
+            },
+            series: [{
+                type: "pie",
+                radius: ['60%', '80%'],
+                avoidLabelOverlap: false,
+                right:60,
+                label: {
+                    normal: {
+                        show: false,
+                        position: 'center'
+                    },
+                    emphasis: {
+                        show: true,
+                        textStyle: {
+                            fontSize: '30',
+                            fontWeight: 'bold'
+                        }
+                    }
+                },
+                labelLine: {
+                    normal: {
+                        show: false
+                    }
+                },
+                data: this.state.bankListData || []
+            }]
+        };
+        myChart.setOption(option);
     }
     pageChange = page => {
         this.setState({
@@ -115,15 +201,25 @@ export default class FinanceDataAccount extends Component {
 		})
     }
 	getCurList = e => {
-        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.dateValue==''||e.target.dateValue==undefined) return
+        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
 		API.GET(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
             searchTime:this.state.dateValue,
             amount:e.target.value,
 		}).then(res=>{
             if(res.code=='000000'){
+                let arr = [];
+                let leArr = [];
+                (res.data||[]).forEach(element => {
+                    leArr.push(element.customerName);
+                    arr.push({
+                        name:element.customerName,
+                        value:element.amount,
+                    })
+                });
                 this.setState({
-                    curListData:res.data.list || [],
-                })
+                    chartOneLe:leArr,
+                    curListData:arr || [],
+                },()=>this.chartsOne())
 			}else{
                 this.setState({
                     curListData:[],
@@ -132,19 +228,29 @@ export default class FinanceDataAccount extends Component {
 		})
     }
 	getBankList = e => {
-        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.dateValue==''||e.target.dateValue==undefined) return
+        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
 		API.GET(`/${API.ApiPath}/v1/finance/statistics/bank/balance`,{
             searchTime:this.state.dateValue,
             amount:e.target.value,
 		}).then(res=>{
             if(res.code=='000000'){
+                let arr = [];
+                let leArr = [];
+                (res.data||[]).forEach(element => {
+                    leArr.push(element.customerName);
+                    arr.push({
+                        name:element.bankName,
+                        value:element.amount,
+                    })
+                });
                 this.setState({
-                    bankListData:res.data.list || [],
+                    chartTwoLe:leArr,
+                    bankListData:arr || [],
                 })
 			}else{
                 this.setState({
                     bankListData:[],
-                })
+                },()=>this.chartsTwo())
 			}
 		})
     }
@@ -152,32 +258,6 @@ export default class FinanceDataAccount extends Component {
 		API.downLoad(`/${API.ApiPath}/v1/finance/statistics/list/export`,{searchTime:this.state.dateValue})
     }
 	render(){
-        const data = [
-        {
-          type: '分类一',
-          value: 27,
-        },
-        {
-          type: '分类二',
-          value: 25,
-        },
-        {
-          type: '分类三',
-          value: 18,
-        },
-        {
-          type: '分类四',
-          value: 15,
-        },
-        {
-          type: '分类五',
-          value: 10,
-        },
-        {
-          type: '其它',
-          value: 5,
-        },
-      ];
 		return (
 			<div className="financeDataAccount">
                 <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
@@ -227,7 +307,7 @@ export default class FinanceDataAccount extends Component {
                                             <Table rowKey={e => e.id} className="common_table" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
                                         <Col span={10}>
-                                            <DonutChart width={220} height={220} data={data} radius={0.8} angleField='value' colorField='type'/>
+                                            <div id="chartsOne" style={{ width: 200, height: 200 }} ></div>
                                         </Col>
                                     </Row>
                                 </Card>
@@ -254,7 +334,7 @@ export default class FinanceDataAccount extends Component {
                                             <Table rowKey={e => e.id} className="common_table" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
                                         <Col span={10}>
-                                            <DonutChart width={220} height={220} data={data} radius={0.8} angleField='value' colorField='type'/>
+                                            <div id="chartsTwo" style={{ width: 200, height: 200 }} ></div>
                                         </Col>
                                     </Row>
                                 </Card>
