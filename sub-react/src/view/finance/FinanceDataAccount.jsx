@@ -1,10 +1,11 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Card, Pagination, DatePicker } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Card, Pagination, DatePicker } from 'antd';
 import moment from 'moment';
-import { tableStyleFun } from '@public/'
+import { tableStyleFun, formatDate } from '@public/'
 import { DonutChart } from 'bizcharts';
 import * as API from '@api/index'
 import '@assets/css/public.scss'
+import '@assets/css/financeDataAccount.scss'
 export default class FinanceDataAccount extends Component {
     state = {
         bankColumns:[
@@ -72,27 +73,29 @@ export default class FinanceDataAccount extends Component {
         dateValue:'',
     }
 	UNSAFE_componentWillMount(){
-
+        this.setState({
+            dateValue: formatDate(new Date().getTime())
+        },()=>this.getList())
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page);
+        },()=>this.getList());
     }
-    dateChange = value => {
+    dateChange = async value => {
         this.setState({
-            dateValue:""
-        })
-        this.getList(1)
+            dateValue: moment(value).format('YYYY-MM-DD'),
+            pageNum:1,
+        },()=>this.getList())
     }
-	getList = page => {
+	getList = () => {
+        if(this.state.dateValue==''||this.state.dateValue==undefined) return
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/finance/statistics/list`,{
             searchTime:this.state.dateValue,
-            pageNum:page,
+            pageNum:this.state.pageNum,
             pageSize:this.state.pageSize,
 		}).then(res=>{
             this.setState({
@@ -111,10 +114,11 @@ export default class FinanceDataAccount extends Component {
 			}
 		})
     }
-	getCurList = page => {
-		API.POST(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
+	getCurList = e => {
+        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.dateValue==''||e.target.dateValue==undefined) return
+		API.GET(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
             searchTime:this.state.dateValue,
-            amount:'',
+            amount:e.target.value,
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -127,10 +131,11 @@ export default class FinanceDataAccount extends Component {
 			}
 		})
     }
-	getBankList = page => {
-		API.POST(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
+	getBankList = e => {
+        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.dateValue==''||e.target.dateValue==undefined) return
+		API.GET(`/${API.ApiPath}/v1/finance/statistics/bank/balance`,{
             searchTime:this.state.dateValue,
-            amount:'',
+            amount:e.target.value,
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -174,13 +179,13 @@ export default class FinanceDataAccount extends Component {
         },
       ];
 		return (
-			<div className="balanceList">
+			<div className="financeDataAccount">
                 <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Form layout="inline">
                             <Col>
                                 <Form.Item>
-                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} defaultValue={moment(new Date(),'YYYY/MM/DD')}/>
+                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} defaultValue={moment(new Date(),'YYYY-MM-DD')}/>
                                 </Form.Item>
                             </Col>
                             <Col>
@@ -205,10 +210,10 @@ export default class FinanceDataAccount extends Component {
                     <Col span={12}>
                         <Row>
                             <Col>
-                                <Form className="">
+                                <Form className="searchForm">
                                     <Col>
                                         <Form.Item label="设置筛选金额：">
-                                            <Input suffix="万元"/>
+                                            <Input suffix="万元" onChange={this.getCurList}/>
                                         </Form.Item>
                                     </Col>
                                 </Form>
@@ -216,12 +221,12 @@ export default class FinanceDataAccount extends Component {
                         </Row>
                         <Row>
                             <Col>
-                                <Card title="活期存款单位分布图" style={{ width: '100%' }}>
+                                <Card title="活期存款单位分布图" style={{ width: '100%' }} className="datacount_card">
                                     <Row>
-                                        <Col span={16}>
+                                        <Col span={14}>
                                             <Table rowKey={e => e.id} className="common_table" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col span={10}>
                                             <DonutChart width={220} height={220} data={data} radius={0.8} angleField='value' colorField='type'/>
                                         </Col>
                                     </Row>
@@ -232,10 +237,10 @@ export default class FinanceDataAccount extends Component {
                     <Col span={12}>
                         <Row>
                             <Col>
-                                <Form className="">
+                                <Form className="searchForm">
                                     <Col>
                                         <Form.Item label="设置筛选金额：">
-                                            <Input suffix="万元"/>
+                                            <Input suffix="万元" onChange={this.getBankList}/>
                                         </Form.Item>
                                     </Col>
                                 </Form>
@@ -243,12 +248,12 @@ export default class FinanceDataAccount extends Component {
                         </Row>
                         <Row>
                             <Col>
-                                <Card title="活期存款银行分布图" style={{ width: '100%' }}>
+                                <Card title="活期存款银行分布图" style={{ width: '100%' }} className="datacount_card">
                                     <Row>
-                                        <Col span={16}>
+                                        <Col span={14}>
                                             <Table rowKey={e => e.id} className="common_table" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col span={10}>
                                             <DonutChart width={220} height={220} data={data} radius={0.8} angleField='value' colorField='type'/>
                                         </Col>
                                     </Row>

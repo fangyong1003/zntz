@@ -110,18 +110,18 @@ export default class FinanceList extends Component {
         countNum:0,
     }
 	UNSAFE_componentWillMount(){
-        this.getList(1);
+        this.getList();
         this.getOptionList();
     }
     delete = recored => {
 
     }
-	getList = (page)=>{
+	getList = () => {
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/finance/expense/apply/list`,{
-			pageNum:page || 1,
+			pageNum: this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
             status:this.state.searchFormValue.status,
@@ -133,7 +133,6 @@ export default class FinanceList extends Component {
                 this.setState({
                     listData:res.data.list||[],
                     total:res.data.total || 0,
-                    pageNum:page || 1
                 })
 			}else{
                 this.setState({
@@ -220,14 +219,13 @@ export default class FinanceList extends Component {
         const values = await this.searchFormRef.current.getFieldsValue()
         this.setState({
             searchFormValue:values,
-        })
-        this.getList(1);
+            pageNum:1,
+        },()=>this.getList())
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page);
+        },()=>this.getList())
     }
     reset = () => {
         let clearForm = {
@@ -238,8 +236,7 @@ export default class FinanceList extends Component {
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
-        })
-        this.getList(1);
+        },()=>this.getList())
     }
     add = async (type,record) => {
         this.setState({
@@ -396,10 +393,10 @@ export default class FinanceList extends Component {
 		API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
             if(res.code=='000000'){
                 message.success(res.msg);
-                this.getList(1);
                 this.setState({
                     showToggle:1,
-                })
+                    pageNum:1,
+                },()=>this.getList())
 			}else{
                 message.error(res.msg)
 			}
@@ -446,10 +443,10 @@ export default class FinanceList extends Component {
 		API.POST(`/${API.ApiPath}/v1/finance/expense/save`,formData).then(res=>{
             if(res.code=='000000'){
                 message.success(res.msg);
-                this.getList(1);
                 this.setState({
                     showToggle:1,
-                })
+                    pageNum:1,
+                },()=>this.getList())
 			}else{
                 message.error(res.msg)
 			}

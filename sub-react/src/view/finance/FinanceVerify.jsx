@@ -96,12 +96,12 @@ export default class FinanceList extends Component {
 	UNSAFE_componentWillMount(){
         this.getList(1,0);
     }
-	getList = (page,status)=>{
+	getList = status=>{
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/finance/expense/approval/list`,{
-			pageNum:page || 1,
+			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
             status:status
@@ -113,7 +113,6 @@ export default class FinanceList extends Component {
                 this.setState({
                     listData:res.data.list||[],
                     total:res.data.total || 0,
-                    pageNum:page || 1
                 })
 			}else{
                 this.setState({
@@ -151,7 +150,7 @@ export default class FinanceList extends Component {
         verifyData.financeExpenseId = this.state.rowData.id;
 		API.POST(`/${API.ApiPath}/v1/finance/expense/approval`,verifyData).then(res=>{
             if(res.code=='000000'){
-                this.getList(1);
+                this.getList();
                 this.setState({
                     showToggle:1,
                     pageNum:1,
@@ -171,14 +170,13 @@ export default class FinanceList extends Component {
         const values = await this.searchFormRef.current.getFieldsValue('searchform')
         this.setState({
             searchFormValue:values,
-        })
-        this.getList(1,0);
+            pageNum:1,
+        },()=>this.getList(0))
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page,0);
+        },()=>this.getList(0))
     }
     reset = () => {
         let clearForm = {
@@ -189,8 +187,7 @@ export default class FinanceList extends Component {
             searchFormValue:clearForm,
             pageNum:1,
 
-        })
-        this.getList(1,this.state.keyStatus);
+        },()=>this.getList(this.state.keyStatus))
     }
     closeDetail = () => {
         this.setState({
@@ -201,9 +198,8 @@ export default class FinanceList extends Component {
         this.setState({
             pageNum:1,
             keyStatus:key,
-        })
+        },()=>this.getList(key))
         await this.searchFormRef.current.resetFields();
-        this.getList(1,key)
     }
 	render(){
 		return (

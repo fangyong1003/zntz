@@ -70,7 +70,7 @@ export default class StatementList extends Component {
     UNSAFE_componentWillMount(){
         this.getAccountOption();
     }
-	getList = page=>{
+	getList = ()=> {
         if(this.state.formValue.accountId==''||this.state.formValue.accountId==undefined){
             message.warning('查询账户不能为空')
             return
@@ -95,7 +95,6 @@ export default class StatementList extends Component {
                 this.setState({
                     listData:res.data.list || [],
                     total:res.data.total || 0,
-                    pageNum:page || 1
                 })
 			}else{
                 this.setState({
@@ -125,8 +124,8 @@ export default class StatementList extends Component {
         this.state.formValue.type = values.type;
         this.setState({
             formValue:this.state.formValue,
-        })
-        this.getList(1);
+            pageNum:1,
+        },()=>this.getList())
     }
     beginChange = (valueObj,value) => {
         let newValue = this.state.formValue;
@@ -159,8 +158,7 @@ export default class StatementList extends Component {
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page);
+        },()=> this.getList())
     }
 	render(){
 		return (
@@ -172,7 +170,7 @@ export default class StatementList extends Component {
                                 <Form.Item label="查询账户：" name="accountId">
                                     <Select allowClear={true}>
                                         {
-                                            this.state.accountOption.map(item=><Option value={item.bankAccountNo} key={item.id}>{`${item.bankName}-${item.bankAccountNo}`}</Option>)
+                                            this.state.accountOption.map(item=><Option value={item.id} key={item.id}>{`${item.bankName}-${item.bankAccountNo}`}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
