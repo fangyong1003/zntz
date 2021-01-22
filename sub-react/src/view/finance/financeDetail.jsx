@@ -1,4 +1,5 @@
 import React, {Component} from 'react'
+import { chineseStr } from '@public/'
 import '@assets/css/public.scss'
 export default class FinanceDetail extends Component {
     render(){
@@ -29,11 +30,11 @@ export default class FinanceDetail extends Component {
                             <td>付款方式</td>
                             <td>{detailMsg.payType}</td>
                             <td>用款总金额（小写）</td>
-                            <td>{detailMsg.totalAmount}</td>
+                            <td>￥{detailMsg.totalAmount}元</td>
                         </tr>
                         <tr>
                             <td>用款总金额（大写）</td>
-                            <td colSpan={3}>{detailMsg.totalAmount}</td>
+                            <td colSpan={3}>{chineseStr(detailMsg.totalAmount)}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -56,7 +57,7 @@ export default class FinanceDetail extends Component {
                                 <td key={item.id}>{item.incomeCustomerName}</td>
                                 <td key={item.id}>{item.incomeCustomerBankName}</td>
                                 <td key={item.id}>{item.incomeCustomerBankCardNo}</td>
-                                <td key={item.id}>{item.amount}</td>
+                                <td key={item.id}>￥{item.amount}</td>
                             </tr>)
                         }
                     </tbody>
