@@ -37,32 +37,30 @@ export default class FinanceDetail extends Component {
                         </tr>
                     </tbody>
                 </table>
-                <div className="common_table_Title">
-                    <table className="tableStyle">
-                        <tbody>
-                            <tr className="tabTitle">
-                                <td colSpan={5}>收款账户信息</td>
-                            </tr>
-                            <tr>
-                                <td>用款单位名称</td>
-                                <td>收款单位名称</td>
-                                <td>开户银行</td>
-                                <td>账号</td>
-                                <td>用款金额（元）</td>
-                            </tr>
-                            {
-                                (detailMsg.detailList||[]).map(item=>
-                                <tr key={item.id}>
-                                    <td key={item.id}>{item.expendCustomerName}</td>
-                                    <td key={item.id}>{item.incomeCustomerName}</td>
-                                    <td key={item.id}>{item.incomeCustomerBankName}</td>
-                                    <td key={item.id}>{item.incomeCustomerBankCardNo}</td>
-                                    <td key={item.id}>{item.amount}</td>
-                                </tr>)
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                <table className="common_table_Title">
+                    <tbody>
+                        <tr className="tabTitle">
+                            <td colSpan={5}>收款账户信息</td>
+                        </tr>
+                        <tr>
+                            <td>用款单位名称</td>
+                            <td>收款单位名称</td>
+                            <td>开户银行</td>
+                            <td>账号</td>
+                            <td>用款金额（元）</td>
+                        </tr>
+                        {
+                            (detailMsg.detailList||[]).map(item=>
+                            <tr key={item.id}>
+                                <td key={item.id}>{item.expendCustomerName}</td>
+                                <td key={item.id}>{item.incomeCustomerName}</td>
+                                <td key={item.id}>{item.incomeCustomerBankName}</td>
+                                <td key={item.id}>{item.incomeCustomerBankCardNo}</td>
+                                <td key={item.id}>{item.amount}</td>
+                            </tr>)
+                        }
+                    </tbody>
+                </table>
             </div>
         )
     }
