@@ -223,8 +223,7 @@ class CrmList extends Component {
     }
 
 
-    let pp=[];
-    this.state.typeOption.map((item,index)=> pp.push(<Select.Option value={item.value} key={index}>{item.label}</Select.Option>));
+
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
@@ -238,7 +237,9 @@ class CrmList extends Component {
                 <Col>
                     <Form.Item label="客户类型" >
                         <Select  size="large"  value={this.state.type} onChange={this.handleselect} >
-                            {pp}
+                          <Select.Option  value="">全部</Select.Option>
+                          <Select.Option  value="COMPANY">企业</Select.Option>
+                          <Select.Option  value="PERSON">个人</Select.Option>
                         </Select>
                     </Form.Item>
                 </Col>
