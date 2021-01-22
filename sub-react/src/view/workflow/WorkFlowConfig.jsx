@@ -78,8 +78,7 @@ export default class WorkFlowConfig extends Component {
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList();
+        },()=>this.getList())
     }
 	getList = ()=>{
         this.setState({

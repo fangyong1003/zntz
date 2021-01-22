@@ -44,14 +44,14 @@ export default class BalanceList extends Component {
         pageSize:10,
     }
 	UNSAFE_componentWillMount(){
-        this.getList(1);
+        this.getList();
     }
-	getList = (page)=>{
+	getList = () => {
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/finance/account/balance`,{
-			pageNum:page || 1,
+			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             bankAccountName:this.state.bankAccountName,
             customerName:'',
@@ -75,13 +75,14 @@ export default class BalanceList extends Component {
 		})
     }
     search = () => {
-        this.getList(1);
+        this.setState({
+            pageNum:1,
+        },()=>this.getList())
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page);
+        },()=>this.getList())
     }
     nameChange = event => {
         this.setState({

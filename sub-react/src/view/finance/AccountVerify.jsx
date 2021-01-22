@@ -100,7 +100,7 @@ export default class AccountVerify extends Component {
         tabKey:1,
     }
 	UNSAFE_componentWillMount(){
-        this.getList(1);
+        this.getList();
     }
     toVerify = record => {
         this.setState({
@@ -109,14 +109,14 @@ export default class AccountVerify extends Component {
         })
         this.$WorkflowVerify.getWorkflowData(record);
     }
-	getList = (page)=>{
+	getList = ()=>{
         this.setState({
             loading:true,
         })
         let UrlStrDoing = `/${API.ApiPath}/v1/finance/account/apply/doing`;
         let UrlStrDone = `/${API.ApiPath}/v1/finance/account/apply/done`;
 		API.POST(this.state.tabKey==1?UrlStrDoing:UrlStrDone,{
-			pageNum:page || 1,
+			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             customerName:this.state.searchFormValue.customerName,
             type:this.state.searchFormValue.type,
@@ -142,14 +142,13 @@ export default class AccountVerify extends Component {
         const values = await this.searchFormRef.current.getFieldsValue('searchform');
         this.setState({
             searchFormValue:values,
-        })
-        this.getList(1);
+            pageNum:1,
+        },()=>this.getList())
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page);
+        },()=>this.getList())
     }
     reset = () => {
         let clearForm = {
@@ -160,9 +159,7 @@ export default class AccountVerify extends Component {
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
-
-        })
-        this.getList(1);
+        },()=>this.getList())
     }
     lookDetail = record =>{
         this.setState({
@@ -180,11 +177,10 @@ export default class AccountVerify extends Component {
         verifyData.applyId = this.state.rowData.id;
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
             if(res.code=='000000'){
-                this.getList(1);
                 this.setState({
                     showToggle:1,
                     pageNum:1,
-                })
+                },()=>this.getList())
 			}else{
 				message.error(res.msg)
 			}
@@ -197,8 +193,8 @@ export default class AccountVerify extends Component {
             total:0,
             listData:[],
             tabKey:key,
-        })
-        this.getList(1);
+            pageNum:1,
+        },()=>this.getList())
     }
 	render(){
 		return (

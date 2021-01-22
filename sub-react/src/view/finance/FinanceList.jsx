@@ -70,15 +70,15 @@ export default class FinanceList extends Component {
         detail:'',
     }
 	UNSAFE_componentWillMount(){
-        this.getList(1);
+        this.getList();
     }
-	getList = (page)=>{
+	getList = () =>{
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/finance/expense/list`,{
             enablePaging:true,
-			pageNum:page || 1,
+			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
 		}).then(res=>{
@@ -104,14 +104,13 @@ export default class FinanceList extends Component {
         const values = await this.searchFormRef.current.getFieldsValue('searchform')
         this.setState({
             searchFormValue:values,
-        })
-        this.getList(1);
+            pageNum:1,
+        },()=>this.getList())
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page);
+        },()=>this.getList())
     }
     reset = () => {
         let clearForm = {
@@ -121,9 +120,7 @@ export default class FinanceList extends Component {
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
-
-        })
-        this.getList(1);
+        },()=>this.getList())
     }
     toggleModal = record =>{
         this.setState({

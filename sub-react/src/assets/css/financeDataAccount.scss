@@ -1,0 +1,34 @@
+$goldColor: #BA9152;//金色
+.financeDataAccount{
+    .searchForm{
+        .ant-input-affix-wrapper{
+            width: 250px;
+            height: 40px;
+            border-radius: 4px;
+            &:hover,
+            &:focus{
+                border-color: $goldColor;
+            }
+            input{
+                font-size:14px;
+                overflow: hidden;
+            }
+        }
+    }
+    .datacount_card{
+        border: 1px solid #e5e7e9;
+        border-radius: 6px;
+        .ant-card-head{
+            font-size: 18px;
+            color: #000;
+            font-weight: 500;
+            background: #f8f8f8;
+        }
+        .ant-card-body{
+            table th,table td{
+                background: #fff;
+                padding: 0;
+            }
+        }
+    }
+}

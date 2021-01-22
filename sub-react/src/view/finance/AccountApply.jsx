@@ -139,7 +139,7 @@ export default class AccountApply extends Component {
         editCustomerNo:'',
     }
 	UNSAFE_componentWillMount(){
-        this.getList(1);
+        this.getList();
     }
 	getPayOption = ()=>{
 		API.GET(`/${API.ApiPath}/v1/finance/account/beds`).then(res=>{
@@ -183,12 +183,12 @@ export default class AccountApply extends Component {
 			}
 		})
     }
-	getList = (page)=>{
+	getList = ()=>{
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/mine`,{
-			pageNum:page || 1,
+			pageNum: this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             customerName:this.state.searchFormValue.customerName,
             type:this.state.searchFormValue.type,
@@ -215,14 +215,13 @@ export default class AccountApply extends Component {
         const values = await this.searchFormRef.current.getFieldsValue('searchform')
         this.setState({
             searchFormValue:values,
-        })
-        this.getList(1);
+            pageNum:1,
+        },()=>this.getList())
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        })
-        this.getList(page);
+        },()=>this.getList())
     }
     reset = () => {
         let clearForm = {
@@ -233,9 +232,7 @@ export default class AccountApply extends Component {
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
-
-        })
-        this.getList(1);
+        },()=>this.getList())
     }
     lookDetail = record =>{
         this.setState({
@@ -253,7 +250,9 @@ export default class AccountApply extends Component {
             applyId:record.id,
 		}).then(res=>{
             if(res.code=='000000'){
-                this.getList(1);
+                this.setState({
+                    pageNum:1,
+                },()=>this.getList())
 				message.success('操作成功')
 			}else{
 				message.error(res.msg)
@@ -322,11 +321,10 @@ export default class AccountApply extends Component {
             applyId:this.state.rowData.id,
         }).then(res=>{
             if(res.code=='000000'){
-                this.getList(1);
                 this.setState({
                     showToggle:1,
                     pageNum:1,
-                })
+                },()=>this.getList())
                 message.success(res.msg);
 			}else{
 				message.error(res.msg)
@@ -364,11 +362,10 @@ export default class AccountApply extends Component {
         }
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
-                this.getList(1);
                 this.setState({
                     showToggle:1,
                     pageNum:1,
-                })
+                },()=>this.getList())
 			}else{
 				message.error(res.msg)
 			}
