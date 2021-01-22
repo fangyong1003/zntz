@@ -192,7 +192,7 @@ export default class FinanceDataAccount extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>
@@ -219,7 +219,7 @@ export default class FinanceDataAccount extends Component {
                                 <Card title="活期存款单位分布图" style={{ width: '100%' }}>
                                     <Row>
                                         <Col span={16}>
-                                            <Table className="common_table" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            <Table rowKey={e => e.id} className="common_table" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
                                         <Col span={8}>
                                             <DonutChart width={220} height={220} data={data} radius={0.8} angleField='value' colorField='type'/>
@@ -246,7 +246,7 @@ export default class FinanceDataAccount extends Component {
                                 <Card title="活期存款银行分布图" style={{ width: '100%' }}>
                                     <Row>
                                         <Col span={16}>
-                                            <Table className="common_table" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            <Table rowKey={e => e.id} className="common_table" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
                                         <Col span={8}>
                                             <DonutChart width={220} height={220} data={data} radius={0.8} angleField='value' colorField='type'/>

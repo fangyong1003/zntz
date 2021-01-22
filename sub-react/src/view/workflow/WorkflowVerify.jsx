@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import { Modal, message, Form, Input, Radio } from 'antd';
+import { Modal, message, Form, Input, Radio, Button } from 'antd';
 import * as API from '@api/index'
 import DetailContent from '@view/workflow/DetailContent.jsx'
 const { TextArea } = Input;
@@ -80,7 +80,11 @@ export default class DetailMsg extends Component{
     render(){
         return(
             <div>
-                <Modal title={this.state.title} forceRender visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
+                <Modal title={this.state.title} forceRender visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+                    footer={[
+                        <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
+                        <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,
+                    ]}>
                     <DetailContent detailInfo={this.state.detailInfo}/>
                     <Form ref={this.formRef} name="basic" onFinish={this.formSubmits} style={{marginTop:'20px'}} initialValues={{ pass:true }}>
                         <Form.Item label="审核意见：" name="pass" rules={[{ required: true, message: '审核意见不能为空' }]}>

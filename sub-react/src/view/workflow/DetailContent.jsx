@@ -99,7 +99,7 @@ export default class DetailMsg extends Component{
                     <Divider/>
                     <Row>
                         <Col span={24}>
-                            <Table bordered={false} className="common_table" columns={this.state.list} dataSource={infoMsg.wfModelTaskList||[]} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            <Table rowKey={e => e.id} bordered={false} className="common_table" columns={this.state.list} dataSource={infoMsg.wfModelTaskList||[]} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Col>
                     </Row>
                 </Form>

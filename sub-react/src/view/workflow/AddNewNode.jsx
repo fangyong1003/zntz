@@ -545,7 +545,11 @@ export default class AddNewNode extends Component{
             )
         }
         return(
-            <Modal title={this.state.title} maskClosable={false} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+            <Modal title={this.state.title} maskClosable={false} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+                footer={[
+                    <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
+                    <Button className="goldBtn" onClick={this.handleSubmits}>确定</Button>,
+                ]}>
                 <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }}
                     initialValues={
                         {

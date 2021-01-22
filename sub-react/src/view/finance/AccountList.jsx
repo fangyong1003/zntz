@@ -187,7 +187,7 @@ export default class AccountList extends Component {
                     <Row style={{marginBottom:20}}>
                         <Col span={24}>
                             <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                             </Spin>
                         </Col>
                     </Row>

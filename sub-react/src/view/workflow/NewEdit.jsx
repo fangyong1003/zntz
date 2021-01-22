@@ -278,7 +278,11 @@ export default class NewEdit extends Component{
     render(){
         return(
             <div>
-                <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} className="AddNewNode" onOk={this.handleSubmits} onCancel={this.closeDialogs} okTtype="primary" okText="确 定" cancelText="取 消" style={{minWidth:'960px'}}>
+                <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} className="AddNewNode" onOk={this.handleSubmits} onCancel={this.closeDialogs}style={{minWidth:'960px'}}
+                    footer={[
+                        <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
+                        <Button className="goldBtn" onClick={this.handleSubmits}>确定</Button>,
+                    ]}>
                     <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} onSubmit={this.handleSubmits} initialValues={{noticeStatus:1}}>
                         <Row>
                             <Col span={12}>
@@ -321,7 +325,7 @@ export default class NewEdit extends Component{
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Table bordered={false} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                <Table rowKey={e => e.id} bordered={false} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                             </Col>
                         </Row>
                     </Form>

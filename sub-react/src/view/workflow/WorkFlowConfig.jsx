@@ -187,7 +187,7 @@ export default class WorkFlowConfig extends Component {
 				<Row style={{marginBottom:20}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            <Table rowKey={e => e.id} rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>
@@ -196,7 +196,11 @@ export default class WorkFlowConfig extends Component {
                         <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
-                <Modal title={this.state.title} forceRender className="AddNewNode" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.formSubmits} onCancel={this.closeDialogs} cancelText="关 闭" style={{Width:'540px'}}>
+                <Modal title={this.state.title} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs}style={{Width:'540px'}}
+                    footer={[
+                        <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
+                        <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,
+                    ]}>
                     <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} name="basic" onFinish={this.formSubmits} style={{marginTop:'20px'}}>
                         <Row>
                             <Col span={24}>
