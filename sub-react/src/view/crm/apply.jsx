@@ -440,7 +440,6 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       fieldsValue
        this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,companyName:this.formRef.current.getFieldsValue().name},index)
     }else{
       //不校验提交或者保存
