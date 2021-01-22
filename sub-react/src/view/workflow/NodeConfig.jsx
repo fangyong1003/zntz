@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import { Modal, message, Form, Input, Row, Col, Button, Select, Radio, Card } from 'antd';
-import { DeleteOutlined } from '@ant-design/icons'
 import '@assets/css/AddNewNode.scss';
+import '@assets/css/public.scss';
 import * as API from '@api/index'
 const { Option } = Select;
 export default class NodeConfig extends Component{
@@ -327,7 +327,7 @@ export default class NodeConfig extends Component{
                                                     <Row>
                                                         <Col span={12} style={{marginLeft:'126px'}}>
                                                             <Form.Item {...field} name={[field.name, 'logicalSymbolCode']} fieldKey={[field.fieldKey, 'logicalSymbolCode']} key={field.key}>
-                                                                <Radio.Group>
+                                                                <Radio.Group className="goldRadio">
                                                                     <Radio value="AND">且</Radio>
                                                                     <Radio value="OR">或</Radio>
                                                                 </Radio.Group>

@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card } from 'antd';
-import AccountDetail from '@view/finance/AccountDetail.jsx'
+import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
@@ -67,6 +67,7 @@ export default class FinanceList extends Component {
         },
         showToggle:false,
         rowData:'',
+        detail:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList(1);
@@ -129,6 +130,15 @@ export default class FinanceList extends Component {
             showToggle:!this.state.showToggle,
             rowData:record,
         })
+        API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detail:res.data
+                })
+            }else{
+                message.error(res.msg)
+            }
+        })
     }
 	render(){
 		return (
@@ -169,7 +179,7 @@ export default class FinanceList extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <AccountDetail rowData={this.state.rowData} type={2}/>
+                    <FinanceDetail detailMsg={this.state.detail}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.toggleModal}>关 闭</Button>
                     </div>

@@ -13,6 +13,7 @@ class workFlowRd extends Component {
     this.getList();
   }
   getList=()=> {//组件相关的状态对象
+    if(this.props.processId=='' || this.props.processId==undefined) return
     API.POST('/znd/v1/approval/actual/record',{pageNum:this.state.pageNum,pageSize:10,enablePaging:true,processId:this.props.processId}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
