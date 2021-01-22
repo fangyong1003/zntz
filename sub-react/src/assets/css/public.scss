@@ -239,12 +239,12 @@ $goldColor: #BA9152;//金色
     margin-top:20px;
     width:100%;
     border-collapse: collapse;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
     table-layout: fixed;
     .tabTitle{
         color: #000;
         font-size: 16px;
-        font-weight: 500;
+        font-weight: bold;
         td{
             text-align: center;
         }
@@ -266,5 +266,30 @@ $goldColor: #BA9152;//金色
         box-sizing: border-box;
         border: 1px solid #DCDFE6;
         line-height:30px;
+        height: 52px;
+    }
+    .form_td{
+        padding: 0;
+    }
+    .common_table_form{
+        margin-bottom: 0;
+        width: 100%;
+        .ant-col-14{
+            width: 100%;
+            max-width: 100%;
+        }
+        .ant-select-selection-item{
+            padding: 0;
+        }
+        .ant-select,.ant-input,.ant-picker,.ant-select-selector{
+            width: 100%;
+            height: 30px;
+            box-sizing: border-box;
+            font-size:14px;
+            border: none;
+            &:hover{
+                border-color: $goldColor;
+            }
+        }
     }
 }

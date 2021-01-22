@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
-import { tableStyleFun, dateTime, formatDate, filterQueryString } from '@public/'
+import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
+import { tableStyleFun, formatDate, filterQueryString } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import moment from 'moment';
@@ -519,10 +520,10 @@ export default class FinanceList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col span={8}>
-                                <Form.Item label="发起人：">{this.state.userName}</Form.Item>
+                                <Form.Item label="发起人：" style={{lineHeight:'40px'}}>{this.state.userName}</Form.Item>
                             </Col>
                             <Col span={8}>
-                                <Form.Item label="发起部门：">{this.state.deptName}</Form.Item>
+                                <Form.Item label="发起部门：" style={{lineHeight:'40px'}}>{this.state.deptName}</Form.Item>
                             </Col>
                         </Row>
                         <Row>
@@ -563,86 +564,94 @@ export default class FinanceList extends Component {
                                 </Form.Item>
                             </Col>
                         </Row>
-                        <table>
-                            <tbody>
-                                <tr>
-                                    <td colSpan={5}>收款账户信息</td>
-                                </tr>
-                                <tr>
-                                    <td>用款单位名称</td>
-                                    <td>收款单位名称</td>
-                                    <td>开户银行</td>
-                                    <td>账号</td>
-                                    <td>用款金额（元）</td>
-                                    <td>操作</td>
-                                </tr>
-                                <Form.List name="detailList">
-                                    {(fields, { add, remove }) => (
-                                        <>
-                                        {fields.map((field,index) => (
-                                            <tr key={index}>
-                                                <td>
-                                                    <Form.Item name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']}>
-                                                        <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames}>
-                                                            {
-                                                                (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
-                                                            }
-                                                        </Select>                                                    
-                                                    </Form.Item>
-                                                </td>
-                                                <td>
-                                                    <Form.Item name={[field.name, 'incomeCustomerNo']} fieldKey={[field.fieldKey, 'incomeCustomerNo']}>
-                                                        <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearch(value,index,1)} value={this.state.searchCurName} onChange={(value,option)=>this.curChange(value,option,index)}>
-                                                            {
-                                                                (this.state.curtormerOption[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={index}>{item.bankAccountName}</Option>)
-                                                            }
-                                                        </Select>
-                                                    </Form.Item>
-                                                </td>
-                                                <td>
-                                                    <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']}>
-                                                        <Select onChange={this.bankChange}>
-                                                            {
-                                                                (this.state.curBankOption[index]||[]).map(item=><Option bankNo={item.bankNo} value={item.id} key={index}>{item.bankName}</Option>)
-                                                            }
-                                                        </Select>
-                                                    </Form.Item>
-                                                </td>
-                                                <td>
-                                                    <Form.Item name={[field.name, 'incomeCustomerBankId']} fieldKey={[field.fieldKey, 'incomeCustomerBankId']}>
-                                                        <Input/>
-                                                    </Form.Item>
-                                                </td>
-                                                <td>
-                                                    <Form.Item name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']}>
-                                                        <Input/>
-                                                    </Form.Item>
-                                                </td>
-                                                <td>
-                                                    <Form.Item>
-                                                        <Button onClick={()=>add({
-                                                            expendCustomerNo:'',
-                                                            bankAccountName:'',
-                                                            incomeCustomerNo:'',
-                                                            bankAccountName:'',
-                                                            incomeCustomerBankId:'',
-                                                            amount:'',
-                                                        })}>+</Button>
-                                                        <Button onClick={()=>remove(field.name)} style={{display:index!=0?'':'none'}}>-</Button>
-                                                    </Form.Item>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                        </>
-                                    )}
-                                </Form.List>
-                            </tbody>
-                        </table>
+                        <Row>
+                            <Col>
+                                <table className="common_table_Title">
+                                    <tbody>
+                                        <tr className="tabTitle">
+                                            <td colSpan={6}>收款账户信息</td>
+                                        </tr>
+                                        <tr>
+                                            <td>用款单位名称</td>
+                                            <td>收款单位名称</td>
+                                            <td>开户银行</td>
+                                            <td>账号</td>
+                                            <td>用款金额（元）</td>
+                                            <td>操作</td>
+                                        </tr>
+                                        <Form.List name="detailList">
+                                            {(fields, { add, remove }) => (
+                                                <>
+                                                {fields.map((field,index) => (
+                                                    <tr key={index}>
+                                                        <td className="form_td">
+                                                            <Form.Item name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']} className="common_table_form">
+                                                                <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames}>
+                                                                    {
+                                                                        (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                                    }
+                                                                </Select>                                                    
+                                                            </Form.Item>
+                                                        </td>
+                                                        <td className="form_td">
+                                                            <Form.Item name={[field.name, 'incomeCustomerNo']} fieldKey={[field.fieldKey, 'incomeCustomerNo']} className="common_table_form">
+                                                                <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearch(value,index,1)} value={this.state.searchCurName} onChange={(value,option)=>this.curChange(value,option,index)}>
+                                                                    {
+                                                                        (this.state.curtormerOption[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={index}>{item.bankAccountName}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </td>
+                                                        <td className="form_td">
+                                                            <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']} className="common_table_form">
+                                                                <Select onChange={this.bankChange}>
+                                                                    {
+                                                                        (this.state.curBankOption[index]||[]).map(item=><Option bankNo={item.bankNo} value={item.id} key={index}>{item.bankName}</Option>)
+                                                                    }
+                                                                </Select>
+                                                            </Form.Item>
+                                                        </td>
+                                                        <td className="form_td">
+                                                            <Form.Item name={[field.name, 'incomeCustomerBankId']} fieldKey={[field.fieldKey, 'incomeCustomerBankId']} className="common_table_form">
+                                                                <Input/>
+                                                            </Form.Item>
+                                                        </td>
+                                                        <td className="form_td">
+                                                            <Form.Item name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']} className="common_table_form">
+                                                                <Input/>
+                                                            </Form.Item>
+                                                        </td>
+                                                        <td className="form_td">
+                                                            <Form.Item>
+                                                                <PlusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'20px'}} onClick={()=>add({
+                                                                    expendCustomerNo:'',
+                                                                    bankAccountName:'',
+                                                                    incomeCustomerNo:'',
+                                                                    bankAccountName:'',
+                                                                    incomeCustomerBankId:'',
+                                                                    amount:'',
+                                                                })}/>
+                                                                {
+                                                                    index!=0?
+                                                                    <MinusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'30px'}} onClick={()=>remove(field.name)}/>
+                                                                    :null
+                                                                }
+                                                            </Form.Item>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                                </>
+                                            )}
+                                        </Form.List>
+                                    </tbody>
+                                </table>
+                            </Col>
+                        </Row>
                         <Row>
                             <Col span={8}>
                                 <Form.Item label="用款凭证：" name="voucher">
                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange}>
-                                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                                        <Button icon={<UploadOutlined />}>上传文件</Button>
                                     </Upload>
                                 </Form.Item>
                             </Col>
