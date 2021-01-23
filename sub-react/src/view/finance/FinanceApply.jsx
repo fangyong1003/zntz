@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
@@ -63,7 +63,7 @@ export default class FinanceList extends Component {
                 title: '用款日期',
                 dataIndex: 'paymentTime',
                 key: 'paymentTime',
-                width:180,
+                width:100,
                 render:(text,record,index)=>formatDate(text)
             },
             {
@@ -79,7 +79,14 @@ export default class FinanceList extends Component {
                     {
                         record.status==0?<>
                             <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.delete(record)}>删除</Button>
+                                <Popconfirm
+                                    title="请确认是否删除数据！"
+                                    onConfirm={() => this.delete(record)}
+                                    okText="确定"
+                                    cancelText="取消"
+                                >
+                                    <Button type="link" className="goldLink" size="small">删除</Button>
+                                </Popconfirm>
                         </>:
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                     }
@@ -113,8 +120,14 @@ export default class FinanceList extends Component {
         this.getList();
         this.getOptionList();
     }
-    delete = recored => {
-
+    delete = record => {
+		API.GET(`/${API.ApiPath}/v1/finance/expense/delete`,{financeExpenseId:record.expenseNo}).then(res=>{
+            if(res.code=='000000'){
+                this.getList();
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
 	getList = () => {
         this.setState({
@@ -495,9 +508,6 @@ export default class FinanceList extends Component {
                                 <Col>
                                     <Button className="goldBtn" onClick={()=>this.add(1)}>新增</Button>
                                 </Col>
-                                <Col>
-                                    <Button className="goldBtn">导出</Button>
-                                </Col>
                             </Form>
                         </Row>
                     </Card>
@@ -510,7 +520,7 @@ export default class FinanceList extends Component {
                     </Row>
                     <Row style={{textAlign:'right'}}>
                         <Col span={24}>
-                            <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                            <Pagination showTotal={total=>`共${total}条`}  current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                         </Col>
                     </Row>
                 </div>

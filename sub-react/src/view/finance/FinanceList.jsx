@@ -169,7 +169,7 @@ export default class FinanceList extends Component {
                     </Row>
                     <Row style={{textAlign:'right'}}>
                         <Col span={24}>
-                            <Pagination showTotal={total=>`共${total}条`} hideOnSinglePage={true} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                            <Pagination showTotal={total=>`共${total}条`}  current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                         </Col>
                     </Row>
                 </div>
