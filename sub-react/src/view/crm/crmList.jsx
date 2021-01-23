@@ -8,6 +8,7 @@ import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
+import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 const layout = {
   labelCol: {
     span: 7,
@@ -82,6 +83,7 @@ class CrmList extends Component {
         searchName:'',
         loading:false,
         confirmLoading:false,
+        isModalVisible:false,
         data:[],
         type:'',
         page:1,
@@ -182,6 +184,25 @@ class CrmList extends Component {
       isShow:3,
     })
   }
+  hdCancel =()=>{
+    this.setState({
+      isModalVisible:false
+    })
+  }
+
+  changeBlock =(j)=>{
+    let pp =this.state.columns.recordViewWrappers;
+    pp[j].flag =!pp[j].flag;
+    this.setState({
+      rdList:pp
+    })
+  }
+  showDetail=(processId)=>{
+    this.setState({
+      isModalVisible:true,
+      processId:processId
+    })
+  }
 
 
 	render(){
@@ -193,15 +214,22 @@ class CrmList extends Component {
         <table className={styles.tableStyle} key={j}>
           <tbody>
            <tr>
-               <td className={styles.oddNum}>修订人<CaretUpOutlined style={{color: '#ba9152'}}/><CaretDownOutlined style={{color:'#ba9152'}}/></td>
+               <td className={styles.oddNum} onClick={()=>this.changeBlock(j)}>修订人
+                 <span className={`${items.flag?styles.is_showInline:styles.is_hide}`}>
+                   <CaretUpOutlined   style={{color: '#ba9152'}}/>
+                 </span>
+                 <span className={`${!items.flag?styles.is_showInline:styles.is_hide}`} >
+                 <CaretDownOutlined style={{color:'#ba9152'}}/>
+               </span>
+               </td>
                <td>{items.applyOperatorName}</td>
                <td className={styles.oddNum}>修订时间</td>
                <td>{items.updateTime}</td>
                <td className={styles.oddNum}>审批记录</td>
-               <td><a className={styles.shows}>查看</a></td>
+               <td><a className={styles.shows}  onClick={()=>this.showDetail(items.processId)}>查看</a></td>
            </tr>
           </tbody>
-          <tfoot >
+          <tfoot className={`${items.flag?'':styles.is_hide}`}>
             <tr>
                 <td className={styles.tdtitle} colSpan={2}>修订字段</td>
                 <td className={styles.tdtitle} colSpan={2}>更新前</td>
@@ -266,6 +294,9 @@ class CrmList extends Component {
          {recordList}
          <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
        </div>
+       <Modal title="审批记录" width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel}>
+         <WorkFlowRd processId={this.state.processId}/>
+       </Modal>
 			</div>
 		)
   }

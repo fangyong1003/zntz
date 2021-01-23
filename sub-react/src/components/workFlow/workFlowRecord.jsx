@@ -8,6 +8,7 @@ class workFlowRd extends Component {
     data:[],
     pageNum:1,
     total:1,
+    pageSize:10,
   }
   componentWillReceiveProps(){
     this.getList();
@@ -24,6 +25,13 @@ class workFlowRd extends Component {
           message.error(res.msg);
       }
     })
+  }
+
+  changes=(page,pageSize)=>{
+    this.setState({
+        pageNum:page
+    })
+    this.getList()
   }
 
 	render(){
@@ -60,12 +68,15 @@ class workFlowRd extends Component {
     })
 
 		return (
+      <div>
 			<div className={`${styles.workFlowList}`} >
         <div className={`${styles.flowBox}`}>
           {pp}
         </div>
           <div className={`${styles.border}`}></div>
 			</div>
+      <Pagination defaultCurrent={1} total={this.state.total} pageSize={this.state.pageSize} onChange={this.changes}/>
+    </div>
 		)
   }
 }
