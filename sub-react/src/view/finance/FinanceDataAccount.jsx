@@ -259,7 +259,7 @@ export default class FinanceDataAccount extends Component {
     }
 	render(){
 		return (
-			<div className="financeDataAccount">
+			<div className="financeDataAccount" style={{padding:'0 20px'}}>
                 <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Form layout="inline">
@@ -281,9 +281,9 @@ export default class FinanceDataAccount extends Component {
                         </Spin>
                     </Col>
 				</Row>
-				<Row style={{textAlign:'right'}}>
+				<Row style={{textAlign:'right',padding:'0 20px'}}>
                     <Col span={24}>
-                        <Pagination showTotal={total=>`共${total}条`}  current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                        <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
                 <Row>

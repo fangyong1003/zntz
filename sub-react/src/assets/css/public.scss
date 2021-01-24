@@ -193,6 +193,7 @@ $goldColor: #BA9152;//金色
 }
 
 .fullScreenModal{//全屏弹框
+    padding: 20px 20px 35px;
     background: #fff;
     border-radius: 6px;
     .fullScreenTitle{
@@ -291,5 +292,41 @@ $goldColor: #BA9152;//金色
                 border-color: $goldColor;
             }
         }
+    }
+}
+.common_tab_card{
+    .ant-tabs-nav-list{
+        padding-left:20px;
+    }
+    .ant-tabs-nav{
+        background: #f9f9f9;
+    }
+    .ant-tabs-tab{
+        margin: 0;
+        padding-right:35px;
+        padding-left:35px;
+        color: #333;
+        font-weight: bold;
+        &:hover{
+            color: #333;
+        }
+    }
+    .ant-tabs-ink-bar{
+        height: 3px;
+        top: 0;
+        background: $goldColor;
+    }
+    .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab, .ant-tabs-card > div > .ant-tabs-nav .ant-tabs-tab{
+        border:none!important;
+    }
+    .ant-tabs-card.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type), .ant-tabs-card.ant-tabs-bottom > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type), .ant-tabs-card.ant-tabs-top > div > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type), .ant-tabs-card.ant-tabs-bottom > div > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type){
+        margin:0 !important;
+    }
+    .ant-tabs-tab.ant-tabs-tab-active {
+        background: #fff;
+    }
+    .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn{
+        font-weight: bold;
+        color: $goldColor;
     }
 }

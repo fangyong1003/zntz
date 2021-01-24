@@ -199,7 +199,7 @@ export default class AccountVerify extends Component {
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Tabs defaultActiveKey="1" onChange={this.tabCallBack}>
+                    <Tabs defaultActiveKey="1" onChange={this.tabCallBack} className="common_tab_card">
                         <TabPane tab="待处理" key="1">
                             <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
                                 <Row>
@@ -228,16 +228,16 @@ export default class AccountVerify extends Component {
                                     </Form>
                                 </Row>
                             </Card>
-                            <Row style={{marginBottom:20}}>
+                            <Row style={{marginBottom:20,padding:'0 20px'}}>
                                 <Col span={24}>
                                     <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
                                         <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                                     </Spin>
                                 </Col>
                             </Row>
-                            <Row style={{textAlign:'right'}}>
+                            <Row style={{textAlign:'right',padding:'0 20px'}}>
                                 <Col span={24}>
-                                    <Pagination showTotal={total=>`共${total}条`}  current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                                    <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                                 </Col>
                             </Row>
                         </TabPane>
@@ -269,16 +269,16 @@ export default class AccountVerify extends Component {
                                     </Form>
                                 </Row>
                             </Card>
-                            <Row style={{marginBottom:20}}>
+                            <Row style={{marginBottom:20,padding:'0 20px'}}>
                                 <Col span={24}>
                                     <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
                                         <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                                     </Spin>
                                 </Col>
                             </Row>
-                            <Row style={{textAlign:'right'}}>
+                            <Row style={{textAlign:'right',padding:'0 20px'}}>
                                 <Col span={24}>
-                                    <Pagination showTotal={total=>`共${total}条`}  current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                                    <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                                 </Col>
                             </Row>
                         </TabPane>

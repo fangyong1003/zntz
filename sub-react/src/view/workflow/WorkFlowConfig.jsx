@@ -192,7 +192,7 @@ export default class WorkFlowConfig extends Component {
 				</Row>
 				<Row style={{textAlign:'right'}}>
                     <Col span={24}>
-                        <Pagination showTotal={total=>`共${total}条`}  current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                        <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
                 <Modal title={this.state.title} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs}style={{Width:'540px'}}

@@ -1,0 +1,99 @@
+import React, {Component} from 'react'
+import { Button } from 'antd';
+import { filterQueryString } from '@public/'
+import '@assets/css/public.scss'
+export default class PayDetail extends Component {
+    render(){
+        const { detailMsg } = this.props;
+        return(
+            <div>
+                <table className="commonTable">
+                    <tbody>
+                        <tr>
+                            <td>流程名称</td>
+                            <td>{detailMsg.title}</td>
+                            <td>发起人</td>
+                            <td>{detailMsg.applyOperatorName}</td>
+                        </tr>
+                        <tr>
+                            <td>发起部门</td>
+                            <td>{detailMsg.applyOperatorDeptName}</td>
+                            <td>报销/用款金额</td>
+                            <td>{detailMsg.totalAmount}</td>
+                        </tr>
+                        <tr>
+                            <td>类型</td>
+                            <td colSpan={3}>{detailMsg.typeStr}</td>
+                        </tr>
+                        <tr>
+                            <td>报销/用款说明</td>
+                            <td colSpan={3}>{detailMsg.remark}</td>
+                        </tr>
+                        <tr>
+                            <td>用款凭证</td>
+                            <td colSpan={3}>
+                                {
+                                    (detailMsg.voucher?detailMsg.voucher.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink">{filterQueryString(item)}</Button>)
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table className="common_table_Title">
+                    <tbody>
+                        <tr className="tabTitle">
+                            <td colSpan={5}>账户信息</td>
+                        </tr>
+                        <tr>
+                            <td>用款单位</td>
+                            <td>收款单位</td>
+                            <td>用款金额（元）</td>
+                            <td>性质</td>
+                            <td>支付状态</td>
+                        </tr>
+                        {
+                            (detailMsg.detailList||[]).map(item=>
+                            <tr key={item.id}>
+                                <td key={item.id}>
+                                    <p>客户名称：{item.expendCustomerName}</p>
+                                    <p>银行户名：{item.expendCustomerAccountName}</p>
+                                    <p>银行账号：{item.expendCustomerAccountNo}</p>
+                                    <p>银行名称：{item.expendCustomerBankNo}</p>
+                                    <p>联行号：</p>
+                                </td>
+                                <td key={item.id}>
+                                    <p>客户名称：{item.incomeCustomerName}</p>
+                                    <p>银行户名：{item.incomeCustomerAccountName}</p>
+                                    <p>银行账号：{item.incomeCustomerAccountNo}</p>
+                                    <p>银行名称：{item.incomeCustomerBankName}</p>
+                                    <p>联行号：{item.incomeCustomerBankNo}</p>
+                                </td>
+                                <td key={item.id}>{item.amount}</td>
+                                <td key={item.id}>
+                                    <p>对公转账：{item.toPublic==0?'是':'否'}</p>
+                                    <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
+                                    <p>付款用途：{item.payPurpose}</p>
+                                </td>
+                                <td key={item.id}>￥{item.payStatus}</td>
+                            </tr>)
+                        }
+                    </tbody>
+                </table>
+                <table className="commonTable">
+                    <tbody>
+                        <tr>
+                            <td>支付方式</td>
+                            <td colSpan={3}>{detailMsg.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
+                        </tr>
+                        <tr>
+                            <td>原审批记录</td>
+                            <td colSpan={3}>
+                                <Button type="link" className="goldLink" size="small">查看</Button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        )
+    }
+}

@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, message, Spin, Button,Space,Pagination} from 'antd';
+import {message, Pagination} from 'antd';
 import styles from '@assets/css/workFlow.module.scss';
 import '@assets/css/public.scss'
 import * as API from '@/api/index'
@@ -75,7 +75,7 @@ class workFlowRd extends Component {
         </div>
           <div className={`${styles.border}`}></div>
 			</div>
-      <Pagination defaultCurrent={1} total={this.state.total} pageSize={this.state.pageSize} onChange={this.changes}/>
+      <Pagination defaultCurrent={1} total={this.state.total} pageSize={this.state.pageSize} onChange={this.changes} style={{float:'right',marginTop:'20px'}}/>
     </div>
 		)
   }
