@@ -173,7 +173,7 @@ class CrmList extends Component {
   resets =()=>{
     this.setState({
       searchName:'',
-      type:-1
+      type:''
     })
   }
 
