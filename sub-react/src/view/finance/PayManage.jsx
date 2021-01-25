@@ -83,6 +83,7 @@ export default class PayManage extends Component {
         curBankOption:[],
         curBankOptions:[],
         visible:false,
+        tabStatus:0,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -91,13 +92,13 @@ export default class PayManage extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/finance/expense/list`,{
+		API.POST(`/${API.ApiPath}/v1/finance/payment/list`,{
             enablePaging:true,
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
             status:this.state.searchFormValue.status,
-            approvalOver:this.state.tabStatua,
+            approvalOver:this.state.tabStatus,
 		}).then(res=>{
             this.setState({
                 loading:false,
@@ -149,7 +150,7 @@ export default class PayManage extends Component {
             showToggle:2,
             rowData:record,
         })
-        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{financeExpenseNo:record.paymentId}).then(res=>{
+        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     detail:res.data
@@ -177,15 +178,15 @@ export default class PayManage extends Component {
         })
     }
     toPay = record => {
-        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{financeExpenseNo:record.paymentId}).then(res=>{
+        this.setState({
+            rowData:record,
+            showToggle:4,
+        })
+        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(res=>{
             if(res.code=='000000'){        
                 let detailList = res.data.detailList || [];
                 this.payFormRef.current.resetFields();
                 this.payFormRef.current.setFieldsValue({detailList:detailList});
-                this.setState({
-                    rowData:record,
-                    showToggle:4,
-                })
                 detailList.forEach((element,index) => {
                     if(element.expendCustomerName!=''&&element.expendCustomerName!=undefined){
                         this.handleCurSearch(element,index)
@@ -307,7 +308,7 @@ export default class PayManage extends Component {
             searchFormValue:clearForm,
             pageNum:1,
             total:0,
-            tabStatua:key,
+            tabStatus:key,
         },()=>this.getList())
     }
     openRecord = () => {
