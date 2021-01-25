@@ -19,19 +19,20 @@ export default class PayDetail extends Component {
     }
     render(){
         const { detailMsg } = this.props;
+        const user = JSON.parse(window.localStorage.getItem('user'));
         return(
             <div>
                 <table className="commonTable">
                     <tbody>
                         <tr>
                             <td>流程名称</td>
-                            <td>{detailMsg.title}</td>
+                            <td>{detailMsg.applyProcessName}</td>
                             <td>发起人</td>
-                            <td>{detailMsg.applyOperatorName}</td>
+                            <td>{user.name}</td>
                         </tr>
                         <tr>
                             <td>发起部门</td>
-                            <td>{detailMsg.applyOperatorDeptName}</td>
+                            <td>{user.deptName}</td>
                             <td>报销/用款金额</td>
                             <td>{detailMsg.totalAmount}</td>
                         </tr>
@@ -41,7 +42,7 @@ export default class PayDetail extends Component {
                         </tr>
                         <tr>
                             <td>报销/用款说明</td>
-                            <td colSpan={3}>{detailMsg.remark}</td>
+                            <td colSpan={3}>{detailMsg.applyRemark}</td>
                         </tr>
                         <tr>
                             <td>用款凭证</td>

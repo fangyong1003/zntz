@@ -58,7 +58,7 @@ export default class PayManage extends Component {
             },
             {
                 title: '操作',
-                width:100,
+                width:150,
                 render:(text,record,index)=><>
                     <Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>
                     <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
@@ -329,6 +329,7 @@ export default class PayManage extends Component {
             span: { span: 10 },
             offset: { span: 0 },
         };
+        const fileList = this.state.detail.voucher?this.state.detail.voucher:''
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -445,34 +446,34 @@ export default class PayManage extends Component {
                         <tbody>
                             <tr>
                                 <td>流程名称</td>
-                                <td>{this.state.rowData.title}</td>
+                                <td>{this.state.detail.applyProcessName}</td>
                                 <td>发起人</td>
-                                <td>{this.state.rowData.operatorName}</td>
+                                <td>{this.state.detail.operatorName}</td>
                             </tr>
                             <tr>
                                 <td>发起部门</td>
-                                <td>{this.state.rowData.operateDeptName}</td>
+                                <td>{this.state.detail.operateDeptName}</td>
                                 <td>报销/用款金额</td>
-                                <td>{this.state.rowData.totalAmount}</td>
+                                <td>{this.state.detail.totalAmount}</td>
                             </tr>
                             <tr>
                                 <td>类型</td>
-                                <td colSpan={3}>{this.state.rowData.typeStr}</td>
+                                <td colSpan={3}>{this.state.detail.typeStr}</td>
                             </tr>
                             <tr>
                                 <td>报销/用款说明</td>
-                                <td colSpan={3}>{this.state.rowData.remark}</td>
+                                <td colSpan={3}>{this.state.detail.applyRemark}</td>
                             </tr>
                             <tr>
                                 <td>用款凭证</td>
                                 <td colSpan={3}>
                                     {
-                                        (this.state.rowData.voucher?this.state.rowData.voucher.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink">{filterQueryString(item)}</Button>)
+                                        (fileList?fileList.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink">{filterQueryString(item)}</Button>)
                                     }
                                 </td>
                             </tr>
                         </tbody>
-                    </table>                
+                    </table>
                     <Form ref={this.payFormRef} {...layout} name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <Row>
                             <Col>
