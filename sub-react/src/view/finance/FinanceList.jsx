@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import Records from '@/components/workFlow/Records.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
@@ -122,6 +122,7 @@ export default class FinanceList extends Component {
         },()=>this.getList())
     }
     toggleModal = record =>{
+        this.$Records.getList(record.processId);
         this.setState({
             showToggle:!this.state.showToggle,
             rowData:record,
@@ -180,7 +181,7 @@ export default class FinanceList extends Component {
                         <Button className="goldBtn" onClick={this.toggleModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
             </div>
 		)

@@ -1,0 +1,82 @@
+import React, {Component} from 'react'
+import {message, Pagination} from 'antd';
+import styles from '@assets/css/workFlow.module.scss';
+import '@assets/css/public.scss'
+import * as API from '@/api/index'
+class Records extends Component {
+  state ={
+    data:[],
+    pageNum:1,
+    total:1,
+    pageSize:10,
+  }
+  componentDidMount(){
+      this.props.onRef(this)
+  }
+  getList = processId => {//组件相关的状态对象
+    if(processId=='' || processId==undefined) return
+    API.POST(`/${API.ApiPath}/v1/approval/actual/record`,{pageNum:this.state.pageNum,pageSize:10,enablePaging:true,processId:processId}).then((res)=>{
+      if(res.code === '000000'){
+        this.setState({
+          total:res.data.total,
+          data:res.data.list || [],
+        })
+      }else{
+          message.error(res.msg);
+      }
+    })
+  }
+  changes=(page,pageSize)=>{
+    this.setState({
+        pageNum:page
+    })
+    this.getList()
+  }
+
+	render(){
+    let pp =[]
+    this.state.data.map((item,index) =>{
+      pp.push(
+        <div key={index} className ={`${styles.box}`}>
+          <div className={`${styles.operationName}`}>
+            <div className={`${styles.circle}`}>{item.operatorName}</div>
+            <div className={`${styles.roleName}`}>{item.roleName}</div>
+            <div className={`${styles.line}`}></div>
+          </div>
+          <div className={`${styles.content}`}>
+              <div className={`${styles.contentBox}`}>
+                <div className={`${styles.left}`}>{item.taskName}</div>
+                <div className={`${styles.left1}`}>{item.executeTime}</div>
+                <div className={`${styles.right}`}>{item.operationTypeStr}</div>
+              </div>
+              <div className={`${styles.contentBox1}`}>
+                <div className={`${styles.left}`}>审批说明：</div>
+                <div className={`${styles.right}`}>{item.remark}</div>
+              </div>
+              <div className={`${styles.contentBox1}`}>
+                <div className={`${styles.left}`}>附件名称：</div>
+                <div>{item.operationExecuteInfoRecordList}</div>
+              </div>
+              <div className={`${styles.contentBox1}`}>
+                <div className={`${styles.left}`}>资料名称：</div>
+                <div>{item.operationExecuteInfoRecordList}</div>
+              </div>
+          </div>
+        </div>
+      )
+    })
+
+		return (
+      <div>
+			<div className={`${styles.workFlowList}`} >
+        <div className={`${styles.flowBox}`}>
+          {pp}
+        </div>
+          <div className={`${styles.border}`}></div>
+			</div>
+      <Pagination defaultCurrent={1} total={this.state.total} pageSize={this.state.pageSize} onChange={this.changes} style={{float:'right',marginTop:'20px'}}/>
+    </div>
+		)
+  }
+}
+export default Records

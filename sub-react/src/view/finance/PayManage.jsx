@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Tabs, Select, Radio, Modal } from 'antd';
 import PayDetail from '@view/finance/PayDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import Records from '@/components/workFlow/Records.jsx'
 import PayRecord from '@view/finance/PayRecord.jsx'
 import { tableStyleFun, filterQueryString } from '@public/'
 import * as API from '@api/index'
@@ -146,6 +146,7 @@ export default class PayManage extends Component {
         })
     }
     lookDetail = record =>{
+        this.$Records.getList(record.processId);
         this.setState({
             showToggle:2,
             rowData:record,
@@ -166,6 +167,7 @@ export default class PayManage extends Component {
         })
     }
     toVerify = record => {
+        this.$Recordss.getList(record.processId);
         this.setState({
             rowData:record,
             showToggle:3,
@@ -178,6 +180,7 @@ export default class PayManage extends Component {
         })
     }
     toPay = record => {
+        this.$Recordsss.getList(record.processId);
         this.setState({
             rowData:record,
             showToggle:4,
@@ -423,7 +426,7 @@ export default class PayManage extends Component {
                         <Button className="goldBtn" onClick={this.closeLook}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
@@ -434,7 +437,7 @@ export default class PayManage extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
                     <p className="fullScreenTitle">支付</p>
@@ -448,7 +451,7 @@ export default class PayManage extends Component {
                             </tr>
                             <tr>
                                 <td>发起部门</td>
-                                <td>{this.state.rowData.deptName}</td>
+                                <td>{this.state.rowData.operateDeptName}</td>
                                 <td>报销/用款金额</td>
                                 <td>{this.state.rowData.totalAmount}</td>
                             </tr>
@@ -625,7 +628,7 @@ export default class PayManage extends Component {
                         <Button className="goldBtn" onClick={this.submitPay}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Recordsss=ref}/>
                 </div>
                 <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
                     footer={[

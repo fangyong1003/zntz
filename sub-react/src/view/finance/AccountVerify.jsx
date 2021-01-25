@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Tabs } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import Records from '@/components/workFlow/Records.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
@@ -103,6 +103,7 @@ export default class AccountVerify extends Component {
         this.getList();
     }
     toVerify = record => {
+        this.$Records.getList(record.processId);
         this.setState({
             rowData:record,
             showToggle:3,
@@ -161,6 +162,7 @@ export default class AccountVerify extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
+        this.$Recordss.getList(record.processId);
         this.setState({
             showToggle:2,
             rowData:record,
@@ -291,7 +293,7 @@ export default class AccountVerify extends Component {
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
@@ -302,7 +304,7 @@ export default class AccountVerify extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
 			</div>
 		)

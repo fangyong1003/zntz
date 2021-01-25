@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Tabs } from 'antd';
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import Records from '@/components/workFlow/Records.jsx'
 import { tableStyleFun, formatDate } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
@@ -124,6 +124,7 @@ export default class FinanceList extends Component {
 		})
     }
     lookDetail = record =>{
+        this.$Records.getList(record.processId);
         API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -139,6 +140,7 @@ export default class FinanceList extends Component {
         })
     }
     toVerify = record => {
+        this.$Recordss.getList(record.processId);
         this.setState({
             rowData:record,
             showToggle:3,
@@ -280,7 +282,7 @@ export default class FinanceList extends Component {
                         <Button className="goldBtn" onClick={this.closeDetail}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
@@ -291,7 +293,7 @@ export default class FinanceList extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Recordss=ref}/>
                 </div>
             </div>
 		)

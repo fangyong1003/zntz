@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import Records from '@/components/workFlow/Records.jsx'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
 import { tableStyleFun, formatDate, filterQueryString, chineseStr } from '@public/'
 import * as API from '@api/index'
@@ -334,6 +334,7 @@ export default class FinanceList extends Component {
         })
     }
     lookDetail = record =>{
+        this.$Records.getList(record.processId);
         API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -531,7 +532,7 @@ export default class FinanceList extends Component {
                         <Button className="goldBtn" onClick={this.cancel}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRd processId={this.state.rowData.processId}/>
+                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">用款审批单</p>
