@@ -382,3 +382,9 @@ $goldColor: #BA9152;//金色
   height:calc(100vh - 118px);
   overflow: auto;
 }
+.ellipsis{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+    }
