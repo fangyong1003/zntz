@@ -56,6 +56,9 @@ $goldColor: #BA9152;//金色
 }
 .common_cardStyle{//input select
     margin-bottom:20px;
+    .ant-card-body{
+        padding-bottom: 0;
+    }
     .ant-select,.ant-input,.ant-picker,.ant-select-selector{
         width: 260px;
         height: 40px!important;
@@ -84,6 +87,14 @@ $goldColor: #BA9152;//金色
     }
 }
 .common_formStyle{
+    .ant-input-password{
+        padding-top: 0;
+        padding-bottom: 0;
+        width: 250px;
+        height: 40px!important;
+        border-radius: 4px;
+        overflow: hidden;
+    }
     .ant-select,.ant-input,.ant-picker,.ant-select-selector{
         width: 250px;
         height: 40px!important;
@@ -329,4 +340,39 @@ $goldColor: #BA9152;//金色
         font-weight: bold;
         color: $goldColor;
     }
+}
+
+.common_disabled{
+    margin-bottom: 0;
+    .ant-input-disabled{
+        height: 30px;
+        width: 100px;
+        border: none;
+        color: #000;
+        background: #fff;
+    }
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+        height: 30px;
+        border: none!important;
+        &:hover{
+            border-color: #fff;
+        }
+        &:focus{
+            outline: none!important;
+            border: none;
+        }
+    }
+    .ant-select-selection-item{
+        line-height: 40px!important;
+    }
+}
+.worbench{
+    position: relative;
+    min-height: 800px;
+    height: 100vh;
+    background-image:url('../image/workBench.png');
+    background-size: 100% 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }

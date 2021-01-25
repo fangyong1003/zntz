@@ -245,7 +245,7 @@ export default class NodeConfig extends Component{
                 <Modal title="出口条件" maskClosable={false} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
                     footer={[
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
-                        <Button className="goldBtn" onClick={this.handleSubmits}>确定</Button>,
+                        <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,
                     ]}>
                     <Form ref={this.formRef} name="basic" labelCol={{ span: 7 }} wrapperCol={{ span: 12 }} onFinish={this.formSubmits}
                         initialValues={
