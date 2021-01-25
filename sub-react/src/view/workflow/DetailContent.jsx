@@ -96,6 +96,11 @@ export default class DetailMsg extends Component{
                             <Form.Item label="流程结束通知所有人：">{infoMsg.noticeStatus==1?'是':'否'}</Form.Item>
                         </Col>
                     </Row>
+                    <Row>
+                        <Col span={12}>
+                            <Form.Item label="模板唯一编码：">{infoMsg.businessCode}</Form.Item>
+                        </Col>
+                    </Row>
                     <Divider/>
                     <Row>
                         <Col span={24}>

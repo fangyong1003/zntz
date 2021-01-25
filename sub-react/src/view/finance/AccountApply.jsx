@@ -315,10 +315,35 @@ export default class AccountApply extends Component {
             changeType:value,
         })
     }
-    submitToApply = (id) => {
-		API.POST(`/${API.ApiPath}/v1/finance/account/apply/submit`,{
-            applyId:id,
-        }).then(res=>{
+    submitToApply = async () => {
+        const values = await this.submitformRef.current.validateFields();
+        let id;
+        let baseAccountId; 
+        let operationType;
+        if(this.state.editTitle=='编辑'){
+            id = this.state.rowData.id;
+            baseAccountId = this.state.rowData.baseAccountId;
+            operationType = this.state.rowData.operationType;
+        }else if(this.state.editTitle=='新增'){
+            id = '';
+            baseAccountId = '';
+            operationType = 'ADD';
+        }
+        let para = {
+            id:id,
+            baseAccountId:baseAccountId,
+            operationType:operationType,
+            type:values.type,
+            customerNo:this.state.editCustomerNo,
+            bankAccountName:values.bankAccountName,
+            bankAccountNo:values.bankAccountNo,
+            bankName:values.bankName?values.bankName:values.bankNameAlias.label,
+            bankNo:this.state.editBankNo,
+            bankNameAlias:values.bankNameAlias.label,
+            direct:values.direct,
+            applyRemark:values.applyRemark,
+        }
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/submit`,para).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
@@ -330,7 +355,7 @@ export default class AccountApply extends Component {
 			}
 		})
     }
-    submitForm = async type => {
+    submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
         let id; 
         let baseAccountId; 
@@ -344,7 +369,6 @@ export default class AccountApply extends Component {
             baseAccountId = this.state.rowData.baseAccountId;
             operationType = 'ADD';
         }
-        let bankName = values.bankNameAlias?values.bankNameAlias.label:'';
         let para = {
             id:id,
             baseAccountId:baseAccountId,
@@ -353,22 +377,18 @@ export default class AccountApply extends Component {
             customerNo:this.state.editCustomerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
-            bankName:bankName,
+            bankName:values.bankName,
             bankNo:this.state.editBankNo,
-            bankNameAlias:bankName,
+            bankNameAlias:values.bankName,
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
-                if(type==1){//编辑、新增保存
-                    this.setState({
-                        showToggle:1,
-                        pageNum:1,
-                    },()=>this.getList())
-                }else if(type==2){
-                    this.submitToApply(res.data);//提交
-                }
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
 			}else{
 				message.error(res.msg)
 			}
@@ -481,7 +501,7 @@ export default class AccountApply extends Component {
                                         </Col>
                                         <Col span={8}>
                                             <Form.Item label="开户行行号：" name="bankNo" rules={[{ required: true, message: '不能为空' }]}>
-                                                <Input placeholder="请输入"/>
+                                                <Input disabled/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
@@ -524,13 +544,7 @@ export default class AccountApply extends Component {
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
                         <Button className="defaultBtn" onClick={()=>this.submitForm(1)}>保 存</Button>
-                        {
-                            this.state.editTitle=='新增'?
-                            // 新增提交
-                            <Button className="goldBtn" onClick={()=>this.submitForm(2)}>提 交</Button>:
-                            // 编辑提交
-                            <Button className="goldBtn" onClick={()=>this.submitToApply(this.state.rowData.id)}>提 交</Button>
-                        }
+                        <Button className="goldBtn" onClick={this.submitToApply}>提 交</Button>
                     </div>
                 </div>
 			</div>
