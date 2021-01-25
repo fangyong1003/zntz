@@ -278,7 +278,7 @@ class Apply extends Component {
             }
             if(datas.otherPath){
               (datas.otherPath.split(',')||[]).forEach(element=>{
-                  fileNewArr.push({
+                  fileNewArr1.push({
                       name:filterQueryString(element),
                       response:{
                           data:{
@@ -340,7 +340,7 @@ class Apply extends Component {
           }
               if(datas.otherPath){
             (datas.otherPath.split(',')||[]).forEach(element=>{
-                fileNewArr.push({
+                fileNewArr1.push({
                     name:filterQueryString(element),
                     response:{
                         data:{
