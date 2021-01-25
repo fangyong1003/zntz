@@ -484,7 +484,7 @@ class CrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList()}>查询</Button>
+                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList1()}>查询</Button>
                      <Button type="primary" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
