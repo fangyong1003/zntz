@@ -315,9 +315,9 @@ export default class AccountApply extends Component {
             changeType:value,
         })
     }
-    submitToApply = () => {
+    submitToApply = (id) => {
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/submit`,{
-            applyId:this.state.rowData.id,
+            applyId:id,
         }).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -330,7 +330,7 @@ export default class AccountApply extends Component {
 			}
 		})
     }
-    submitForm = async () => {
+    submitForm = async type => {
         const values = await this.submitformRef.current.validateFields();
         let id; 
         let baseAccountId; 
@@ -361,10 +361,14 @@ export default class AccountApply extends Component {
         }
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
-                this.setState({
-                    showToggle:1,
-                    pageNum:1,
-                },()=>this.getList())
+                if(type==1){//编辑、新增保存
+                    this.setState({
+                        showToggle:1,
+                        pageNum:1,
+                    },()=>this.getList())
+                }else if(type==2){
+                    this.submitToApply(res.data);//提交
+                }
 			}else{
 				message.error(res.msg)
 			}
@@ -519,8 +523,14 @@ export default class AccountApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
-                        <Button className="defaultBtn" onClick={()=>this.submitForm(this.state.rowData.id)}>保 存</Button>
-                        <Button className="goldBtn" onClick={this.submitToApply}>提 交</Button>
+                        <Button className="defaultBtn" onClick={()=>this.submitForm(1)}>保 存</Button>
+                        {
+                            this.state.editTitle=='新增'?
+                            // 新增提交
+                            <Button className="goldBtn" onClick={()=>this.submitForm(2)}>提 交</Button>:
+                            // 编辑提交
+                            <Button className="goldBtn" onClick={()=>this.submitToApply(this.state.rowData.id)}>提 交</Button>
+                        }
                     </div>
                 </div>
 			</div>
