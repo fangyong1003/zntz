@@ -104,130 +104,7 @@ export default class PayManage extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    // listData:res.data.list||[],
-                    listData:[
-                            {
-                                "id":"10",
-                                "expenseNo":"YK220210124000001",
-                                "title":"用款审批-王瑞龙-2021年1月24日",
-                                "type":"BTS",
-                                "status":"1",
-                                "statusStr":"审批中",
-                                "paymentTime":"1609689600000",
-                                "payType":"123123",
-                                "totalAmount":"2324234.00",
-                                "voucher":"http://172.16.33.16:5080/group1/M00/00/60/rBAhEGANM4SAIl7qAAX59TYycMk460.jpg?fileName=4(1).jpg",
-                                "applyOperatorId":"102",
-                                "applyOperatorName":"王瑞龙",
-                                "applyOperatorDeptId":"47",
-                                "applyOperatorDeptName":"技术中心3",
-                                "applyRemark":"123123123",
-                                "processId":"1984",
-                                "processTaskName":"123123123",
-                                "processTaskType":"COMMON_NODE",
-                                "createTime":"1611477903000",
-                                "detailList":[
-                                    {
-                                        "id":"36",
-                                        "expenseId":"10",
-                                        "expendCustomerNo":"TLP01220210112000002",
-                                        "expendCustomerName":"特朗普",
-                                        "incomeCustomerNo":"TLP01220210112000002",
-                                        "incomeCustomerName":"特朗普",
-                                        "incomeCustomerBankId":"66",
-                                        "incomeCustomerBankCardNo":"6543",
-                                        "incomeCustomerBankName":"杭州银行",
-                                        "amount":"2313123.00"
-                                    },
-                                    {
-                                        "id":"37",
-                                        "expenseId":"10",
-                                        "expendCustomerNo":"WDC11120210108000002",
-                                        "expendCustomerName":"奥特曼",
-                                        "incomeCustomerNo":"WDC11120210108000002",
-                                        "incomeCustomerName":"奥特曼",
-                                        "incomeCustomerBankId":"43",
-                                        "incomeCustomerBankCardNo":"12356",
-                                        "incomeCustomerBankName":"中国银行",
-                                        "amount":"11111.00"
-                                    }
-                                ],
-                                "typeStr":"银转证"
-                            },
-                            {
-                                "id":"9",
-                                "expenseNo":"YK220210121000009",
-                                "title":"用款审批-王瑞龙-2021年1月21日",
-                                "type":"BTS",
-                                "status":"1",
-                                "statusStr":"审批中",
-                                "paymentTime":"1610294400000",
-                                "payType":"123123123",
-                                "totalAmount":"49249248.00",
-                                "voucher":"http://172.16.33.16:5080/group1/M00/00/5F/rBAhEGAJPSuAGoPCAAX59TYycMk313.jpg?fileName=4(1).jpg",
-                                "applyOperatorId":"102",
-                                "applyOperatorName":"王瑞龙",
-                                "applyOperatorDeptId":"47",
-                                "applyOperatorDeptName":"技术中心3",
-                                "applyRemark":"1231231231231231",
-                                "processId":"1980",
-                                "processTaskName":"归档",
-                                "processTaskType":"END_NODE",
-                                "createTime":"1611230244000",
-                                "overTime":"1611281665000",
-                                "detailList":[
-                                    {
-                                        "id":"9",
-                                        "expenseId":"9",
-                                        "expendCustomerNo":"WDC11120210108000002",
-                                        "expendCustomerName":"奥特曼",
-                                        "incomeCustomerNo":"TLP01220210112000002",
-                                        "incomeCustomerName":"特朗普",
-                                        "incomeCustomerBankId":"67",
-                                        "incomeCustomerBankCardNo":"12356",
-                                        "incomeCustomerBankName":"中国银行",
-                                        "amount":"12312312.00"
-                                    },
-                                    {
-                                        "id":"12",
-                                        "expenseId":"9",
-                                        "expendCustomerNo":"WDC11120210108000002",
-                                        "expendCustomerName":"奥特曼",
-                                        "incomeCustomerNo":"TLP01220210112000002",
-                                        "incomeCustomerName":"特朗普",
-                                        "incomeCustomerBankId":"67",
-                                        "incomeCustomerBankCardNo":"12356",
-                                        "incomeCustomerBankName":"中国银行",
-                                        "amount":"12312312.00"
-                                    },
-                                    {
-                                        "id":"29",
-                                        "expenseId":"9",
-                                        "expendCustomerNo":"WDC11120210108000002",
-                                        "expendCustomerName":"奥特曼",
-                                        "incomeCustomerNo":"TLP01220210112000002",
-                                        "incomeCustomerName":"特朗普",
-                                        "incomeCustomerBankId":"67",
-                                        "incomeCustomerBankCardNo":"12356",
-                                        "incomeCustomerBankName":"中国银行",
-                                        "amount":"12312312.00"
-                                    },
-                                    {
-                                        "id":"30",
-                                        "expenseId":"9",
-                                        "expendCustomerNo":"WDC11120210108000002",
-                                        "expendCustomerName":"奥特曼",
-                                        "incomeCustomerNo":"TLP01220210112000002",
-                                        "incomeCustomerName":"特朗普",
-                                        "incomeCustomerBankId":"67",
-                                        "incomeCustomerBankCardNo":"12356",
-                                        "incomeCustomerBankName":"中国银行",
-                                        "amount":"12312312.00"
-                                    }
-                                ],
-                                "typeStr":"银转证"
-                            }
-                    ],
+                    listData:res.data.list||[],
                     total:res.data.total || 0,
                 })
 			}else{
@@ -300,29 +177,29 @@ export default class PayManage extends Component {
         })
     }
     toPay = record => {
-        // API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{financeExpenseNo:record.paymentId}).then(res=>{
-            // if(res.code=='000000'){        
-            //     let detailList = res.data.detailList || [];
-            //     this.payFormRef.current.resetFields();
-            //     this.payFormRef.current.setFieldsValue({detailList:detailList});
+        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{financeExpenseNo:record.paymentId}).then(res=>{
+            if(res.code=='000000'){        
+                let detailList = res.data.detailList || [];
+                this.payFormRef.current.resetFields();
+                this.payFormRef.current.setFieldsValue({detailList:detailList});
                 this.setState({
                     rowData:record,
                     showToggle:4,
                 })
-        //         detailList.forEach((element,index) => {
-        //             if(element.expendCustomerName!=''&&element.expendCustomerName!=undefined){
-        //                 this.handleCurSearch(element,index)
-        //                 this.handleCurSearchs(element,index)
-        //             }
-        //         });
-        //         this.setState({
-        //             detail:res.data
-        //         })
+                detailList.forEach((element,index) => {
+                    if(element.expendCustomerName!=''&&element.expendCustomerName!=undefined){
+                        this.handleCurSearch(element,index)
+                        this.handleCurSearchs(element,index)
+                    }
+                });
+                this.setState({
+                    detail:res.data
+                })
 
-        //     }else{
-        //         message.error(res.msg)
-        //     }
-        // })
+            }else{
+                message.error(res.msg)
+            }
+        })
     }
     handleCurSearch = (obj,index) => {
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:obj.expendCustomerName}).then(res=>{
