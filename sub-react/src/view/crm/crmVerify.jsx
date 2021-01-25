@@ -428,6 +428,8 @@ class CrmVerify extends Component {
           </tfoot>
         </table>
       ))
+    }else{
+      recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
     }
 
 
@@ -436,7 +438,7 @@ class CrmVerify extends Component {
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
-        <Tabs type="card" className="card">
+          <Tabs defaultActiveKey="0"  className="common_tab_card">
            <TabPane tab="未审批" key="1">
              <Card bordered={false} hoverable={true} className="common_cardStyle">
              <Form layout="inline" className={styles.filterForm}>

@@ -33,11 +33,17 @@ class CrmShow extends Component {
            <td className={styles.oddNum}>座机号</td>
            <td>{ot.seatNumber}</td>
            <td className={styles.oddNum}>身份证</td>
-           <td><a target="_blank" className="goldLink"  href={ot.certPath}>{ot.name}身份证</a></td>
+           <td>		 {
+	 							 ot.certPath?(ot.certPath.split(',').map((it, i) =>
+	 								<a style={{marginRight:10}} target="_blank" className="goldLink"  href={it}>身份证</a>)):''
+	 						 }</td>
          </tr>
          <tr>
            <td className={styles.oddNum}>其他资料</td>
-           <td colSpan={3} ><a target="_blank" className="goldLink"  href={ot.otherPath}>{ot.name}其他资料</a></td>
+           <td colSpan={3} > {
+							ot.otherPath?(ot.otherPath.split(',').map((it, i) =>
+							 <a style={{marginRight:10}} target="_blank" className="goldLink"  href={it}>其他资料</a>)):''
+						}</td>
          </tr>
 
         </tbody>
@@ -84,15 +90,35 @@ class CrmShow extends Component {
 				 </tr>
 				 <tr>
 					 <td className={styles.oddNum}>营业执照</td>
-					 <td><a target="_blank" className="goldLink"  href={ot.certPath}>{ot.certPath}营业执照</a></td>
+					 <td>
+						 {
+							 ot.certPath?(ot.certPath.split(',').map((it, i) =>
+								<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>营业执照</a>)):''
+						 }
+				 </td>
 					 <td className={styles.oddNum}>法人身份证</td>
-					 <td><a target="_blank" className="goldLink"  href={ot.legalPath}>{ot.legalName}身份证</a></td>
+					 <td>
+						 {
+							 ot.legalPath?(ot.legalPath.split(',').map((it, i) =>
+								<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>身份证</a>)):''
+						 }
+						</td>
 				 </tr>
 				 <tr>
 					 <td className={styles.oddNum}>实控人身份证</td>
-					 <td><a target="_blank" className="goldLink"  href={ot.actualPath}>{ot.actualName}身份证</a></td>
+					 <td>
+						 {
+							 ot.actualPath?(ot.actualPath.split(',').map((it, i) =>
+								<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>身份证</a>)):''
+						 }
+						</td>
 					 <td className={styles.oddNum}>其他资料</td>
-					 <td><a target="_blank" className="goldLink"  href={ot.otherPath}>{ot.name}其他资料</a></td>
+					 <td>
+						 {
+							 ot.otherPath?(ot.otherPath.split(',').map((it, i) =>
+								<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>其他资料</a>)):''
+						 }
+						</td>
 				 </tr>
         </tbody>
       </table>)

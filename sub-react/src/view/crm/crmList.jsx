@@ -248,6 +248,8 @@ class CrmList extends Component {
           </tfoot>
         </table>
       ))
+    }else{
+      recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
     }
 
 
