@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Popover,Collapse,Checkbox } from 'antd';
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Tooltip,Space,Popover,Collapse,Checkbox } from 'antd';
 import {observer} from 'mobx-react'
 import * as API from '../../api/index'
 import { withRouter } from 'react-router-dom'
@@ -41,6 +41,7 @@ class Role extends Component {
         title: '岗位描述',
         dataIndex: 'remark',
         key: 'remark',
+        render:value=> <div  className="ellipsis"><Tooltip placement="topLeft" title={value}>{value}</Tooltip></div>,
       },
 			{
 				title: '更新时间',
