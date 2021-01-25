@@ -157,7 +157,7 @@ export default class Login extends Component {
 			if(res.code==='000000'){
 				window.localStorage.setItem('user',JSON.stringify(res.data))
 				message.success(res.msg)
-				this.props.history.push('/')
+				this.props.history.push('/workBench')
 			}else{
 				message.error(res.msg)
 			}
@@ -176,7 +176,7 @@ export default class Login extends Component {
 				window.localStorage.setItem('user',JSON.stringify(res.data))
 				this.getRouters();
 				message.success(res.msg)
-				this.props.history.push('/')
+				this.props.history.push('/workBench')
 			}else{
 				message.error(res.msg)
 			}
