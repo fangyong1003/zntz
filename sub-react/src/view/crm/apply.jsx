@@ -82,29 +82,29 @@ class Apply extends Component {
               fixed: 'right',
             render: (text, record) => {
               return (
-                <Space size="middle">
-                     {ishasBtn(this.props.location.state,'编辑')?<Col>
+                <Row>
+                     {ishasBtn(this.props.location.state,'编辑')?<Col >
                         {
-                          record.status=='0'||record.status=='2'?<a className="goldLink" onClick={()=>this.editItem(record)}>编辑</a>:''
+                          record.status=='0'||record.status=='2'?<a className={`${styles.btnSpace} goldLink`} onClick={()=>this.editItem(record)}>编辑</a>:''
                         }
                      </Col>:''}
                      {
                        ishasBtn(this.props.location.state,'删除')?
-                       <Col>
+                       <Col >
                          <Popconfirm
                             title="请确认是否删除该客户！"
                             onConfirm={() => this.delt(record.customerNo)}
                             okText="确定"
                             cancelText="否"
                           >
-                          {record.status=='0'?<a className="goldLink">删除</a>:''}
+                          {record.status=='0'?<a className={`${styles.btnSpace} goldLink`}>删除</a>:''}
                           </Popconfirm>
                         </Col>:''
                      }
-                     {ishasBtn(this.props.location.state,'查看')?<Col>
-                       {record.status!='0'?<a className="goldLink" onClick={()=>this.show(record)}>查看</a>:''}
+                     {ishasBtn(this.props.location.state,'查看')?<Col >
+                       {record.status!='0'?<a className={`${styles.btnSpace} goldLink`} onClick={()=>this.show(record)}>查看</a>:''}
                    </Col>:''}
-                </Space>
+                </Row>
               )
             },
           },
@@ -213,7 +213,6 @@ class Apply extends Component {
 
   resetdatas(){
     this.setState({
-      accountName:'',
       bankList:[
         {
           bankNo:'',
@@ -250,14 +249,7 @@ class Apply extends Component {
         console.log(datas);
         if(type=='PERSON'){
           //个人
-            this.formRef.current.setFieldsValue({
-              certPath:datas.certPath,
-              nature:datas.nature,
-              otherPath:datas.otherPath,
-              phoneNumber:datas.phoneNumber,
-              seatNumber:datas.seatNumber,
-              customerBankFormList:datas.customerBankApplyWrappers||[],
-            });
+
             for(var i in datas.recordViewWrappers){
               datas.recordViewWrappers[i].flag =false;
             }
@@ -288,7 +280,14 @@ class Apply extends Component {
                   })
               })
             }
-
+            this.formRef.current.setFieldsValue({
+              certPath:datas.certPath,
+              nature:datas.nature,
+              otherPath:datas.otherPath,
+              phoneNumber:datas.phoneNumber,
+              seatNumber:datas.seatNumber,
+              customerBankFormList:datas.customerBankApplyWrappers||[],
+            });
 
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
@@ -297,6 +296,7 @@ class Apply extends Component {
                   bankAccountNo:'',
                   bankAccountName:''
                 },],
+                nature:datas.nature,
                 rdList:datas.recordViewWrappers||[],
                 columns:datas,
                 accountName:datas.name,
@@ -305,21 +305,7 @@ class Apply extends Component {
             })
         }else{
           //企业
-          	this.formRef.current.setFieldsValue({
-            actualIdNo:datas.actualIdNo,
-            actualName:datas.actualName,
-            actualPath:datas.actualPath,
-            certPath:datas.certPath,
-            customerBankFormList:datas.customerBankApplyWrappers||[],
-            legalActualConsistent:datas.legalActualConsistent,
-            legalIdNo:datas.legalIdNo,
-            legalName:datas.legalName,
-            legalPath:datas.legalPath,
-            nature:datas.nature,
-            otherPath:datas.otherPath,
-            phoneNumber:datas.phoneNumber,
-            seatNumber:datas.seatNumber
-            });
+
             for(var i in datas.recordViewWrappers){
               datas.recordViewWrappers[i].flag =false;
             }
@@ -350,6 +336,22 @@ class Apply extends Component {
                 })
             })}
 
+            this.formRef.current.setFieldsValue({
+            actualIdNo:datas.actualIdNo,
+            actualName:datas.actualName,
+            actualPath:datas.actualPath,
+            certPath:datas.certPath,
+            customerBankFormList:datas.customerBankApplyWrappers||[],
+            legalActualConsistent:datas.legalActualConsistent,
+            legalIdNo:datas.legalIdNo,
+            legalName:datas.legalName,
+            legalPath:datas.legalPath,
+            nature:datas.nature,
+            otherPath:datas.otherPath,
+            phoneNumber:datas.phoneNumber,
+            seatNumber:datas.seatNumber,
+            });
+
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
@@ -357,6 +359,7 @@ class Apply extends Component {
                   bankAccountNo:'',
                   bankAccountName:''
                 }],
+                nature:datas.nature,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
               accountName:datas.name,
@@ -536,7 +539,6 @@ class Apply extends Component {
     if(this.formRef.current.getFieldsValue().type=='PERSON'){
       params ={
         ...this.formRef.current.getFieldsValue(),
-        ...this.state.files,
         processModelId:'',
         nature:this.state.nature,
         operType:index,
@@ -546,17 +548,17 @@ class Apply extends Component {
         customerBankFormList:this.state.bankList,
       }
       let certPath =[]
-      if(params.certPath){
-        for(var i in params.certPath.fileList){
-          certPath.push(params.certPath.fileList[i].response.data.url);
+      if(this.state.fileList){
+        for(var i in this.state.fileList){
+          certPath.push(this.state.fileList[i].response.data.url);
         }
         params.certPath = certPath.join(',');
       }
 
       let otherPath =[]
-      if(params.otherPath){
-        for(var i in params.otherPath.fileList){
-          otherPath.push(params.otherPath.fileList[i].response.data.url);
+      if(this.state.fileList1){
+        for(var i in this.state.fileList1){
+          otherPath.push(this.state.fileList1[i].response.data.url);
         }
         params.otherPath =otherPath.join(',');
       }
@@ -580,7 +582,6 @@ class Apply extends Component {
     }else{
       params ={
         ...this.formRef.current.getFieldsValue(),
-        ...this.state.files,
         processModelId:'',
         nature:this.state.nature,
         operType:index,
@@ -602,17 +603,17 @@ class Apply extends Component {
         },
       }
       let certPath =[]
-      if(params.certPath){
-        for(var i in params.certPath.fileList){
-          certPath.push(params.certPath.fileList[i].response.data.url);
+      if(this.state.fileList){
+        for(var i in this.state.fileList){
+          certPath.push(this.state.fileList[i].response.data.url);
         }
         params.certPath = certPath.join(',');
       }
 
       let otherPath =[]
-      if(params.otherPath){
-        for(var i in params.otherPath.fileList){
-          otherPath.push(params.otherPath.fileList[i].response.data.url);
+      if(this.state.fileList1){
+        for(var i in this.state.fileList1){
+          otherPath.push(this.state.fileList1[i].response.data.url);
         }
         params.otherPath =otherPath.join(',');
       }
@@ -682,6 +683,22 @@ class Apply extends Component {
   setBankNo =(e,i)=>{
     let item = this.state.bankList;
     item[i].bankAccountNo = e.target.value;
+    this.setState({
+      bankList:item
+    })
+  }
+
+  setbankAccountName =(e,i)=>{
+    let item = this.state.bankList;
+    item[i].bankAccountName = e.target.value;
+    this.setState({
+      bankList:item
+    })
+  }
+
+  setBankNo =(e,i)=>{
+    let item = this.state.bankList;
+    item[i].bankNo = e.target.value;
     this.setState({
       bankList:item
     })
@@ -784,10 +801,16 @@ class Apply extends Component {
       })
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
+    }else if(info.file.status === "removed"){
+      message.warning(`${info.file.name}已删除`);
+      this.setState({
+        fileList:info.fileList
+      })
     }
   }
 
   fileChange =(info) =>{
+    console.log(info);
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
       this.setState({
@@ -795,7 +818,17 @@ class Apply extends Component {
       })
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
+    }else if(info.file.status === "removed"){
+      message.warning(`${info.file.name}已删除`);
+      this.setState({
+        fileList:info.fileList
+      })
     }
+  }
+  dels=(file)=>{
+    this.setState({
+      fileList:this.state.fileList.splice(2,1)
+    })
   }
 
     cancels=()=>{
@@ -940,7 +973,7 @@ class Apply extends Component {
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
       <tr  key={i}>
-        <td>{this.state.accountName}</td>
+        <td><Input value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
         <td><Input value={item.bankAccountNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
         <td style={{overflow:'hidden'}}>
           <Select
@@ -956,7 +989,7 @@ class Apply extends Component {
               {banKoP}
             </Select>
         </td>
-        <td>{item.bankNo}</td>
+          <td><Input value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
         <td>
           <span ><MinusCircleOutlined style={{color: '#ba9152',fontSize:20}} onClick={()=>this.delColumn(i)}/></span>
           {i==0?<span style={{marginLeft:10}}><PlusCircleOutlined style={{color: '#ba9152',fontSize:20}}  onClick={()=>this.addColumn(i)}/></span>:''}
@@ -1062,17 +1095,17 @@ class Apply extends Component {
               </Form.Item>
             </Col>
             <Col span={8} >
-              <Form.Item  label="手机号"  name="phoneNumber" rules={[{required: true,message: '请填写手机号',},]}>
+              <Form.Item  label="手机号"  name="phoneNumber" >
                 <Input />
               </Form.Item>
             </Col>
             <Col span={8} >
-                <Form.Item  label="座机号"  name="seatNumber" rules={[{required: true,message: '请填写座机号',},]}>
+                <Form.Item  label="座机号"  name="seatNumber" >
                   <Input />
                 </Form.Item>
             </Col>
             <Col span={8} >
-                <Form.Item  label="身份证"  name="certPath"  rules={[{ required: true, message: '身份证为必填项' }]}>
+                <Form.Item  label="身份证"  name="certPath"  >
                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
                         <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
                     </Upload>
@@ -1111,12 +1144,12 @@ class Apply extends Component {
             </Form.Item>
           </Col>
           <Col span={8} >
-            <Form.Item  label="证件号"  name="certNumber" rules={[{required: true,message: '请填写证件号',},]}>
+            <Form.Item  label="证件号"  name="certNumber" >
               <Input />
             </Form.Item>
           </Col>
           <Col span={8} >
-            <Form.Item rules={[{required: true,message: '请选择是否实控人',},]}  label="法人是否实控人"  name="legalActualConsistent" >
+            <Form.Item   label="法人是否实控人"  name="legalActualConsistent" >
               <Radio.Group onChange={this.changeleagl} >
                  <Radio value={'1'}>是</Radio>
                  <Radio value={'0'}>否</Radio>
@@ -1124,7 +1157,7 @@ class Apply extends Component {
             </Form.Item>
           </Col>
           <Col span={8} >
-            <Form.Item  label="法人姓名"  name="legalName" rules={[{required: true,message: '请填写法人姓名',},]}>
+            <Form.Item  label="法人姓名"  name="legalName" >
               <Select
                   showSearch
                   placeholder={this.state.placeholder}
@@ -1145,7 +1178,7 @@ class Apply extends Component {
           <Col span={8} >  </Col>
             { this.state.isleagle?'':
                   <Col span={8} >
-                    <Form.Item  label="实控人姓名"  name="actualName" rules={[{required: true,message: '请填写实控人姓名',},]}>
+                    <Form.Item  label="实控人姓名"  name="actualName">
                       <Select
                           showSearch
                           placeholder={this.state.placeholder}
@@ -1181,8 +1214,8 @@ class Apply extends Component {
             </Col>
             <Col span={8} >  </Col>
               <Col span={8} >
-                  <Form.Item  label="营业执照"  name="certPath" rules={[{ required: true, message: '身份证为必填项' }]}>
-                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                  <Form.Item  label="营业执照"  name="certPath" >
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
                         <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
                     </Upload>
                   </Form.Item>
