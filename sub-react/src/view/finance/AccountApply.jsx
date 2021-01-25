@@ -501,7 +501,7 @@ export default class AccountApply extends Component {
                                         </Col>
                                         <Col span={8}>
                                             <Form.Item label="开户行行号：" name="bankNo" rules={[{ required: true, message: '不能为空' }]}>
-                                                <Input placeholder="请输入" disabled/>
+                                                <Input disabled/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
