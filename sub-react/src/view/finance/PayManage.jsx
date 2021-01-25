@@ -34,8 +34,8 @@ export default class PayManage extends Component {
             },
             {
                 title: '经办人',
-                dataIndex: 'applyOperatorName',
-                key: 'applyOperatorName',
+                dataIndex: 'operatorName',
+                key: 'operatorName',
                 width:180,
             },
             {
@@ -444,11 +444,11 @@ export default class PayManage extends Component {
                                 <td>流程名称</td>
                                 <td>{this.state.rowData.title}</td>
                                 <td>发起人</td>
-                                <td>{this.state.rowData.applyOperatorName}</td>
+                                <td>{this.state.rowData.operatorName}</td>
                             </tr>
                             <tr>
                                 <td>发起部门</td>
-                                <td>{this.state.rowData.applyOperatorDeptName}</td>
+                                <td>{this.state.rowData.deptName}</td>
                                 <td>报销/用款金额</td>
                                 <td>{this.state.rowData.totalAmount}</td>
                             </tr>

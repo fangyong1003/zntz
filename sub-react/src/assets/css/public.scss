@@ -170,6 +170,10 @@ $goldColor: #BA9152;//金色
     .ant-layout-sider-trigger{
         background: $bgColor;
     }
+    .ant-layout-content{
+        margin: 0!important;
+        padding: 20px;
+    }
     .ant-layout-sider{
         background: $bgColor;
         .ant-menu{
@@ -367,9 +371,7 @@ $goldColor: #BA9152;//金色
     }
 }
 .worbench{
-    position: relative;
-    min-height: 800px;
-    height: 100vh;
+    height: calc(100vh - 118px);
     background-image:url('../image/workBench.png');
     background-size: 100% 100%;
     display: flex;
