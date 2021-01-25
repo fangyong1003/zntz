@@ -84,6 +84,14 @@ $goldColor: #BA9152;//金色
     }
 }
 .common_formStyle{
+    .ant-input-password{
+        padding-top: 0;
+        padding-bottom: 0;
+        width: 250px;
+        height: 40px!important;
+        border-radius: 4px;
+        overflow: hidden;
+    }
     .ant-select,.ant-input,.ant-picker,.ant-select-selector{
         width: 250px;
         height: 40px!important;
@@ -328,5 +336,30 @@ $goldColor: #BA9152;//金色
     .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn{
         font-weight: bold;
         color: $goldColor;
+    }
+}
+
+.common_disabled{
+    margin-bottom: 0;
+    .ant-input-disabled{
+        height: 30px;
+        width: 100px;
+        border: none;
+        color: #000;
+        background: #fff;
+    }
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+        height: 30px;
+        border: none!important;
+        &:hover{
+            border-color: #fff;
+        }
+        &:focus{
+            outline: none!important;
+            border: none;
+        }
+    }
+    .ant-select-selection-item{
+        line-height: 40px!important;
     }
 }

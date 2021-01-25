@@ -1,8 +1,22 @@
 import React, {Component} from 'react'
-import { Button } from 'antd';
+import { Button, Modal } from 'antd';
+import PayRecord from '@view/finance/PayRecord.jsx'
 import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 export default class PayDetail extends Component {
+    state={
+        visible:false,
+    }
+    openRecord = () => {
+        this.setState({
+            visible:true
+        })
+    }
+    closeRecord = () => {
+        this.setState({
+            visible:false
+        })
+    }
     render(){
         const { detailMsg } = this.props;
         return(
@@ -88,11 +102,18 @@ export default class PayDetail extends Component {
                         <tr>
                             <td>原审批记录</td>
                             <td colSpan={3}>
-                                <Button type="link" className="goldLink" size="small">查看</Button>
+                                <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+                <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
+                    footer={[
+                        <Button className="defaultBtn" onClick={this.closeRecord}>取消</Button>,
+                        <Button className="goldBtn" onClick={this.closeRecord}>确定</Button>,
+                    ]}>
+                    <PayRecord recordList={this.props.detailMsg.oaApprovalRecordList}/>
+                </Modal>
             </div>
         )
     }
