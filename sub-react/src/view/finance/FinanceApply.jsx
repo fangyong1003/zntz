@@ -627,7 +627,7 @@ export default class FinanceList extends Component {
                                                             <Form.Item name={[field.name, 'incomeCustomerNo']} fieldKey={[field.fieldKey, 'incomeCustomerNo']} className="common_table_form">
                                                                 <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearch(value,index,1)} value={this.state.searchCurName} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                     {
-                                                                        (this.state.curtormerOption[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={index}>{item.bankAccountName}</Option>)
+                                                                        (this.state.curtormerOption[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -636,7 +636,7 @@ export default class FinanceList extends Component {
                                                             <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']} className="common_table_form">
                                                                 <Select onChange={this.bankChange}>
                                                                     {
-                                                                        (this.state.curBankOption[index]||[]).map(item=><Option bankNo={item.bankNo} value={item.id} key={index}>{item.bankName}</Option>)
+                                                                        (this.state.curBankOption[index]||[]).map((item,index)=><Option bankNo={item.bankNo} value={item.id} key={index}>{item.bankName}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
