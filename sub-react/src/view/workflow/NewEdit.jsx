@@ -191,6 +191,9 @@ export default class NewEdit extends Component{
             editType:type,
         });
     }
+    typeChange = async value => {
+        await this.formRef.current.setFieldsValue({businessCode:value});
+    }
     getcompanyList = () => {
 		API.GET('/sys/v1/company/all').then(res=>{
             if(res.code=='000000'){
@@ -210,6 +213,7 @@ export default class NewEdit extends Component{
                     name:res.data.name,
                     noticeStatus:parseInt(res.data.noticeStatus),
                     type:res.data.type,
+                    businessCode:res.data.businessCode,
                 });
                 this.setState({ 
                     listData:res.data.wfModelTaskList,
@@ -301,7 +305,7 @@ export default class NewEdit extends Component{
                         <Row>
                             <Col span={12}>
                                 <Form.Item label="流程类型：" name="type" rules={[{required: true,message: '请选择流程类型'}]}>
-                                    <Select>
+                                    <Select  onChange={this.typeChange}>
                                         {
                                             this.props.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
@@ -314,6 +318,13 @@ export default class NewEdit extends Component{
                                         <Radio value={1}>是</Radio>
                                         <Radio value={0}>否</Radio>
                                     </Radio.Group>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={12}>
+                                <Form.Item label="模板唯一编码：" name="businessCode">
+                                    <Input placeholder="请输入模板唯一编码"/>
                                 </Form.Item>
                             </Col>
                         </Row>
