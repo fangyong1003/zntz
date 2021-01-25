@@ -376,3 +376,7 @@ $goldColor: #BA9152;//金色
     justify-content: center;
     align-items: center;
 }
+.mainBox{
+  height:calc(100vh - 118px);
+  overflow: auto;
+}
