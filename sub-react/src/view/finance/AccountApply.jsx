@@ -56,7 +56,7 @@ export default class AccountApply extends Component {
                     <div>
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         {
-                            record.status==0||record.status==2||record.status==3?(<span>
+                            record.status==0||record.status==2||record.status==3||(record.processTaskType=='START_NODE'&&record.status==1)?(<span>
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
                             </span>):null
                         }
