@@ -472,8 +472,10 @@ class Apply extends Component {
   }
 
   resets =()=>{
-    console.log(this.formRef1.current);
-    this.formRef1.current.resetFields()
+    this.setState({
+      searchName:'',
+      type1:''
+    })
   }
 
   onGenderChange =(value)=>{

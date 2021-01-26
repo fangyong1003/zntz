@@ -130,41 +130,43 @@ class System extends Component  {
       return (
       // 渲染菜单是需要树状路由结构
         // 渲染systemRouter是需要平级路由结构的
-            <Layout style={{ minHeight: '100vh' }} className="systemOuter">
-              <Sider collapsible collapsed={collapsed} onCollapse={this.onCollapse}>
-              <div style={{marginTop:'20px',marginLeft:'30px',cursor:'pointer'}}>
-                <img src={LogoImg}/>
-              </div>
-                <Menu theme="dark" defaultSelectedKeys={['1']} mode="inline" style={{marginTop:'20px'}}  onClick={this.handleClick}>
-                  {this.state.menuTreeNode}
-                </Menu>
-              </Sider>
-              <Layout className="site-layout">
-                <Header className="site-layout-background" style={{ padding: 0 }}>
-                <Dropdown overlay={menu}>
-                  <a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
-                    你好，{JSON.parse(window.localStorage.getItem('user')).name}
-                    <span style={{
-                            width: '0',
-                            height: '0',
-                            borderLeft: '4px solid transparent',
-                            borderRight: '4px solid transparent',
-                            borderTop: '8px solid #fff',
-                            marginTop:'20px',
-                            position: 'relative',
-                            top: '14px',
-                            marginLeft: '5px',
-                      }}></span>
-                  </a>
-                </Dropdown>
+            <Layout>
+                <Header className="header">
+                    <div className="headeRbox">
+                      <img src={LogoImg} style={{width:142,height:30}}/>
+                        <Dropdown overlay={menu}>
+                    			<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
+                    				你好，{JSON.parse(window.localStorage.getItem('user')).name}
+                    				<span style={{
+                    								width: '0',
+                    								height: '0',
+                    								borderLeft: '4px solid transparent',
+                    								borderRight: '4px solid transparent',
+                    								borderTop: '8px solid #fff',
+                    								marginTop:'20px',
+                    								position: 'relative',
+                    								top: '14px',
+                    								marginLeft: '5px',
+                    					}}></span>
+                    			</a>
+                    		</Dropdown>
+                    </div>
                 </Header>
-                <Content style={{ margin: '16px',background:'#fff' }}>
-                  <div className="site-layout-background mainBox" >
-                    <SystemRouter  style={{ float:'left' }}/>
-                  </div>
-                </Content>
+                <Layout>
+                  <Sider width={200} className="site-layout-background">
+                    <Menu theme="dark" defaultSelectedKeys={['1']} mode="inline"   onClick={this.handleClick}>
+                      {this.state.menuTreeNode}
+                    </Menu>
+                  </Sider>
+                  <Layout style={{ padding: '10px' }}>
+                    <Content style={{ margin: '16px',background:'#fff' }}>
+                			<div className="site-layout-background mainBox" >
+                				<SystemRouter  style={{ float:'left' }}/>
+                			</div>
+                		</Content>
+                  </Layout>
+                </Layout>
               </Layout>
-            </Layout>
       );
   }
 }

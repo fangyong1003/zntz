@@ -175,7 +175,6 @@ $goldColor: #BA9152;//金色
     }
     .ant-layout-content{
         margin: 0!important;
-        padding: 20px;
     }
     .ant-layout-sider{
         background: $bgColor;
@@ -337,9 +336,6 @@ $goldColor: #BA9152;//金色
     .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab, .ant-tabs-card > div > .ant-tabs-nav .ant-tabs-tab{
         border:none!important;
     }
-    .ant-tabs-card.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type), .ant-tabs-card.ant-tabs-bottom > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type), .ant-tabs-card.ant-tabs-top > div > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type), .ant-tabs-card.ant-tabs-bottom > div > .ant-tabs-nav .ant-tabs-tab:not(:last-of-type){
-        margin:0 !important;
-    }
     .ant-tabs-tab.ant-tabs-tab-active {
         background: #fff;
     }
@@ -381,10 +377,27 @@ $goldColor: #BA9152;//金色
     justify-content: center;
     align-items: center;
 }
+.header{
+  height:50px;
+  padding: 0 20px !important;
+}
+.headeRbox{
+  display: flex;
+  height:50px;
+  align-items:center;
+  justify-content: space-between;
+}
 .mainBox{
-  height:calc(100vh - 105px);
+  height:calc(100vh - 65px);
   overflow: auto;
 }
+.site-layout-background{
+  height:calc(100vh - 50px);
+  overflow: auto;
+}
+.site-layout-background::-webkit-scrollbar {
+                display: none;
+            }
 .ellipsis{
   white-space: nowrap;
   overflow: hidden;
@@ -401,7 +414,7 @@ input:-internal-autofill-selected {
 }
 input:-webkit-autofill {
  box-shadow: 0 0 0px 1000px white inset !important;
-} 
+}
 input:-webkit-autofill:focus {
  box-shadow: 0 0 0px 1000px white inset !important;
-} 
+}
