@@ -384,6 +384,27 @@ export default class FinanceList extends Component {
         })
     }
     submitForm = async () => {//提交
+        let id = this.state.rowData.id;
+        let expenseId = this.state.rowData.id;
+        const values = await this.submitformRef.current.validateFields();
+        let arr=[];
+        let file = [];
+        let amount = 0;
+        (values.detailList || []).forEach(element => {
+            arr.push({
+                expenseId:expenseId,
+                expendCustomerNo:element.expendCustomerNo,
+                incomeCustomerNo:element.incomeCustomerNo,
+                incomeCustomerBankId:element.bankAccountName,
+                amount:Number(element.amount)
+            })
+            amount += Number(element.amount);
+        });
+        (values.voucher?values.voucher.fileList:[]).forEach(element => {
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                file.push(element.response.data.url);
+            }
+        });
         if(this.state.rowData.processTaskType=='START_NODE'){
             API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:this.state.rowData.processId}).then(async res=>{
                 if(res.code=='000000'){
@@ -392,31 +413,11 @@ export default class FinanceList extends Component {
                         executeType: res.data.executeType,
                         executeId: res.data.executeId,
                     }
-                    let id = this.state.rowData.id;
-                    let expenseId = this.state.rowData.id;
-                    const values = await this.submitformRef.current.validateFields();
-                    let arr=[];
-                    let file = [];
-                    let amount = 0;
-                    (values.detailList || []).forEach(element => {
-                        arr.push({
-                            expenseId:expenseId,
-                            expendCustomerNo:element.expendCustomerNo,
-                            incomeCustomerNo:element.incomeCustomerNo,
-                            incomeCustomerBankId:element.bankAccountName,
-                            amount:Number(element.amount)
-                        })
-                        amount += Number(element.amount);
-                    });
-                    (values.voucher?values.voucher.fileList:[]).forEach(element => {
-                        if(element&&element.response&&element.response.data&&element.response.data.url){
-                            file.push(element.response.data.url);
-                        }
-                    });
                     let formData = {
                         processId:verifyData.processId,
                         executeType:verifyData.executeType,
                         executeId:verifyData.executeId,
+                        
                         id:id,
                         title:values.title,
                         type:values.type,
@@ -446,27 +447,6 @@ export default class FinanceList extends Component {
                 }
             })
         }else{
-            let id = this.state.rowData.id;
-            let expenseId = this.state.rowData.id;
-            const values = await this.submitformRef.current.validateFields();
-            let arr=[];
-            let file = [];
-            let amount = 0;
-            (values.detailList || []).forEach(element => {
-                arr.push({
-                    expenseId:expenseId,
-                    expendCustomerNo:element.expendCustomerNo,
-                    incomeCustomerNo:element.incomeCustomerNo,
-                    incomeCustomerBankId:element.bankAccountName,
-                    amount:Number(element.amount)
-                })
-                amount += Number(element.amount);
-            });
-            (values.voucher?values.voucher.fileList:[]).forEach(element => {
-                if(element&&element.response&&element.response.data&&element.response.data.url){
-                    file.push(element.response.data.url);
-                }
-            });
             let formData = {
                 id:id,
                 title:values.title,

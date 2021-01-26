@@ -270,32 +270,73 @@ export default class PayManage extends Component {
         let arr = [];
         para.id = this.state.rowData.id;
         para.payTime = new Date().getTime();
-        console.log(values.payPassword);
         para.payPassword = md5(values.payPassword);
-        (values.detailList || []).forEach(element=>{
-            arr.push({
-                paymentId:this.state.rowData.id,
-                expendCustomerNo:element.expendCustomerNo,
-                expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
-                incomeCustomerBankName:element.incomeCustomerBankName,
-                incomeCustomerBankNo:element.incomeCustomerBankNo,
-                toPublic:element.toPublic,
-                identicalBank:element.identicalBank,
-                payPurpose:element.payPurpose,
+        if(this.state.rowData.processTaskType=='START_NODE'){
+            API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:this.state.rowData.processId}).then(async res=>{
+                if(res.code=='000000'){
+                    let verifyData = {
+                        processId: this.state.rowData.processId,
+                        executeType: res.data.executeType,
+                        executeId: res.data.executeId,
+                    }
+                    (values.detailList || []).forEach(element=>{
+                        arr.push({
+                            processId:verifyData.processId,
+                            executeType:verifyData.executeType,
+                            executeId:verifyData.executeId,
+                            
+                            paymentId:this.state.rowData.id,
+                            expendCustomerNo:element.expendCustomerNo,
+                            expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
+                            incomeCustomerBankName:element.incomeCustomerBankName,
+                            incomeCustomerBankNo:element.incomeCustomerBankNo,
+                            toPublic:element.toPublic,
+                            identicalBank:element.identicalBank,
+                            payPurpose:element.payPurpose,
+                        })
+                    })
+                    para.detailList = arr;
+                    API.POST(`/${API.ApiPath}/v1/finance/payment/submit`,para).then(res=>{
+                        if(res.code=='000000'){
+                            message.success(res.msg);
+                            this.setState({
+                                showToggle:1,
+                                pageNum:1,
+                            },()=>this.getList())
+                        }else{
+                            message.error(res.msg)
+                        }
+                    })
+                }else{
+                    message.error(res.msg)
+                }
             })
-        })
-        para.detailList = arr;
-		API.POST(`/${API.ApiPath}/v1/finance/payment/submit`,para).then(res=>{
-            if(res.code=='000000'){
-                message.success(res.msg);
-                this.setState({
-                    showToggle:1,
-                    pageNum:1,
-                },()=>this.getList())
-			}else{
-                message.error(res.msg)
-			}
-		})
+        }else{
+            (values.detailList || []).forEach(element=>{
+                arr.push({
+                    paymentId:this.state.rowData.id,
+                    expendCustomerNo:element.expendCustomerNo,
+                    expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
+                    incomeCustomerBankName:element.incomeCustomerBankName,
+                    incomeCustomerBankNo:element.incomeCustomerBankNo,
+                    toPublic:element.toPublic,
+                    identicalBank:element.identicalBank,
+                    payPurpose:element.payPurpose,
+                })
+            })
+            para.detailList = arr;
+            API.POST(`/${API.ApiPath}/v1/finance/payment/submit`,para).then(res=>{
+                if(res.code=='000000'){
+                    message.success(res.msg);
+                    this.setState({
+                        showToggle:1,
+                        pageNum:1,
+                    },()=>this.getList())
+                }else{
+                    message.error(res.msg)
+                }
+            })
+        }
     }
     submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
