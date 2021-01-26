@@ -69,7 +69,7 @@ class Records extends Component {
 
 		return (
       <div>
-			<div className={`${styles.workFlowList}`} >
+			<div className={`${styles.workFlowList}`} style={{boxShadow:'none'}}>
         <div className={`${styles.flowBox}`}>
           {pp}
         </div>
