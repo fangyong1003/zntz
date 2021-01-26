@@ -130,9 +130,9 @@ class CrmShow extends Component {
 				pp.push(
 					<tr  key={i}>
 						<td>{item.bankAccountName}</td>
-						<td>{item.bankNo}</td>
-						<td>{item.bankName}</td>
 						<td>{item.bankAccountNo}</td>
+						<td>{item.bankName}</td>
+						<td>{item.bankNo}</td>
 					</tr>
 				)
 			})

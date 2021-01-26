@@ -3,7 +3,7 @@ import {message, Pagination} from 'antd';
 import styles from '@assets/css/workFlow.module.scss';
 import '@assets/css/public.scss'
 import * as API from '@/api/index'
-import { dateTime } from '@public/'
+import { dateTime,filterQueryString } from '@public/'
 class workFlowRd extends Component {
   state ={
     data:[],
@@ -62,7 +62,7 @@ class workFlowRd extends Component {
               {
               item.operationExecuteInfoRecordList?item.operationExecuteInfoRecordList.map((column,j) =>{
                   if(column.dataType=='FILE'){
-                    <div key={j} className={`${styles.contentBox1}`}>
+                    return <div key={j} className={`${styles.contentBox1}`}>
                       <div className={`${styles.left}`}>{column.dataName}:</div>
                       <div>
                         {

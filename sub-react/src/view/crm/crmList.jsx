@@ -149,7 +149,7 @@ class CrmList extends Component {
 
   pageChange =  (pagination, filters, sorter) =>{
     this.setState({
-      page:pagination.page
+      page:pagination
     });
     setTimeout(()=>{
             this.getList();

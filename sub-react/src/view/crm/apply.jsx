@@ -530,7 +530,10 @@ class Apply extends Component {
       mustSubmit:true,
       confirm:false,
     })
-    this.submits(this.state.index);
+    setTimeout(()=>{
+            this.submits(this.state.index);
+        },0);
+
   }
 
   submits=(index)=>{
