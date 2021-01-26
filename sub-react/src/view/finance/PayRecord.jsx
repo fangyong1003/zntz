@@ -42,11 +42,10 @@ class PayRecord extends Component {
                 <div className={`${styles.left}`}>申请说明：</div>
                 <div className={`${styles.right}`}>{item.remark}</div>
               </div>
-              {/* {
-              item.operationExecuteInfoRecordList?<div>{
-                item.operationExecuteInfoRecordList.map((column,j) =>{
-                  column.dataType=='FILE'?
-                    <div key={j} className={`${styles.contentBox1}`}>
+              {
+              item.operationExecuteInfoRecordList?item.operationExecuteInfoRecordList.map((column,j) =>{
+                  if(column.dataType=='FILE'){
+                    return <div key={j} className={`${styles.contentBox1}`}>
                       <div className={`${styles.left}`}>{column.dataName}:</div>
                       <div>
                         {
@@ -56,14 +55,15 @@ class PayRecord extends Component {
                         }
                       </div>
                     </div>
-                  :null
-                    // <div key={j} className={`${styles.contentBox1}`}>
-                    //   <div className={`${styles.left}`}>{column.dataName}:</div>
-                    //   <div>{column.dataVal}</div>
-                    // </div>
-                })
-              }</div>:null
-              } */}
+                  }else{
+                  return
+                    <div key={j} className={`${styles.contentBox1}`}>
+                      <div className={`${styles.left}`}>{column.dataName}:</div>
+                      <div>{column.dataVal}</div>
+                    </div>
+                  }
+                }):''
+              }
           </div>
         </div>
       )
