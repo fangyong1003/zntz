@@ -160,7 +160,6 @@ class CrmVerify extends Component {
         pageSize:10,
         total:1,
         page1:1,
-        pageSize1:10,
         total1:1,
         disableds:false,
         columns:{},
@@ -187,13 +186,13 @@ class CrmVerify extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:this.state.page,pageSize:10}).then((res)=>{
+    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
           loading:false,
-          total:res.data.totalCount
+          total:res.data.total
         })
       }else{
         this.setState({
@@ -209,7 +208,7 @@ class CrmVerify extends Component {
     this.setState({
       loading1:true,
     })
-    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:this.state.page1,pageSize:10}).then((res)=>{
+    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -271,16 +270,20 @@ class CrmVerify extends Component {
 
   pageChange =  (pagination, filters, sorter) =>{
     this.setState({
-      page:pagination.page
+      page:pagination
     });
-		this.getList();
+    setTimeout(()=>{
+            this.getList();
+        },0);
   }
 
   pageChange1 =  (pagination, filters, sorter) =>{
     this.setState({
-      page1:pagination.page
+      page1:pagination
     });
-    this.getList1();
+    setTimeout(()=>{
+            this.getList1();
+        },0);
   }
   handleCancel =()=>{
     this.setState({
@@ -433,7 +436,22 @@ class CrmVerify extends Component {
       recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
     }
 
-
+    const paginationProps = {
+         showSizeChanger: false,//设置每页显示数据条数
+         showQuickJumper: false,
+         showTotal: () => `共${this.state.total}条`,
+         pageSize: this.state.pageSize,
+         total: this.state.total,  //数据的总的条数
+         onChange: (current) => this.pageChange(current), //点击当前页码
+     }
+     const paginationProps1 = {
+          showSizeChanger: false,//设置每页显示数据条数
+          showQuickJumper: false,
+          showTotal: () => `共${this.state.total1}条`,
+          pageSize: this.state.pageSize,
+          total: this.state.total1,  //数据的总的条数
+          onChange: (current) => this.pageChange1(current), //点击当前页码
+      }
 
 
 		return (
@@ -465,7 +483,7 @@ class CrmVerify extends Component {
            </Card>
              <Row className="DeptList" style={{margin:20}}>
      						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
      						</Spin>
      				</Row>
            </TabPane>
@@ -494,7 +512,7 @@ class CrmVerify extends Component {
            </Card>
              <Row className="DeptList" style={{margin:20}}>
                 <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
-                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1} onChange={this.pageChange1}  pagination={{ ...this.state.page1}}/>
+                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
                 </Spin>
             </Row>
            </TabPane>
