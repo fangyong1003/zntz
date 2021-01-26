@@ -359,15 +359,17 @@ class CrmVerify extends Component {
   }
 
 
-  // Verify = record => {
-  //     this.$WorkflowVerify.getWorkflowData(record);
-  //     this.setState({
-  //         rowData:record,
-  //         isShow:3,
-  //         title:'审批'
-  //     })
-  // }
-
+  closes =()=>{
+    if(this.state.flag){
+      this.setState({
+          isShow:2,
+      })
+    }else{
+      this.setState({
+          isShow:3,
+      })
+    }
+  }
   cancelModal = record =>{
       this.setState({
           isShow:1,
@@ -543,7 +545,7 @@ class CrmVerify extends Component {
       <div className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
         {recordList}
-        <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
+        <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={this.closes}>关闭</Button></Col>
       </div>
       <Modal title="审批记录" forceRender width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
           <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
