@@ -223,9 +223,9 @@ export default class FinanceList extends Component {
             curBankOption:this.state.curBankOption
         })
     }
-    bankChange = async (value,option) => {
+    bankChange = async (value,option,index) => {
         const values = await this.submitformRef.current.getFieldsValue('detailList');
-        values.detailList[option.key].incomeCustomerBankId = option.bankNo;
+        values.detailList[index].incomeCustomerBankId = option.bankNo;
         this.submitformRef.current.setFieldsValue(values);
     }
     search = async () => {
@@ -252,6 +252,15 @@ export default class FinanceList extends Component {
         },()=>this.getList())
     }
     add = async (type,record) => {
+        this.setState({
+            searchCurName:'',
+            searchCurNames:'',
+            curtormerOption:[],
+            curtormerOptions:[],
+            curBankOption:[],
+            fileList:[],
+        })
+        this.submitformRef.current.resetFields();
         this.setState({
             handleType:type,
             amountArr:[],
@@ -635,7 +644,7 @@ export default class FinanceList extends Component {
                                                         </td>
                                                         <td className="form_td">
                                                             <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']} className="common_table_form">
-                                                                <Select onChange={this.bankChange}>
+                                                                <Select onChange={(value,option)=>this.bankChange(value,option,index)}>
                                                                     {
                                                                         (this.state.curBankOption[index]||[]).map((item,index)=><Option bankNo={item.bankNo} value={item.id} key={index}>{item.bankName}</Option>)
                                                                     }

@@ -378,9 +378,9 @@ export default class AccountApply extends Component {
             customerNo:this.state.editCustomerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
-            bankName:values.bankName,
+            bankName:values.bankName?values.bankName:values.bankNameAlias.label,
             bankNo:this.state.editBankNo,
-            bankNameAlias:values.bankName,
+            bankNameAlias:values.bankNameAlias.label,
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
