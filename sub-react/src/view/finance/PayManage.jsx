@@ -95,7 +95,7 @@ export default class PayManage extends Component {
     }
     bankChanges = async (value,option,index) => {
         const values = await this.payFormRef.current.getFieldsValue('detailList');
-        values.detailList[index].expendCustomerAccountName = option.children[0];
+        values.detailList[index].expendCustomerAccountName = option.bankAccountName;
         values.detailList[index].expendCustomerAccountNo = option.children[1];
         this.payFormRef.current.setFieldsValue(values);
     }
@@ -252,7 +252,9 @@ export default class PayManage extends Component {
                 let detailList = res.data.detailList || [];
                 this.payFormRef.current.resetFields();
                 detailList.forEach((element,index) => {
+                    console.log(element)
                     this.handleBankSearch(element.incomeCustomerBankName,index);
+                    this.curChange(element.expendCustomerName,{value:element.expendCustomerNo},index);
                 });
                 this.payFormRef.current.setFieldsValue({detailList:detailList});
                 this.setState({
@@ -284,7 +286,7 @@ export default class PayManage extends Component {
                             processId:verifyData.processId,
                             executeType:verifyData.executeType,
                             executeId:verifyData.executeId,
-                            
+
                             paymentId:this.state.rowData.id,
                             expendCustomerNo:element.expendCustomerNo,
                             expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
@@ -366,6 +368,12 @@ export default class PayManage extends Component {
             total:0,
             tabStatus:key,
         },()=>this.getList())
+    }
+    exportExcel = () => {
+        let params = new URLSearchParams();
+        params.append("paymentId",35);
+        params.append("paymentDetailId",3);
+        API.downLoad(`/${API.ApiPath}/v1/finance/payment/export`,params)
     }
     openRecord = () => {
         this.setState({
@@ -474,7 +482,10 @@ export default class PayManage extends Component {
                     </Tabs>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
-                    <p className="fullScreenTitle">查看</p>
+                    <p className="fullScreenTitle">
+                        <span>查看</span>
+                        <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
+                    </p>
                     <PayDetail detailMsg={this.state.detail}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeLook}>关 闭</Button>
@@ -483,7 +494,10 @@ export default class PayManage extends Component {
                     <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
-                    <p className="fullScreenTitle">审批</p>
+                    <p className="fullScreenTitle">
+                        <span>审批</span>
+                        <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
+                        </p>
                     <PayDetail detailMsg={this.state.detail}/>
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
@@ -494,12 +508,15 @@ export default class PayManage extends Component {
                     <Records onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
-                    <p className="fullScreenTitle">支付</p>
+                    <p className="fullScreenTitle">
+                        <span>支付</span>
+                        <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
+                    </p>
                     <table className="commonTable">
                         <tbody>
                             <tr>
                                 <td>流程名称</td>
-                                <td>{this.state.detail.applyProcessName}</td>
+                                <td>{this.state.detail.title}</td>
                                 <td>发起人</td>
                                 <td>{this.state.detail.operatorName}</td>
                             </tr>
@@ -533,7 +550,7 @@ export default class PayManage extends Component {
                                 <table className="common_table_Title">
                                     <tbody>
                                         <tr className="tabTitle">
-                                            <td colSpan={5}>账户信息</td>
+                                            <td colSpan={6}>账户信息</td>
                                         </tr>
                                         <tr>
                                             <td>用款单位</td>
@@ -541,6 +558,7 @@ export default class PayManage extends Component {
                                             <td>用款金额（元）</td>
                                             <td>性质</td>
                                             <td>支付状态</td>
+                                            <td>操作</td>
                                         </tr>
                                         <Form.List name="detailList">
                                             {(fields, { add, remove }) => (
@@ -558,6 +576,15 @@ export default class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
+                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']}>
+                                                                    <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'150px'}}>
+                                                                        {
+                                                                            (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName}>{item.bankName}{item.bankAccountNo}</Option>)
+                                                                        }
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
                                                                 <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'expendCustomerAccountName']} fieldKey={[field.fieldKey, 'expendCustomerAccountName']}>
                                                                     <Input disabled style={{width:'150px'}}/>
                                                                 </Form.Item>
@@ -565,15 +592,6 @@ export default class PayManage extends Component {
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']}>
                                                                     <Input disabled style={{width:'150px'}}/>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']}>
-                                                                    <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'150px'}}>
-                                                                        {
-                                                                            (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id}>{item.bankAccountName}{item.bankAccountNo}</Option>)
-                                                                        }
-                                                                    </Select>
                                                                 </Form.Item>
                                                             </div>
                                                         </td>
@@ -662,6 +680,12 @@ export default class PayManage extends Component {
                                                         <td key={field.id}>
                                                             <Form.Item className="common_disabled" name={[field.name, 'payStatus']} fieldKey={[field.fieldKey, 'payStatus']}>
                                                                 <Input disabled style={{width:'150px'}}/>
+                                                                <span onClick={this.exportExcel} style={{display:'inline-block',width:'100px',height:'100px'}}>导出</span>
+                                                            </Form.Item>
+                                                        </td>
+                                                        <td key={field.id}>
+                                                            <Form.Item className="common_disabled">
+                                                                <span onClick={this.exportExcel} style={{display:'inline-block',width:'100px',height:'100px'}}>导出</span>
                                                             </Form.Item>
                                                         </td>
                                                     </tr>
