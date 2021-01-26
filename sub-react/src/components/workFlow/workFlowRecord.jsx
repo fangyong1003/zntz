@@ -3,6 +3,7 @@ import {message, Pagination} from 'antd';
 import styles from '@assets/css/workFlow.module.scss';
 import '@assets/css/public.scss'
 import * as API from '@/api/index'
+import { dateTime,filterQueryString } from '@public/'
 class workFlowRd extends Component {
   state ={
     data:[],
@@ -10,23 +11,22 @@ class workFlowRd extends Component {
     total:1,
     pageSize:10,
   }
-  componentWillReceiveProps(){
-    this.getList();
+  componentDidMount(){
+      this.props.onRef(this)
   }
-  getList=()=> {//组件相关的状态对象
-    if(this.props.processId=='' || this.props.processId==undefined) return
-    API.POST('/znd/v1/approval/actual/record',{pageNum:this.state.pageNum,pageSize:10,enablePaging:true,processId:this.props.processId}).then((res)=>{
+  getList = processId => {//组件相关的状态对象
+    if(processId=='' || processId==undefined) return
+    API.POST(`/${API.ApiPath}/v1/approval/actual/record`,{pageNum:this.state.pageNum,pageSize:10,enablePaging:true,processId:processId}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           total:res.data.total,
-          data:res.data.list
+          data:res.data.list || [],
         })
       }else{
           message.error(res.msg);
       }
     })
   }
-
   changes=(page,pageSize)=>{
     this.setState({
         pageNum:page
@@ -47,28 +47,49 @@ class workFlowRd extends Component {
           <div className={`${styles.content}`}>
               <div className={`${styles.contentBox}`}>
                 <div className={`${styles.left}`}>{item.taskName}</div>
-                <div className={`${styles.left1}`}>{item.executeTime}</div>
-                <div className={`${styles.right}`}>{item.operationTypeStr}</div>
+                <div className={`${styles.left1}`}>{dateTime(item.executeTime)}</div>
+                <div className={`${styles.right} ${(item.operationType=='NOT_PASS'||item.operationType=='GO_BACK'||item.operationType=='ONE_VETO'||item.operationType=='STOP')?styles.redText:item.operationType=='END'?styles.al:styles.wait}`}>{item.operationTypeStr}</div>
               </div>
-              <div className={`${styles.contentBox1}`}>
-                <div className={`${styles.left}`}>审批说明：</div>
+              <div className={`${styles.contentBox1} ${item.executeType!='SUBMIT_APPROVAL'?styles.is_show:styles.is_hide}`}>
+                <div className={`${styles.left} ${item.operationType!='END'&&item.operationType!='STOP'?styles.is_show:styles.is_hide}`}>审批说明：</div>
+                <div className={`${styles.left}  ${item.operationType=='STOP'?styles.is_show:styles.is_hide}`}>中止原因：</div>
                 <div className={`${styles.right}`}>{item.remark}</div>
               </div>
-              <div className={`${styles.contentBox1}`}>
-                <div className={`${styles.left}`}>附件名称：</div>
-                <div>{item.operationExecuteInfoRecordList}</div>
+              <div className={`${styles.contentBox1} ${item.executeType=='SUBMIT_APPROVAL'?styles.is_show:styles.is_hide}`}>
+                <div className={`${styles.left}`}>申请说明：</div>
+                <div className={`${styles.right}`}>{item.remark}</div>
               </div>
-              <div className={`${styles.contentBox1}`}>
-                <div className={`${styles.left}`}>资料名称：</div>
-                <div>{item.operationExecuteInfoRecordList}</div>
-              </div>
+              {
+              item.operationExecuteInfoRecordList?item.operationExecuteInfoRecordList.map((column,j) =>{
+                  if(column.dataType=='FILE'){
+                    <div key={j} className={`${styles.contentBox1}`}>
+                      <div className={`${styles.left}`}>{column.dataName}:</div>
+                      <div>
+                        {
+                          (column.dataVal.split(',')||[]).map((third,x)=>{
+                            <a target="blank" className="goldLink" href={third} key={x}>filterQueryString(third)</a>
+                          })
+                        }
+                      </div>
+                    </div>
+                  }else{
+                  return
+                    <div key={j} className={`${styles.contentBox1}`}>
+                      <div className={`${styles.left}`}>{column.dataName}:</div>
+                      <div>{column.dataVal}</div>
+                    </div>
+                  }
+                }):''
+              }
           </div>
         </div>
       )
     })
 
+
+
 		return (
-      <div>
+      <div style={{marginBottom:45}}>
 			<div className={`${styles.workFlowList}`} >
         <div className={`${styles.flowBox}`}>
           {pp}

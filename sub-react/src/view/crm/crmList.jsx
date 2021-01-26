@@ -202,6 +202,7 @@ class CrmList extends Component {
       isModalVisible:true,
       processId:processId
     })
+    this.$WorkFlowRd.getList(processId);
   }
 
 
@@ -296,8 +297,10 @@ class CrmList extends Component {
          {recordList}
          <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
        </div>
-       <Modal title="审批记录" width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel}>
-         <WorkFlowRd processId={this.state.processId}/>
+       <Modal title="审批记录" forceRender  width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
+           <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
+       ]}>
+           <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>
        </Modal>
 			</div>
 		)
