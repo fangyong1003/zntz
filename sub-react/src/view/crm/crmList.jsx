@@ -105,11 +105,11 @@ class CrmList extends Component {
   	}
 
 
-	getList = async() => {
+	getList = async(obj) => {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/list',{searchName:this.state.searchName,type:this.state.type,pageNum:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/customer/list',{searchName:this.state.searchName,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -285,7 +285,7 @@ class CrmList extends Component {
                     </Form.Item>
                 </Col>
                 <Col>
-                    <Button  shape="round" className={`${styles.tt} goldBtn`} onClick={() =>this.getList()}>查询</Button>
+                    <Button  shape="round" className={`${styles.tt} goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
                     <Button  shape="round" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets()}>重置</Button>
                 </Col>
             </Form>

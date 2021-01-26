@@ -66,9 +66,9 @@ class workFlowRd extends Component {
                       <div className={`${styles.left}`}>{column.dataName}:</div>
                       <div>
                         {
-                          (column.dataVal.split(',')||[]).map((third,x)=>{
+                          column.dataVal!=''?column.dataVal.split(',').map((third,x)=>{
                             <a target="blank" className="goldLink" href={third} key={x}>filterQueryString(third)</a>
-                          })
+                          }):''
                         }
                       </div>
                     </div>

@@ -93,7 +93,7 @@ class Staff extends Component {
                        okText="确定"
                        cancelText="否"
                      >
-                       <a className="goldLink">禁用</a>
+                      {ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
                      </Popconfirm>
                      :
                      <Popconfirm
@@ -102,26 +102,33 @@ class Staff extends Component {
                         okText="确定"
                         cancelText="否"
                       >
-                        <a className="goldLink">启用</a>
+                        {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
                       </Popconfirm>
                   }
                   <div>
-                    <Popconfirm
-                       title="请确认是否删除该员工！"
-                       onConfirm={() => this.delt(record.id)}
-                       okText="确定"
-                       cancelText="否"
-                     >
-                      <a className="goldLink">删除</a>
-                     </Popconfirm>
+                      {ishasBtn(this.props.location.state,'删除')?<Popconfirm
+                         title="请确认是否删除该员工！"
+                         onConfirm={() => this.delt(record.id)}
+                         okText="确定"
+                         cancelText="否"
+                       >
+                        <a className="goldLink">删除</a>
+                       </Popconfirm>:''}
                   </div>
-                  <div><a className="goldLink" onClick={()=>this.resetPass(record.id)}>重置密码</a></div>
+                    {ishasBtn(this.props.location.state,'重置密码')?<div>
+                      {
+                        record.status=='0'?<a className="goldLink" onClick={()=>this.resetPass(record.id)}>重置密码</a>:''
+                      }
+                    </div>:''
+                    }
                 </div>
               );
 
               return (
                 <Space size="middle">
-                     <a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>
+                      {
+                        ishasBtn(this.props.location.state,'编辑')?<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>:''
+                      }
                        <Popover  placement="bottom" content={content}  trigger="hover">
                          <a className="goldLink">更多</a>
                        </Popover>
