@@ -51,6 +51,7 @@ export default class AccountApply extends Component {
             {
                 title: '操作',
                 width:180,
+                fixed: 'right',
                 render:(text,record,index)=>
                     <div>
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>

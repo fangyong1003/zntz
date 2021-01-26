@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import { Pagination} from 'antd';
 import styles from '@assets/css/workFlow.module.scss';
+import { dateTime } from '@public/'
 import '@assets/css/public.scss'
 class PayRecord extends Component {
   state ={
@@ -29,8 +30,8 @@ class PayRecord extends Component {
           <div className={`${styles.content}`}>
               <div className={`${styles.contentBox}`}>
                 <div className={`${styles.left}`}>{item.taskName}</div>
-                <div className={`${styles.left1}`}>{item.executeTime}</div>
-                <div className={`${styles.right}`}>{item.operationTypeStr}</div>
+                <div className={`${styles.left1}`}>{dateTime(item.executeTime)}</div>
+                <div className={`${styles.right} ${(item.operationType=='NOT_PASS'||item.operationType=='GO_BACK'||item.operationType=='ONE_VETO'||item.operationType=='STOP')?styles.redText:item.operationType=='END'?styles.al:styles.wait}`}>{item.operationTypeStr}</div>
               </div>
               <div className={`${styles.contentBox1}`}>
                 <div className={`${styles.left}`}>审批说明：</div>

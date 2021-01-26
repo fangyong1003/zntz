@@ -59,6 +59,7 @@ export default class PayManage extends Component {
             {
                 title: '操作',
                 width:150,
+                fixed: 'right',
                 render:(text,record,index)=><>
                     <Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>
                     <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>

@@ -51,6 +51,7 @@ export default class AccountVerify extends Component {
             {
                 title: '操作',
                 width:100,
+                fixed: 'right',
                 render:(text,record,index)=>
                     <div>
                         {

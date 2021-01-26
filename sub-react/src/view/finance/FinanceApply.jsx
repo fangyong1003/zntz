@@ -75,6 +75,7 @@ export default class FinanceList extends Component {
             {
                 title: '操作',
                 width:150,
+                fixed: 'right',
                 render:(text,record,index)=><div>
                     {
                         record.status==0?<>

@@ -49,6 +49,7 @@ export default class AccountList extends Component {
             {
                 title: '操作',
                 width:100,
+                fixed: 'right',
                 render:(text,record,index)=><Button type="link" className="goldLink" size="small" onClick={()=>this.toggleModal(record)}>查看</Button>
             },
         ],

@@ -374,7 +374,7 @@ $goldColor: #BA9152;//金色
     }
 }
 .worbench{
-    height: calc(100vh - 118px);
+    height: calc(100vh - 105px);
     background-image:url('../image/workBench.png');
     background-size: 100% 100%;
     display: flex;
@@ -382,7 +382,7 @@ $goldColor: #BA9152;//金色
     align-items: center;
 }
 .mainBox{
-  height:calc(100vh - 118px);
+  height:calc(100vh - 105px);
   overflow: auto;
 }
 .ellipsis{
