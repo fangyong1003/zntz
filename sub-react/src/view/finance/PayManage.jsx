@@ -369,12 +369,6 @@ export default class PayManage extends Component {
             tabStatus:key,
         },()=>this.getList())
     }
-    exportExcel = () => {
-        let params = new URLSearchParams();
-        params.append("paymentId",35);
-        params.append("paymentDetailId",3);
-        API.downLoad(`/${API.ApiPath}/v1/finance/payment/export`,params)
-    }
     openRecord = () => {
         this.setState({
             visible:true
@@ -391,6 +385,14 @@ export default class PayManage extends Component {
             offset: { span: 0 },
         };
         const fileList = this.state.detail.voucher?this.state.detail.voucher:'';
+        const UrlPath = props => {
+            const { url } = props;
+            return(
+                url.expenseFilePath?
+                <Button type="link" className="goldLink" hre={url.expenseFilePath} target="blank">导出</Button>
+                :null
+            )
+        }
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -650,7 +652,7 @@ export default class PayManage extends Component {
                                                         <td key={field.id}>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']}>
-                                                                    <Select style={{width:'150px'}}>
+                                                                    <Select style={{width:'100px'}}>
                                                                         <Option value={0}>是</Option>
                                                                         <Option value={1}>否</Option>
                                                                     </Select>
@@ -658,7 +660,7 @@ export default class PayManage extends Component {
                                                             </div>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']}>
-                                                                    <Select style={{width:'150px'}}>
+                                                                    <Select style={{width:'100px'}}>
                                                                         <Option value={0}>是</Option>
                                                                         <Option value={1}>否</Option>
                                                                     </Select>
@@ -666,7 +668,7 @@ export default class PayManage extends Component {
                                                             </div>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']}>
-                                                                    <Select style={{width:'150px'}}>
+                                                                    <Select style={{width:'100px'}}>
                                                                         <Option value="服务费">服务费</Option>
                                                                         <Option value="往来款">往来款</Option>
                                                                         <Option value="报销款">报销款</Option>
@@ -680,12 +682,15 @@ export default class PayManage extends Component {
                                                         <td key={field.id}>
                                                             <Form.Item className="common_disabled" name={[field.name, 'payStatus']} fieldKey={[field.fieldKey, 'payStatus']}>
                                                                 <Input disabled style={{width:'150px'}}/>
-                                                                <span onClick={this.exportExcel} style={{display:'inline-block',width:'100px',height:'100px'}}>导出</span>
                                                             </Form.Item>
                                                         </td>
                                                         <td key={field.id}>
                                                             <Form.Item className="common_disabled">
-                                                                <span onClick={this.exportExcel} style={{display:'inline-block',width:'100px',height:'100px'}}>导出</span>
+                                                                {
+                                                                    this.state.detail.detailList?
+                                                                    <UrlPath url={this.state.detail.detailList[index]}></UrlPath>:
+                                                                    null
+                                                                }
                                                             </Form.Item>
                                                         </td>
                                                     </tr>
