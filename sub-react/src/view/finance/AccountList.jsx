@@ -98,7 +98,7 @@ export default class AccountList extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/finance/account`,{
+		API.POST(`/${API.ApiPath}/v1/finance/account/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             customerName:this.state.searchFormValue.customerName,

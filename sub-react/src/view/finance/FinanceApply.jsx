@@ -633,7 +633,7 @@ export default class FinanceList extends Component {
                                                                     {
                                                                         (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                     }
-                                                                </Select>                                                    
+                                                                </Select>
                                                             </Form.Item>
                                                         </td>
                                                         <td className="form_td">
