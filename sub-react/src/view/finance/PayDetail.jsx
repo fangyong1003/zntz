@@ -89,7 +89,7 @@ export default class PayDetail extends Component {
                                     <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
                                     <p>付款用途：{item.payPurpose}</p>
                                 </td>
-                                <td key={item.id}>￥{item.payStatus}</td>
+                                <td key={item.id}>{item.payStatus}</td>
                             </tr>)
                         }
                     </tbody>

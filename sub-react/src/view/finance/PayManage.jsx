@@ -16,9 +16,9 @@ export default class PayManage extends Component {
         list: [
             {
                 title: '流程名称',
-                dataIndex: 'applyProcessName',
-                key: 'applyProcessName',
-                width:100,
+                dataIndex: 'title',
+                key: 'title',
+                width:200,
             },
             {
                 title: '单据编号',
@@ -36,24 +36,24 @@ export default class PayManage extends Component {
                 title: '经办人',
                 dataIndex: 'operatorName',
                 key: 'operatorName',
-                width:180,
+                width:100,
             },
             {
                 title: '审批完成时间',
                 dataIndex: 'payTime',
                 key: 'payTime',
-                width:100,
+                width:180,
             },
             {
                 title: '支付时间',
                 dataIndex: 'payTime',
                 key: 'payTime',
-                width:100,
+                width:180,
             },
             {
                 title: '支付状态',
-                dataIndex: 'payStatus',
-                key: 'payStatus',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
                 width:100,
             },
             {
@@ -476,7 +476,7 @@ export default class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form ref={this.payFormRef} {...layout} labelCol={{span: 2}} name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form ref={this.payFormRef} {...layout} name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <Row>
                             <Col>
                                 <table className="common_table_Title">
@@ -553,7 +553,11 @@ export default class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                         </td>
-                                                        <td key={field.id}>{scopeDetail.detailList?scopeDetail.detailList[index].amount:[]}</td>
+                                                        <td key={field.id}>
+                                                            <Form.Item className="common_disabled" name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']}>
+                                                                <Input disabled style={{width:'100px'}}/>
+                                                            </Form.Item>
+                                                        </td>
                                                         <td key={field.id}>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']}>
@@ -584,7 +588,11 @@ export default class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                         </td>
-                                                        <td key={field.id}>{scopeDetail.detailList?scopeDetail.detailList[index].payStatus:[]}</td>
+                                                        <td key={field.id}>
+                                                            <Form.Item className="common_disabled" name={[field.name, 'payStatus']} fieldKey={[field.fieldKey, 'payStatus']}>
+                                                                <Input disabled style={{width:'100px'}}/>
+                                                            </Form.Item>
+                                                        </td>
                                                     </tr>
                                                 ))}
                                                 </>
@@ -596,7 +604,7 @@ export default class PayManage extends Component {
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="paymentType" label="支付方式：">
+                                <Form.Item name="paymentType" label="支付方式：" labelCol={{span: 2}} >
                                     <Radio.Group className="goldRadio">
                                         <Radio value="B_C_DIRECT">银企直连</Radio>
                                         <Radio value="E_BANK）">网银支付</Radio>
@@ -606,21 +614,21 @@ export default class PayManage extends Component {
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="applyRemark" label="支付说明：">
+                                <Form.Item name="applyRemark" label="支付说明：" labelCol={{span: 2}} >
                                     <Input placeholder="请输入不超过50字"/>
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]}>
+                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}} >
                                     <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="OA审批记录：" style={{lineHeight:'40px'}}>
+                                <Form.Item label="OA审批记录：" style={{lineHeight:'40px'}} labelCol={{span: 2}} >
                                     <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
                                 </Form.Item>
                             </Col>
