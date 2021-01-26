@@ -56,17 +56,20 @@ export default class AccountApply extends Component {
                     <div>
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         {
-                            record.status==0?(<span>
+                            record.status==0||record.status==2||record.status==3?(<span>
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
-                                <Popconfirm
-                                    title="请确认是否删除数据！"
-                                    onConfirm={() => this.delete(record)}
-                                    okText="确定"
-                                    cancelText="取消"
-                                >
-                                    <Button type="link" className="goldLink" size="small">删除</Button>
-                                </Popconfirm>
                             </span>):null
+                        }
+                        {
+                        record.status==0?
+                            <Popconfirm
+                                title="请确认是否删除数据！"
+                                onConfirm={() => this.delete(record)}
+                                okText="确定"
+                                cancelText="取消"
+                            >
+                                <Button type="link" className="goldLink" size="small">删除</Button>
+                            </Popconfirm>:null
                         }
                     </div>
             },
