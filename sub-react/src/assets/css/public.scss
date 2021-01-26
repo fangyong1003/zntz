@@ -166,6 +166,9 @@ $goldColor: #BA9152;//金色
 .ant-layout{
     $bgColor:#373D41;
     $darkColor:#1E2324;
+    .ant-layout-header{
+        background: #2B3031;
+    }
     .ant-layout-header,
     .ant-layout-sider-trigger{
         background: $bgColor;

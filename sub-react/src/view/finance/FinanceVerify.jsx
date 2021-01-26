@@ -94,9 +94,9 @@ export default class FinanceList extends Component {
         keyStatus:0,
     }
 	UNSAFE_componentWillMount(){
-        this.getList(1,0);
+        this.getList();
     }
-	getList = status=>{
+	getList = () =>{
         this.setState({
             loading:true,
         })
@@ -104,7 +104,7 @@ export default class FinanceList extends Component {
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
-            status:status
+            status:this.state.keyStatus
 		}).then(res=>{
             this.setState({
                 loading:false,
@@ -133,7 +133,7 @@ export default class FinanceList extends Component {
             }else{
                 message.error(res.msg)
             }
-            })
+        })
         this.setState({
             showToggle:2,
             rowData:record,
@@ -146,6 +146,15 @@ export default class FinanceList extends Component {
             showToggle:3,
         })
         this.$WorkflowVerify.getWorkflowData(record);
+        API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detail:res.data
+                })
+            }else{
+                message.error(res.msg)
+            }
+        })
     }
     submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
@@ -173,12 +182,12 @@ export default class FinanceList extends Component {
         this.setState({
             searchFormValue:values,
             pageNum:1,
-        },()=>this.getList(0))
+        },()=>this.getList())
     }
     pageChange = page => {
         this.setState({
             pageNum:page,
-        },()=>this.getList(0))
+        },()=>this.getList())
     }
     reset = () => {
         let clearForm = {
@@ -188,8 +197,7 @@ export default class FinanceList extends Component {
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
-
-        },()=>this.getList(this.state.keyStatus))
+        },()=>this.getList())
     }
     closeDetail = () => {
         this.setState({
@@ -200,7 +208,7 @@ export default class FinanceList extends Component {
         this.setState({
             pageNum:1,
             keyStatus:key,
-        },()=>this.getList(key))
+        },()=>this.getList())
         await this.searchFormRef.current.resetFields();
     }
 	render(){

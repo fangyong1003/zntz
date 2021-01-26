@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {message, Pagination} from 'antd';
 import styles from '@assets/css/workFlow.module.scss';
+import { dateTime } from '@public/'
 import '@assets/css/public.scss'
 import * as API from '@/api/index'
 class workFlowRd extends Component {
@@ -47,7 +48,7 @@ class workFlowRd extends Component {
           <div className={`${styles.content}`}>
               <div className={`${styles.contentBox}`}>
                 <div className={`${styles.left}`}>{item.taskName}</div>
-                <div className={`${styles.left1}`}>{item.executeTime}</div>
+                <div className={`${styles.left1}`}>{dateTime(item.executeTime)}</div>
                 <div className={`${styles.right}`}>{item.operationTypeStr}</div>
               </div>
               <div className={`${styles.contentBox1}`}>

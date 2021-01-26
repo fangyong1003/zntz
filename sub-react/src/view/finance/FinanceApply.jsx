@@ -400,7 +400,9 @@ export default class FinanceList extends Component {
             amount += Number(element.amount);
         });
         (values.voucher?values.voucher.fileList:[]).forEach(element => {
-            file.push(element.response.data.url);
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                file.push(element.response.data.url);
+            }
         });
         let formData = {
             id:id,
@@ -445,9 +447,9 @@ export default class FinanceList extends Component {
                 expendCustomerNo:element.expendCustomerNo,
                 incomeCustomerNo:element.incomeCustomerNo,
                 incomeCustomerBankId:element.bankAccountName,
-                amount:element.amount
+                amount:Number(element.amount),
             })
-            amount += element.amount;
+            amount += Number(element.amount);
         });
         (values.voucher?values.voucher.fileList:[]).forEach(element => {
             file.push(element.response.data.url);
@@ -458,7 +460,7 @@ export default class FinanceList extends Component {
             type:values.type,
             paymentTime:moment(values.paymentTime || '').valueOf(),
             payType:values.payType,
-            totalAmount:amount,
+            totalAmount:Number(amount),
             voucher:file.join(','),
             applyRemark:values.applyRemark,
             detailList:arr
