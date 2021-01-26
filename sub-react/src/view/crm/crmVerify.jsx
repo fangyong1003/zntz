@@ -182,11 +182,11 @@ class CrmVerify extends Component {
 
 
 
-	getList = async() => {
+	getList = async(obj) => {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -203,12 +203,12 @@ class CrmVerify extends Component {
     })
 	}
 
-  getList1 = async() => {
+  getList1 = async(obj) => {
     let fieldsValue;
     this.setState({
       loading1:true,
     })
-    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -476,7 +476,7 @@ class CrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList()}>查询</Button>
+                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
                      <Button type="primary" className={`${styles.tt} defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
              </Form>
@@ -505,7 +505,7 @@ class CrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList1()}>查询</Button>
+                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
                      <Button type="primary" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>

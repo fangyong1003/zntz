@@ -83,7 +83,7 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Row>
-                     {ishasBtn(this.props.location.state,'编辑')?<Col >
+                     {变更客户性质(this.props.location.state,'编辑')?<Col >
                         {
                           record.status=='0'||record.status=='2'?<a className={`${styles.btnSpace} goldLink`} onClick={()=>this.editItem(record)}>编辑</a>:''
                         }
@@ -420,11 +420,11 @@ class Apply extends Component {
     })
   }
 
-	getList = () => {
+	getList = (obj) => {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/apply/list',{searchName:this.state.searchName,type:this.state.type1,pageNum:this.state.page,pageSize:10}).then((res)=>{
+    API.POST('/znd/v1/customer/apply/list',{searchName:this.state.searchName,type:this.state.type1,pageNum:obj?obj:this.state.page,pageSize:10}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -758,22 +758,37 @@ class Apply extends Component {
       remark:this.formRef2.current.getFieldsValue().remark,
       operType:4,
     }
-    API.POST('/znd/v1/customer/apply/person',params).then((res)=>{
-      console.log(res);
-      if(res.code === '000000'){
-          message.success(res.msg);
+    if(params.type=='PERSON'){
+      API.POST('/znd/v1/customer/apply/person',params).then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+            message.success(res.msg);
+            this.setState({
+              isShow:1
+            })
+        }else{
+          message.error(res.msg);
           this.setState({
-            isShow:1
+            loading:false,
           })
-      }else{
-        message.error(res.msg);
-        this.setState({
-          loading:false,
-        })
-      }
-    })
-
-
+        }
+      })
+    }else{
+      API.POST('/znd/v1/customer/apply/ent',params).then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+            message.success(res.msg);
+            this.setState({
+              isShow:1
+            })
+        }else{
+          message.error(res.msg);
+          this.setState({
+            loading:false,
+          })
+        }
+      })
+    }
   }
 
   changeName=(e)=>{
@@ -1281,7 +1296,7 @@ class Apply extends Component {
                     {tt}
                    </tbody>
                  </table>
-                  <Col span={24} ><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
+                  <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
                    <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
@@ -1309,7 +1324,7 @@ class Apply extends Component {
                   </Form.Item>
               </Col>
               <Col>
-                  <Button className={`${styles.tt} goldBtn`}  onClick={() =>this.getList()}>查询</Button>
+                  <Button className={`${styles.tt} goldBtn`}  onClick={() =>this.getList(1)}>查询</Button>
                   <Button className={`${styles.tt} defaultBtn` }  onClick={() =>this.resets()}>重置</Button>
               </Col>
               <Col className={styles.rightBtn}>

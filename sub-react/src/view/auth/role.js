@@ -62,7 +62,7 @@ class Role extends Component {
 				render: (text, record) => {
 					const content =(
 						<div>
-						<div>	<a className="goldLink" onClick={()=>this.auth(record)}>授权</a></div>
+						<div>	{ishasBtn(this.props.location.state,'授权')?<a className="goldLink" onClick={()=>this.auth(record)}>授权</a>:''}</div>
 						{record.status=='0'&&record.canAllow!=0?
 							<Popconfirm
 								 title="请确认是否禁用该部门！"
@@ -70,7 +70,7 @@ class Role extends Component {
 								 okText="确定"
 								 cancelText="否"
 							 >
-								 <a className="goldLink">禁用</a>
+								{ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
 							 </Popconfirm>
 							 :
 							 <Popconfirm
@@ -79,14 +79,16 @@ class Role extends Component {
 									okText="确定"
 									cancelText="否"
 								>
-									<a className="goldLink">启用</a>
+								{ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
 								</Popconfirm>
 						}
 					</div>
 					)
 					return (
 						<Space size="middle">
-							<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>
+              {
+                ishasBtn(this.props.location.state,'编辑')?<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>:''
+              }
 								<Popover  placement="bottom" content={content}  trigger="hover">
 									<a className="goldLink">更多</a>
 								</Popover>

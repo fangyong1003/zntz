@@ -64,7 +64,7 @@ class Dept extends Component {
             render: (text, record) => {
               return (
                 <Space size="middle">
-                     {record.status=='0'?'':<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>}
+                       {ishasBtn(this.props.location.state,'编辑')? <span>{record.status=='0'?'':<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>}</span>:''}
                      {record.status=='0'?
                        <Popconfirm
                           title="请确认是否禁用该部门！"
@@ -72,7 +72,7 @@ class Dept extends Component {
                           okText="确定"
                           cancelText="否"
                         >
-                          <a className="goldLink">禁用</a>
+                            {ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
                         </Popconfirm>
                         :
                         <Popconfirm
@@ -81,10 +81,8 @@ class Dept extends Component {
                            okText="确定"
                            cancelText="否"
                          >
-                           <a className="goldLink">启用</a>
+                            {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
                          </Popconfirm>
-
-                       // <a onClick={()=>this.sets(1)}>禁用</a>:<a onClick={()=>this.sets(0)}>启用</a>
                      }
                 </Space>
               )
