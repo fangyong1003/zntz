@@ -109,7 +109,7 @@ class CrmList extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/list',{searchName:this.state.searchName,type:this.state.type,pageNum:this.state.page,pageSize:10}).then((res)=>{
+    API.POST('/znd/v1/customer/list',{searchName:this.state.searchName,type:this.state.type,pageNum:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -151,7 +151,9 @@ class CrmList extends Component {
     this.setState({
       page:pagination.page
     });
-		this.getList();
+    setTimeout(()=>{
+            this.getList();
+        },0);
   }
 
 
@@ -207,6 +209,14 @@ class CrmList extends Component {
 
 
 	render(){
+    const paginationProps = {
+         showSizeChanger: false,//设置每页显示数据条数
+         showQuickJumper: false,
+         showTotal: () => `共${this.state.total}条`,
+         pageSize: this.state.pageSize,
+         total: this.state.total,  //数据的总的条数
+         onChange: (current) => this.pageChange(current), //点击当前页码
+     }
 
     //记录
     let recordList =[];
@@ -282,7 +292,7 @@ class CrmList extends Component {
           </Card>
           <Row className="DeptList" style={{margin:20}}>
              <Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-                <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data} onChange={this.pageChange}  pagination={{ ...this.state.page}}/>
+                <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
              </Spin>
          </Row>
        </div>
