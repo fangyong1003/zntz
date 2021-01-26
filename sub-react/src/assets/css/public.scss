@@ -56,9 +56,9 @@ $goldColor: #BA9152;//金色
 }
 .common_cardStyle{//input select
     margin-bottom:20px;
-    .ant-card-body{
-        padding-bottom: 0;
-    }
+    // .ant-card-body{
+    //     padding-bottom: 0;
+    // }
     .ant-select,.ant-input,.ant-picker,.ant-select-selector{
         width: 260px;
         height: 40px!important;

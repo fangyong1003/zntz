@@ -348,8 +348,8 @@ class Dept extends Component {
                     placeholder={this.props.placeholder}
                     style={this.props.style}
                     defaultActiveFirstOption={false}
-                    showArrow={false}
                     filterOption={false}
+                    allowClear
                     onSearch={this.handleSearch}
                     notFoundContent={null}
                   >
@@ -365,8 +365,8 @@ class Dept extends Component {
                     placeholder={this.props.placeholder}
                     style={this.props.style}
                     defaultActiveFirstOption={false}
-                    showArrow={false}
                     filterOption={false}
+                    allowClear
                     onSearch={this.handleSearch}
                     notFoundContent={null}
                   >

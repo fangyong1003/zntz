@@ -76,7 +76,7 @@ class CrmShow extends Component {
            <td className={styles.oddNum}>法人身份证</td>
            <td>{ot.legalIdNo}</td>
          </tr>
-				 <tr>
+				 <tr className={`${ot.legalActualConsistent=='1'?styles.is_hide:styles.is_show}`}>
 					 <td className={styles.oddNum}>实控人姓名</td>
 					 <td>{ot.actualName}</td>
 					 <td className={styles.oddNum}>实控人身份证</td>

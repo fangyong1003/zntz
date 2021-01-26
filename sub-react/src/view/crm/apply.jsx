@@ -1234,11 +1234,12 @@ class Apply extends Component {
                     {legalPath}
                   </Form.Item>
               </Col>
-              <Col span={8} >
+              { this.state.isleagle?'':<Col span={8} >
                   <Form.Item  label="实控人身份证" >
                     {actualPath}
                   </Form.Item>
               </Col>
+              }
               <Col span={8} >
                   <Form.Item  label="其他资料" name="otherPath" >
                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
