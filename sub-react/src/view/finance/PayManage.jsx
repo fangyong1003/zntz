@@ -329,7 +329,8 @@ export default class PayManage extends Component {
             span: { span: 10 },
             offset: { span: 0 },
         };
-        const fileList = this.state.detail.voucher?this.state.detail.voucher:''
+        const fileList = this.state.detail.voucher?this.state.detail.voucher:'';
+        const scopeDetail = this.state.detail?this.state.detail:'';
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -547,11 +548,11 @@ export default class PayManage extends Component {
                                                             </div>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeCustomerBankNo']} fieldKey={[field.fieldKey, 'incomeCustomerBankNo']}>
-                                                                        <Input disabled style={{width:'100px'}}/>
+                                                                    <Input disabled style={{width:'100px'}}/>
                                                                 </Form.Item>
                                                             </div>
                                                         </td>
-                                                        <td key={field.id}>{field.amount}</td>
+                                                        <td key={field.id}>{scopeDetail.detailList?scopeDetail.detailList[index].amount:[]}</td>
                                                         <td key={field.id}>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']}>
@@ -582,7 +583,7 @@ export default class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                         </td>
-                                                        <td key={field.id}>{field.payStatus}</td>
+                                                        <td key={field.id}>{scopeDetail.detailList?scopeDetail.detailList[index].payStatus:[]}</td>
                                                     </tr>
                                                 ))}
                                                 </>
