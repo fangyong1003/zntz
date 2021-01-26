@@ -680,7 +680,7 @@ class Apply extends Component {
   }
 
 
-  setBankNo =(e,i)=>{
+  setBankAccountNo =(e,i)=>{
     let item = this.state.bankList;
     item[i].bankAccountNo = e.target.value;
     this.setState({
@@ -974,7 +974,7 @@ class Apply extends Component {
     this.state.bankList.map((item,i) =>tt.push(
       <tr  key={i}>
         <td><Input value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
-        <td><Input value={item.bankAccountNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
+        <td><Input value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
         <td style={{overflow:'hidden'}}>
           <Select
               showSearch
