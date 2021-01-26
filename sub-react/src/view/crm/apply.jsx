@@ -83,7 +83,7 @@ class Apply extends Component {
             render: (text, record) => {
               return (
                 <Row>
-                     {变更客户性质(this.props.location.state,'编辑')?<Col >
+                     {ishasBtn(this.props.location.state,'编辑')?<Col >
                         {
                           record.status=='0'||record.status=='2'?<a className={`${styles.btnSpace} goldLink`} onClick={()=>this.editItem(record)}>编辑</a>:''
                         }
