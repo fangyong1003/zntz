@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm,Tooltip, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
 import {observer} from 'mobx-react'
 import './dept.scss'
 import { withRouter } from 'react-router-dom'
@@ -57,7 +57,8 @@ class Staff extends Component {
             title: '岗位名称',
             dataIndex: 'roleNames',
             key: 'roleNames',
-              width:150
+              width:150,
+              render:value=> <div  className="ellipsis"><Tooltip placement="topLeft" title={value}>{value}</Tooltip></div>,
           },
           {
             title: '部门',
