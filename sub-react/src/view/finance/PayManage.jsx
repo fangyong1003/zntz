@@ -252,7 +252,6 @@ export default class PayManage extends Component {
                 let detailList = res.data.detailList || [];
                 this.payFormRef.current.resetFields();
                 detailList.forEach((element,index) => {
-                    console.log(element)
                     this.handleBankSearch(element.incomeCustomerBankName,index);
                     this.curChange(element.expendCustomerName,{value:element.expendCustomerNo},index);
                 });
@@ -290,7 +289,7 @@ export default class PayManage extends Component {
                             paymentId:this.state.rowData.id,
                             expendCustomerNo:element.expendCustomerNo,
                             expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
-                            incomeCustomerBankName:element.incomeCustomerBankName,
+                            incomeCustomerBankName:element.incomeCustomerBankName?element.incomeCustomerBankName.label:'',
                             incomeCustomerBankNo:element.incomeCustomerBankNo,
                             toPublic:element.toPublic,
                             identicalBank:element.identicalBank,
@@ -319,7 +318,7 @@ export default class PayManage extends Component {
                     paymentId:this.state.rowData.id,
                     expendCustomerNo:element.expendCustomerNo,
                     expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
-                    incomeCustomerBankName:element.incomeCustomerBankName,
+                    incomeCustomerBankName:element.incomeCustomerBankName?element.incomeCustomerBankName.label:'',
                     incomeCustomerBankNo:element.incomeCustomerBankNo,
                     toPublic:element.toPublic,
                     identicalBank:element.identicalBank,
