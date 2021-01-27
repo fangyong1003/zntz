@@ -558,7 +558,7 @@ export default class PayManage extends Component {
                                     <td style={{minWidth:'250px'}}>用款单位</td>
                                     <td style={{minWidth:'250px'}}>收款单位</td>
                                     <td style={{width:'150px'}}>用款金额（元）</td>
-                                    <td style={{width:'150px'}}>性质</td>
+                                    <td style={{width:'200px'}}>性质</td>
                                     <td style={{width:'150px'}}>支付状态</td>
                                     <td style={{width:'100px'}}>操作</td>
                                 </tr>
