@@ -113,7 +113,6 @@ $goldColor: #BA9152;//金色
         line-height: 40px!important;
     }
 }
-
 .common_table{
     .lightRowStyle{
         background: #fff;
@@ -132,6 +131,11 @@ $goldColor: #BA9152;//金色
     }
     .ant-table-tbody > tr.ant-table-row:hover > td{
         background: #F7F2EB;
+    }
+}
+.common_table_data{
+    .ant-table-tbody > tr.ant-table-row:hover > td{
+        background: transparent;
     }
 }
 .goldCheckBox{
@@ -246,11 +250,19 @@ $goldColor: #BA9152;//金色
         background: #faf9f8;
     }
 }
-.ant-pagination-item-active a{
-  color:$goldColor !important;
-}
-.ant-pagination-item-active{
-  border-color:$goldColor !important;
+.ant-pagination{
+    .ant-pagination-item-active a{
+        color:$goldColor !important;
+    }
+    .ant-pagination-item-active{
+        border-color:$goldColor !important;
+    }
+    .ant-pagination-item:hover{
+        border-color: $goldColor;
+        a{
+            color: $goldColor;
+        }
+    }
 }
 
 .common_table_Title{

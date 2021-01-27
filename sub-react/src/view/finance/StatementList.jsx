@@ -190,7 +190,7 @@ export default class StatementList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col>
-                                <Form.Item label="查询日期：" style={{width:"430px"}}>
+                                <Form.Item label="查询日期：">
                                     <Form.Item style={{display:"inline-block"}}>
                                         <DatePicker placeholder="开始日期" format="YYYY-MM-DD" onChange={this.beginChange}/>-
                                     </Form.Item>
@@ -200,7 +200,7 @@ export default class StatementList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col>
-                                <Form.Item label="查询金额" style={{width:"430px"}}>
+                                <Form.Item label="查询金额">
                                     <Form.Item style={{display:"inline-block"}}>
                                         <Input placeholder="请输入金额" onChange={this.lowAmountChange}/>-
                                     </Form.Item>

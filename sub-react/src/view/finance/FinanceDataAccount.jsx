@@ -11,28 +11,28 @@ export default class FinanceDataAccount extends Component {
         bankColumns:[
             {
                 title: '银行名称',
-                dataIndex: 'bankName',
-                key: 'bankName',
+                dataIndex: 'name',
+                key: 'name',
                 width:150,
             },
             {
                 title: '总金额',
-                dataIndex: 'amount',
-                key: 'amount',
+                dataIndex: 'value',
+                key: 'value',
                 width:150,
             },
         ],
         curColumns:[
             {
                 title: '单位名称',
-                dataIndex: 'customerName',
-                key: 'customerName',
+                dataIndex: 'name',
+                key: 'name',
                 width:150,
             },
             {
                 title: '账户余额',
-                dataIndex: 'amount',
-                key: 'amount',
+                dataIndex: 'value',
+                key: 'value',
                 width:150,
             },
         ],
@@ -246,11 +246,11 @@ export default class FinanceDataAccount extends Component {
                 this.setState({
                     chartTwoLe:leArr,
                     bankListData:arr || [],
-                })
+                },()=>this.chartsTwo())
 			}else{
                 this.setState({
                     bankListData:[],
-                },()=>this.chartsTwo())
+                })
 			}
 		})
     }
@@ -286,8 +286,8 @@ export default class FinanceDataAccount extends Component {
                         <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
-                <Row>
-                    <Col span={12}>
+                <Row style={{margin:'20px 0'}}>
+                <Col span={12} style={{paddingRight:'10px'}}>
                         <Row>
                             <Col>
                                 <Form className="searchForm">
@@ -300,11 +300,11 @@ export default class FinanceDataAccount extends Component {
                             </Col>
                         </Row>
                         <Row>
-                            <Col>
+                            <Col span={24}>
                                 <Card title="活期存款单位分布图" style={{ width: '100%' }} className="datacount_card">
                                     <Row>
                                         <Col span={14}>
-                                            <Table rowKey={e => e.id} className="common_table" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
                                         <Col span={10}>
                                             <div id="chartsOne" style={{ width: 200, height: 200 }} ></div>
@@ -314,7 +314,7 @@ export default class FinanceDataAccount extends Component {
                             </Col>
                         </Row>
                     </Col>
-                    <Col span={12}>
+                    <Col span={12} style={{paddingLeft:'10px'}}>
                         <Row>
                             <Col>
                                 <Form className="searchForm">
@@ -327,11 +327,11 @@ export default class FinanceDataAccount extends Component {
                             </Col>
                         </Row>
                         <Row>
-                            <Col>
+                            <Col span={24}>
                                 <Card title="活期存款银行分布图" style={{ width: '100%' }} className="datacount_card">
                                     <Row>
                                         <Col span={14}>
-                                            <Table rowKey={e => e.id} className="common_table" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                         </Col>
                                         <Col span={10}>
                                             <div id="chartsTwo" style={{ width: 200, height: 200 }} ></div>
