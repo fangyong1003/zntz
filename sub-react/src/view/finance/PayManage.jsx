@@ -388,7 +388,7 @@ export default class PayManage extends Component {
         const UrlPath = props => {
             const { url } = props;
             return(
-                url.expenseFilePath?
+                url&&url.expenseFilePath?
                 <Button type="link" className="goldLink" hre={url.expenseFilePath} target="blank">导出</Button>
                 :null
             )
