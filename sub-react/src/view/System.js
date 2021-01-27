@@ -179,7 +179,7 @@ class System extends Component {
 		</Menu>
 		);
 		const layouts = {
-		  labelCol: { span: 4 },
+		  labelCol: { span: 6 },
 		  wrapperCol: { span: 16 },
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
