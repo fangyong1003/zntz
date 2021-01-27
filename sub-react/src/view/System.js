@@ -35,6 +35,7 @@ class System extends Component {
   			routers:[],
   			infoVisible:false,
   			pwdVisible:false,
+        openKeys:[]
   	};
 	componentDidMount(){
 		const menuTreeNode =this.renderTree(mockroute);
@@ -186,6 +187,27 @@ class System extends Component {
 			return Promise.resolve();
 		}
 	}
+
+  setOpen=(openKeys)=>{
+    console.log(openKeys);
+    if(openKeys.length===1||openKeys.lenght==0){
+      this.setState({
+        openKeys
+      })
+      return
+    }
+    const latest =openKeys[openKeys.length-1]
+    if(latest.includes(openKeys[0])){
+      this.setState({
+        openKeys
+      })
+    }else{
+      this.setState({
+        openKeys:[latest]
+      })
+    }
+  }
+
   	render(){
 		const menu = (
 			<Menu onClick={this.onClick}>
@@ -199,6 +221,7 @@ class System extends Component {
 			wrapperCol: { span: 16 },
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
+    const {openKeys} =this.state;
 
 		// 渲染菜单是需要树状路由结构
 		// 渲染systemRouter是需要平级路由结构的
@@ -222,7 +245,7 @@ class System extends Component {
 					</Header>
 					<Layout>
 						<Sider width={200} className="site-layout-background"  collapsed={this.state.collapsed}>
-							<Menu theme="dark" defaultSelectedKeys={['1']} mode="inline" onClick={this.handleClick}>{this.state.menuTreeNode}</Menu>
+							<Menu theme="dark" defaultSelectedKeys={['1']} mode="inline" openKeys={openKeys} onOpenChange={this.setOpen} onClick={this.handleClick}>{this.state.menuTreeNode}</Menu>
 						</Sider>
 						<Layout style={{ padding: '10px' }}>
 							<Content style={{ margin: '16px',background:'#fff' }}>
