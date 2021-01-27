@@ -8,10 +8,22 @@ import '@assets/css/system.scss';
 import '@assets/css/public.scss';
 import LogoImg from '@assets/image/innerLogo.png'
 import * as API from '@api/index'
+import Icon from '@ant-design/icons';
 import { Layout, Menu, Dropdown, message, Modal, Button, Card, Form, Row, Col, Input } from 'antd';
 
 const { Header, Content, Sider } = Layout;
 const { SubMenu } = Menu;
+const MenuIcon = ({imgStyle, imgSrc}) => (
+  <Icon
+    component={() => (
+      <img
+        style={{width: '1em', height: '1em', ...imgStyle}}
+        src={imgSrc}
+        alt="icon"
+      />
+    )}
+  />
+)
 class System extends Component {
     formRef = React.createRef()
 	state = {
@@ -48,7 +60,7 @@ class System extends Component {
       return data.map((item) =>{
         if(item.children&&item.children.length>0){
           return (
-            <SubMenu key={item.path}  title={item.name}>
+            <SubMenu key={item.path} icon={<MenuIcon imgSrc={require('../assets/image/1.png')} imgStyle={{marginBottom: 5}} />}  title={item.name}>
               {this.renderTree(item.children)}
             </SubMenu>
           )
@@ -150,7 +162,7 @@ class System extends Component {
 			pwdVisible:false
 		})
 	}
-		
+
 	//新密码一致校验
 	handleCheckPwd = async (rules,value,callback) => {
 		let cfmPwd = await  this.formRef.current.getFieldValue('renewPass');
@@ -251,7 +263,7 @@ class System extends Component {
 						</Form>
                     </Card>
                 </Modal>
-				<Modal title="修改密码" visible={this.state.pwdVisible} forceRender onOk={this.submitPwd} onCancel={this.cancelPwd} style={{minWidth:'640px'}} centered 
+				<Modal title="修改密码" visible={this.state.pwdVisible} forceRender onOk={this.submitPwd} onCancel={this.cancelPwd} style={{minWidth:'640px'}} centered
 					footer={[
 					<Button className="defaultBtn" onClick={this.cancelPwd}>取消</Button>,
 					<Button className="goldBtn" onClick={this.submitPwd}>确定</Button>,
