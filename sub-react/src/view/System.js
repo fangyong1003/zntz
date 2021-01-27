@@ -8,23 +8,26 @@ import '@assets/css/system.scss';
 import '@assets/css/public.scss';
 import LogoImg from '@assets/image/innerLogo.png'
 import * as API from '@api/index'
-import { Layout, Menu, Dropdown, message} from 'antd';
+import { Layout, Menu, Dropdown, message, Modal, Button, Card, Form, Row, Col, Input } from 'antd';
 
-const { Header, Content, Footer, Sider } = Layout;
+const { Header, Content, Sider } = Layout;
 const { SubMenu } = Menu;
-class System extends Component  {
-  state = {
-    collapsed: false,
-    menuTreeNode:[],
-    flag:true,
-    routers:[]
-  };
-  componentDidMount(){
-    const menuTreeNode =this.renderTree(mockroute);
-    this.setState({
-      menuTreeNode: menuTreeNode
-    });
-  }
+class System extends Component {
+    formRef = React.createRef()
+	state = {
+			collapsed: false,
+			menuTreeNode:[],
+			flag:true,
+			routers:[],
+			infoVisible:false,
+			pwdVisible:false,
+	};
+	componentDidMount(){
+		const menuTreeNode =this.renderTree(mockroute);
+		this.setState({
+			menuTreeNode: menuTreeNode
+		});
+	}
   componentDidUpdate(){
     if(this.state.flag){
       API.GET('/sys/v1/menu/list').then((res)=>{
@@ -90,85 +93,201 @@ class System extends Component  {
   onCollapse = collapsed => {
     this.setState({ collapsed });
   };
-  handleClick = e => {
-    let tt =this.state.mockroute;
-    let pp =[];
-    for(var i in tt){
-      for(var j in tt[i].children){
-        if(tt[i].children[j].path == e.key){
-          pp = tt[i].children[j].meta||[];
-          console.log(pp);
-        }
-    }
-  }
-    this.props.history.push({
-      pathname:e.key,
-      state:pp
-    })
-  };
+	handleClick = e => {
+		let tt =this.state.mockroute;
+		let pp =[];
+		for(var i in tt){
+		for(var j in tt[i].children){
+			if(tt[i].children[j].path == e.key){
+				pp = tt[i].children[j].meta||[];
+				console.log(pp);
+			}
+		}
+	}
+		this.props.history.push({
+			pathname:e.key,
+			state:pp
+		})
+	};
 
+	onClick = async ({ key }) => {
+		if(key==1){//个人信息
+			this.infoVisibleToggle();
+		}else if(key==2){//修改密码
+			await this.formRef.current.resetFields();
+			this.setState({
+				pwdVisible:true
+			})
+		}else if(key==3){//登出
+			API.GET('/sys/v1/login/logout').then(res=>{
+				if(res.code=='000000'){
+					this.props.history.push('/login')
+					window.localStorage.clear();
+				}else{
+					message.error(res.msg)
+				}
+			})
+		}
+	};
+	infoVisibleToggle = () => {
+		this.setState({
+			infoVisible:!this.state.infoVisible,
+		})
+	}
+	submitPwd = async () => {
+		const values = await this.formRef.current.validateFields();
+		API.GET('/sys/v1/operator/pwd/reset',values).then(res=>{
+			if(res.code=='000000'){
+				this.props.history.push('/login')
+				window.localStorage.clear();
+			}else{
+				message.error(res.msg)
+			}
+		})
+	}
+	cancelPwd = () => {
+		this.setState({
+			pwdVisible:false
+		})
+	}
+		
+	//新密码一致校验
+	handleCheckPwd = async (rules,value,callback) => {
+		let cfmPwd = await  this.formRef.current.getFieldValue('renewPass');
+		if(cfmPwd && cfmPwd != value){
+			return Promise.reject(new Error('两次密码输入不一致'))
+		}else{
+			return Promise.resolve();
+		}
+	}
 
+	//确认密码校验一致
+	handleCfmPwd = async (rules,value,callback) => {
+		let loginpass = await  this.formRef.current.getFieldValue('newPwd');
+		if(loginpass && loginpass != value){
+			return Promise.reject(new Error('两次密码输入不一致'))
+		}else{
+			return Promise.resolve();
+		}
+	}
+  	render(){
+		const menu = (
+		<Menu onClick={this.onClick}>
+				<Menu.Item key={1}>个人信息</Menu.Item>
+				<Menu.Item key={2}>修改密码</Menu.Item>
+				<Menu.Item key={3}>登出</Menu.Item>
+		</Menu>
+		);
+		const layouts = {
+		  labelCol: { span: 4 },
+		  wrapperCol: { span: 16 },
+		};
+		const userInfo = JSON.parse(window.localStorage.getItem('user'));
 
-  onClick = ({ key }) => {
-    if(key==1){
-      API.GET('/sys/v1/login/logout').then(res=>{
-        if(res.code=='000000'){
-         this.props.history.push('/login')
-         window.localStorage.clear();
-        }else{
-          message.error(res.msg)
-        }
-      })
-    }
-  };
-  render(){
-     const { collapsed } = this.state;
-     const menu = (
-       <Menu onClick={this.onClick}>
-         <Menu.Item key={1}>登出</Menu.Item>
-       </Menu>
-     );
-      return (
-      // 渲染菜单是需要树状路由结构
-        // 渲染systemRouter是需要平级路由结构的
-            <Layout>
-                <Header className="header">
-                    <div className="headeRbox">
-                      <img src={LogoImg} style={{width:142,height:30,marginLeft:'45px'}}/>
-                        <Dropdown overlay={menu}>
-                    			<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
-                    				你好，{JSON.parse(window.localStorage.getItem('user')).name}
-                    				<span style={{
-                    								width: '0',
-                    								height: '0',
-                    								borderLeft: '4px solid transparent',
-                    								borderRight: '4px solid transparent',
-                    								borderTop: '8px solid #fff',
-                    								marginTop:'20px',
-                    								position: 'relative',
-                    								top: '14px',
-                    								marginLeft: '5px',
-                    					}}></span>
-                    			</a>
-                    		</Dropdown>
-                    </div>
-                </Header>
-                <Layout>
-                  <Sider width={200} className="site-layout-background">
-                    <Menu theme="dark" defaultSelectedKeys={['1']} mode="inline"   onClick={this.handleClick}>
-                      {this.state.menuTreeNode}
-                    </Menu>
-                  </Sider>
-                  <Layout style={{ padding: '10px' }}>
-                    <Content style={{ margin: '16px',background:'#fff' }}>
-                			<div className="site-layout-background mainBox" >
-                				<SystemRouter  style={{ float:'left' }}/>
-                			</div>
-                		</Content>
-                  </Layout>
-                </Layout>
-              </Layout>
-      );
-  }
+		return (
+			// 渲染菜单是需要树状路由结构
+			// 渲染systemRouter是需要平级路由结构的
+			<>
+				<Layout>
+					<Header className="header">
+						<div className="headeRbox">
+							<img src={LogoImg} style={{width:142,height:30,marginLeft:'45px'}}/>
+							<Dropdown overlay={menu}>
+								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
+									<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
+									<span style={{width: '0',height: '0',borderLeft: '4px solid transparent',borderRight: '4px solid transparent',borderTop: '8px solid #fff',marginTop:'20px',position: 'relative',top: '14px',marginLeft: '5px',}}></span>
+								</a>
+							</Dropdown>
+						</div>
+					</Header>
+					<Layout>
+						<Sider width={200} className="site-layout-background">
+							<Menu theme="dark" defaultSelectedKeys={['1']} mode="inline" onClick={this.handleClick}>{this.state.menuTreeNode}</Menu>
+						</Sider>
+						<Layout style={{ padding: '10px' }}>
+							<Content style={{ margin: '16px',background:'#fff' }}>
+								<div className="site-layout-background mainBox" >
+									<SystemRouter  style={{ float:'left' }}/>
+								</div>
+							</Content>
+						</Layout>
+					</Layout>
+				</Layout>
+                <Modal title="个人信息" visible={this.state.infoVisible} onOk={this.infoVisibleToggle} onCancel={this.infoVisibleToggle} style={{minWidth:'640px'}} footer={null} centered>
+                    <Card title="基本信息">
+						<Form {...layouts} >
+							<Row>
+								<Col span={12}>
+									<Form.Item label="部门：">{userInfo.deptName}</Form.Item>
+								</Col>
+								<Col span={12}>
+									<Form.Item label="角色名称：">{userInfo.roleNames}</Form.Item>
+								</Col>
+							</Row>
+							<Row>
+								<Col span={12}>
+									<Form.Item label="姓名：">{userInfo.name}</Form.Item>
+								</Col>
+								<Col span={12}>
+									<Form.Item label="用户名：">{userInfo.userName}</Form.Item>
+								</Col>
+							</Row>
+							<Row>
+								<Col span={12}>
+									<Form.Item label="手机号：">{userInfo.mobile}</Form.Item>
+								</Col>
+								<Col span={12}>
+									<Form.Item label="邮箱：">{userInfo.email}</Form.Item>
+								</Col>
+							</Row>
+							<Row>
+								<Col span={12}>
+									<Form.Item label="工号：">{userInfo.userNo}</Form.Item>
+								</Col>
+								<Col span={12}>
+									<Form.Item label="用户名：">{userInfo.deptName}</Form.Item>
+								</Col>
+							</Row>
+						</Form>
+                    </Card>
+                </Modal>
+				<Modal title="修改密码" visible={this.state.pwdVisible} forceRender onOk={this.submitPwd} onCancel={this.cancelPwd} style={{minWidth:'640px'}} centered 
+					footer={[
+					<Button className="defaultBtn" onClick={this.cancelPwd}>取消</Button>,
+					<Button className="goldBtn" onClick={this.submitPwd}>确定</Button>,
+				]}>
+                    <Card title="修改密码">
+						<Form {...layouts} name="basic" ref={this.formRef} className="common_formStyle">
+							<Row>
+								<Col span={24}>
+									<Form.Item label="原密码：" name="oldPwd" rules={[{required: true,message: '请输入'}]}>
+										<Input.Password/>
+									</Form.Item>
+								</Col>
+							</Row>
+							<Row>
+								<Col span={24}>
+									<Form.Item label="新密码：" name="newPwd" rules={[
+										{required: true,message: '请输入'},
+										{validator:(rules,value,callback)=>this.handleCheckPwd(rules,value,callback)}]}>
+										<Input.Password/>
+									</Form.Item>
+								</Col>
+							</Row>
+							<Row>
+								<Col span={24}>
+									<Form.Item label="确认新密码：" name="renewPass" rules={[
+										{required: true,message: '请输入'},
+										{validator:(rules,value,callback)=>this.handleCfmPwd(rules,value,callback)}]}>
+										<Input.Password/>
+									</Form.Item>
+								</Col>
+							</Row>
+						</Form>
+                    </Card>
+                </Modal>
+			</>
+		);
+  	}
 }
 export default withRouter(System);

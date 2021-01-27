@@ -178,12 +178,12 @@ $goldColor: #BA9152;//金色
     .ant-layout-header{
         background: #2B3031;
     }
-    .ant-layout-header,
     .ant-layout-sider-trigger{
         background: $bgColor;
     }
     .ant-layout-content{
         margin: 0!important;
+        border-radius: 20px;
     }
     .ant-layout-sider{
         background: $bgColor;
@@ -387,7 +387,7 @@ $goldColor: #BA9152;//金色
     }
 }
 .worbench{
-    height: calc(100vh - 105px);
+    height: calc(100vh - 50px);
     background-image:url('../image/workBench.png');
     background-size: 100% 100%;
     display: flex;

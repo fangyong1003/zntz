@@ -2,7 +2,6 @@ import React, {Component} from 'react'
 import { Modal, Button, Card } from 'antd';
 import '@assets/css/public.scss'
 export default class NodeDetail extends Component{
-    formRef = React.createRef()
     state={
         visible:false,
         row:'',
@@ -94,11 +93,11 @@ export default class NodeDetail extends Component{
         )
         return(
             <div>
-                <Modal title="查看节点信息" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.closeDialogs} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}
-                footer={[
-                    <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
-                    <Button className="goldBtn" onClick={this.closeDialogs}>确定</Button>,
-                ]}>
+                <Modal title="查看节点信息" visible={this.state.visible} onOk={this.closeDialogs} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+                    footer={[
+                        <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
+                        <Button className="goldBtn" onClick={this.closeDialogs}>确定</Button>,
+                    ]}>
                     <Card>
                         <table className="commonTable">
                             <tbody>
