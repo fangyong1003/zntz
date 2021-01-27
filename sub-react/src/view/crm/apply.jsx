@@ -85,7 +85,7 @@ class Apply extends Component {
                 <Row>
                      {ishasBtn(this.props.location.state,'编辑')?<Col >
                         {
-                          record.status=='0'||record.status=='2'?<a className={`${styles.btnSpace} goldLink`} onClick={()=>this.editItem(record)}>编辑</a>:''
+                          record.status=='0'||record.status=='2'||record.status=='3'?<a className={`${styles.btnSpace} goldLink`} onClick={()=>this.editItem(record)}>编辑</a>:''
                         }
                      </Col>:''}
                      {
@@ -204,8 +204,6 @@ class Apply extends Component {
         name:record.name,
         certNumber:record.certNumber,
         customerNo:record.customerNo,
-        relatedName:record.relatedName,
-        relatedNumber:record.relatedNumber,
         type:record.type,
         status:record.status
       });
@@ -371,6 +369,11 @@ class Apply extends Component {
                 legalIdNo:datas.legalIdNo,
                 legalName:datas.legalName,
                 certPath:datas.legalPath
+              },
+              relate:{
+                relatedCustomerNo:datas.relatedCustomerNo,
+                relatedNumber:datas.relatedNumber,
+                relatedName:datas.relatedName,
               },
               actual:{
                 actualCustomerNo:datas.actualCustomerNo,
@@ -603,9 +606,9 @@ class Apply extends Component {
           legalCustomerNo:this.state.legal.legalCustomerNo,
           legalIdNo:this.state.legal.legalIdNo,
           legalName:this.state.legal.legalName,
-          relatedCustomerNo:'',
-          relatedIdNo:this.formRef.current.getFieldsValue().relatedIdNo,
-          relatedName:this.formRef.current.getFieldsValue().relatedName,
+          relatedCustomerNo:this.state.relate.relatedCustomerNo,
+          relatedNumber:this.state.relate.relatedNumber,
+          relatedName:this.state.relate.relatedName,
         },
       }
       let certPath =[]
@@ -933,6 +936,11 @@ class Apply extends Component {
         }
     }
   }
+  clearLegal=()=>{
+    this.setState({
+      legal:{}
+    })
+  }
 
   handleActual =value=>{
     for(var i in this.state.nameList){
@@ -948,6 +956,31 @@ class Apply extends Component {
             })
         }
     }
+  }
+  clearActual=()=>{
+    this.setState({
+      actual:{}
+    })
+  }
+
+  handleRelate=value=>{
+    for(var i in this.state.nameList){
+        if(value ==this.state.nameList[i].customerNo){
+          let pp ={
+            relatedCustomerNo:this.state.nameList[i].customerNo,
+            relatedNumber:this.state.nameList[i].phoneNumber,
+            relatedName:this.state.nameList[i].name,
+          }
+            this.setState({
+              relate:pp
+            })
+        }
+    }
+  }
+  clearRelate=()=>{
+    this.setState({
+      relate:{}
+    })
   }
 
   hdCancel =()=>{
@@ -1185,11 +1218,13 @@ class Apply extends Component {
             <Form.Item  label="法人姓名"  name="legalName" >
               <Select
                   showSearch
+                  allowClear
                   placeholder={this.state.placeholder}
                   defaultActiveFirstOption={false}
                   filterOption={false}
                   onSearch={this.handleSearch}
                   onChange={this.handleLegal}
+                  onClear={this.clearLegal}
                   >
                   {options}
                 </Select>
@@ -1206,11 +1241,13 @@ class Apply extends Component {
                     <Form.Item  label="实控人姓名"  name="actualName">
                       <Select
                           showSearch
+                          allowClear
                           placeholder={this.state.placeholder}
                           defaultActiveFirstOption={false}
                           filterOption={false}
                           onSearch={this.handleSearch}
                           onChange={this.handleActual}
+                          onClear={this.clearActual}
                           >
                           {options}
                         </Select>
@@ -1228,13 +1265,24 @@ class Apply extends Component {
                 <Col span={8} ></Col>
             }
             <Col span={8} >
-              <Form.Item  label="联系人姓名"  name="relatedName" >
-                <Input />
+              <Form.Item  label="联系人姓名" >
+                <Select
+                    showSearch
+                    allowClear
+                    placeholder={this.state.placeholder}
+                    defaultActiveFirstOption={false}
+                    filterOption={false}
+                    onSearch={this.handleSearch}
+                    onChange={this.handleRelate}
+                    onClear={this.clearRelate}
+                    >
+                    {options}
+                  </Select>
               </Form.Item>
             </Col>
             <Col span={8} >
-              <Form.Item  label="联系人电话"  name="relatedIdNo" >
-                <Input />
+              <Form.Item  label="联系人电话"  >
+                {this.state.relate?this.state.relate.relatedNumber:''}
               </Form.Item>
             </Col>
             <Col span={8} >  </Col>

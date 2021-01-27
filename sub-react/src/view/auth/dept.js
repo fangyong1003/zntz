@@ -376,7 +376,7 @@ class Dept extends Component {
                   label="上级部门"
                   name="parentId"
                   >
-                  <Select  >
+                  <Select  allowClear>
                     {stageList}
                   </Select>
               </Form.Item>

@@ -364,10 +364,13 @@ class CrmVerify extends Component {
     if(this.state.flag){
       this.setState({
           isShow:2,
+          title:'查看'    
       })
     }else{
       this.setState({
           isShow:3,
+
+          title:'审批客户'
       })
     }
   }

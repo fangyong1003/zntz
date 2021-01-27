@@ -32,6 +32,7 @@ class System extends Component  {
           const pp =this.routerfilter(res.data)
           const menuTreeNode =this.renderTree(pp);
           this.setState({
+            mockroute:pp,
             menuTreeNode: menuTreeNode,
             flag:false
           });
@@ -90,12 +91,12 @@ class System extends Component  {
     this.setState({ collapsed });
   };
   handleClick = e => {
-    console.log(mockroute);
+    let tt =this.state.mockroute;
     let pp =[];
-    for(var i in mockroute){
-      for(var j in mockroute[i].children){
-        if(mockroute[i].children[j].path == e.key){
-          pp = mockroute[i].children[j].meta||[];
+    for(var i in tt){
+      for(var j in tt[i].children){
+        if(tt[i].children[j].path == e.key){
+          pp = tt[i].children[j].meta||[];
           console.log(pp);
         }
     }
