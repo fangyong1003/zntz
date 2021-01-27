@@ -11,6 +11,7 @@ import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
+import {tableStyleFun } from '@public/'
 const layout = {
   labelCol: {
     span: 7,
@@ -514,7 +515,7 @@ class CrmVerify extends Component {
            </Card>
              <Row className="DeptList" style={{margin:20}}>
                 <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
-                   <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
+                   <Table className="common_table" rowKey={e => e.id} rowClassName={(record, index) => tableStyleFun(index)} scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
                 </Spin>
             </Row>
            </TabPane>
