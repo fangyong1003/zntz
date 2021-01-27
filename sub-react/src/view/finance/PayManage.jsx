@@ -64,7 +64,7 @@ export default class PayManage extends Component {
                 render:(text,record,index)=><>
                     <Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>
                     {
-                        record.approvalPermission?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                        record.approvalPermission&&record.status!=0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
                     }
                     <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                 </>
