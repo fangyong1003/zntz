@@ -6,6 +6,7 @@ import '@assets/css/public.scss'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '../../api/index'
+import {tableStyleFun } from '@public/'
 const layout = {
   labelCol: {
     span: 7,
@@ -392,7 +393,7 @@ class Dept extends Component {
         </Card>
 				<Row className="DeptList" style={{margin:20}}>
 						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-              <Table  rowKey={e => e.id}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
+              <Table  rowKey={e => e.id}  className="common_table" rowClassName={(record, index) => tableStyleFun(index)}    columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
 						</Spin>
 				</Row>
 			</div>

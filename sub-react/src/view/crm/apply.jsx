@@ -9,7 +9,7 @@ import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
-import {filterQueryString } from '@public/'
+import {filterQueryString,tableStyleFun } from '@public/'
 const { TextArea } = Input;
 const layout = {
   labelCol: {
@@ -150,6 +150,7 @@ class Apply extends Component {
         fileList1:[],
         legal:{},
         actual:{},
+        relate:{},
         idis:false
       }
   	componentWillMount(){
@@ -825,7 +826,7 @@ class Apply extends Component {
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
       this.setState({
-        fileList:info.fileList
+        fileList1:info.fileList
       })
     }
   }
@@ -1337,7 +1338,7 @@ class Apply extends Component {
         </Card>
   				<Row className="DeptList" style={{margin:20}}>
   						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-                <Table rowKey={e => e.customerNo}  scroll={{ x: 1500,}} columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
+                <Table rowKey={e => e.customerNo} className="common_table" rowClassName={(record, index) => tableStyleFun(index)}  scroll={{ x: 1500,}} columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
   						</Spin>
   				</Row>
       </div>

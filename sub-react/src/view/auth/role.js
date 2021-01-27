@@ -6,7 +6,7 @@ import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import './dept.scss'
 import '@assets/css/public.scss'
-import { dateTime } from '@public/'
+import { dateTime,tableStyleFun } from '@public/'
 const { Panel } = Collapse;
 const layout = {
   labelCol: {
@@ -641,7 +641,7 @@ class Role extends Component {
       </Card>
 				<Row className="DeptList" style={{margin:'20px'}}>
 					<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
-						<Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
+						<Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  className="common_table" rowClassName={(record, index) => tableStyleFun(index)}    columns={this.state.list} dataSource={this.state.data}   pagination={paginationProps}/>
 					</Spin>
 				</Row>
 			</div>
