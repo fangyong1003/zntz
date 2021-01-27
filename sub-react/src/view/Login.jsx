@@ -39,7 +39,7 @@ export default class Login extends Component {
 	}
     UNSAFE_componentWillMount(){
 	}
-	getCode = event=>{
+	getCode = () => {
 		if(this.state.phones==''){
 			return
 		}
@@ -70,7 +70,7 @@ export default class Login extends Component {
 			}
 		})
 	}
-	getCodes = event=>{
+	getCodes = () => {
 		if(this.state.email==''){
 			return
 		}
@@ -103,17 +103,17 @@ export default class Login extends Component {
 			}
 		})
 	}
-	emailChange = (event)=>{
+	emailChange = event => {
 		this.setState({
 			email:event.target.value
 		})
 	}
-	emailcodesChange = (event)=>{
+	emailcodesChange = event => {
 		this.setState({
 			emailCodes:event.target.value
 		})
 	}
-	eyeToggle = event=>{
+	eyeToggle = () => {
 		if(this.state.pwdToggle){
 			this.setState({
 				inputType:'password',
@@ -126,12 +126,12 @@ export default class Login extends Component {
 			})
 		}
 	}
-	toChangePwd = event=>{
+	toChangePwd = () => {
 		this.setState({
 			islogin:false
 		})
 	}
-	handleClick = key=>{
+	handleClick = key => {
 		if(key=='1'){
 			this.setState({
 				phone:'',
