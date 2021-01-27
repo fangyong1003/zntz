@@ -580,7 +580,7 @@ class Apply extends Component {
             this.setState({
               isShow:1
             })
-            this.getList();
+            this.getList(1);
         }else{
           message.error(res.msg);
           this.setState({
@@ -634,7 +634,7 @@ class Apply extends Component {
             this.setState({
               isShow:1
             })
-            this.getList();
+            this.getList(1);
         }else{
           message.error(res.msg);
           this.setState({
@@ -770,6 +770,7 @@ class Apply extends Component {
             this.setState({
               isShow:1
             })
+            this.getList(1);
         }else{
           message.error(res.msg);
           this.setState({

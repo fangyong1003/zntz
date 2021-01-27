@@ -197,7 +197,7 @@ class System extends Component {
       return
     }
     const latest =openKeys[openKeys.length-1]
-    if(latest.includes(openKeys[0])){
+    if(latest&&latest.includes(openKeys[0])){
       this.setState({
         openKeys
       })
