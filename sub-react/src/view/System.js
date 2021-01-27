@@ -8,6 +8,8 @@ import '@assets/css/system.scss';
 import '@assets/css/public.scss';
 import LogoImg from '@assets/image/innerLogo.png'
 import * as API from '@api/index'
+import {  MenuUnfoldOutlined,
+  MenuFoldOutlined,} from '@ant-design/icons';
 import Icon from '@ant-design/icons';
 import { Layout, Menu, Dropdown, message, Modal, Button, Card, Form, Row, Col, Input } from 'antd';
 
@@ -26,14 +28,14 @@ const MenuIcon = ({imgStyle, imgSrc}) => (
 )
 class System extends Component {
     formRef = React.createRef()
-	state = {
-			collapsed: false,
-			menuTreeNode:[],
-			flag:true,
-			routers:[],
-			infoVisible:false,
-			pwdVisible:false,
-	};
+  	state = {
+  			collapsed: false,
+  			menuTreeNode:[],
+  			flag:true,
+  			routers:[],
+  			infoVisible:false,
+  			pwdVisible:false,
+  	};
 	componentDidMount(){
 		const menuTreeNode =this.renderTree(mockroute);
 		this.setState({
@@ -60,7 +62,7 @@ class System extends Component {
       return data.map((item) =>{
         if(item.children&&item.children.length>0){
           return (
-            <SubMenu key={item.path} icon={<MenuIcon imgSrc={require('../assets/image/1.png')} imgStyle={{marginBottom: 5}} />}  title={item.name}>
+            <SubMenu key={item.path} icon={<MenuIcon imgSrc={require(`@/assets/image/${item.iconCls}`)} imgStyle={{marginBottom: 5}} />}  title={item.name}>
               {this.renderTree(item.children)}
             </SubMenu>
           )
@@ -102,9 +104,11 @@ class System extends Component {
    return arr;
  };
 
-  onCollapse = collapsed => {
-    this.setState({ collapsed });
-  };
+ toggleCollapsed = () => {
+   this.setState({
+     collapsed: !this.state.collapsed,
+   });
+ };
 	handleClick = e => {
 		let tt =this.state.mockroute;
 		let pp =[];
@@ -203,7 +207,11 @@ class System extends Component {
 				<Layout>
 					<Header className="header">
 						<div className="headeRbox">
-							<img src={LogoImg} style={{width:142,height:30,marginLeft:'45px'}}/>
+              <div><span style={{marginLeft:'14px'}}>
+                {this.state.collapsed ? <MenuUnfoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}/> : <MenuFoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}></MenuFoldOutlined>}
+              </span>
+              	<img src={LogoImg} style={{width:142,height:30,marginLeft:'45px'}}/>
+              </div>
 							<Dropdown overlay={menu}>
 								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
 									<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
@@ -213,7 +221,7 @@ class System extends Component {
 						</div>
 					</Header>
 					<Layout>
-						<Sider width={200} className="site-layout-background">
+						<Sider width={200} className="site-layout-background"  collapsed={this.state.collapsed}>
 							<Menu theme="dark" defaultSelectedKeys={['1']} mode="inline" onClick={this.handleClick}>{this.state.menuTreeNode}</Menu>
 						</Sider>
 						<Layout style={{ padding: '10px' }}>
