@@ -172,15 +172,15 @@ class System extends Component {
 	}
   	render(){
 		const menu = (
-		<Menu onClick={this.onClick}>
+			<Menu onClick={this.onClick}>
 				<Menu.Item key={1}>个人信息</Menu.Item>
 				<Menu.Item key={2}>修改密码</Menu.Item>
 				<Menu.Item key={3}>登出</Menu.Item>
-		</Menu>
+			</Menu>
 		);
 		const layouts = {
-		  labelCol: { span: 6 },
-		  wrapperCol: { span: 16 },
+			labelCol: { span: 6 },
+			wrapperCol: { span: 16 },
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
 
