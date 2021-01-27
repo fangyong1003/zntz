@@ -184,9 +184,9 @@ class System extends Component {
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
 
+		// 渲染菜单是需要树状路由结构
+		// 渲染systemRouter是需要平级路由结构的
 		return (
-			// 渲染菜单是需要树状路由结构
-			// 渲染systemRouter是需要平级路由结构的
 			<>
 				<Layout>
 					<Header className="header">
