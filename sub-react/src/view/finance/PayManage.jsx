@@ -387,11 +387,13 @@ export default class PayManage extends Component {
         const fileList = this.state.detail.voucher?this.state.detail.voucher:'';
         const UrlPath = props => {
             const { url } = props;
-            return(
-                url&&url.expenseFilePath?
-                <Button type="link" className="goldLink" hre={url.expenseFilePath} target="blank">导出</Button>
-                :null
-            )
+            if(url){
+                return(
+                    url.expenseFilePath?
+                    <Button type="link" className="goldLink" hre={url.expenseFilePath} target="blank">导出</Button>
+                    :null
+                )
+            }
         }
 		return (
 			<div>
@@ -547,161 +549,158 @@ export default class PayManage extends Component {
                         </tbody>
                     </table>
                     <Form ref={this.payFormRef} {...layout} name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
-                        <Row>
-                            <Col>
-                                <table className="common_table_Title">
-                                    <tbody>
-                                        <tr className="tabTitle">
-                                            <td colSpan={6}>账户信息</td>
-                                        </tr>
-                                        <tr>
-                                            <td>用款单位</td>
-                                            <td>收款单位</td>
-                                            <td>用款金额（元）</td>
-                                            <td>性质</td>
-                                            <td>支付状态</td>
-                                            <td>操作</td>
-                                        </tr>
-                                        <Form.List name="detailList">
-                                            {(fields, { add, remove }) => (
-                                                <>
-                                                {fields.map((field,index) => (
-                                                    <tr key={index}>
-                                                        <td key={field.id}>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']}>
-                                                                    <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'150px'}} onChange={(value,option)=>this.curChange(value,option,index)}>
-                                                                        {
-                                                                            (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
-                                                                        }
-                                                                    </Select>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']}>
-                                                                    <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'150px'}}>
-                                                                        {
-                                                                            (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName}>{item.bankName}{item.bankAccountNo}</Option>)
-                                                                        }
-                                                                    </Select>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'expendCustomerAccountName']} fieldKey={[field.fieldKey, 'expendCustomerAccountName']}>
-                                                                    <Input disabled style={{width:'150px'}}/>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']}>
-                                                                    <Input disabled style={{width:'150px'}}/>
-                                                                </Form.Item>
-                                                            </div>
-                                                        </td>
-                                                        <td key={field.id}>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'incomeCustomerName']} fieldKey={[field.fieldKey, 'incomeCustomerName']}>
-                                                                    <Input disabled style={{width:'150px'}}/>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeCustomerAccountName']} fieldKey={[field.fieldKey, 'incomeCustomerAccountName']}>
-                                                                    <Input disabled style={{width:'150px'}}/>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeCustomerAccountNo']} fieldKey={[field.fieldKey, 'incomeCustomerAccountNo']}>
-                                                                    <Input disabled style={{width:'150px'}}/>
-                                                                </Form.Item>
-                                                            </div>
-                                                            {this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'?
-                                                                <>
-                                                                    <div>
-                                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeCustomerBankName']} fieldKey={[field.fieldKey, 'incomeCustomerBankName']}>
-                                                                            <Input disabled style={{width:'150px'}}/>
-                                                                        </Form.Item>
-                                                                    </div>
-                                                                    <div>
-                                                                        <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeCustomerBankNo']} fieldKey={[field.fieldKey, 'incomeCustomerBankNo']}>
-                                                                            <Input disabled style={{width:'150px'}}/>
-                                                                        </Form.Item>
-                                                                    </div>
-                                                                </>
-                                                                :<>
-                                                                    <div>
-                                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeCustomerBankName']} fieldKey={[field.fieldKey, 'incomeCustomerBankName']}>
-                                                                            <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'150px'}}>
-                                                                                {
-                                                                                    (this.state.bankOption[index] || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
-                                                                                }
-                                                                            </Select>
-                                                                        </Form.Item>
-                                                                    </div>
-                                                                    <div>
-                                                                        <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeCustomerBankNo']} fieldKey={[field.fieldKey, 'incomeCustomerBankNo']}>
-                                                                            <Input disabled style={{width:'150px'}}/>
-                                                                        </Form.Item>
-                                                                    </div>
-                                                                </>
-                                                            }
-                                                        </td>
-                                                        <td key={field.id}>
-                                                            <Form.Item className="common_disabled" name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']}>
-                                                                <Input disabled style={{width:'150px'}}/>
-                                                            </Form.Item>
-                                                        </td>
-                                                        <td key={field.id}>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']}>
-                                                                    <Select style={{width:'100px'}}>
-                                                                        <Option value={0}>是</Option>
-                                                                        <Option value={1}>否</Option>
-                                                                    </Select>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']}>
-                                                                    <Select style={{width:'100px'}}>
-                                                                        <Option value={0}>是</Option>
-                                                                        <Option value={1}>否</Option>
-                                                                    </Select>
-                                                                </Form.Item>
-                                                            </div>
-                                                            <div>
-                                                                <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']}>
-                                                                    <Select style={{width:'100px'}}>
-                                                                        <Option value="服务费">服务费</Option>
-                                                                        <Option value="往来款">往来款</Option>
-                                                                        <Option value="报销款">报销款</Option>
-                                                                        <Option value="业务费">业务费</Option>
-                                                                        <Option value="租赁费">租赁费</Option>
-                                                                        <Option value="水电费">水电费</Option>
-                                                                    </Select>
-                                                                </Form.Item>
-                                                            </div>
-                                                        </td>
-                                                        <td key={field.id}>
-                                                            <Form.Item className="common_disabled" name={[field.name, 'payStatus']} fieldKey={[field.fieldKey, 'payStatus']}>
-                                                                <Input disabled style={{width:'150px'}}/>
-                                                            </Form.Item>
-                                                        </td>
-                                                        <td key={field.id}>
-                                                            <Form.Item className="common_disabled">
+                        <table className="longTable">
+                            <tbody>
+                                <tr className="tabTitle">
+                                    <td colSpan={6}>账户信息</td>
+                                </tr>
+                                <tr>
+                                    <td style={{minWidth:'250px'}}>用款单位</td>
+                                    <td style={{minWidth:'250px'}}>收款单位</td>
+                                    <td style={{width:'150px'}}>用款金额（元）</td>
+                                    <td style={{width:'150px'}}>性质</td>
+                                    <td style={{width:'150px'}}>支付状态</td>
+                                    <td style={{width:'100px'}}>操作</td>
+                                </tr>
+                                <Form.List name="detailList">
+                                    {(fields, { add, remove }) => (
+                                        <>
+                                        {fields.map((field,index) => (
+                                            <tr key={index}>
+                                                <td key={field.id}>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']}>
+                                                            <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'150px'}} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                 {
-                                                                    this.state.detail.detailList?
-                                                                    <UrlPath url={this.state.detail.detailList[index]}></UrlPath>:
-                                                                    null
+                                                                    (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                 }
-                                                            </Form.Item>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                                </>
-                                            )}
-                                        </Form.List>
-                                    </tbody>
-                                </table>
-                            </Col>
-                        </Row>
+                                                            </Select>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']}>
+                                                            <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'150px'}}>
+                                                                {
+                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName}>{item.bankName}{item.bankAccountNo}</Option>)
+                                                                }
+                                                            </Select>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'expendCustomerAccountName']} fieldKey={[field.fieldKey, 'expendCustomerAccountName']}>
+                                                            <Input disabled style={{width:'150px'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']}>
+                                                            <Input disabled style={{width:'150px'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'incomeCustomerName']} fieldKey={[field.fieldKey, 'incomeCustomerName']}>
+                                                            <Input disabled style={{width:'150px'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeCustomerAccountName']} fieldKey={[field.fieldKey, 'incomeCustomerAccountName']}>
+                                                            <Input disabled style={{width:'150px'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeCustomerAccountNo']} fieldKey={[field.fieldKey, 'incomeCustomerAccountNo']}>
+                                                            <Input disabled style={{width:'150px'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                    {this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'?
+                                                        <>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeCustomerBankName']} fieldKey={[field.fieldKey, 'incomeCustomerBankName']}>
+                                                                    <Input disabled style={{width:'150px'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeCustomerBankNo']} fieldKey={[field.fieldKey, 'incomeCustomerBankNo']}>
+                                                                    <Input disabled style={{width:'150px'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                        </>
+                                                        :<>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeCustomerBankName']} fieldKey={[field.fieldKey, 'incomeCustomerBankName']}>
+                                                                    <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'150px'}}>
+                                                                        {
+                                                                            (this.state.bankOption[index] || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                                        }
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeCustomerBankNo']} fieldKey={[field.fieldKey, 'incomeCustomerBankNo']}>
+                                                                    <Input disabled style={{width:'150px'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                        </>
+                                                    }
+                                                </td>
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled" name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']}>
+                                                        <Input disabled style={{width:'150px'}}/>
+                                                    </Form.Item>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']}>
+                                                            <Select style={{width:'100px'}}>
+                                                                <Option value={0}>是</Option>
+                                                                <Option value={1}>否</Option>
+                                                            </Select>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']}>
+                                                            <Select style={{width:'100px'}}>
+                                                                <Option value={0}>是</Option>
+                                                                <Option value={1}>否</Option>
+                                                            </Select>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']}>
+                                                            <Select style={{width:'100px'}}>
+                                                                <Option value="服务费">服务费</Option>
+                                                                <Option value="往来款">往来款</Option>
+                                                                <Option value="报销款">报销款</Option>
+                                                                <Option value="业务费">业务费</Option>
+                                                                <Option value="租赁费">租赁费</Option>
+                                                                <Option value="水电费">水电费</Option>
+                                                            </Select>
+                                                        </Form.Item>
+                                                    </div>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled" name={[field.name, 'payStatus']} fieldKey={[field.fieldKey, 'payStatus']}>
+                                                        <Input disabled style={{width:'150px'}}/>
+                                                    </Form.Item>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled">
+                                                        {
+                                                            this.state.detail.detailList?
+                                                            <UrlPath url={this.state.detail.detailList[index]}></UrlPath>:
+                                                            null
+                                                        }
+                                                    </Form.Item>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        </>
+                                    )}
+                                </Form.List>
+                            </tbody>
+                        </table>
+                      
                         <Row>
                             <Col span={24}>
                                 <Form.Item name="paymentType" label="支付方式：" labelCol={{span: 2}} >

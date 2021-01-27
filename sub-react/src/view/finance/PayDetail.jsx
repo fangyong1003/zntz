@@ -20,6 +20,16 @@ export default class PayDetail extends Component {
     render(){
         const { detailMsg } = this.props;
         const user = JSON.parse(window.localStorage.getItem('user'));
+        const UrlPath = props => {
+            const { url } = props;
+            if(url){
+                return(
+                    url.expenseFilePath?
+                    <Button type="link" className="goldLink" hre={url.expenseFilePath} target="blank">导出</Button>
+                    :null
+                )
+            }
+        }
         return(
             <div>
                 <table className="commonTable">
@@ -54,20 +64,21 @@ export default class PayDetail extends Component {
                         </tr>
                     </tbody>
                 </table>
-                <table className="common_table_Title">
+                <table className="longTable">
                     <tbody>
                         <tr className="tabTitle">
-                            <td colSpan={5}>账户信息</td>
+                            <td colSpan={6}>账户信息</td>
                         </tr>
                         <tr>
-                            <td>用款单位</td>
-                            <td>收款单位</td>
-                            <td>用款金额（元）</td>
-                            <td>性质</td>
-                            <td>支付状态</td>
+                            <td style={{minWidth:'250px'}}>用款单位</td>
+                            <td style={{minWidth:'250px'}}>收款单位</td>
+                            <td style={{width:'150px'}}>用款金额（元）</td>
+                            <td style={{width:'150px'}}>性质</td>
+                            <td style={{width:'100px'}}>支付状态</td>
+                            <td style={{width:'100px'}}>操作</td>
                         </tr>
                         {
-                            (detailMsg.detailList||[]).map(item=>
+                            (detailMsg.detailList||[]).map((item,index)=>
                             <tr key={item.id}>
                                 <td key={item.id}>
                                     <p>客户名称：{item.expendCustomerName}</p>
@@ -90,6 +101,14 @@ export default class PayDetail extends Component {
                                     <p>付款用途：{item.payPurpose}</p>
                                 </td>
                                 <td key={item.id}>{item.payStatus}</td>
+                                
+                                <td key={item.id}>
+                                    {
+                                        detailMsg.detailList?
+                                        <UrlPath url={detailMsg.detailList[index]}></UrlPath>:
+                                        null
+                                    }
+                                </td>
                             </tr>)
                         }
                     </tbody>
@@ -113,7 +132,7 @@ export default class PayDetail extends Component {
                         <Button className="defaultBtn" onClick={this.closeRecord}>取消</Button>,
                         <Button className="goldBtn" onClick={this.closeRecord}>确定</Button>,
                     ]}>
-                    <PayRecord recordList={this.props.detailMsg.oaApprovalRecordList}/>
+                    <PayRecord recordList={detailMsg.oaApprovalRecordList}/>
                 </Modal>
             </div>
         )
