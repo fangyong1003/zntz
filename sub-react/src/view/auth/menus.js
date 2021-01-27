@@ -3,6 +3,7 @@ import {Row,Modal,Card,Space,Button,Input,Select,Form,TreeSelect,message} from '
 import {observer} from 'mobx-react'
 import './menus.scss'
 import '@assets/css/public.scss'
+import Icon from '@ant-design/icons';
 import * as API from '../../api/index'
 const { TreeNode } = TreeSelect;
 const layout = {
@@ -13,66 +14,21 @@ const layout = {
     span: 16,
   },
 };
+const MenuIcon = ({imgSrc}) => (
+  <Icon
+    component={() => (
+      <img
+        style={{width: '1em', height: '1em',marginBottom:'5px'}}
+        src={imgSrc}
+        alt="icon"
+      />
+    )}
+  />
+)
 class Menu extends Component {
 	formRef = React.createRef();
 	state={
-		list: [
-      // {
-      //   id:'1',
-      //   name: '菜单名称x',
-      //   sort: '1',
-      //   herf: '/',
-      //   remark:'备注1',
-			// 	innner:'+',
-      //   menuChilds:[
-      //     {
-      //       id:'2',
-      //       name: '菜单名称x-1',
-      //       sort: '1',
-      //       herf: '/',
-      //       remark:'备注2',
-			// 			innner:'+',
-      //       menuChilds:[
-      //         {
-      //           id:'3',
-      //           name: '菜单名称z',
-      //           sort: '1',
-      //           herf: '/',
-      //           remark:'备注3-1',
-			// 					innner:'+',
-      //         },
-      //         {
-      //           id:'4',
-      //           name: '菜单名称z-1',
-      //           sort: '1',
-      //           herf: '/',
-      //           remark:'备注3-2',
-			// 					innner:'+',
-      //         }
-      //       ]
-      //     }
-      //   ]
-      // },
-			// {
-			// 	id:'5',
-      //   name: '菜单名称y',
-      //   sort: '1',
-      //   herf: '/',
-      //   remark:'备注1',
-			// 	innner:'+',
-			// 	menuChilds:[
-			// 		{
-			// 			id:'6',
-			// 			name: '菜单名称y-1',
-			// 			sort: '1',
-			// 			herf: '/',
-			// 			remark:'备注2',
-			// 			innner:'+',
-			// 			menuChilds:[]
-			// 		}
-			// 	]
-			// }
-    ],
+		list: [],
 		visible:false,
 		confirmLoading:false,
 		isdis:false,
@@ -386,6 +342,8 @@ class Menu extends Component {
 							)
 					}
 
+
+
   		return (
   			<div>
 					<Modal
@@ -455,8 +413,16 @@ class Menu extends Component {
 									name="iconCls"
 								>
 								<Select disabled={this.state.isdis}>
-									<Select.Option  value="1">是</Select.Option>
-									<Select.Option  value="0">否</Select.Option>
+									  <Select.Option  value="1"><MenuIcon  imgSrc={require('@/assets/image/1.png')}  />财务管理</Select.Option>
+                    <Select.Option  value="2"><MenuIcon  imgSrc={require('@/assets/image/2.png')}  />担保品管理</Select.Option>
+                    <Select.Option  value="3"><MenuIcon  imgSrc={require('@/assets/image/3.png')}  />风险管理</Select.Option>
+                    <Select.Option  value="4"><MenuIcon  imgSrc={require('@/assets/image/4.png')}  />工作流管理</Select.Option>
+                    <Select.Option  value="5"><MenuIcon  imgSrc={require('@/assets/image/5.png')}  />工作台Icon</Select.Option>
+                    <Select.Option  value="6"><MenuIcon  imgSrc={require('@/assets/image/6.png')}  />合同管理</Select.Option>
+                    <Select.Option  value="7"><MenuIcon  imgSrc={require('@/assets/image/7.png')}  />客户管理</Select.Option>
+                    <Select.Option  value="8"><MenuIcon  imgSrc={require('@/assets/image/8.png')}  />我的事项</Select.Option>
+                    <Select.Option  value="9"><MenuIcon  imgSrc={require('@/assets/image/9.png')}  />系统设置</Select.Option>
+                    <Select.Option  value="10"><MenuIcon  imgSrc={require('@/assets/image/10.png')}  />项目管理</Select.Option>
 								</Select>
 							</Form.Item>
 							<Form.Item
