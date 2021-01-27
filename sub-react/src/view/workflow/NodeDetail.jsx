@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col , Modal, Form, Card } from 'antd';
+import { Modal, Button, Card } from 'antd';
 import '@assets/css/public.scss'
 export default class NodeDetail extends Component{
     formRef = React.createRef()
@@ -47,6 +47,19 @@ export default class NodeDetail extends Component{
     }
     render(){
         let rowData = this.state.row;
+        const fileterStr = code =>{
+            if(code==''||code==undefined)return
+            switch(code){
+                case 'CHECKBOX':
+                    return '多选框'
+                case 'FILE':
+                    return '附件上传'
+                case 'SELECT':
+                    return '下拉框'
+                case 'TXT':
+                    return '文本'
+            }
+        }
         let nodePerson = (
             (rowData.wfModelExecuteList || []).map(item=>(
                 <Card key={item.id} style={{marginTop:'20px'}}>
@@ -56,7 +69,7 @@ export default class NodeDetail extends Component{
                                 <td>企业名称</td>
                                 <td>{item.userCompanyName}</td>
                                 <td>执行角色</td>
-                                <td>{`${item.userRoleName}(${item.userName})`}</td>
+                                <td>{`${item.userRoleName?item.userRoleName:''}${item.userName?`(${item.userName})`:''}`}</td>
                             </tr>
                             <tr>
                                 <td>操作权限</td>
@@ -70,7 +83,7 @@ export default class NodeDetail extends Component{
                                         <td>附属资料名称</td>
                                         <td>{items.dataName}</td>
                                         <td>附属资料类型</td>
-                                        <td>{items.dataType}</td>
+                                        <td>{fileterStr(items.dataType)}</td>
                                     </tr>
                                 ))
                             }
@@ -81,7 +94,11 @@ export default class NodeDetail extends Component{
         )
         return(
             <div>
-                <Modal title="查看节点信息" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.closeDialogs} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}>
+                <Modal title="查看节点信息" visible={this.state.visible} okType="primary" okText="确 认" onOk={this.closeDialogs} onCancel={this.closeDialogs} cancelText="关 闭" style={{minWidth:'960px'}}
+                footer={[
+                    <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
+                    <Button className="goldBtn" onClick={this.closeDialogs}>确定</Button>,
+                ]}>
                     <Card>
                         <table className="commonTable">
                             <tbody>

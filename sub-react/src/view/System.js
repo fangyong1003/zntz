@@ -134,7 +134,7 @@ class System extends Component  {
             <Layout>
                 <Header className="header">
                     <div className="headeRbox">
-                      <img src={LogoImg} style={{width:142,height:30}}/>
+                      <img src={LogoImg} style={{width:142,height:30,marginLeft:'45px'}}/>
                         <Dropdown overlay={menu}>
                     			<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
                     				你好，{JSON.parse(window.localStorage.getItem('user')).name}

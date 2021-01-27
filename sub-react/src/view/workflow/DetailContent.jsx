@@ -77,6 +77,21 @@ export default class DetailMsg extends Component{
     }
     render(){
         let infoMsg = this.props.detailInfo;
+        const typeFilterStr = code =>{
+            if(code=='' || code==undefined)return
+            switch(code){
+                case 'CUSTOMER_APPROVAL':
+                    return '客户审批'
+                case 'CUSTOMER_NATURE_APPROVAL':
+                    return '客户性质审批'
+                case 'FINANCE_ACCOUNT_APPROVAL':
+                    return '财务账户申请'
+                case 'FINANCE_APPROVAL':
+                    return '财务审批'
+                case 'FINANCE_PAYMENT':
+                    return '财务支付审批'
+            }
+        }
         return(
             <div>
                 <Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} >
@@ -90,7 +105,7 @@ export default class DetailMsg extends Component{
                     </Row>
                     <Row>
                         <Col span={12}>
-                            <Form.Item label="流程类型：">{infoMsg.type}</Form.Item>
+                            <Form.Item label="流程类型：">{typeFilterStr(infoMsg.type)}</Form.Item>
                         </Col>
                         <Col span={12}>
                             <Form.Item label="流程结束通知所有人：">{infoMsg.noticeStatus==1?'是':'否'}</Form.Item>
