@@ -494,3 +494,9 @@ input:-webkit-autofill:focus {
         }
     }
 }
+
+.classDisabled{
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.6;
+}
