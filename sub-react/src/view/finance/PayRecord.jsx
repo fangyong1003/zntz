@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import { Pagination} from 'antd';
 import styles from '@assets/css/workFlow.module.scss';
-import { dateTime } from '@public/'
+import { dateTime, filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 class PayRecord extends Component {
   state ={
@@ -45,22 +45,23 @@ class PayRecord extends Component {
               {
               item.operationExecuteInfoRecordList?item.operationExecuteInfoRecordList.map((column,j) =>{
                   if(column.dataType=='FILE'){
-                    return <div key={j} className={`${styles.contentBox1}`}>
-                      <div className={`${styles.left}`}>{column.dataName}:</div>
-                      <div>
-                        {
-                          (column.dataVal.split(',')||[]).map((third,x)=>{
-                            <a target="blank" className="goldLink" href={third} key={x}>filterQueryString(third)</a>
-                          })
-                        }
-                      </div>
+                    return (<div key={j} className={`${styles.contentBox1}`}>
+                    <div className={`${styles.left}`}>{column.dataName}:</div>
+                    <div>
+                      {
+                        (column.dataVal.split(',')||[]).map((third,x)=>{
+                          <a target="blank" className="goldLink" href={third} key={x}>{filterQueryString(third)}</a>
+                        })
+                      }
                     </div>
+                  </div>)
                   }else{
-                  return
+                  return(
                     <div key={j} className={`${styles.contentBox1}`}>
                       <div className={`${styles.left}`}>{column.dataName}:</div>
                       <div>{column.dataVal}</div>
                     </div>
+                    )
                   }
                 }):''
               }

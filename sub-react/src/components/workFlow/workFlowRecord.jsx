@@ -62,22 +62,22 @@ class workFlowRd extends Component {
               {
               item.operationExecuteInfoRecordList?item.operationExecuteInfoRecordList.map((column,j) =>{
                   if(column.dataType=='FILE'){
-                    return <div key={j} className={`${styles.contentBox1}`}>
-                      <div className={`${styles.left}`}>{column.dataName}:</div>
-                      <div>
-                        {
-                          column.dataVal!=''?column.dataVal.split(',').map((third,x)=>{
-                            <a target="blank" className="goldLink" href={third} key={x}>filterQueryString(third)</a>
-                          }):''
-                        }
-                      </div>
+                    return (<div key={j} className={`${styles.contentBox1}`}>
+                    <div className={`${styles.left}`}>{column.dataName}:</div>
+                    <div>
+                      {
+                        column.dataVal!=''?column.dataVal.split(',').map((third,x)=>{
+                          <a target="blank" className="goldLink" href={third} key={x}>filterQueryString(third)</a>
+                        }):''
+                      }
                     </div>
+                  </div>)
                   }else{
-                  return
+                  return(
                     <div key={j} className={`${styles.contentBox1}`}>
                       <div className={`${styles.left}`}>{column.dataName}:</div>
                       <div>{column.dataVal}</div>
-                    </div>
+                    </div>)
                   }
                 }):''
               }
