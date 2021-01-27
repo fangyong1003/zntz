@@ -216,7 +216,7 @@ export default class WorkflowVerify extends Component {
                     <Row>
                         <Col span={24}>
                             <Form.Item label="备注：" name="remark" rules={[{ required: true, message: '备注不能为空' }]}>
-                                <TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入备注" style={{width:'250px'}} maxLength={500}/>
+                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" style={{width:'100%'}} maxLength={500}/>
                             </Form.Item>
                         </Col>
                     </Row>

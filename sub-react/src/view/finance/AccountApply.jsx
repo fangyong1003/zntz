@@ -540,8 +540,8 @@ export default class AccountApply extends Component {
                         }
                         <Row>
                             <Col span={8}>
-                                <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]}>
-                                    <TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入申请说明" style={{width:'250px'}} maxLength={200}/>
+                                <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入申请说明" maxLength={200}/>
                                 </Form.Item>
                             </Col>
                         </Row>

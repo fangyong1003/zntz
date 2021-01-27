@@ -548,7 +548,7 @@ export default class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form ref={this.payFormRef} {...layout} name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
