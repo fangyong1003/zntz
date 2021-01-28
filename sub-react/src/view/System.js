@@ -230,10 +230,10 @@ class System extends Component {
 				<Layout>
 					<Header className="header">
 						<div className="headeRbox">
-              <div><span style={{marginLeft:'14px'}}>
+              <div><span >
                 {this.state.collapsed ? <MenuUnfoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}/> : <MenuFoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}></MenuFoldOutlined>}
               </span>
-              	<img src={LogoImg} style={{width:142,height:30,marginLeft:'45px'}}/>
+              	<img src={LogoImg} style={{width:142,height:30,marginLeft:'30px'}}/>
               </div>
 							<Dropdown overlay={menu}>
 								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
