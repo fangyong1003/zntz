@@ -69,7 +69,7 @@
   text-align:center;
   margin-top:20px;
   button{
-    margin:20px;
+    margin:10px;
   }
 }
 .rightBtn{
@@ -85,4 +85,11 @@
 }
 .btnSpace{
     margin-right: 10px;
+}
+.noneBorder{
+  border:none;
+  padding: 5px 0;
+  .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+    border:none;
+  }
 }

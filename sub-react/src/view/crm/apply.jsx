@@ -1040,23 +1040,24 @@ class Apply extends Component {
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
       <tr  key={i}>
-        <td><Input value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
-        <td><Input value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
-        <td style={{overflow:'hidden'}}>
+        <td><Input className={styles.noneBorder} placeholder="请输入户名" value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
+        <td><Input className={styles.noneBorder} placeholder="请输入银行账号" value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
+        <td style={{overflow:'hidden',minWidth:200}}>
           <Select
               showSearch
+              className={styles.noneBorder}
               style={{ width: 200 }}
               value={item.bankName}
-              placeholder={this.state.placeholder}
               defaultActiveFirstOption={false}
               filterOption={false}
+              placeholder="请输入搜索开户行"
               onSearch={this.handleSearchBank}
               onChange={(...arg) =>this.handleBank(...arg,i)}
               >
               {banKoP}
             </Select>
         </td>
-          <td><Input value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
+          <td><Input placeholder="请输入开户行行号"  className={styles.noneBorder}  value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
         <td>
           <span ><MinusCircleOutlined style={{color: '#ba9152',fontSize:20}} onClick={()=>this.delColumn(i)}/></span>
           {i==0?<span style={{marginLeft:10}}><PlusCircleOutlined style={{color: '#ba9152',fontSize:20}}  onClick={()=>this.addColumn(i)}/></span>:''}
@@ -1139,7 +1140,7 @@ class Apply extends Component {
   let qq =[]
   if(this.state.type=='PERSON'){
     qq.push(
-      <Row gutter={24} key={1}>
+      <Row gutter={24} key={1} >
           <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
             <Col span={8} >
               <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
@@ -1378,7 +1379,7 @@ class Apply extends Component {
         <div  className={`${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Card bordered={false} hoverable={true}  className="common_cardStyle">
           <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm} >
-            <Row>
+            <Row style={{width:'100%'}}>
               <Col>
                   <Form.Item  >
                       <Input placeholder="请输入客户名称/证件号查询" value={this.state.searchName} onChange={this.handleChange}  />
