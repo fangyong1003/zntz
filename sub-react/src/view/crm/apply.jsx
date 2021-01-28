@@ -345,6 +345,7 @@ class Apply extends Component {
             legalIdNo:datas.legalIdNo,
             legalName:datas.legalName,
             legalPath:datas.legalPath,
+            relatedName:datas.relatedName,
             nature:datas.nature,
             otherPath:datas.otherPath,
             phoneNumber:datas.phoneNumber,
@@ -359,6 +360,7 @@ class Apply extends Component {
                   bankAccountName:''
                 }],
                 nature:datas.nature,
+              isleagle:datas.legalActualConsistent==1?true:false,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
               accountName:datas.name,
@@ -1266,7 +1268,7 @@ class Apply extends Component {
                 <Col span={8} ></Col>
             }
             <Col span={8} >
-              <Form.Item  label="联系人姓名" >
+              <Form.Item  label="联系人姓名" name="relatedName">
                 <Select
                     showSearch
                     allowClear

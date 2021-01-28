@@ -105,8 +105,8 @@ class CrmShow extends Component {
 						</td>
 				 </tr>
 				 <tr>
-					 <td className={styles.oddNum}>实控人身份证</td>
-					 <td>
+					 <td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.oddNum}`}>实控人身份证</td>
+					 <td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''}`}>
 						 {
 							 ot.actualPath?(ot.actualPath.split(',').map((it, i) =>
 								<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>身份证</a>)):''
