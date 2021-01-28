@@ -17,6 +17,7 @@ const { Option } = Select;
 class PayManage extends Component {
     searchFormRef = React.createRef()
     payFormRef = React.createRef()
+    pwdFormRef = React.createRef()
     state = {
         list: [
             {
@@ -67,10 +68,10 @@ class PayManage extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                     {
-                        ishasBtn(this.props.location.state,'支付')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>:null
+                        ishasBtn(this.props.location.state,'支付')&&record.status==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>:null
                     }
                     {
-                        record.approvalPermission&&record.status!=0&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                        record.approvalPermission&&record.status==1&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
                     }
                     {
                         ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
@@ -98,6 +99,7 @@ class PayManage extends Component {
         curtormerOptions:[],
         searchCurNames:'',
         accountOption:[],
+        typeStr:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -237,12 +239,20 @@ class PayManage extends Component {
             showToggle:1,
         })
     }
-    toVerify = record => {
-        this.$Recordss.getList(record.processId);
-        this.setState({
-            rowData:record,
-            showToggle:3,
+    toVerify = async record => {
+        await this.pwdFormRef.current.resetFields()
+        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    rowData:record,
+                    showToggle:3,
+                    detail:res.data,
+                })
+            }else{
+                message.error(res.msg)
+            }
         })
+        this.$Recordss.getList(record.processId);
         this.$WorkflowVerify.getWorkflowData(record);
     }
     closePay = () => {
@@ -352,8 +362,10 @@ class PayManage extends Component {
     }
     submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
+        const pwdVal = await this.pwdFormRef.current.validateFields();
         verifyData.paymentId = this.state.rowData.id;
-		API.POST(`/${API.ApiPath}/v1/finance/expense/approval`,verifyData).then(res=>{
+        verifyData.payPassword = md5(pwdVal.payPassword);
+		API.POST(`/${API.ApiPath}/v1/finance/payment/approval`,verifyData).then(res=>{
             if(res.code=='000000'){
                 this.getList();
                 this.setState({
@@ -365,6 +377,11 @@ class PayManage extends Component {
 				message.error(res.msg)
 			}
 		})
+    }
+    typeChange = e => {
+        this.setState({
+            typeStr:e.target.value
+        })
     }
     tabCallBack = async key => {
         let clearForm = {
@@ -501,8 +518,17 @@ class PayManage extends Component {
                     <p className="fullScreenTitle">
                         <span>审批</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
-                        </p>
+                    </p>
                     <PayDetail detailMsg={this.state.detail}/>
+                    <Form ref={this.pwdFormRef} {...layout} labelAlign="right" name="pwdForm" onFinish={this.pwdPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
+                                    <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closeVerify}>取 消</Button>
@@ -559,7 +585,6 @@ class PayManage extends Component {
                                     <td style={{minWidth:'250px'}}>收款单位</td>
                                     <td style={{width:'150px'}}>用款金额（元）</td>
                                     <td style={{width:'200px'}}>性质</td>
-                                    <td style={{width:'150px'}}>支付状态</td>
                                 </tr>
                                 <Form.List name="detailList">
                                     {(fields, { add, remove }) => (
@@ -652,16 +677,16 @@ class PayManage extends Component {
                                                     <div>
                                                         <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']} rules={[{ required: true, message: '不能为空' }]}>
                                                             <Select style={{width:'100%'}}>
-                                                                <Option value={0}>是</Option>
-                                                                <Option value={1}>否</Option>
+                                                                <Option value='0'>是</Option>
+                                                                <Option value='1'>否</Option>
                                                             </Select>
                                                         </Form.Item>
                                                     </div>
                                                     <div>
                                                         <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']} rules={[{ required: true, message: '不能为空' }]}>
                                                             <Select style={{width:'100%'}}>
-                                                                <Option value={0}>是</Option>
-                                                                <Option value={1}>否</Option>
+                                                                <Option value='0'>是</Option>
+                                                                <Option value='1'>否</Option>
                                                             </Select>
                                                         </Form.Item>
                                                     </div>
@@ -678,11 +703,6 @@ class PayManage extends Component {
                                                         </Form.Item>
                                                     </div>
                                                 </td>
-                                                <td key={field.id}>
-                                                    <Form.Item className="common_disabled" name={[field.name, 'payStatus']} fieldKey={[field.fieldKey, 'payStatus']}>
-                                                        <Input disabled style={{width:'100%'}}/>
-                                                    </Form.Item>
-                                                </td>
                                             </tr>
                                         ))}
                                         </>
@@ -693,7 +713,7 @@ class PayManage extends Component {
                         <Row>
                             <Col span={24}>
                                 <Form.Item name="paymentType" label="支付方式：" labelCol={{span: 2}} rules={[{ required: true, message: '不能为空' }]}>
-                                    <Radio.Group className="goldRadio">
+                                    <Radio.Group className="goldRadio" onChange={this.typeChange}>
                                         <Radio value="B_C_DIRECT">银企直连</Radio>
                                         <Radio value="E_BANK">网银支付</Radio>
                                     </Radio.Group>
@@ -707,13 +727,15 @@ class PayManage extends Component {
                                 </Form.Item>
                             </Col>
                         </Row>
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item name="payTime" label="交易时间：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
-                                    <DatePicker placeholder="开始日期" format="YYYY-MM-DD" style={{wdith:'350px'}}/>
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                        {
+                            this.state.typeStr!='B_C_DIRECT'?<Row>
+                                <Col span={24}>
+                                    <Form.Item name="payTime" label="交易时间：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
+                                        <DatePicker placeholder="开始日期" format="YYYY-MM-DD" style={{wdith:'350px'}}/>
+                                    </Form.Item>
+                                </Col>
+                            </Row>:null
+                        }
                         <Row>
                             <Col span={24}>
                                 <Form.Item name="applyRemark" label="支付说明：" labelCol={{span: 2}} rules={[{ required: true, message: '不能为空' }]}>

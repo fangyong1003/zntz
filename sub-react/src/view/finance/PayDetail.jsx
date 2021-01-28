@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import { Button, Modal } from 'antd';
 import PayRecord from '@view/finance/PayRecord.jsx'
-import { filterQueryString } from '@public/'
+import { filterQueryString, formatDate } from '@public/'
 import '@assets/css/public.scss'
 export default class PayDetail extends Component {
     state={
@@ -25,7 +25,7 @@ export default class PayDetail extends Component {
             if(url){
                 return(
                     url.expenseFilePath?
-                    <Button type="link" className="goldLink" hre={url.expenseFilePath} target="blank">导出</Button>
+                    <Button type="link" className="goldLink" href={url.expenseFilePath} download={url.expenseFilePath} target="blank">导出</Button>
                     :null
                 )
             }
@@ -67,17 +67,19 @@ export default class PayDetail extends Component {
                 <table className="longTable">
                     <tbody>
                         <tr className="tabTitle">
-                            <td colSpan={this.props.keyStatus==1?6:5}>账户信息</td>
+                            <td colSpan={this.props.keyStatus==1?6:4}>账户信息</td>
                         </tr>
                         <tr>
                             <td style={{minWidth:'250px'}}>用款单位</td>
                             <td style={{minWidth:'250px'}}>收款单位</td>
                             <td style={{width:'150px'}}>用款金额（元）</td>
                             <td style={{width:'200px'}}>性质</td>
-                            <td style={{width:'150px'}}>支付状态</td>
                             {
                                 this.props.keyStatus==1?
-                                <td style={{width:'100px'}}>操作</td>:null
+                                <>
+                                    <td style={{width:'150px'}}>支付状态</td>
+                                    <td style={{width:'100px'}}>操作</td>
+                                </>:null
                             }
                         </tr>
                         {
@@ -87,15 +89,13 @@ export default class PayDetail extends Component {
                                     <p>客户名称：{item.expendCustomerName}</p>
                                     <p>银行户名：{item.expendCustomerAccountName}</p>
                                     <p>银行账号：{item.expendCustomerAccountNo}</p>
-                                    <p>银行名称：{item.expendCustomerBankNo}</p>
-                                    <p>联行号：</p>
+                                    <p>银行名称：{item.expendCustomerBankName}</p>
                                 </td>
                                 <td key={item.id}>
                                     <p>客户名称：{item.incomeCustomerName}</p>
                                     <p>银行户名：{item.incomeCustomerAccountName}</p>
                                     <p>银行账号：{item.incomeCustomerAccountNo}</p>
                                     <p>银行名称：{item.incomeCustomerBankName}</p>
-                                    <p>联行号：{item.incomeCustomerBankNo}</p>
                                 </td>
                                 <td key={item.id}>{item.amount}</td>
                                 <td key={item.id}>
@@ -103,16 +103,18 @@ export default class PayDetail extends Component {
                                     <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
                                     <p>付款用途：{item.payPurpose}</p>
                                 </td>
-                                <td key={item.id}>{item.payStatus}</td>
                                 {
                                     this.props.keyStatus==1?
+                                    <>
                                     <td key={item.id}>
                                         {
                                             detailMsg.detailList?
                                             <UrlPath url={detailMsg.detailList[index]}></UrlPath>:
                                             null
                                         }
-                                    </td>:null
+                                    </td>
+                                    <td key={item.id}>{item.payStatusStr}</td>
+                                    </>:null
                                 }
                             </tr>)
                         }
@@ -120,16 +122,28 @@ export default class PayDetail extends Component {
                 </table>
                 <table className="commonTable">
                     <tbody>
-                        <tr>
-                            <td>支付方式</td>
-                            <td colSpan={3}>{detailMsg.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
-                        </tr>
-                        <tr>
-                            <td>原审批记录</td>
-                            <td colSpan={3}>
-                                <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
-                            </td>
-                        </tr>
+                        {
+                            detailMsg.paymentType=='B_C_DIRECT'?
+                            <tr>
+                                <td>支付方式</td>
+                                <td colSpan={3}>{detailMsg.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
+                            </tr>:
+                            <tr>
+                                <td>支付方式</td>
+                                <td>{detailMsg.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
+                                <td>支付时间</td>
+                                <td>{formatDate(detailMsg.payTime)}</td>
+                            </tr>
+                        }
+                        {
+                            detailMsg.sourceChannel=='OA_FINANCE_EXPENSE'?
+                            <tr>
+                                <td>原审批记录</td>
+                                <td colSpan={3}>
+                                    <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
+                                </td>
+                            </tr>:null
+                        }
                     </tbody>
                 </table>
                 <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
