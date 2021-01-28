@@ -3,6 +3,7 @@ body {
   font-family: 'Pingfang SC';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  width:100% !important;
 }
 
 code {
