@@ -67,7 +67,7 @@ export default class PayDetail extends Component {
                 <table className="longTable">
                     <tbody>
                         <tr className="tabTitle">
-                            <td colSpan={6}>账户信息</td>
+                            <td colSpan={this.props.keyStatus==1?6:5}>账户信息</td>
                         </tr>
                         <tr>
                             <td style={{minWidth:'250px'}}>用款单位</td>
@@ -75,7 +75,10 @@ export default class PayDetail extends Component {
                             <td style={{width:'150px'}}>用款金额（元）</td>
                             <td style={{width:'200px'}}>性质</td>
                             <td style={{width:'150px'}}>支付状态</td>
-                            <td style={{width:'100px'}}>操作</td>
+                            {
+                                this.props.keyStatus==1?
+                                <td style={{width:'100px'}}>操作</td>:null
+                            }
                         </tr>
                         {
                             (detailMsg.detailList||[]).map((item,index)=>
@@ -101,14 +104,16 @@ export default class PayDetail extends Component {
                                     <p>付款用途：{item.payPurpose}</p>
                                 </td>
                                 <td key={item.id}>{item.payStatus}</td>
-                                
-                                <td key={item.id}>
-                                    {
-                                        detailMsg.detailList?
-                                        <UrlPath url={detailMsg.detailList[index]}></UrlPath>:
-                                        null
-                                    }
-                                </td>
+                                {
+                                    this.props.keyStatus==1?
+                                    <td key={item.id}>
+                                        {
+                                            detailMsg.detailList?
+                                            <UrlPath url={detailMsg.detailList[index]}></UrlPath>:
+                                            null
+                                        }
+                                    </td>:null
+                                }
                             </tr>)
                         }
                     </tbody>
