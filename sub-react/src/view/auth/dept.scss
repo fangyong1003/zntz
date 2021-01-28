@@ -11,6 +11,7 @@
 .tableStyle{
   border-collapse: collapse;
   margin-bottom: 10px;
+  width:100%;
   .tabTitle{
     color: #000;
     font-size: 16px;
@@ -30,4 +31,40 @@
 }
 .adds{
 margin-left:auto
+}
+.Collapse{
+  margin-bottom: 20px;
+  background: #fff;
+  border-radius:6px;
+  overflow: hidden;
+  .titleBox{
+    margin: 20px 0;
+    padding-left:20px;
+    border-left:3px solid #BA9152;
+    line-height:16px;
+    font-size: 16px;
+    font-family: PingFangSC, PingFangSC-Medium;
+    font-weight: 500;
+    text-align: left;
+    color: #000000;
+  }
+  .contentBox{
+    padding: 20px;
+    padding-top: 0px;
+    border-radius:0 0 6px 6px ;
+    display: none;
+  }
+  .showCon{
+    display: block !important;
+  }
+}
+.moDalZI{
+  .ant-modal-footer{
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .ant-modal-close{
+    display: none;
+  }
 }

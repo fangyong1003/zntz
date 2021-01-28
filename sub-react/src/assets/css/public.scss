@@ -23,7 +23,7 @@ $goldColor: #BA9152;//金色
       background:#fff ;
   }
 }
-.goldBtn{//金色按钮
+.goldBtn,.goldBtnsmall{//金色按钮
     color: #fff;
     background: $goldColor;
     &:hover,
@@ -33,7 +33,7 @@ $goldColor: #BA9152;//金色
         background: $goldColor;
     }
 }
-.defaultBtn{//普通按钮
+.defaultBtn,.defaultBtnsmall{//普通按钮
     color: #595959;
     border: 1px solid #DDD;
     background: #fff;
@@ -53,6 +53,25 @@ $goldColor: #BA9152;//金色
     &:focus{
         color: $goldColor;
     }
+}
+
+.goldBtnsmall{
+  font-size: 14px;
+  height: 30px;
+  border-radius: 20px;
+  border: none;
+  padding: 0 20px;
+  margin-right:10px;
+  color: #fff;
+}
+.defaultBtnsmall{
+  font-size: 14px;
+  height: 30px;
+  border-radius: 20px;
+  border: 1px solid #DDD;
+  padding: 0 20px;
+  margin-right:10px;
+  color: #595959;
 }
 .common_cardStyle{//input select
     margin-bottom:20px;
@@ -503,4 +522,10 @@ input:-webkit-autofill:focus {
     pointer-events: none;
     cursor: default;
     opacity: 0.6;
+}
+.ant-radio-checked .ant-radio-inner{
+  border-color:#BA9152;
+}
+.ant-radio-inner::after{
+  background-color:#BA9152;
 }

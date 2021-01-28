@@ -141,7 +141,8 @@ class Role extends Component {
 		API.GET('/sys/v1/menu/allList').then((res)=>{
 			if(res.code === '000000'){
 				for(let i in res.data){
-					res.data[i].name   = res.data[i].remark
+					res.data[i].name   = res.data[i].remark;
+          res.data[i].flag   = false;
 				}
 				this.setState({
 					allMenu: res.data,
@@ -297,6 +298,14 @@ class Role extends Component {
       })
 
      }
+
+  }
+
+  changeFlag=(index,flag)=>{
+    this.state.allMenu[index].flag =!flag;
+    this.setState({
+      allMenu:this.state.allMenu
+    })
 
   }
 
@@ -518,21 +527,23 @@ class Role extends Component {
 		if (this.state.allMenu &&  this.state.allMenu.length > 0) {
 					this.state.allMenu.map((item, index) => (
 							 stageList.push(
-								 <Panel header={item.name} key={index}>
-			 	 					   <table className="tableStyle">
+								 <div className="Collapse" onClick={()=>this.changeFlag(index,item.flag)} key={index}>
+                   <div className="titleBox" >{item.name}</div>
+			 	 					  <div className={`contentBox ${item.flag?'showCon':''}`}>
+                       <table className="tableStyle">
 											 <tbody>
 															 	{
 																		item.menuChilds.map((tt,i) =>(
 																			<tr key={i}>
 																						{
-																							i==0?	<td width="185px"  style={{background:"rgba(246,250,253,1)"}} rowSpan={item.menuChilds.length}>
+																							i==0?	<td width="185px"  style={{background:"#f8f8f8"}} rowSpan={item.menuChilds.length}>
 																									<Checkbox key={index} checked={item.ischeck} onChange={()=>this.handleCheck(1,index)}>{item.name}</Checkbox >
 																								</td>:null
 																						}
 																				 	<td width="185px">
 																							<Checkbox key={i}  checked={tt.ischeck} onChange={()=>this.handleCheck(2,index,i)}>{tt.name}</Checkbox >
 																					</td>
-																					<td width="185px">
+																					<td >
 																						{
 																							tt.menuChilds.map((pp,j) =>(
 																								<Checkbox key={j}  checked={pp.ischeck} onChange={()=>this.handleCheck(3,index,i,j)}>{pp.name}</Checkbox >
@@ -544,11 +555,11 @@ class Role extends Component {
 																	}
 													 </tbody>
 										 </table>
-			 	 				 </Panel>
+                   </div>
+			 	 				 </div>
 							 )
 					 ))
 			 }
-
 
 
 
@@ -618,17 +629,21 @@ class Role extends Component {
 				title="授权"
 				forceRender
 				visible={this.state.authVisible}
-				onOk={this.onFinishs}
+        className="moDalZI"
 				confirmLoading={this.state.confirmLoading}
-				onCancel={this.handleCancels}
-				okText="确认"
 				maskClosable={false}
-				cancelText="取消"
+        footer={[
+          <Button className="defaultBtnsmall" onClick={this.handleCancels}>
+            取消
+          </Button>,
+          <Button  className="goldBtnsmall" onClick={this.onFinishs}>
+            确定
+          </Button>,
+        ]}
+        bodyStyle={{background:'#f4f4f4'}}
 				width={960}
 			>
-			<Collapse>
 				{stageList}
-			 </Collapse>
 		</Modal>
       <Card bordered={false} hoverable={true}  className="common_cardStyle">
         <Row  align="right">
