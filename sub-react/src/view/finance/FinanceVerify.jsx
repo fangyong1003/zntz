@@ -3,11 +3,13 @@ import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, T
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun, formatDate } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
-export default class FinanceList extends Component {
+class FinanceVerify extends Component {
     searchFormRef = React.createRef()
     state = {
         list: [
@@ -75,9 +77,12 @@ export default class FinanceList extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                 {
-                    this.state.keyStatus==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                    this.state.keyStatus==0&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
                 }
-                <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                {
+                    ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                }
+                
                 </>
             },
         ],
@@ -308,3 +313,4 @@ export default class FinanceList extends Component {
 		)
     }
 }
+export default withRouter(FinanceVerify)

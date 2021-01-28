@@ -1,8 +1,9 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card } from 'antd';
 import { tableStyleFun } from '@public/'
+import { withRouter } from 'react-router-dom'
 import * as API from '@api/index'
-export default class BalanceList extends Component {
+class BalanceList extends Component {
     state = {
         list: [
             {
@@ -121,3 +122,4 @@ export default class BalanceList extends Component {
 		)
     }
 }
+export default withRouter(BalanceList)

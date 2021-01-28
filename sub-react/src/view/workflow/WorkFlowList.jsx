@@ -5,9 +5,11 @@ import NewEdit from '@view/workflow/NewEdit.jsx'
 import DetailMsg from '@view/workflow/DetailMsg.jsx'
 import WorkflowVerify from '@view/workflow/WorkflowVerify.jsx'
 import { dateTime, tableStyleFun } from '@public/'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import '@assets/css/workflowlist.scss';
 const { Option } = Select
-export default class WorkFlowList extends Component {
+class WorkFlowList extends Component {
     state = {
         list: [
             {
@@ -56,19 +58,34 @@ export default class WorkFlowList extends Component {
                 fixed: 'right',
 				render: (text,index) => 
 					<span key={index}>
-						<Button type="link" className="goldLink" size="small" onClick={()=>{this.startStop(text,0)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>启用</Button>
-						<Button type="link" className="goldLink" size="small" onClick={()=>{this.startStop(text,1)}} style={{display:text.status==2?'':'none'}}>禁用</Button>
-						<Button type="link" className="goldLink" size="small" onClick={()=>{this.verify(text,0)}} style={{display:text.status==1?'':'none'}}>启用审核</Button>
-						<Button type="link" className="goldLink" size="small" onClick={()=>{this.verify(text,1)}} style={{display:text.status==3?'':'none'}}>禁用审核</Button>
-						<Button type="link" className="goldLink" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>编辑</Button>
-						<Button type="link" className="goldLink" size="small" onClick={()=>{this.lookDetail(text,2)}}>查看</Button>
-                        <Popconfirm
-                            title={`是否确定删除【${text.name}】`}
-                            onConfirm={()=>{this.delete(text)}}
-                            okText="确 定"
-                            cancelText="取 消">
-                            <Button className="goldLink" type="link" size="small" style={{display:(text.status==0||text.status==4)?'':'none'}}>删除</Button>
-                        </Popconfirm>
+                        {
+						    ishasBtn(this.props.location.state,'启用')?<Button type="link" className="goldLink" size="small" onClick={()=>{this.startStop(text,0)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>启用</Button>:null
+                        }
+                        {
+                            ishasBtn(this.props.location.state,'禁用')?<Button type="link" className="goldLink" size="small" onClick={()=>{this.startStop(text,1)}} style={{display:text.status==2?'':'none'}}>禁用</Button>:null
+                        }
+                        {
+                            ishasBtn(this.props.location.state,'启用审核')?<Button type="link" className="goldLink" size="small" onClick={()=>{this.verify(text,0)}} style={{display:text.status==1?'':'none'}}>启用审核</Button>:null
+                        }
+                        {
+                            ishasBtn(this.props.location.state,'禁用审核')?<Button type="link" className="goldLink" size="small" onClick={()=>{this.verify(text,1)}} style={{display:text.status==3?'':'none'}}>禁用审核</Button>:null
+                        }
+                        {
+                            ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:(text.status==0||text.status==4)?'':'none'}}>编辑</Button>:null
+                        }
+                        {
+                            ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>{this.lookDetail(text,2)}}>查看</Button>:null
+                        }
+                        {
+                            ishasBtn(this.props.location.state,'删除')?
+                            <Popconfirm
+                                title={`是否确定删除【${text.name}】`}
+                                onConfirm={()=>{this.delete(text)}}
+                                okText="确 定"
+                                cancelText="取 消">
+                                <Button className="goldLink" type="link" size="small" style={{display:(text.status==0||text.status==4)?'':'none'}}>删除</Button>
+                            </Popconfirm>:null
+                        }
 					</span>
 			},
         ],
@@ -278,3 +295,4 @@ export default class WorkFlowList extends Component {
 		)
     }
 }
+export default withRouter(WorkFlowList)

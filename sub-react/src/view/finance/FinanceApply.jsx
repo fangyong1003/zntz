@@ -4,12 +4,14 @@ import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
 import { tableStyleFun, formatDate, filterQueryString, chineseStr } from '@public/'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import moment from 'moment';
 const { Option } = Select;
 const { TextArea } = Input;
-export default class FinanceList extends Component {
+class FinanceApply extends Component {
     searchFormRef = React.createRef()
     submitformRef = React.createRef()
     state = {
@@ -79,17 +81,23 @@ export default class FinanceList extends Component {
                 render:(text,record,index)=><div>
                     {
                         record.status==0?<>
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>
-                                <Popconfirm
+                            {
+                                ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>:null
+                            }
+                            {
+                                ishasBtn(this.props.location.state,'删除')?<Popconfirm
                                     title="请确认是否删除数据！"
                                     onConfirm={() => this.delete(record)}
                                     okText="确定"
                                     cancelText="取消"
                                 >
                                     <Button type="link" className="goldLink" size="small">删除</Button>
-                                </Popconfirm>
+                                </Popconfirm>:null
+                            }
+                                
                         </>:
-                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                        
                     }
                 </div>
             },
@@ -760,3 +768,4 @@ export default class FinanceList extends Component {
 		)
     }
 }
+export default withRouter(FinanceApply)

@@ -6,11 +6,13 @@ import Records from '@/components/workFlow/Records.jsx'
 import PayRecord from '@view/finance/PayRecord.jsx'
 import md5 from 'js-md5'
 import { tableStyleFun, filterQueryString } from '@public/'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
 const { Option } = Select;
-export default class PayManage extends Component {
+class PayManage extends Component {
     searchFormRef = React.createRef()
     payFormRef = React.createRef()
     state = {
@@ -62,11 +64,16 @@ export default class PayManage extends Component {
                 width:150,
                 fixed: 'right',
                 render:(text,record,index)=><>
-                    <Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>
                     {
-                        record.approvalPermission&&record.status!=0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                        ishasBtn(this.props.location.state,'支付')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>:null
                     }
-                    <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                    {
+                        record.approvalPermission&&record.status!=0&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                    }
+                    {
+                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                    }
+                    
                 </>
             },
         ],
@@ -752,3 +759,4 @@ export default class PayManage extends Component {
 		)
     }
 }
+export default withRouter(PayManage)

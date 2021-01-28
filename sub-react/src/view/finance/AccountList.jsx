@@ -3,10 +3,12 @@ import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, S
 import AccountDetail from '@view/finance/AccountDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { tableStyleFun } from '@public/'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { Option } = Select;
-export default class AccountList extends Component {
+class AccountList extends Component {
     searchFormRef = React.createRef()
     state = {
         list: [
@@ -50,7 +52,7 @@ export default class AccountList extends Component {
                 title: '操作',
                 width:100,
                 fixed: 'right',
-                render:(text,record,index)=><Button type="link" className="goldLink" size="small" onClick={()=>this.toggleModal(record)}>查看</Button>
+                render:(text,record,index) => ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toggleModal(record)}>查看</Button>:null
             },
         ],
         loading:false,
@@ -208,3 +210,4 @@ export default class AccountList extends Component {
 		)
     }
 }
+export default withRouter(AccountList)

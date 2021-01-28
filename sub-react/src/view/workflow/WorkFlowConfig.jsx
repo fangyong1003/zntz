@@ -1,9 +1,11 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Pagination, Modal, Input, Popconfirm, Card } from 'antd';
 import { tableStyleFun } from '@public/'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import '@assets/css/AddNewNode.scss';
 import * as API from '@api/index'
-export default class WorkFlowConfig extends Component {
+class WorkFlowConfig extends Component {
     formRef = React.createRef()
     state = {
         list: [
@@ -45,21 +47,29 @@ export default class WorkFlowConfig extends Component {
                 fixed: 'right',
 				render: (text,index) => 
 					<span key={index}>
-						<Button type="link" className="goldLink" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:text.status==1?'':'none'}}>编辑</Button>
-                        <Popconfirm
-                            title={`是否确定启用【${text.name}】`}
-                            onConfirm={()=>{this.startStop(true,text)}}
-                            okText="确 定"
-                            cancelText="取 消">
-						    <Button type="link" className="goldLink" size="small" style={{display:text.status==1?'':'none'}}>启用</Button>
-                        </Popconfirm>
-                        <Popconfirm
-                            title={`是否确定禁用【${text.name}】`}
-                            onConfirm={()=>{this.startStop(false,text)}}
-                            okText="确 定"
-                            cancelText="取 消">
-                            <Button type="link" className="goldLink" size="small" style={{display:text.status==0?'':'none'}}>禁用</Button>
-                        </Popconfirm>
+                        {
+                            ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>{this.addItem(2,text)}} style={{display:text.status==1?'':'none'}}>编辑</Button>:null
+                        }
+						{
+                            ishasBtn(this.props.location.state,'启用')?
+                            <Popconfirm
+                                title={`是否确定启用【${text.name}】`}
+                                onConfirm={()=>{this.startStop(true,text)}}
+                                okText="确 定"
+                                cancelText="取 消">
+                                <Button type="link" className="goldLink" size="small" style={{display:text.status==1?'':'none'}}>启用</Button>
+                            </Popconfirm>:null
+                        }
+                        {
+                            ishasBtn(this.props.location.state,'禁用')?
+                            <Popconfirm
+                                title={`是否确定禁用【${text.name}】`}
+                                onConfirm={()=>{this.startStop(false,text)}}
+                                okText="确 定"
+                                cancelText="取 消">
+                                <Button type="link" className="goldLink" size="small" style={{display:text.status==0?'':'none'}}>禁用</Button>
+                            </Popconfirm>:null
+                        }
 					</span>
 			},
         ],
@@ -221,3 +231,4 @@ export default class WorkFlowConfig extends Component {
 		)
     }
 }
+export default withRouter(WorkFlowConfig)
