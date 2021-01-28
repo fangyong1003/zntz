@@ -13,10 +13,18 @@ import {filterQueryString,tableStyleFun } from '@public/'
 const { TextArea } = Input;
 const layout = {
   labelCol: {
-    span: 8,
+    span: 5,
   },
   wrapperCol:{
-    span:16
+    span:14
+  }
+};
+const layouts = {
+  labelCol: {
+    span: 2,
+  },
+  wrapperCol:{
+    span:22
   }
 };
 class Apply extends Component {
@@ -1097,8 +1105,12 @@ class Apply extends Component {
                  items.modifyRecordViewWrappers.map((secondItem,y) =>(
                    <tr key={y}>
                        <td colSpan={2}>{secondItem.fieldTitle}</td>
-                       <td colSpan={2}>{secondItem.fieldBefore}</td>
-                       <td colSpan={2}>{secondItem.fieldAfter}</td>
+                       <td colSpan={2}>
+                         {secondItem.fieldBefore=='INTERNAL'?'内部客户':secondItem.fieldBefore=='EXTERNAL'?'外部客户':secondItem.fieldBefore}
+                       </td>
+                       <td colSpan={2}>
+                         {secondItem.fieldAfter=='INTERNAL'?'内部客户':secondItem.fieldAfter=='EXTERNAL'?'外部客户':secondItem.fieldAfter}
+                       </td>
                    </tr>
                  )
                )
@@ -1333,6 +1345,7 @@ class Apply extends Component {
                 onFinish={this.onFinish}
               >
               {qq}
+
                  <table className={styles.tableStyle}>
                    <tbody>
                      <tr >
@@ -1348,6 +1361,11 @@ class Apply extends Component {
                     {tt}
                    </tbody>
                  </table>
+                 <Col span={24} className="singleForm">
+                   <Form.Item {...layouts} label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
+                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
+                   </Form.Item>
+                 </Col>
                   <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
                    <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
@@ -1448,11 +1466,9 @@ class Apply extends Component {
                         </Form.Item>
                       </Col>
                       <Col span={24}>
-                        <Col span={8}>
-                          <Form.Item  label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
-                              <TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入备注" style={{width:'250px'}} maxLength={500}/>
+                          <Form.Item {...layouts} label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
+                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
                           </Form.Item>
-                        </Col>
                       </Col>
                 </Row>
                  <Col span={24} className={styles.btns} >
