@@ -296,17 +296,14 @@ class Dept extends Component {
               确定
             </Button>,
           ]}
-          width={540}
+          width={960}
         >
         <Form
             {...layout}
              ref={this.formRef}
             onFinish={this.onFinish}
           >
-          <Row className="cot">
-            <Col span={7}>公司名称：</Col>
-            <Col span={12}>浙农投资发展有限公司</Col>
-          </Row>
+        <Row gutter={24} key={1} >
           <Form.Item
             label="id"
             name="id"
@@ -314,6 +311,14 @@ class Dept extends Component {
           >
           <Input />
           </Form.Item>
+          <Col span={11} >
+              <Form.Item
+                  label="公司名称"
+                  >
+              浙农投资发展有限公司
+              </Form.Item>
+            </Col>
+          <Col span={11} >
               <Form.Item
                   label="部门名称"
                   name="name"
@@ -326,6 +331,8 @@ class Dept extends Component {
                   >
                 <Input />
               </Form.Item>
+            </Col>
+            <Col span={11} >
               <Form.Item
                   label="部门编码"
                   name="code"
@@ -338,6 +345,8 @@ class Dept extends Component {
                   >
                 <Input disabled={this.state.disableds}/>
               </Form.Item>
+            </Col>
+            <Col span={11} >
               <Form.Item
                   label="部门负责人"
                   name="leaderId"
@@ -355,6 +364,8 @@ class Dept extends Component {
                     {options}
                   </Select>
               </Form.Item>
+            </Col>
+            <Col span={11} >
               <Form.Item
                   label="分管领导"
                   name="chargeLeaderId"
@@ -372,6 +383,8 @@ class Dept extends Component {
                     {options}
                   </Select>
               </Form.Item>
+            </Col>
+            <Col span={11} >
               <Form.Item
                   label="上级部门"
                   name="parentId"
@@ -380,6 +393,8 @@ class Dept extends Component {
                     {stageList}
                   </Select>
               </Form.Item>
+            </Col>
+            </Row>
           </Form>
         </Modal>
         <Card bordered={false} hoverable={true}  className="common_cardStyle">
@@ -388,7 +403,7 @@ class Dept extends Component {
                   <Input placeholder="请输入部门名称进行查询"  onChange={(e)=>this.setVals(e)}/>
                 </Col>
                 <Col className="searchs"><Button className='goldBtn' onClick={() =>this.getList()}>查询</Button></Col>
-                <div  className="adds"><Button className='defaultBtn' onClick={() =>this.addItem(1)}>新增</Button></div>
+                <div  className="adds"><Button className='goldBtn' onClick={() =>this.addItem(1)}>新增</Button></div>
           </Row>
         </Card>
 				<Row className="DeptList" style={{margin:20}}>
