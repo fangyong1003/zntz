@@ -24,19 +24,22 @@
         overflow: hidden;
         display: flex;
         justify-content: flex-start;
+        background:rgba(255,255,255,.2);
     }
     .loginLeft{
         width: 50%;
         height: 100%;
         background: #BA9152;
-        border-radius: 10px 0 0 10px;
+        border-radius: 10px;
         display: flex;
         justify-content: center;
         align-items: center;
+        img{
+            width: 200px;
+        }
     }
     .loginRight{
         width: 50%;
-        background:rgba(255,255,255,.3);
         .loginTitle{
             font-size: 24px;
             color: #fff;
@@ -113,7 +116,7 @@
                 font-size: 14px;
                 color: #fff;
                 span{
-                    margin-right: 90px;
+                    margin-right: 60px;
                     cursor: pointer;
                 }
             }

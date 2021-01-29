@@ -422,8 +422,7 @@ class PayManage extends Component {
     }
 	render(){
         const layout = {
-            span: { span: 10 },
-            offset: { span: 0 },
+            wrapperCol:{ span: 0 },
         };
         const fileList = this.state.detail.voucher?this.state.detail.voucher:'';
 		return (
@@ -598,7 +597,7 @@ class PayManage extends Component {
                                     <td style={{minWidth:'250px'}}>用款单位</td>
                                     <td style={{minWidth:'250px'}}>收款单位</td>
                                     <td style={{width:'150px'}}>用款金额（元）</td>
-                                    <td style={{width:'200px'}}>性质</td>
+                                    <td style={{minWidth:'200px'}}>性质</td>
                                 </tr>
                                 <Form.List name="detailList">
                                     {(fields, { add, remove }) => (

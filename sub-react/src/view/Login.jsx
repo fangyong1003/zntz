@@ -34,10 +34,20 @@ export default class Login extends Component {
 			codeError:'',
 			newPwd:'',
 			newPwdConfirm:'',
+			tabKey:1,
 		}
 		this.firstformRef = React.createRef();
 	}
-    UNSAFE_componentWillMount(){
+	onkeydown = e => {
+		// console.log(e)
+		// var key = e.keyCode;
+		// if(key==13&&this.props.location.pathname=='/login'){
+		// 	if(that.state.tabKey==1){
+		// 		that.pwdLogin();
+		// 	}else if(that.state.tabKey==2){
+		// 		that.codeLogin();
+		// 	}
+		// }
 	}
 	getCode = () => {
 		if(this.state.phones==''){
@@ -134,11 +144,13 @@ export default class Login extends Component {
 	handleClick = key => {
 		if(key=='1'){
 			this.setState({
+				tabKey:key,
 				phone:'',
 				password:'',
 			})
 		}else if(key=='2'){
 			this.setState({
+				tabKey:key,
 				phones:'',
 				code:'',
 			})
@@ -202,7 +214,7 @@ export default class Login extends Component {
 			password:event.target.value
 		})
 	}
-	validEmail = async (event)=>{
+	validEmail = async ()=>{
 		if(this.state.email=='' || this.state.emailCodes==''){
 			return
 		}
@@ -449,7 +461,7 @@ export default class Login extends Component {
 											<span onClick={this.toChangePwd}>忘记密码</span>
 										</p>
 										<p>
-											<button onClick={this.codeLogin} className={(this.state.phones=='' || this.state.code=='')?'disabledBtn':''}>登录</button>
+											<button onClick={this.codeLogin} className={(this.state.phones=='' || this.state.code=='')?'disabledBtn':''} onKeyDown={this.onkeydown}>登录</button>
 										</p>
 									</div>
 								</TabPane>

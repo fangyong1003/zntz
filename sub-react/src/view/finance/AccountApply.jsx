@@ -403,10 +403,6 @@ class AccountApply extends Component {
 		})
     }
 	render(){
-        const formItemLayout = {
-            labelCol: { span: 5 },
-            wrapperCol: { span: 14 },
-        };
 		return (
             <div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -463,7 +459,7 @@ class AccountApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.editTitle}</p>
-                    <Form {...formItemLayout} ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle">
+                    <Form ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle accountForm">
                         <Row>
                             <Col span={8}>
                                 <Form.Item label="账户类型：" name="type">
