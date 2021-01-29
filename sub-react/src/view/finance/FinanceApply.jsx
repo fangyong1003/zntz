@@ -234,7 +234,7 @@ class FinanceApply extends Component {
     }
     bankChange = async (value,option,index) => {
         const values = await this.submitformRef.current.getFieldsValue('detailList');
-        values.detailList[index].incomeCustomerBankId = option.bankNo;
+        values.detailList[index].incomeCustomerBankId = option.bankAccountNo;
         this.submitformRef.current.setFieldsValue(values);
     }
     search = async () => {
@@ -700,7 +700,7 @@ class FinanceApply extends Component {
                                                             <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']} className="common_table_form">
                                                                 <Select onChange={(value,option)=>this.bankChange(value,option,index)}>
                                                                     {
-                                                                        (this.state.curBankOption[index]||[]).map((item,index)=><Option bankNo={item.bankNo} value={item.id} key={index}>{item.bankName}</Option>)
+                                                                        (this.state.curBankOption[index]||[]).map((item,index)=><Option bankNo={item.bankNo} value={item.id} key={index} bankAccountNo={item.bankAccountNo}>{item.bankName}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>

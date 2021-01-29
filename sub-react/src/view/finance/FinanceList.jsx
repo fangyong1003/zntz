@@ -125,18 +125,21 @@ class FinanceList extends Component {
         },()=>this.getList())
     }
     toggleModal = record =>{
-        this.$Records.getList(record.processId);
         this.setState({
             showToggle:!this.state.showToggle,
             rowData:record,
-        })
-        API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
-            if(res.code=='000000'){
-                this.setState({
-                    detail:res.data
+        },()=>{
+            if(this.state.showToggle==true){
+                this.$Records.getList(record.processId);
+                API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
+                    if(res.code=='000000'){
+                        this.setState({
+                            detail:res.data
+                        })
+                    }else{
+                        message.error(res.msg)
+                    }
                 })
-            }else{
-                message.error(res.msg)
             }
         })
     }

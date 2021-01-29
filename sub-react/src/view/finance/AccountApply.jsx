@@ -51,6 +51,12 @@ class AccountApply extends Component {
                 width:100,
             },
             {
+                title: '状态',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:100,
+            },
+            {
                 title: '操作',
                 width:180,
                 fixed: 'right',

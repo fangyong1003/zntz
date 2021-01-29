@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import { Button } from 'antd';
-import { chineseStr, filterQueryString } from '@public/'
+import { chineseStr, filterQueryString, formatDate } from '@public/'
 import '@assets/css/public.scss'
 export default class FinanceDetail extends Component {
     render(){
@@ -25,7 +25,7 @@ export default class FinanceDetail extends Component {
                             <td>用款类别</td>
                             <td>{detailMsg.typeStr}</td>
                             <td>用款日期</td>
-                            <td>{detailMsg.paymentTime}</td>
+                            <td>{formatDate(detailMsg.paymentTime)}</td>
                         </tr>
                         <tr>
                             <td>付款方式</td>
