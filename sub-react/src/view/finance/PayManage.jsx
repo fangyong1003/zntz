@@ -110,13 +110,25 @@ class PayManage extends Component {
         values.detailList[index].expendCustomerAccountNo = option.children[1];
         this.payFormRef.current.setFieldsValue(values);
     }
-    curChange = (value,option,index) => {
-		API.POST(`/${API.ApiPath}/v1/finance/account/list`,{customerNo:option.value}).then(res=>{
+    curChange = async (value,option,index) => {
+		API.POST(`/${API.ApiPath}/v1/finance/account/list`,{customerNo:option.value}).then(async res=>{
             if(res.code=='000000'){
-                this.state.accountOption[index] = res.data.list || [];
-                this.setState({
-                    accountOption:this.state.accountOption,
-                })
+                if(Array.isArray(res.data.list)&&res.data.list.length>0){
+                    this.state.accountOption[index] = res.data.list || [];
+                    this.setState({
+                        accountOption:this.state.accountOption,
+                    })
+                }else{
+                    const values = await this.payFormRef.current.getFieldsValue('detailList');
+                    values.detailList[index].expendCustomerAccountName = '';
+                    values.detailList[index].expendCustomerAccountNo = '';
+                    values.detailList[index].expendCustomerBankName = '';
+                    this.state.accountOption[index] = [];
+                    this.payFormRef.current.setFieldsValue(values);
+                    this.setState({
+                        accountOption:this.state.accountOption,
+                    })
+                }
 			}else{
                 this.setState({
                     accountOption:this.state.accountOption,
@@ -307,7 +319,8 @@ class PayManage extends Component {
 
                             id:this.state.detail.detailList[index].id,
                             paymentId:this.state.rowData.id,
-                            expendCustomerNo:element.expendCustomerNo,
+                            expendCustomerNo:element.expendCustomerName?element.expendCustomerName.value:'',
+                            expendCustomerName:element.expendCustomerName?element.expendCustomerName.label:'',
                             expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
                             incomeCustomerBankName:element.incomeCustomerBankName?element.incomeCustomerBankName.label:'',
                             incomeCustomerBankNo:element.incomeCustomerBankNo,
@@ -337,7 +350,8 @@ class PayManage extends Component {
                 arr.push({
                     id:this.state.detail.detailList[index].id,
                     paymentId:this.state.rowData.id,
-                    expendCustomerNo:element.expendCustomerNo,
+                    expendCustomerNo:element.expendCustomerName?element.expendCustomerName.value:'',
+                    expendCustomerName:element.expendCustomerName?element.expendCustomerName.label:'',
                     expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
                     incomeCustomerBankName:element.incomeCustomerBankName?element.incomeCustomerBankName.label:'',
                     incomeCustomerBankNo:element.incomeCustomerBankNo,
@@ -503,7 +517,7 @@ class PayManage extends Component {
                     </Tabs>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
-                    <p className="fullScreenTitle">
+                    <p className="fullScreenTitle" style={{position:'relative'}}>
                         <span>查看</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
@@ -515,7 +529,7 @@ class PayManage extends Component {
                     <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
-                    <p className="fullScreenTitle">
+                    <p className="fullScreenTitle" style={{position:'relative'}}>
                         <span>审批</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
@@ -538,7 +552,7 @@ class PayManage extends Component {
                     <Records onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
-                    <p className="fullScreenTitle">
+                    <p className="fullScreenTitle" style={{position:'relative'}}>
                         <span>支付</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
@@ -594,7 +608,7 @@ class PayManage extends Component {
                                                 <td key={field.id}>
                                                     <div>
                                                         <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
+                                                            <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                 {
                                                                     (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                 }
