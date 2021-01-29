@@ -337,6 +337,15 @@ class AccountApply extends Component {
             baseAccountId = '';
             operationType = 'ADD';
         }
+        let bankName = '';
+        let bankNameAlias = '';
+        if(values.type=='SA'){//证券户
+            bankName = values.bankName;
+            bankNameAlias = values.bankNameAlias;
+        }else{
+            bankName = values.bankName?values.bankName:values.bankNameAlias.label;
+            bankNameAlias = values.bankNameAlias.label;
+        }
         let para = {
             id:id,
             baseAccountId:baseAccountId,
@@ -345,9 +354,9 @@ class AccountApply extends Component {
             customerNo:this.state.editCustomerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
-            bankName:values.bankName?values.bankName:values.bankNameAlias.label,
+            bankName:bankName,
             bankNo:this.state.editBankNo,
-            bankNameAlias:values.bankNameAlias.label,
+            bankNameAlias:bankNameAlias,
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
@@ -377,6 +386,15 @@ class AccountApply extends Component {
             baseAccountId = this.state.rowData.baseAccountId;
             operationType = 'ADD';
         }
+        let bankName = '';
+        let bankNameAlias = '';
+        if(values.type=='SA'){//证券户
+            bankName = values.bankName;
+            bankNameAlias = values.bankNameAlias;
+        }else{
+            bankName = values.bankName?values.bankName:values.bankNameAlias.label;
+            bankNameAlias = values.bankNameAlias.label;
+        }
         let para = {
             id:id,
             baseAccountId:baseAccountId,
@@ -385,9 +403,9 @@ class AccountApply extends Component {
             customerNo:this.state.editCustomerNo,
             bankAccountName:values.bankAccountName,
             bankAccountNo:values.bankAccountNo,
-            bankName:values.bankName?values.bankName:values.bankNameAlias.label,
+            bankName:bankName,
             bankNo:this.state.editBankNo,
-            bankNameAlias:values.bankNameAlias.label,
+            bankNameAlias:bankNameAlias,
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
