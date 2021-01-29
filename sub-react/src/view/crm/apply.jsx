@@ -13,7 +13,7 @@ import {filterQueryString,tableStyleFun } from '@public/'
 const { TextArea } = Input;
 const layout = {
   labelCol: {
-    span: 5,
+    span: 6,
   },
   wrapperCol:{
     span:14
@@ -490,6 +490,9 @@ class Apply extends Component {
       searchName:'',
       type1:''
     })
+    setTimeout(()=>{
+          	this.getList();
+        },0);
   }
 
   onGenderChange =(value)=>{
@@ -657,15 +660,26 @@ class Apply extends Component {
   }
 
   changeleagl=(e)=>{
+    console.log(11);
     if(e.target.value==1){
       //是
+      let pp ={
+        actualCustomerNo:this.state.legal.legalCustomerNo,
+        actualIdNo:this.state.legal.legalIdNo,
+        actualName:this.state.legal.legalName,
+      }
       this.setState({
-        isleagle:true
+        isleagle:true,
+        actual:pp
       })
     }else{
       //否
       this.setState({
-        isleagle:false
+        isleagle:false,
+        actual:{}
+      })
+      this.formRef.current.setFieldsValue({
+        actualName:''
       })
     }
   }

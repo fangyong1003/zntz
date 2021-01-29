@@ -141,7 +141,8 @@ class Role extends Component {
 		API.GET('/sys/v1/menu/allList').then((res)=>{
 			if(res.code === '000000'){
 				for(let i in res.data){
-					res.data[i].name   = res.data[i].remark
+					res.data[i].name   = res.data[i].remark;
+          res.data[i].flag   = false;
 				}
 				this.setState({
 					allMenu: res.data,
@@ -297,6 +298,14 @@ class Role extends Component {
       })
 
      }
+
+  }
+
+  changeFlag=(index,flag)=>{
+    this.state.allMenu[index].flag =!flag;
+    this.setState({
+      allMenu:this.state.allMenu
+    })
 
   }
 
@@ -518,21 +527,23 @@ class Role extends Component {
 		if (this.state.allMenu &&  this.state.allMenu.length > 0) {
 					this.state.allMenu.map((item, index) => (
 							 stageList.push(
-								 <Panel header={item.name} key={index}>
-			 	 					   <table className="tableStyle">
+								 <div className="Collapse" onClick={()=>this.changeFlag(index,item.flag)} key={index}>
+                   <div className="titleBox" >{item.name}</div>
+			 	 					  <div className={`contentBox ${item.flag?'showCon':''}`}>
+                       <table className="tableStyle">
 											 <tbody>
 															 	{
 																		item.menuChilds.map((tt,i) =>(
 																			<tr key={i}>
 																						{
-																							i==0?	<td width="185px"  style={{background:"rgba(246,250,253,1)"}} rowSpan={item.menuChilds.length}>
+																							i==0?	<td width="185px"  style={{background:"#f8f8f8"}} rowSpan={item.menuChilds.length}>
 																									<Checkbox key={index} checked={item.ischeck} onChange={()=>this.handleCheck(1,index)}>{item.name}</Checkbox >
 																								</td>:null
 																						}
 																				 	<td width="185px">
 																							<Checkbox key={i}  checked={tt.ischeck} onChange={()=>this.handleCheck(2,index,i)}>{tt.name}</Checkbox >
 																					</td>
-																					<td width="185px">
+																					<td >
 																						{
 																							tt.menuChilds.map((pp,j) =>(
 																								<Checkbox key={j}  checked={pp.ischeck} onChange={()=>this.handleCheck(3,index,i,j)}>{pp.name}</Checkbox >
@@ -544,11 +555,11 @@ class Role extends Component {
 																	}
 													 </tbody>
 										 </table>
-			 	 				 </Panel>
+                   </div>
+			 	 				 </div>
 							 )
 					 ))
 			 }
-
 
 
 
@@ -571,13 +582,14 @@ class Role extends Component {
               确定
             </Button>,
           ]}
-          width={540}
+          width={960}
         >
         <Form
             {...layout}
              ref={this.formRef}
             onFinish={this.onFinish}
           >
+            <Row gutter={24} key={1} >
 							<Form.Item
 								label="id"
 								name="id"
@@ -585,6 +597,7 @@ class Role extends Component {
 							>
 							<Input />
 							</Form.Item>
+              <Col span={11} >
 							<Form.Item
 									label="岗位名称"
 									name="name"
@@ -597,6 +610,8 @@ class Role extends Component {
 									>
 								<Input />
 							</Form.Item>
+            </Col>
+              <Col span={11} >
 							<Form.Item
 									label="岗位编码"
 									name="code"
@@ -609,26 +624,41 @@ class Role extends Component {
 									>
 								<Input disabled={this.state.title=='编辑'}/>
 							</Form.Item>
+            </Col>
+              <Col span={11} >
+              <Form.Item
+									label="公司名称"
+									>
+								浙江浙农网络小额贷款有限公司
+							</Form.Item>
+            </Col>
+              <Col span={11} >
 							<Form.Item label="岗位描述" name="remark">
 									<Input />
 							</Form.Item>
+            </Col>
+            </Row>
 				</Form>
 			</Modal>
 			<Modal
 				title="授权"
 				forceRender
 				visible={this.state.authVisible}
-				onOk={this.onFinishs}
+        className="moDalZI"
 				confirmLoading={this.state.confirmLoading}
-				onCancel={this.handleCancels}
-				okText="确认"
 				maskClosable={false}
-				cancelText="取消"
+        footer={[
+          <Button className="defaultBtnsmall" onClick={this.handleCancels}>
+            取消
+          </Button>,
+          <Button  className="goldBtnsmall" onClick={this.onFinishs}>
+            确定
+          </Button>,
+        ]}
+        bodyStyle={{background:'#f4f4f4'}}
 				width={960}
 			>
-			<Collapse>
 				{stageList}
-			 </Collapse>
 		</Modal>
       <Card bordered={false} hoverable={true}  className="common_cardStyle">
         <Row  align="right">
@@ -636,7 +666,7 @@ class Role extends Component {
                 <Input placeholder="请输入岗位名称进行查询"  onChange={(e)=>this.setVals(e)}/>
               </Col>
               <Col className="searchs"><Button className="goldBtn"  onClick={() =>this.getList()}>查询</Button></Col>
-              <div  className="adds"><Button className="goldBorderBtn"  onClick={() =>this.addItem(1)}>新增</Button></div>
+              <div  className="adds"><Button className="goldBtn"  onClick={() =>this.addItem(1)}>新增</Button></div>
         </Row>
       </Card>
 				<Row className="DeptList" style={{margin:'20px'}}>

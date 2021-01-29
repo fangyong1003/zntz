@@ -364,14 +364,14 @@ class Staff extends Component {
               确定
             </Button>,
           ]}
-          width={540}
+          width={960}
         >
         <Form
             {...layout}
              ref={this.formRef}
             onFinish={this.onFinish}
           >
-
+          <Row gutter={24} key={1} >
           <Form.Item
             label="id"
             name="id"
@@ -379,6 +379,8 @@ class Staff extends Component {
           >
           <Input />
           </Form.Item>
+
+          <Col span={11} >
               <Form.Item
                   label="姓名"
                   name="name"
@@ -391,6 +393,8 @@ class Staff extends Component {
                   >
                 <Input />
               </Form.Item>
+          </Col>
+          <Col span={11} >
               <Form.Item
                   label="手机号"
                   name="mobile"
@@ -403,6 +407,8 @@ class Staff extends Component {
                   >
                 <Input />
               </Form.Item>
+          </Col>
+            <Col span={11} >
               <Form.Item
                   label="邮箱"
                   name="email"
@@ -415,11 +421,15 @@ class Staff extends Component {
                   >
                   <Input />
               </Form.Item>
+            </Col>
+              <Col span={11} >
               <Form.Item
                   label="公司名称"
                   >
                   浙农投资发展有限公司
               </Form.Item>
+            </Col>
+              <Col span={11} >
               <Form.Item
                   label="部门名称"
                   name="deptId"
@@ -434,6 +444,8 @@ class Staff extends Component {
                     {stageList}
                   </Select>
               </Form.Item>
+            </Col>
+              <Col span={11} >
               <Form.Item
                   label="岗位名称"
                   name="roleIdStrings"
@@ -448,6 +460,8 @@ class Staff extends Component {
                     {stageList1}
                   </Select>
               </Form.Item>
+            </Col>
+              <Col span={11} >
               <Form.Item
                   label="工号"
                   name="userNo"
@@ -460,6 +474,8 @@ class Staff extends Component {
                   >
                   <Input />
               </Form.Item>
+            </Col>
+              <Col span={11} >
               <Form.Item
                   label="入职时间"
                   name="entryTime"
@@ -472,6 +488,8 @@ class Staff extends Component {
                   >
                   <DatePicker locale={locale} style={{width:"100%"}}/>
               </Form.Item>
+            </Col>
+            </Row>
           </Form>
         </Modal>
           <Card bordered={false} hoverable={true}  className="common_cardStyle">
@@ -480,7 +498,7 @@ class Staff extends Component {
                     <Input placeholder="请输入员工姓名/手机号进行查询"  onChange={(e)=>this.setVals(e)}/>
                   </Col>
                   <Col className="searchs"><Button className="goldBtn" onClick={() =>this.getList()}>查询</Button></Col>
-      					  <div  className="adds"><Button className="goldBorderBtn" onClick={() =>this.addItem(1)}>新增</Button></div>
+      					  <div  className="adds"><Button className="goldBtn" onClick={() =>this.addItem(1)}>新增</Button></div>
       			</Row>
           </Card>
 				<Row className="DeptList" style={{margin:20}}>

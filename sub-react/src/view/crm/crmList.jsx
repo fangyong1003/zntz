@@ -178,6 +178,9 @@ class CrmList extends Component {
       searchName:'',
       type:''
     })
+    setTimeout(()=>{
+            this.getList();
+        },0);
   }
 
 

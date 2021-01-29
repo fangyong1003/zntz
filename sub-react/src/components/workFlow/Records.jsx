@@ -42,7 +42,7 @@ class Records extends Component {
           <div className={`${styles.operationName}`}>
             <div className={`${styles.circle}`}>{item.operatorName}</div>
             <div className={`${styles.roleName}`}>{item.roleName}</div>
-            <div className={`${styles.line}`}></div>
+            <div className={`${styles.line} ${this.state.data.length==index+1?styles.cw:''}`}></div>
           </div>
           <div className={`${styles.content}`}>
               <div className={`${styles.contentBox}`}>

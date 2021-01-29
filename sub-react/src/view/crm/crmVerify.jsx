@@ -321,6 +321,9 @@ class CrmVerify extends Component {
       type:'',
       searchName:''
     })
+    setTimeout(()=>{
+            this.getList();
+        },0);
   }
 
   resets1 =()=>{
@@ -328,6 +331,9 @@ class CrmVerify extends Component {
       type1:'',
       searchName1:''
     })
+    setTimeout(()=>{
+            this.getList1();
+        },0);
   }
 
   showRecord=(flag)=>{
@@ -364,7 +370,7 @@ class CrmVerify extends Component {
     if(this.state.flag){
       this.setState({
           isShow:2,
-          title:'查看'    
+          title:'查看'
       })
     }else{
       this.setState({
