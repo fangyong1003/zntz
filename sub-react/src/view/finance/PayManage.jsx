@@ -231,7 +231,9 @@ class PayManage extends Component {
         })
     }
     lookDetail = record =>{
-        this.$Records.getList(record.processId);
+        if(record.processId!=''&&record.processId!=undefined){
+            this.$Records.getList(record.processId);
+        }
         this.setState({
             showToggle:2,
             rowData:record,
@@ -264,7 +266,9 @@ class PayManage extends Component {
                 message.error(res.msg)
             }
         })
-        this.$Recordss.getList(record.processId);
+        if(record.processId!=''&&record.processId!=undefined){
+            this.$Recordss.getList(record.processId);
+        }
         this.$WorkflowVerify.getWorkflowData(record);
     }
     closePay = () => {
@@ -273,7 +277,9 @@ class PayManage extends Component {
         })
     }
     toPay = record => {
-        this.$Recordsss.getList(record.processId);
+        if(record.processId!=''&&record.processId!=undefined){
+            this.$Recordsss.getList(record.processId);
+        }
         this.setState({
             rowData:record,
             showToggle:4,
@@ -525,8 +531,14 @@ class PayManage extends Component {
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeLook}>关 闭</Button>
                     </div>
-                    <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/>
+                    {
+                        this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$Records=ref}/>
+                        </>
+                        :null
+                    }
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle" style={{position:'relative'}}>
@@ -769,8 +781,14 @@ class PayManage extends Component {
                         <Button className="defaultBtn" onClick={this.closePay}>取 消</Button>
                         <Button className="goldBtn" onClick={this.submitPay}>确 认</Button>
                     </div>
-                    <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordsss=ref}/>
+                    {
+                        this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$Recordsss=ref}/>
+                        </>
+                        :null
+                    }
                 </div>
                 <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
                     footer={[

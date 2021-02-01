@@ -385,7 +385,7 @@ class FinanceApply extends Component {
         })
     }
     lookDetail = record =>{
-        this.$Records.getList(record.processId);
+        // this.$Records.getList(record.processId);
         API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -623,8 +623,8 @@ class FinanceApply extends Component {
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancel}>关 闭</Button>
                     </div>
-                    <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/>
+                    {/* <p className="fullScreenTitle">审批记录</p>
+                    <Records onRef={ref => this.$Records=ref}/> */}
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">用款审批单</p>
