@@ -192,10 +192,11 @@ class FinanceApply extends Component {
     handleCurSearch = (value,index,type,options) => {
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
-                this.state.curtormerOption[index] = res.data || [];
+                let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOption))
+                let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingle))
+                deepOptions[index] = res.data || [];
                 let singleArr = [];
                 (res.data || []).forEach(item=>{
-                    console.log(singleArr)
                     if(singleArr.length<=0){
                         singleArr.push(item);
                     }else{
@@ -205,10 +206,10 @@ class FinanceApply extends Component {
                         }
                     }
                 })
-                this.state.curtormerOptionSingle[index] = singleArr || [];
+                deepOptionSingle[index] = singleArr || [];
                 this.setState({
-                    curtormerOptionSingle:this.state.curtormerOptionSingle,
-                    curtormerOption:this.state.curtormerOption,
+                    curtormerOption:deepOptions,
+                    curtormerOptionSingle:deepOptionSingle,
                     searchCurName:value,
                 })
                 if(type==2){
@@ -216,8 +217,8 @@ class FinanceApply extends Component {
                 }
 			}else{
                 this.setState({
-                    curtormerOption:this.state.curtormerOption,
-                    curtormerOptionSingle:this.state.curtormerOptionSingle,
+                    curtormerOption:deepOptions,
+                    curtormerOptionSingle:deepOptionSingle,
                 })
 			}
 		})
@@ -225,7 +226,9 @@ class FinanceApply extends Component {
     handleCurSearchs = (value,index) => {
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
-                this.state.curtormerOptions[index] = res.data || [];
+                let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
+                let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
+                deepOptions[index] = res.data || [];
                 let singleArr = [];
                 (res.data || []).forEach(item=>{
                     if(singleArr.length<=0){
@@ -237,16 +240,16 @@ class FinanceApply extends Component {
                         }
                     }
                 })
-                this.state.curtormerOptionSingles[index] = singleArr || [];
+                deepOptionSingle[index] = singleArr || [];
                 this.setState({
-                    curtormerOptions:this.state.curtormerOptions,
-                    curtormerOptionSingles:this.state.curtormerOptionSingles,
+                    curtormerOptions:deepOptions,
+                    curtormerOptionSingles:deepOptionSingle,
                     searchCurNames:value,
                 })
 			}else{
                 this.setState({
-                    curtormerOptions:this.state.curtormerOptions,
-                    curtormerOptionSingles:this.state.curtormerOptionSingles,
+                    curtormerOptions:deepOptions,
+                    curtormerOptionSingles:deepOptionSingle,
                 })
 			}
 		})
@@ -562,6 +565,20 @@ class FinanceApply extends Component {
 			}
 		})
     }
+    updateSomeOption = index => {
+        this.state.curtormerOptions[index] = [];
+        this.state.curtormerOptionSingles[index] = [];
+        this.state.curtormerOption[index] = [];
+        this.state.curtormerOptionSingle[index] = [];
+        this.state.curBankOption[index] = [];
+        this.setState({
+            curtormerOptions:this.state.curtormerOptions,
+            curtormerOptionSingles:this.state.curtormerOptionSingles,
+            curtormerOption:this.state.curtormerOption,
+            curtormerOptionSingle:this.state.curtormerOptionSingle,
+            curBankOption:this.state.curBankOption,
+        })
+    }
 	render(){
         const fileChange = (info) => {
             if(info.file.status != 'uploading'){
@@ -756,7 +773,7 @@ class FinanceApply extends Component {
                                                                 })}/>
                                                                 {
                                                                     index!=0?
-                                                                    <MinusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'30px'}} onClick={()=>remove(field.name)}/>
+                                                                    <MinusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'30px'}} onClick={()=>remove(field.name),this.updateSomeOption(index)}/>
                                                                     :null
                                                                 }
                                                             </Form.Item>
