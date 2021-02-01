@@ -173,25 +173,33 @@ class Menu extends Component {
         //二级菜单新增
 			await	this.formRef.current.setFieldsValue({
 					parentId:this.state.list[x].id,
+          isMenu:'1'
 				});
 				this.setState({
 					title:'添加菜单',
-          treedis:true
+          treedis:true,
+          isdis:false
 				})
 			}else if(tag==2){
         //三级菜单新增
 			await	this.formRef.current.setFieldsValue({
 					parentId:this.state.list[x].menuChilds[y].id,
+          isMenu:'0'
 				});
 				this.setState({
 					title:'添加菜单',
-          treedis:true
+          treedis:true,
+          isdis:true
 				})
 			}else{
-        //三级菜单新增
+        //一菜单新增
+        await	this.formRef.current.setFieldsValue({
+            isMenu:'1'
+          });
 				this.setState({
 					title:'添加菜单',
-          treedis:false
+          treedis:false,
+          isdis:false
 				})
 			}
 		}

@@ -23,9 +23,14 @@ $goldColor: #BA9152;//金色
     .ant-select-selection-placeholder{
       margin-top:5px;
     }
-    .ant-select-selection-item,
-    .ant-form-item-label{
-        line-height: 40px!important;
+    .ant-select-single{
+      .ant-select-selection-item,
+        .ant-form-item-label{
+            line-height: 40px!important;
+        }
+    }
+    .ant-select-selection-item-content{
+      line-height: 22px !important;
     }
     .ant-form-item-control-input{
       line-height: 40px;
