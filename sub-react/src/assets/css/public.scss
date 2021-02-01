@@ -224,7 +224,7 @@ $goldColor: #BA9152;//金色
     }
     .ant-layout-content{
         margin: 0!important;
-        border-radius: 20px;
+        border-radius:6px;
     }
     .ant-layout-sider{
         background: $bgColor;
@@ -561,6 +561,11 @@ input:-webkit-autofill:focus {
   .ant-modal-body{
     background: #f4f4f4;
     padding-bottom: 20px;
+  }
+  .ant-form{
+    background: #fff;
+    padding: 20px 0;
+    border-radius: 6px;
   }
   .ant-modal-footer{
     text-align: center;

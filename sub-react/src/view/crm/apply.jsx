@@ -1,10 +1,11 @@
 import React, {Component} from 'react'
 import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Radio, Form, Input,Space,Pagination,Select} from 'antd';
 import {observer} from 'mobx-react'
-import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
+import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined,} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
+import '@assets/css/crmapply.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -140,7 +141,7 @@ class Apply extends Component {
         bankList:[
           {
             bankNo:'',
-            bankName:'',
+            bankName:null,
             bankAccountNo:'',
             bankAccountName:''
           },
@@ -223,7 +224,7 @@ class Apply extends Component {
       bankList:[
         {
           bankNo:'',
-          bankName:'',
+          bankName:null,
           bankAccountNo:'',
           bankAccountName:''
         },
@@ -299,7 +300,7 @@ class Apply extends Component {
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
-                  bankName:'',
+                  bankName:null,
                   bankAccountNo:'',
                   bankAccountName:''
                 },],
@@ -363,7 +364,7 @@ class Apply extends Component {
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
-                  bankName:'',
+                  bankName:null,
                   bankAccountNo:'',
                   bankAccountName:''
                 }],
@@ -704,7 +705,7 @@ class Apply extends Component {
     oo.push({
         bankAccountName:this.state.accountName,
         bankNo:'',
-        bankName:'',
+        bankName:null,
         bankAccountNo:''
       })
 
@@ -1058,14 +1059,14 @@ class Apply extends Component {
       <tr  key={i}>
         <td><Input className={styles.noneBorder} placeholder="请输入户名" value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
         <td><Input className={styles.noneBorder} placeholder="请输入银行账号" value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
-        <td style={{overflow:'hidden',minWidth:200}}>
+        <td>
           <Select
               showSearch
-              className={styles.noneBorder}
-              style={{ width: 200 }}
               value={item.bankName}
               defaultActiveFirstOption={false}
+              showArrow={false}
               filterOption={false}
+              className="bankIndos"
               placeholder="请输入搜索开户行"
               onSearch={this.handleSearchBank}
               onChange={(...arg) =>this.handleBank(...arg,i)}
@@ -1074,7 +1075,7 @@ class Apply extends Component {
             </Select>
         </td>
           <td><Input placeholder="请输入开户行行号"  className={styles.noneBorder}  value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
-        <td>
+        <td style={{width:'150px'}}>
           <span ><MinusCircleOutlined style={{color: '#ba9152',fontSize:20}} onClick={()=>this.delColumn(i)}/></span>
           {i==0?<span style={{marginLeft:10}}><PlusCircleOutlined style={{color: '#ba9152',fontSize:20}}  onClick={()=>this.addColumn(i)}/></span>:''}
         </td>
@@ -1165,7 +1166,7 @@ class Apply extends Component {
             </Col>
             <Col span={8} >
               <Form.Item  label="客户类型"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
-                  <Select disabled={this.state.idis} onChange={this.onGenderChange} >
+                  <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange} >
                     <Select.Option  value="COMPANY">企业</Select.Option>
                     <Select.Option  value="PERSON">个人</Select.Option>
                   </Select>
@@ -1197,14 +1198,14 @@ class Apply extends Component {
             <Col span={8} >
                 <Form.Item  label="身份证"  name="certPath"  >
                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
-                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                 </Form.Item>
             </Col>
             <Col span={8} >
               <Form.Item  label="其他资料"  name="otherPath" >
                   <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
-                      <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                      <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                   </Upload>
               </Form.Item>
             </Col></Row>
@@ -1219,7 +1220,7 @@ class Apply extends Component {
           </Col>
           <Col span={8} >
             <Form.Item  label="客户类型"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
-                <Select disabled={this.state.idis} onChange={this.onGenderChange}>
+                <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
                   <Select.Option  value="COMPANY">企业</Select.Option>
                   <Select.Option  value="PERSON">个人</Select.Option>
                 </Select>
@@ -1321,7 +1322,7 @@ class Apply extends Component {
               <Col span={8} >
                   <Form.Item  label="营业执照"  name="certPath" >
                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
-                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                   </Form.Item>
               </Col>
@@ -1339,7 +1340,7 @@ class Apply extends Component {
               <Col span={8} >
                   <Form.Item  label="其他资料" name="otherPath" >
                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
-                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                   </Form.Item>
               </Col>
@@ -1348,7 +1349,7 @@ class Apply extends Component {
 
 		return (
 
-			<div className={`${styles.applyList}`}>
+			<div className={`${styles.applyList} common_cardsStyle`}>
         <Modal title="温馨提示" visible={this.state.confirm} onCancel={this.cancels}  footer={null} width={440}>
            <div style={{textAlign:'center',marginBottom:20}}>信息校验不通过，是否强制提交</div>
            <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={this.cancels}>取消</Button>
@@ -1446,7 +1447,7 @@ class Apply extends Component {
             >
                 <Row gutter={24} key={2}>
                       <Col span={24}><Col span={8} >
-                        <Form.Item  label="客户名称" name="name" rules={[{ required: true, message: '身份证为必填项' }]}>
+                        <Form.Item  label="客户名称" name="name" rules={[{ required: true, message: '客户名称为必填项' }]}>
                           <Select
                             showSearch
                             placeholder={this.state.placeholder}

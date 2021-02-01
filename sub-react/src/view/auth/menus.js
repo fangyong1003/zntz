@@ -3,6 +3,7 @@ import {Row,Modal,Card,Space,Button,Input,Select,Form,TreeSelect,message} from '
 import {observer} from 'mobx-react'
 import './menus.scss'
 import '@assets/css/public.scss'
+import '@assets/css/crmapply.scss'
 import Icon from '@ant-design/icons';
 import * as API from '../../api/index'
 const { TreeNode } = TreeSelect;
@@ -346,7 +347,7 @@ class Menu extends Component {
 
 
   		return (
-  			<div>
+  			<div >
 					<Modal
 		        title={this.state.title}
 						forceRender
@@ -364,10 +365,11 @@ class Menu extends Component {
               </Button>,
             ]}
 						maskClosable={false}
-						width={800}
+						width={960}
 		      >
 					<Form
 							{...layout}
+              className="common_cardsStyle"
 							ref={this.formRef}
 							onFinish={this.onFinish}
 						>

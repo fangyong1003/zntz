@@ -6,6 +6,7 @@ import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import './dept.scss'
 import '@assets/css/public.scss'
+import '@assets/css/crmapply.scss'
 import { dateTime,tableStyleFun } from '@public/'
 const { Panel } = Collapse;
 const layout = {
@@ -565,7 +566,7 @@ class Role extends Component {
 
 
 		return (
-			<div>
+			<div >
 				<Modal
           title={this.state.title}
           forceRender
@@ -588,6 +589,7 @@ class Role extends Component {
         <Form
             {...layout}
              ref={this.formRef}
+             className="common_cardsStyle"
             onFinish={this.onFinish}
           >
             <Row gutter={24} key={1} >
