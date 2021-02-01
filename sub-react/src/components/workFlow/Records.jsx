@@ -48,7 +48,7 @@ class Records extends Component {
               <div className={`${styles.contentBox}`}>
                 <div className={`${styles.left}`}>{item.taskName}</div>
                 <div className={`${styles.left1}`}>{dateTime(item.executeTime)}</div>
-                <div className={`${styles.right} ${(item.operationType=='NOT_PASS'||item.operationType=='GO_BACK'||item.operationType=='ONE_VETO'||item.operationType=='STOP')?styles.redText:item.operationType=='END'?styles.al:styles.wait}`}>{item.operationTypeStr}</div>
+                <div className={`${styles.right} ${(item.operationType=='NOT_PASS'||item.operationType=='GO_BACK'||item.operationType=='ONE_VETO'||item.operationType=='STOP')?styles.redText:(item.operationType=='END'?styles.al:styles.wait)}`}>{item.operationTypeStr}</div>
               </div>
               <div className={`${styles.contentBox1} ${item.executeType!='SUBMIT_APPROVAL'?styles.is_show:styles.is_hide}`}>
                 <div className={`${styles.left} ${item.operationType!='END'&&item.operationType!='STOP'?styles.is_show:styles.is_hide}`}>审批说明：</div>
@@ -66,7 +66,7 @@ class Records extends Component {
                     <div className={`${styles.left}`}>{column.dataName}:</div>
                     <div>
                       {
-                        (column.dataVal.split(',')||[]).map((third,x)=><a target="blank" className="goldLink" href={third} key={x}>{filterQueryString(third)}</a>)
+                        column.dataVal!=''?column.dataVal.split(',').map((third,x)=><a target="blank" className="goldLink" href={third} key={x}>{filterQueryString(third)}</a>):''
                       }
                     </div>
                   </div>)
@@ -84,9 +84,11 @@ class Records extends Component {
       )
     })
 
+
+
 		return (
-      <div>
-			<div className={`${styles.workFlowList}`} style={{boxShadow:'none'}}>
+      <div style={{marginBottom:45}}>
+			<div className={`${styles.workFlowList}`} >
         <div className={`${styles.flowBox}`}>
           {pp}
         </div>
