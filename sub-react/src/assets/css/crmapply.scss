@@ -1,0 +1,39 @@
+$goldColor: #BA9152;//金色
+.common_cardsStyle{
+    margin-bottom:20px;
+    .ant-select,.ant-input,.ant-picker,.ant-select-selector{
+        width: 260px;
+        height: 40px!important;
+        border-radius: 4px;
+        font-size:14px;
+        overflow: hidden;
+        &:hover{
+            border-color: $goldColor;
+        }
+        .ant-card-body{
+            padding: 15px 0;
+        }
+    }
+    .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+        border-radius: 4px;
+        &:hover{
+            border-color: $goldColor;
+        }
+    }
+    .ant-select-selection-placeholder{
+      margin-top:5px;
+    }
+    .ant-select-selection-item,
+    .ant-form-item-label{
+        line-height: 40px!important;
+    }
+    .ant-form-item-control-input{
+      line-height: 40px;
+    }
+    .bankIndos{
+      border:none;
+      .ant-select-selector{
+        border:none !important;
+      }
+    }
+}

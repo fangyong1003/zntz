@@ -37,7 +37,6 @@
   width:100%;
   border-collapse: collapse;
   margin-bottom: 10px;
-  table-layout: fixed;
   .tabTitle{
     color: #000;
     text-align: center;
@@ -54,14 +53,18 @@
     font-weight: 600;
   }
   td{
-    padding: 5px;
     padding-left: 20px;
+    height:54px;
+    line-height: 38px;
     font-size: 14px;
     text-align: left;
     box-sizing: border-box;
     border: 1px solid #DCDFE6;
-    line-height:30px;
+    line-height:20px;
     overflow:hidden;
+    .ant-select-selection-item{
+      line-height: 40px;
+    }
   }
 }
 
@@ -88,8 +91,4 @@
 }
 .noneBorder{
   border:none;
-  padding: 5px 0;
-  .ant-select:not(.ant-select-customize-input) .ant-select-selector{
-    border:none;
-  }
 }
