@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
-import { tableStyleFun } from '@public/'
+import { tableStyleFun, formatDate } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
@@ -46,6 +46,7 @@ class FinanceList extends Component {
                 dataIndex: 'paymentTime',
                 key: 'paymentTime',
                 width:100,
+                retder:(text,record,index)=>formatDate(record.paymentTime)
             },
             {
                 title: '状态',

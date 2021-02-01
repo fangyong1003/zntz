@@ -424,6 +424,7 @@ class PayManage extends Component {
         const layout = {
             wrapperCol:{ span: 0 },
         };
+        const userInfo = JSON.parse(window.localStorage.getItem('user'));
         const fileList = this.state.detail.voucher?this.state.detail.voucher:'';
 		return (
 			<div>
@@ -439,7 +440,7 @@ class PayManage extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="status">
+                                            <Form.Item name="status" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
                                                     <Option value={0} key={0}>待提交</Option>
@@ -561,11 +562,11 @@ class PayManage extends Component {
                                 <td>流程名称</td>
                                 <td>{this.state.detail.title}</td>
                                 <td>发起人</td>
-                                <td>{this.state.detail.operatorName}</td>
+                                <td>{userInfo.name}</td>
                             </tr>
                             <tr>
                                 <td>发起部门</td>
-                                <td>{this.state.detail.operateDeptName}</td>
+                                <td>{userInfo.deptName}</td>
                                 <td>报销/用款金额</td>
                                 <td>{this.state.detail.totalAmount}</td>
                             </tr>
