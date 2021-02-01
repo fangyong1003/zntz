@@ -223,7 +223,7 @@ class FinanceVerify extends Component {
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
                         <TabPane tab="待处理" key="0">
-                            <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                            <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
@@ -254,7 +254,7 @@ class FinanceVerify extends Component {
                             </Row>
                         </TabPane>
                         <TabPane tab="已处理" key="1">
-                            <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                            <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>

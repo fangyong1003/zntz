@@ -103,6 +103,9 @@ $goldColor: #BA9152;//金色
         line-height: 40px!important;
     }
 }
+.noHover{
+    box-shadow: none;
+}
 .accountForm{
     .ant-form-item-label{
         width: 100px;

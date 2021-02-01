@@ -259,7 +259,7 @@ export default class FinanceDataAccount extends Component {
     }
 	render(){
 		return (
-			<div className="financeDataAccount" style={{padding:'0 20px'}}>
+			<div className="financeDataAccount">
                 <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Form layout="inline">
@@ -274,74 +274,76 @@ export default class FinanceDataAccount extends Component {
                         </Form>
                     </Row>
                 </Card>
-				<Row style={{marginBottom:20}}>
-                    <Col span={24}>
-                        <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
-                        </Spin>
-                    </Col>
-				</Row>
-				<Row style={{textAlign:'right',padding:'0 20px'}}>
-                    <Col span={24}>
-                        <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
-                    </Col>
-				</Row>
-                <Row style={{margin:'20px 0'}}>
-                <Col span={12} style={{paddingRight:'10px'}}>
-                        <Row>
-                            <Col>
-                                <Form className="searchForm">
-                                    <Col>
-                                        <Form.Item label="设置筛选金额：">
-                                            <Input suffix="万元" onChange={this.getCurList}/>
-                                        </Form.Item>
-                                    </Col>
-                                </Form>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span={24}>
-                                <Card title="活期存款单位分布图" style={{ width: '100%' }} className="datacount_card">
-                                    <Row>
-                                        <Col span={14}>
-                                            <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                <div style={{padding:'0 20px'}}>
+                    <Row style={{marginBottom:20}}>
+                        <Col span={24}>
+                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            </Spin>
+                        </Col>
+                    </Row>
+                    <Row style={{textAlign:'right',padding:'0 20px'}}>
+                        <Col span={24}>
+                            <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                        </Col>
+                    </Row>
+                    <Row style={{margin:'20px 0'}}>
+                    <Col span={12} style={{paddingRight:'10px'}}>
+                            <Row>
+                                <Col>
+                                    <Form className="searchForm">
+                                        <Col>
+                                            <Form.Item label="设置筛选金额：">
+                                                <Input suffix="万元" onChange={this.getCurList}/>
+                                            </Form.Item>
                                         </Col>
-                                        <Col span={10}>
-                                            <div id="chartsOne" style={{ width: 200, height: 200 }} ></div>
+                                    </Form>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Card title="活期存款单位分布图" style={{ width: '100%' }} className="datacount_card">
+                                        <Row>
+                                            <Col span={14}>
+                                                <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            </Col>
+                                            <Col span={10}>
+                                                <div id="chartsOne" style={{ width: 200, height: 200 }} ></div>
+                                            </Col>
+                                        </Row>
+                                    </Card>
+                                </Col>
+                            </Row>
+                        </Col>
+                        <Col span={12} style={{paddingLeft:'10px'}}>
+                            <Row>
+                                <Col>
+                                    <Form className="searchForm">
+                                        <Col>
+                                            <Form.Item label="设置筛选金额：">
+                                                <Input suffix="万元" onChange={this.getBankList}/>
+                                            </Form.Item>
                                         </Col>
-                                    </Row>
-                                </Card>
-                            </Col>
-                        </Row>
-                    </Col>
-                    <Col span={12} style={{paddingLeft:'10px'}}>
-                        <Row>
-                            <Col>
-                                <Form className="searchForm">
-                                    <Col>
-                                        <Form.Item label="设置筛选金额：">
-                                            <Input suffix="万元" onChange={this.getBankList}/>
-                                        </Form.Item>
-                                    </Col>
-                                </Form>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span={24}>
-                                <Card title="活期存款银行分布图" style={{ width: '100%' }} className="datacount_card">
-                                    <Row>
-                                        <Col span={14}>
-                                            <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
-                                        </Col>
-                                        <Col span={10}>
-                                            <div id="chartsTwo" style={{ width: 200, height: 200 }} ></div>
-                                        </Col>
-                                    </Row>
-                                </Card>
-                            </Col>
-                        </Row>
-                    </Col>
-                </Row>
+                                    </Form>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Card title="活期存款银行分布图" style={{ width: '100%' }} className="datacount_card">
+                                        <Row>
+                                            <Col span={14}>
+                                                <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            </Col>
+                                            <Col span={10}>
+                                                <div id="chartsTwo" style={{ width: 200, height: 200 }} ></div>
+                                            </Col>
+                                        </Row>
+                                    </Card>
+                                </Col>
+                            </Row>
+                        </Col>
+                    </Row>
+                </div>
 			</div>
 		)
     }
