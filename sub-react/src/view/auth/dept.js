@@ -3,6 +3,7 @@ import {Row, Col, Table,Card, message, Spin, Button, Popconfirm, Modal, Form, In
 import {observer} from 'mobx-react'
 import './dept.scss'
 import '@assets/css/public.scss'
+import '@assets/css/crmapply.scss'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '../../api/index'
@@ -278,7 +279,7 @@ class Dept extends Component {
     }
     const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);
 		return (
-			<div>
+			<div >
         <Modal
           title={this.state.title}
           forceRender
@@ -301,6 +302,7 @@ class Dept extends Component {
         >
         <Form
             {...layout}
+            className="common_cardsStyle"
              ref={this.formRef}
             onFinish={this.onFinish}
           >

@@ -8,6 +8,7 @@ import 'moment/locale/zh-cn';
 import moment from 'moment';
 import { dateTime,tableStyleFun } from '@public/'
 import '@assets/css/public.scss'
+import '@assets/css/crmapply.scss'
 import locale from 'antd/es/date-picker/locale/zh_CN';
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 const layout = {
@@ -370,6 +371,7 @@ class Staff extends Component {
         <Form
             {...layout}
              ref={this.formRef}
+             className="common_cardsStyle"
             onFinish={this.onFinish}
           >
           <Row gutter={24} key={1} >
