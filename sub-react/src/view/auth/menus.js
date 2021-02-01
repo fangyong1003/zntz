@@ -350,6 +350,7 @@ class Menu extends Component {
 					<Modal
 		        title={this.state.title}
 						forceRender
+            className="moDalF4bg"
 		        visible={this.state.visible}
 		        onOk={this.onFinish}
 						confirmLoading={this.state.confirmLoading}

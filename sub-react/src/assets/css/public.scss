@@ -466,7 +466,7 @@ input:-webkit-autofill:focus {
 }
 
 
-.longTable{        
+.longTable{
     .common_disabled{
         .ant-form-item-label{
             width: 75px;
@@ -540,4 +540,16 @@ input:-webkit-autofill:focus {
 }
 .ant-radio-inner::after{
   background-color:#BA9152;
+}
+.moDalF4bg{
+  .ant-modal-body{
+    background: #f4f4f4;
+    padding-bottom: 20px;
+  }
+  .ant-modal-footer{
+    text-align: center;
+    background: #f4f4f4;
+    border: none;
+    padding-bottom: 35px;
+  }
 }

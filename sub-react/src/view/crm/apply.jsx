@@ -499,6 +499,9 @@ class Apply extends Component {
     this.setState({
       type:value
     })
+    this.formRef.current.setFieldsValue({
+      legalActualConsistent:'1'
+    })
   }
 
 
@@ -660,7 +663,6 @@ class Apply extends Component {
   }
 
   changeleagl=(e)=>{
-    console.log(11);
     if(e.target.value==1){
       //是
       let pp ={
@@ -679,7 +681,7 @@ class Apply extends Component {
         actual:{}
       })
       this.formRef.current.setFieldsValue({
-        actualName:''
+        actualName:null
       })
     }
   }
@@ -1431,7 +1433,7 @@ class Apply extends Component {
         {recordList}
         <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={this.cancelRecord}>关闭</Button></Col>
       </div>
-      <Modal title="审批记录" forceRender width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
+      <Modal title="审批记录" className="moDalF4bg" forceRender width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
           <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
       ]}>
          <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>
@@ -1494,7 +1496,7 @@ class Apply extends Component {
       </div>
       <div  className={`${styles.addOredit} ${this.state.isShow==5?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
-        <CrmShow column={this.state.columns}/>
+        <CrmShow  column={this.state.columns}/>
           <Col span={24} ><Button className="goldBorderBtn" onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
         <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
       </div>
