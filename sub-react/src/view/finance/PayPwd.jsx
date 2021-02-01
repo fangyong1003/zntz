@@ -26,8 +26,8 @@ class PayPwd extends Component {
             token:this.state.resToken,
         }).then(res=>{
 			if(res.code=='000000'){
-                message.success(res.msg)
-                setTimeout(()=>window.location.reload(),2000)
+                message.success('修改成功')
+                window.location.reload()
 			}else{
 				message.error(res.msg)
 			}
