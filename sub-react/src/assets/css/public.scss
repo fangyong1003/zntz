@@ -102,9 +102,6 @@ $goldColor: #BA9152;//金色
     .ant-form-item-label{
         line-height: 40px!important;
     }
-    // .ant-col{
-    //     margin-bottom:10px;
-    // }
 }
 .accountForm{
     .ant-form-item-label{
@@ -112,10 +109,19 @@ $goldColor: #BA9152;//金色
         text-align: right;
     }
 }
+.financeForm{
+    .ant-form-item-label{
+        width: 140px;
+        text-align: right;
+    }
+}
 .common_formStyle{
     .textareaForm{
         .ant-form-item-control-input{
-            width: 250px;
+            width: 100%;
+            textarea{
+                width:100%;
+            }
         }
     }
     .ant-input-password{

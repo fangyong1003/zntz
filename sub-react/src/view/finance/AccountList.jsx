@@ -147,7 +147,9 @@ class AccountList extends Component {
         },()=>this.getList())
     }
     toggleModal = record =>{
-        this.$Records.getList(record.processId);
+        // if(this.state.showToggle==false){
+        //     this.$Records.getList(record.processId);
+        // }
         this.setState({
             showToggle:!this.state.showToggle,
             rowData:record||'',
@@ -203,8 +205,8 @@ class AccountList extends Component {
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.toggleModal}>关 闭</Button>
                     </div>
-                    <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/>
+                    {/* <p className="fullScreenTitle">审批记录</p> */}
+                    {/* <Records onRef={ref => this.$Records=ref}/> */}
                 </div>
 			</div>
 		)

@@ -562,7 +562,7 @@ class AccountApply extends Component {
                             )
                         }
                         <Row>
-                            <Col span={8}>
+                            <Col span={24}>
                                 <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
                                     <TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入申请说明" maxLength={200}/>
                                 </Form.Item>

@@ -563,10 +563,6 @@ class FinanceApply extends Component {
 		})
     }
 	render(){
-        const formItemLayout = {
-            labelCol: { span: 5 },
-            wrapperCol: { span: 14 },
-        };
         const fileChange = (info) => {
             if(info.file.status != 'uploading'){
                 console.log(info.fileList)
@@ -632,7 +628,7 @@ class FinanceApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">用款审批单</p>
-                    <Form {...formItemLayout} ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle"
+                    <Form ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle financeForm"
                         initialValues={{detailList:[{
                             expendCustomerNo:'',
                             bankAccountName:'',
@@ -684,10 +680,10 @@ class FinanceApply extends Component {
                             </Col>
                         </Row>
                         <Row>
-                            <Col span={12}>
+                            <Col span={8}>
                                 <Form.Item label="用款总金额（小写）：" style={{lineHeight:'40px'}}>￥{this.state.countNum}元</Form.Item>
                             </Col>
-                            <Col span={12}>
+                            <Col span={8}>
                                 <Form.Item label="用款总金额（大写）：" style={{lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
                             </Col>
                         </Row>
@@ -784,7 +780,7 @@ class FinanceApply extends Component {
                             </Col>
                         </Row>
                         <Row>
-                            <Col span={8}>
+                            <Col span={24}>
                                 <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
                                     <TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入申请说明" maxLength={200}/>
                                 </Form.Item>
