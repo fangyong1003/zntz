@@ -118,6 +118,8 @@ class FinanceApply extends Component {
         searchCurNames:'',
         curtormerOption:[],
         curtormerOptions:[],
+        curtormerOptionSingle:[],
+        curtormerOptionSingles:[],
         curBankOption:[],
         handleType:1,
         rowData:'',
@@ -191,7 +193,21 @@ class FinanceApply extends Component {
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
                 this.state.curtormerOption[index] = res.data || [];
+                let singleArr = [];
+                (res.data || []).forEach(item=>{
+                    console.log(singleArr)
+                    if(singleArr.length<=0){
+                        singleArr.push(item);
+                    }else{
+                        let isIncludes = singleArr.find(element=>(item.customerNo==element.customerNo));
+                        if(isIncludes==undefined){
+                            singleArr.push(item);
+                        }
+                    }
+                })
+                this.state.curtormerOptionSingle[index] = singleArr || [];
                 this.setState({
+                    curtormerOptionSingle:this.state.curtormerOptionSingle,
                     curtormerOption:this.state.curtormerOption,
                     searchCurName:value,
                 })
@@ -201,6 +217,7 @@ class FinanceApply extends Component {
 			}else{
                 this.setState({
                     curtormerOption:this.state.curtormerOption,
+                    curtormerOptionSingle:this.state.curtormerOptionSingle,
                 })
 			}
 		})
@@ -209,13 +226,27 @@ class FinanceApply extends Component {
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
                 this.state.curtormerOptions[index] = res.data || [];
+                let singleArr = [];
+                (res.data || []).forEach(item=>{
+                    if(singleArr.length<=0){
+                        singleArr.push(item);
+                    }else{
+                        let isIncludes = singleArr.find(element=>(item.customerNo==element.customerNo));
+                        if(isIncludes==undefined){
+                            singleArr.push(item);
+                        }
+                    }
+                })
+                this.state.curtormerOptionSingles[index] = singleArr || [];
                 this.setState({
                     curtormerOptions:this.state.curtormerOptions,
+                    curtormerOptionSingles:this.state.curtormerOptionSingles,
                     searchCurNames:value,
                 })
 			}else{
                 this.setState({
                     curtormerOptions:this.state.curtormerOptions,
+                    curtormerOptionSingles:this.state.curtormerOptionSingles,
                 })
 			}
 		})
@@ -264,6 +295,8 @@ class FinanceApply extends Component {
         this.setState({
             searchCurName:'',
             searchCurNames:'',
+            curtormerOptionSingle:[],
+            curtormerOptionSingles:[],
             curtormerOption:[],
             curtormerOptions:[],
             curBankOption:[],
@@ -682,7 +715,7 @@ class FinanceApply extends Component {
                                                             <Form.Item name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']} className="common_table_form">
                                                                 <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames}>
                                                                     {
-                                                                        (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                                        (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -691,7 +724,7 @@ class FinanceApply extends Component {
                                                             <Form.Item name={[field.name, 'incomeCustomerNo']} fieldKey={[field.fieldKey, 'incomeCustomerNo']} className="common_table_form">
                                                                 <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearch(value,index,1)} value={this.state.searchCurName} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                     {
-                                                                        (this.state.curtormerOption[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                                        (this.state.curtormerOptionSingle[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>

@@ -27,7 +27,12 @@ class FinanceList extends Component {
                 title: '收款单位',
                 dataIndex: 'bankAccountName',
                 key: 'bankAccountName',
-                width:150,
+                width:200,
+                render:(text,record,index)=><>
+                    {
+                        (record.detailList||[]).map(item=><p>{item.incomeCustomerName}</p>)
+                    }
+                </>
             },
             {
                 title: '用款金额（元）',
@@ -37,16 +42,21 @@ class FinanceList extends Component {
             },
             {
                 title: '账号',
-                dataIndex: 'bankAccountNo',
-                key: 'bankAccountNo',
+                dataIndex: 'incomeCustomerBankCardNo',
+                key: 'incomeCustomerBankCardNo',
                 width:180,
+                render:(text,record,index)=><>
+                    {
+                        (record.detailList||[]).map(item=><p>{item.incomeCustomerBankCardNo}</p>)
+                    }
+                </>
             },
             {
                 title: '用款日期',
                 dataIndex: 'paymentTime',
                 key: 'paymentTime',
                 width:100,
-                retder:(text,record,index)=>formatDate(record.paymentTime)
+                render:(text,record,index)=>formatDate(record.paymentTime)
             },
             {
                 title: '状态',
