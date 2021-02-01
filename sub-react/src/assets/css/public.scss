@@ -201,6 +201,12 @@ $goldColor: #BA9152;//金色
 .ant-layout{
     $bgColor:#373D41;
     $darkColor:#1E2324;
+    .ant-layout-sider-children{
+      margin-left:10px;
+    }
+    .ant-menu-submenu-title{
+      padding-left: 15px !important;
+    }
     .ant-layout-header{
         background: #2B3031;
     }
@@ -217,10 +223,11 @@ $goldColor: #BA9152;//金色
             .ant-menu-dark,
             .ant-menu-submenu{
                 background: $bgColor;
+                padding-bottom: 0;
             }
             .ant-menu-inline{
                 background:$darkColor;
-                border-radius: 0  0 20px 20px;
+                border-radius: 0  0 0 20px;
             }
             .ant-menu-submenu-open{
                 border-radius: 20px;
@@ -425,7 +432,7 @@ $goldColor: #BA9152;//金色
 }
 .header{
   height:50px;
-  padding: 0 20px !important;
+  padding: 0 27px !important;
 }
 .headeRbox{
   display: flex;
@@ -466,7 +473,7 @@ input:-webkit-autofill:focus {
 }
 
 
-.longTable{        
+.longTable{
     .common_disabled{
         .ant-form-item-label{
             width: 75px;
@@ -540,4 +547,19 @@ input:-webkit-autofill:focus {
 }
 .ant-radio-inner::after{
   background-color:#BA9152;
+}
+.moDalF4bg{
+  .ant-modal-body{
+    background: #f4f4f4;
+    padding-bottom: 20px;
+  }
+  .ant-modal-footer{
+    text-align: center;
+    background: #f4f4f4;
+    border: none;
+    padding-bottom: 35px;
+  }
+}
+.ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected{
+  background-color:#D61F2B
 }

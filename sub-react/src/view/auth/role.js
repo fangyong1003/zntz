@@ -61,7 +61,7 @@ class Role extends Component {
 				fixed: 'right',
 				render: (text, record) => {
 					const content =(
-						<div>
+						<div key={record.id}>
 						<div>	{ishasBtn(this.props.location.state,'授权')?<a className="goldLink" onClick={()=>this.auth(record)}>授权</a>:''}</div>
 						{record.status=='0'&&record.canAllow!=0?
 							<Popconfirm
@@ -527,8 +527,8 @@ class Role extends Component {
 		if (this.state.allMenu &&  this.state.allMenu.length > 0) {
 					this.state.allMenu.map((item, index) => (
 							 stageList.push(
-								 <div className="Collapse" onClick={()=>this.changeFlag(index,item.flag)} key={index}>
-                   <div className="titleBox" >{item.name}</div>
+								 <div className="Collapse"  key={index}>
+                   <div className="titleBox" onClick={()=>this.changeFlag(index,item.flag)}><div className="names">{item.name}</div></div>
 			 	 					  <div className={`contentBox ${item.flag?'showCon':''}`}>
                        <table className="tableStyle">
 											 <tbody>
@@ -569,6 +569,7 @@ class Role extends Component {
 				<Modal
           title={this.state.title}
           forceRender
+          className="moDalF4bg"
           visible={this.state.visible}
           onOk={this.onFinish}
           confirmLoading={this.state.confirmLoading}

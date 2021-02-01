@@ -435,8 +435,12 @@ class CrmVerify extends Component {
                  items.modifyRecordViewWrappers.map((secondItem,y) =>(
                    <tr key={y}>
                        <td colSpan={2}>{secondItem.fieldTitle}</td>
-                       <td colSpan={2}>{secondItem.fieldBefore}</td>
-                       <td colSpan={2}>{secondItem.fieldAfter}</td>
+                         <td colSpan={2}>
+                           {secondItem.fieldBefore=='INTERNAL'?'内部客户':secondItem.fieldBefore=='EXTERNAL'?'外部客户':secondItem.fieldBefore}
+                         </td>
+                         <td colSpan={2}>
+                           {secondItem.fieldAfter=='INTERNAL'?'内部客户':secondItem.fieldAfter=='EXTERNAL'?'外部客户':secondItem.fieldAfter}
+                         </td>
                    </tr>
                  )
                )
