@@ -317,6 +317,7 @@ class PayManage extends Component {
                 this.setState({
                     detail:res.data,
                 },async ()=> await this.payFormRef.current.setFieldsValue({detailList:detailList}))
+                await this.payFormRef.current.setFieldsValue({detailList:detailList})
             }else{
                 message.error(res.msg)
             }
@@ -345,10 +346,10 @@ class PayManage extends Component {
 
                             id:this.state.detail.detailList[index].id,
                             paymentId:this.state.rowData.id,
-                            expendCustomerNo:element.expendCustomerName?element.expendCustomerName.value:'',
-                            expendCustomerName:element.expendCustomerName?element.expendCustomerName.label:'',
+                            expendCustomerNo:element.expendCustomerNo,
+                            expendCustomerName:element.expendCustomerName,
                             expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
-                            incomeCustomerBankName:element.incomeCustomerBankName?element.incomeCustomerBankName.label:'',
+                            incomeCustomerBankName:element.incomeCustomerBankName,
                             incomeCustomerBankNo:element.incomeCustomerBankNo,
                             toPublic:element.toPublic,
                             identicalBank:element.identicalBank,
@@ -376,10 +377,10 @@ class PayManage extends Component {
                 arr.push({
                     id:this.state.detail.detailList[index].id,
                     paymentId:this.state.rowData.id,
-                    expendCustomerNo:element.expendCustomerName?element.expendCustomerName.value:'',
-                    expendCustomerName:element.expendCustomerName?element.expendCustomerName.label:'',
+                    expendCustomerNo:element.expendCustomerNo,
+                    expendCustomerName:element.expendCustomerName,
                     expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
-                    incomeCustomerBankName:element.incomeCustomerBankName?element.incomeCustomerBankName.label:'',
+                    incomeCustomerBankName:element.incomeCustomerBankName,
                     incomeCustomerBankNo:element.incomeCustomerBankNo,
                     toPublic:element.toPublic,
                     identicalBank:element.identicalBank,
@@ -639,8 +640,8 @@ class PayManage extends Component {
                                             <tr key={index}>
                                                 <td key={field.id}>
                                                     <div>
-                                                    <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames[index]} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
+                                                    <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']} rules={[{ required: true, message: '不能为空' }]}>
+                                                            <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames[index]} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                 {
                                                                     (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                 }
@@ -699,7 +700,7 @@ class PayManage extends Component {
                                                         :<>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeCustomerBankName']} fieldKey={[field.fieldKey, 'incomeCustomerBankName']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'100%'}}>
+                                                                    <Select showSearch filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'100%'}}>
                                                                         {
                                                                             (this.state.bankOption[index] || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
                                                                         }
