@@ -299,7 +299,8 @@ class PayManage extends Component {
             showToggle:1,
         })
     }
-    toPay = record => {
+    toPay = async record => {
+        await this.payFormRef.current.resetFields();
         this.setState({
             rowData:record,
             showToggle:4,
@@ -308,17 +309,17 @@ class PayManage extends Component {
                 this.$Recordsss.getList(record.processId);
             }
         })
-        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(res=>{
+        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(async res=>{
             if(res.code=='000000'){
-                let detailList = res.data.detailList || [];
-                this.payFormRef.current.resetFields();
-                detailList.forEach((element,index) => {
-                    this.handleBankSearch(element.incomeCustomerBankName,index);
-                    this.curChange(element.expendCustomerName,{value:element.expendCustomerNo},index);
+                let detailList = JSON.parse(JSON.stringify(res.data.detailList)) || [];
+                await (res.data.detailList || []).forEach(async (element,index) => {
+                    this.handleCurSearchs(element.expendCustomerName, index);
+                    this.handleBankSearch(element.incomeCustomerBankName, index);
+                    await this.curChange(element.expendCustomerName,{value:element.expendCustomerNo},index);
                 });
                 this.setState({
                     detail:res.data,
-                },()=>this.payFormRef.current.setFieldsValue({detailList:detailList}))
+                },async ()=> await this.payFormRef.current.setFieldsValue({detailList:detailList}))
             }else{
                 message.error(res.msg)
             }
@@ -642,7 +643,7 @@ class PayManage extends Component {
                                                 <td key={field.id}>
                                                     <div>
                                                         <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
+                                                            <Select showSearch optionLabelProp='label' labelInValue filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                 {
                                                                     (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                 }
