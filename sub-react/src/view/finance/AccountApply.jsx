@@ -314,6 +314,7 @@ class AccountApply extends Component {
                 operationType:record.operationType,
             })
             this.setState({
+                changeType:record.type,
                 editBankNo:record.bankNo,
                 editCustomerNo:record.customerNo,
             })
