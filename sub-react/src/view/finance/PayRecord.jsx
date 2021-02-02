@@ -18,14 +18,14 @@ class PayRecord extends Component {
   }
 
 	render(){
-    let pp =[]
-    this.state.data.map((item,index) =>{
+    let pp =[];
+    (this.props.recordList || []).map((item,index) =>{
       pp.push(
         <div key={index} className ={`${styles.box}`}>
           <div className={`${styles.operationName}`}>
             <div className={`${styles.circle}`}>{item.operatorName}</div>
             <div className={`${styles.roleName}`}>{item.roleName}</div>
-            <div className={`${styles.line} ${this.state.data.length==index+1?styles.cw:''}`}></div>
+            <div className={`${styles.line} ${this.props.recordList.length==index+1?styles.cw:''}`}></div>
           </div>
           <div className={`${styles.content}`}>
               <div className={`${styles.contentBox}`}>
