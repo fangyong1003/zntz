@@ -255,7 +255,9 @@ export default class FinanceDataAccount extends Component {
 		})
     }
     exportExcel = () => {
-		API.downLoad(`/${API.ApiPath}/v1/finance/statistics/list/export`,{searchTime:this.state.dateValue})
+        let params = new URLSearchParams();
+        params.append("searchTime",this.state.dateValue);
+		API.downLoad(`/${API.ApiPath}/v1/finance/statistics/list/export`,params)
     }
 	render(){
 		return (
