@@ -219,12 +219,14 @@ class Menu extends Component {
 					name:this.state.list[x].name,
 					sort:this.state.list[x].sort,
 					isMenu:this.state.list[x].isMenu,
+
 					perms:this.state.list[x].perms,
           id:this.state.list[x].id,
           iconCls:this.state.list[x].iconCls,
 				});
 				this.setState({
-					treedis:true
+					treedis:true,
+          isdis:this.state.list[x].isMenu==='1'?false:true
 				})
 			}else if(tag==2){
 			await	this.formRef.current.setFieldsValue({
@@ -239,7 +241,8 @@ class Menu extends Component {
           id:this.state.list[x].menuChilds[y].id
 				});
 				this.setState({
-					treedis:true
+					treedis:true,
+          isdis:this.state.list[x].menuChilds[y].isMenu==='1'?false:true
 				})
 			}else if(tag==3){
 			await	this.formRef.current.setFieldsValue({
@@ -254,7 +257,8 @@ class Menu extends Component {
           id:this.state.list[x].menuChilds[y].menuChilds[z].id
 				});
 				this.setState({
-					treedis:true
+					treedis:true,
+          isdis:this.state.list[x].menuChilds[y].menuChilds[z].isMenu==='1'?false:true
 				})
 			}
 		}
