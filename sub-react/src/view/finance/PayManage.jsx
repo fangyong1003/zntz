@@ -93,7 +93,7 @@ class PayManage extends Component {
         searchBankName:'',
         curtormerOptions:[],
         curtormerOptionSingles:[],
-        searchCurNames:'',
+        searchCurNames:[],
         accountOption:[],
         typeStr:'',
     }
@@ -135,6 +135,7 @@ class PayManage extends Component {
     handleCurSearchs = (value,index) => {
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
+                let deepSearchCurNames = JSON.parse(JSON.stringify(this.state.searchCurNames))
                 let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
                 let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
                 deepOptions[index] = res.data || [];
@@ -150,11 +151,13 @@ class PayManage extends Component {
                     }
                 })                
                 deepOptionSingle[index] = singleArr || [];
+                deepSearchCurNames[index] = value;
                 this.setState({
                     curtormerOptions:deepOptions,
                     curtormerOptionSingles:deepOptionSingle,
-                    searchCurNames:value,
+                    searchCurNames:deepSearchCurNames,
                 })
+                
 			}else{
                 this.setState({
                     curtormerOptions:deepOptions,
@@ -295,6 +298,7 @@ class PayManage extends Component {
     toPay = async record => {
         await this.payFormRef.current.resetFields();
         this.setState({
+            searchCurNames:[],
             rowData:record,
             showToggle:4,
         },()=>{
@@ -635,8 +639,8 @@ class PayManage extends Component {
                                             <tr key={index}>
                                                 <td key={field.id}>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select showSearch optionLabelProp='label' labelInValue filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
+                                                    <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']} rules={[{ required: true, message: '不能为空' }]}>
+                                                            <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames[index]} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                 {
                                                                     (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                 }
