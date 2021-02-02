@@ -482,6 +482,7 @@ class Staff extends Component {
               <Form.Item
                   label="入职时间"
                   name="entryTime"
+                  className="timeInp"
                   rules={[
                     {
                       required: true,

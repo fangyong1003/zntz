@@ -233,6 +233,9 @@ $goldColor: #BA9152;//金色
             .ant-menu-submenu{
                 background: $bgColor;
                 padding-bottom: 0;
+                .ant-menu-item{
+                  padding-left: 40px !important
+                }
             }
             .ant-menu-inline{
                 background:$darkColor;
