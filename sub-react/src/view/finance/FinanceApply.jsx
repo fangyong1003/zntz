@@ -775,17 +775,19 @@ class FinanceApply extends Component {
                                                         </td>
                                                         <td className="form_td">
                                                             <Form.Item>
-                                                                <PlusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'20px'}} onClick={()=>add({
+                                                                <PlusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'20px'}} onClick={()=>{add({
                                                                     expendCustomerNo:'',
                                                                     bankAccountName:'',
                                                                     incomeCustomerNo:'',
                                                                     bankAccountName:'',
                                                                     incomeCustomerBankId:'',
                                                                     amount:'',
-                                                                })}/>
+                                                                    });
+                                                                    this.updateSomeOption(index)
+                                                                }}/>
                                                                 {
                                                                     index!=0?
-                                                                    <MinusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'30px'}} onClick={()=>remove(field.name),this.updateSomeOption(index)}/>
+                                                                    <MinusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'30px'}} onClick={()=>{remove(field.name);this.updateSomeOption(index)}}/>
                                                                     :null
                                                                 }
                                                             </Form.Item>
