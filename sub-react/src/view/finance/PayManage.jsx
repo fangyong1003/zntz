@@ -6,7 +6,7 @@ import Records from '@/components/workFlow/Records.jsx'
 import PayRecord from '@view/finance/PayRecord.jsx'
 import moment from 'moment';
 import md5 from 'js-md5'
-import { tableStyleFun, filterQueryString } from '@public/'
+import { tableStyleFun, filterQueryString, formatDate } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
@@ -49,12 +49,14 @@ class PayManage extends Component {
                 dataIndex: 'payTime',
                 key: 'payTime',
                 width:180,
+                render:(text,record,index)=>formatDate(record.overTime)
             },
             {
                 title: '支付时间',
                 dataIndex: 'payTime',
                 key: 'payTime',
                 width:180,
+                render:(text,record,index)=>formatDate(record.payTime)
             },
             {
                 title: '支付状态',
@@ -231,12 +233,13 @@ class PayManage extends Component {
         })
     }
     lookDetail = record =>{
-        if(record.processId!=''&&record.processId!=undefined){
-            this.$Records.getList(record.processId);
-        }
         this.setState({
             showToggle:2,
             rowData:record,
+        },()=>{
+            if(record.processId!=''&&record.processId!=undefined){
+                this.$Records.getList(record.processId);
+            }
         })
         API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(res=>{
             if(res.code=='000000'){
@@ -254,21 +257,24 @@ class PayManage extends Component {
         })
     }
     toVerify = async record => {
+        this.setState({
+            rowData:record,
+            showToggle:3,
+        },()=>{
+            if(record.processId!=''&&record.processId!=undefined){
+                this.$Recordss.getList(record.processId);
+            }
+        })
         await this.pwdFormRef.current.resetFields()
         API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    rowData:record,
-                    showToggle:3,
                     detail:res.data,
                 })
             }else{
                 message.error(res.msg)
             }
         })
-        if(record.processId!=''&&record.processId!=undefined){
-            this.$Recordss.getList(record.processId);
-        }
         this.$WorkflowVerify.getWorkflowData(record);
     }
     closePay = () => {
@@ -277,12 +283,13 @@ class PayManage extends Component {
         })
     }
     toPay = record => {
-        if(record.processId!=''&&record.processId!=undefined){
-            this.$Recordsss.getList(record.processId);
-        }
         this.setState({
             rowData:record,
             showToggle:4,
+        },()=>{
+            if(record.processId!=''&&record.processId!=undefined){
+                this.$Recordsss.getList(record.processId);
+            }
         })
         API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(res=>{
             if(res.code=='000000'){
@@ -487,7 +494,7 @@ class PayManage extends Component {
                                                 <Input placeholder="请输入单据编号/创建人查询"/>
                                             </Form.Item>
                                         </Col>
-                                        <Col>
+                                        {/* <Col>
                                             <Form.Item name="status">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
@@ -497,7 +504,7 @@ class PayManage extends Component {
                                                     <Option value={3} key={3}>审批不通过</Option>
                                                 </Select>
                                             </Form.Item>
-                                        </Col>
+                                        </Col> */}
                                         <Col>
                                             <Button onClick={this.search} className="goldBtn">查询</Button>
                                         </Col>
