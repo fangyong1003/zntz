@@ -241,7 +241,7 @@ class WorkFlowList extends Component {
 	render(){
 		return (
 			<div className="workflowList">
-                <Card bordered={false} hoverable={true} className="common_cardStyle">
+                <Card bordered={false}  className="common_cardStyle">
                     <Row>
                         <Form layout="inline">
                             <Col>

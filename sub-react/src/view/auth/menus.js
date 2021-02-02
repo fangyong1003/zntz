@@ -529,7 +529,7 @@ class Menu extends Component {
 							</Form.Item>
 						</Form>
 		      </Modal>
-          <Card bordered={false} hoverable={true}  className="common_cardStyle">
+          <Card bordered={false}   className="common_cardStyle">
       			<Row >
       					<Button className='goldBtn' onClick={() =>this.adds(0)}>新增</Button>
       			</Row>

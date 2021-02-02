@@ -186,7 +186,7 @@ class WorkFlowConfig extends Component {
 	render(){
 		return (
 			<div>
-                <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Col span={24} style={{textAlign:'right'}}>
                             <Button onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>

@@ -1394,7 +1394,7 @@ class Apply extends Component {
               </Form>
         </div>
         <div  className={`${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
-          <Card bordered={false} hoverable={true}  className="common_cardStyle">
+          <Card bordered={false}   className="common_cardStyle">
           <Form layout="inline" initialValues={{type:'PERSON',}} ref={this.formRef1} className={styles.filterForm} >
             <Row style={{width:'100%'}}>
               <Col>
