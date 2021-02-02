@@ -109,7 +109,7 @@ class PayManage extends Component {
     bankChanges = async (value,option,index) => {
         const values = await this.payFormRef.current.getFieldsValue('detailList');
         values.detailList[index].expendCustomerAccountName = option.bankAccountName;
-        values.detailList[index].expendCustomerAccountNo = option.children[1];
+        values.detailList[index].expendCustomerAccountNo = option.bankAccountNo;
         this.payFormRef.current.setFieldsValue(values);
     }
     curChange = async (value,option,index) => {
@@ -638,7 +638,7 @@ class PayManage extends Component {
                                                         <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']} rules={[{ required: true, message: '不能为空' }]}>
                                                             <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'100%'}}>
                                                                 {
-                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName}>{item.bankName}</Option>)
+                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName} bankAccountNo={item.bankAccountNo}>{item.bankName}</Option>)
                                                                 }
                                                             </Select>
                                                         </Form.Item>
