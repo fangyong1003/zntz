@@ -99,6 +99,7 @@ class PayManage extends Component {
         tabStatus:0,
         searchBankName:'',
         curtormerOptions:[],
+        curtormerOptionSingles:[],
         searchCurNames:'',
         accountOption:[],
         typeStr:'',
@@ -141,14 +142,30 @@ class PayManage extends Component {
     handleCurSearchs = (value,index) => {
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
-                this.state.curtormerOptions[index] = res.data || [];
+                let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
+                let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
+                deepOptions[index] = res.data || [];
+                let singleArr = [];
+                (res.data || []).forEach(item=>{
+                    if(singleArr.length<=0){
+                        singleArr.push(item);
+                    }else{
+                        let isIncludes = singleArr.find(element=>(item.customerNo==element.customerNo));
+                        if(isIncludes==undefined){
+                            singleArr.push(item);
+                        }
+                    }
+                })                
+                deepOptionSingle[index] = singleArr || [];
                 this.setState({
-                    curtormerOptions:this.state.curtormerOptions,
+                    curtormerOptions:deepOptions,
+                    curtormerOptionSingles:deepOptionSingle,
                     searchCurNames:value,
                 })
 			}else{
                 this.setState({
-                    curtormerOptions:this.state.curtormerOptions,
+                    curtormerOptions:deepOptions,
+                    curtormerOptionSingles:deepOptionSingle,
                 })
 			}
 		})
@@ -299,11 +316,9 @@ class PayManage extends Component {
                     this.handleBankSearch(element.incomeCustomerBankName,index);
                     this.curChange(element.expendCustomerName,{value:element.expendCustomerNo},index);
                 });
-                this.payFormRef.current.setFieldsValue({detailList:detailList});
                 this.setState({
                     detail:res.data,
-                })
-
+                },()=>this.payFormRef.current.setFieldsValue({detailList:detailList}))
             }else{
                 message.error(res.msg)
             }
@@ -629,7 +644,7 @@ class PayManage extends Component {
                                                         <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerName']} fieldKey={[field.fieldKey, 'expendCustomerName']} rules={[{ required: true, message: '不能为空' }]}>
                                                             <Select showSearch labelInValue filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                 {
-                                                                    (this.state.curtormerOptions[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                                    (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                 }
                                                             </Select>
                                                         </Form.Item>
