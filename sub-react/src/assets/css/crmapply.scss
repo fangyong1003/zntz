@@ -2,7 +2,7 @@ $goldColor: #BA9152;//金色
 .common_cardsStyle{
     margin-bottom:20px;
     .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input{
-        width: 260px;
+        width: 250px;
         height: 40px!important;
         border-radius: 4px;
         font-size:14px;
@@ -35,12 +35,30 @@ $goldColor: #BA9152;//金色
     }
     .ant-form-item-control-input{
       line-height: 30px;
-      width:260px;
     }
     .bankIndos{
       border:none;
       .ant-select-selector{
         border:none !important;
+      }
+    }
+    td{
+      .ant-select,.ant-input{
+        width: auto;
+      }
+    }
+    .FromRow{
+      display:flex;
+      flex-wrap:wrap;
+      width: 100%;
+      justify-content: space-between;
+      .labelWidth{
+        width:375px;
+      }
+    }
+    .timeInp{
+      .ant-form-item-control-input{
+        width: 250px
       }
     }
 }

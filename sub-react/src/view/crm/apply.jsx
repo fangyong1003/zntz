@@ -14,10 +14,10 @@ import {filterQueryString,tableStyleFun } from '@public/'
 const { TextArea } = Input;
 const layout = {
   labelCol: {
-    span: 6,
+    span: 8,
   },
   wrapperCol:{
-    span:14
+    span:16
   }
 };
 const layouts = {
@@ -1157,98 +1157,86 @@ class Apply extends Component {
   let qq =[]
   if(this.state.type=='PERSON'){
     qq.push(
-      <Row gutter={24} key={1} >
+      <Row >
           <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
-            <Col span={8} >
-              <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
-                <Input onChange={this.changeName}/>
-              </Form.Item>
-            </Col>
-            <Col span={8} >
-              <Form.Item  label="客户类型"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
-                  <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange} >
-                    <Select.Option  value="COMPANY">企业</Select.Option>
-                    <Select.Option  value="PERSON">个人</Select.Option>
-                  </Select>
-              </Form.Item>
-            </Col>
-            <Col span={8} >
-              <Form.Item  label="客户性质" >{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
-            </Col>
-            <Col span={8} >
-              <Form.Item  label="证件类型"  >
-                {this.state.type=='PERSON'?'身份证':'营业执照'}
-              </Form.Item>
-            </Col>
-            <Col span={8} >
-              <Form.Item  label="证件号"  name="certNumber" rules={[{required: true,message: '请填写证件号',},]}>
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={8} >
-              <Form.Item  label="手机号"  name="phoneNumber" >
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={8} >
-                <Form.Item  label="座机号"  name="seatNumber" >
+              <div className="FromRow">
+                <Form.Item  label="客户名称"  className="labelWidth" name="name" rules={[{required: true,message: '请填写客户名称',},]}>
+                  <Input onChange={this.changeName}/>
+                </Form.Item>
+                <Form.Item  label="客户类型" className="labelWidth"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+                    <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange} >
+                      <Select.Option  value="COMPANY">企业</Select.Option>
+                      <Select.Option  value="PERSON">个人</Select.Option>
+                    </Select>
+                </Form.Item>
+                <Form.Item  label="客户性质"  className="labelWidth" >{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
+              </div>
+              <div className="FromRow">
+              <Form.Item  label="证件类型"  className="labelWidth" >
+                  {this.state.type=='PERSON'?'身份证':'营业执照'}
+                </Form.Item>
+
+                <Form.Item  label="证件号"className="labelWidth"   name="certNumber" rules={[{required: true,message: '请填写证件号',},]}>
                   <Input />
                 </Form.Item>
-            </Col>
-            <Col span={8} >
-                <Form.Item  label="身份证"  name="certPath"  >
-                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+
+                <Form.Item  label="手机号" className="labelWidth"  name="phoneNumber" >
+                  <Input />
+                </Form.Item>
+              </div>
+              <div className="FromRow">
+                  <Form.Item  label="座机号" className="labelWidth"  name="seatNumber" >
+                    <Input />
+                  </Form.Item>
+
+                  <Form.Item  label="身份证" className="labelWidth"   name="certPath"  >
+                      <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                          <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                      </Upload>
+                  </Form.Item>
+
+                <Form.Item  label="其他资料" className="labelWidth"   name="otherPath" >
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                 </Form.Item>
-            </Col>
-            <Col span={8} >
-              <Form.Item  label="其他资料"  name="otherPath" >
-                  <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
-                      <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                  </Upload>
-              </Form.Item>
-            </Col></Row>
+            </div>
+          </Row>
       )
   }else{
-    qq.push(<Row gutter={24} key={2}>
-        <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
-          <Col span={8} >
-            <Form.Item  label="客户名称"  name="name" rules={[{required: true,message: '请填写客户名称',},]}>
+    qq.push(<Row >
+      <div className="FromRow">
+            <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
+            <Form.Item  label="客户名称"className="labelWidth"   name="name" rules={[{required: true,message: '请填写客户名称',},]}>
               <Input onChange={this.changeName}/>
             </Form.Item>
-          </Col>
-          <Col span={8} >
-            <Form.Item  label="客户类型"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+            <Form.Item  label="客户类型"   className="labelWidth" name="type" rules={[{required: true,message: '请选择客户类型',},]}>
                 <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
                   <Select.Option  value="COMPANY">企业</Select.Option>
                   <Select.Option  value="PERSON">个人</Select.Option>
                 </Select>
             </Form.Item>
-          </Col>
-          <Col span={8} >
-            <Form.Item  label="客户性质" >{'外部客户'}</Form.Item>
-          </Col>
-          <Col span={8} >
-            <Form.Item  label="证件类型"  >
+
+            <Form.Item  label="客户性质"  className="labelWidth">{'外部客户'}</Form.Item>
+            </div>
+            <div className="FromRow">
+            <Form.Item  label="证件类型"  className="labelWidth" >
               {this.state.type=='PERSON'?'身份证':'营业执照'}
             </Form.Item>
-          </Col>
-          <Col span={8} >
-            <Form.Item  label="证件号"  name="certNumber" >
+
+            <Form.Item  label="证件号"  className="labelWidth" name="certNumber" >
               <Input />
             </Form.Item>
-          </Col>
-          <Col span={8} >
-            <Form.Item   label="法人是否实控人"  name="legalActualConsistent" >
+
+            <Form.Item   label="法人是否实控人"  className="labelWidth" name="legalActualConsistent" >
               <Radio.Group onChange={this.changeleagl} >
                  <Radio value={'1'}>是</Radio>
                  <Radio value={'0'}>否</Radio>
                </Radio.Group>
             </Form.Item>
-          </Col>
-          <Col span={8} >
-            <Form.Item  label="法人姓名"  name="legalName" >
+          </div>
+          <div className="FromRow">
+            <Form.Item  label="法人姓名"  className="labelWidth" name="legalName" >
               <Select
                   showSearch
                   allowClear
@@ -1262,16 +1250,15 @@ class Apply extends Component {
                   {options}
                 </Select>
             </Form.Item>
-          </Col>
-          <Col span={8} >
-            <Form.Item  label="法人身份证号"  >
+
+            <Form.Item  label="法人身份证号"  className="labelWidth" >
               {this.state.legal?this.state.legal.legalIdNo:''}
             </Form.Item>
-          </Col>
-          <Col span={8} >  </Col>
+            <div className="labelWidth"></div>
+            </div>
+            <div className="FromRow">
             { this.state.isleagle?'':
-                  <Col span={8} >
-                    <Form.Item  label="实控人姓名"  name="actualName">
+                    <Form.Item  label="实控人姓名"  className="labelWidth" name="actualName">
                       <Select
                           showSearch
                           allowClear
@@ -1285,20 +1272,16 @@ class Apply extends Component {
                           {options}
                         </Select>
                     </Form.Item>
-                  </Col>
             }
             { this.state.isleagle?'':
-                <Col span={8} >
-                  <Form.Item  label="实控人身份证号" >
+                  <Form.Item  className="labelWidth" label="实控人身份证号" >
                       {this.state.actual?this.state.actual.actualIdNo:''}
                   </Form.Item>
-                </Col>
             }
-            { this.state.isleagle?'':
-                <Col span={8} ></Col>
-            }
-            <Col span={8} >
-              <Form.Item  label="联系人姓名" name="relatedName">
+            { this.state.isleagle?'':  <div className="labelWidth"></div>}
+          </div>
+          <div className="FromRow">
+              <Form.Item  label="联系人姓名"  className="labelWidth" name="relatedName">
                 <Select
                     showSearch
                     allowClear
@@ -1312,38 +1295,33 @@ class Apply extends Component {
                     {options}
                   </Select>
               </Form.Item>
-            </Col>
-            <Col span={8} >
-              <Form.Item  label="联系人电话"  >
+
+              <Form.Item  label="联系人电话"  className="labelWidth" >
                 {this.state.relate?this.state.relate.relatedNumber:''}
               </Form.Item>
-            </Col>
-            <Col span={8} >  </Col>
-              <Col span={8} >
-                  <Form.Item  label="营业执照"  name="certPath" >
-                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
-                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                    </Upload>
-                  </Form.Item>
-              </Col>
-              <Col span={8} >
-                  <Form.Item  label="法人身份证" >
-                    {legalPath}
-                  </Form.Item>
-              </Col>
-              { this.state.isleagle?'':<Col span={8} >
-                  <Form.Item  label="实控人身份证" >
+
+              <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
+                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
+                    <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                </Upload>
+              </Form.Item>
+            </div>
+            <div className="FromRow">
+              <Form.Item  label="法人身份证"  className="labelWidth">
+                {legalPath}
+              </Form.Item>
+
+              { this.state.isleagle?'':
+                  <Form.Item  label="实控人身份证"  className="labelWidth">
                     {actualPath}
                   </Form.Item>
-              </Col>
               }
-              <Col span={8} >
-                  <Form.Item  label="其他资料" name="otherPath" >
-                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
-                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                    </Upload>
-                  </Form.Item>
-              </Col>
+              <Form.Item  label="其他资料" name="otherPath"  className="labelWidth">
+                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
+                    <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                </Upload>
+              </Form.Item>
+                </div>
         </Row>)
   }
 
@@ -1363,7 +1341,7 @@ class Apply extends Component {
                 onFinish={this.onFinish}
               >
               {qq}
-
+              <Row>
                  <table className={styles.tableStyle}>
                    <tbody>
                      <tr >
@@ -1379,6 +1357,7 @@ class Apply extends Component {
                     {tt}
                    </tbody>
                  </table>
+               </Row>
                  <Col span={24} className="singleForm">
                    <Form.Item {...layouts} label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
                      <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
@@ -1484,7 +1463,7 @@ class Apply extends Component {
                         </Form.Item>
                       </Col>
                       <Col span={24}>
-                          <Form.Item {...layouts} label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
+                          <Form.Item className="remarks" {...layouts} label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
                               <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
                           </Form.Item>
                       </Col>
