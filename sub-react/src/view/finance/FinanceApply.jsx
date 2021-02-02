@@ -427,8 +427,20 @@ class FinanceApply extends Component {
             countNum
         })
     }
+    randomString = length => {//生成length长度的随机负数
+        var str = '123456789';
+        var result = '';
+        for (var i = length; i > 0; --i)
+          result += str[Math.floor(Math.random() * str.length)];
+        return 0-Number(result);
+      }
     submitForm = async () => {//提交
-        let id = this.state.rowData.id;
+        let id;
+        if(this.state.rowData.id==''||this.state.rowData.id==undefined){
+            id = this.randomString(6);
+        }else{
+            id = this.state.rowData.id;
+        }
         let expenseId = this.state.rowData.id;
         const values = await this.submitformRef.current.validateFields();
         let arr=[];
