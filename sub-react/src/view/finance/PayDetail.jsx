@@ -2,10 +2,27 @@ import React, {Component} from 'react'
 import { Button, Modal } from 'antd';
 import PayRecord from '@view/finance/PayRecord.jsx'
 import { filterQueryString, formatDate } from '@public/'
+import * as API from '@api/index'
 import '@assets/css/public.scss'
 export default class PayDetail extends Component {
     state={
         visible:false,
+        pathUrl:[],
+    }
+    UNSAFE_componentWillReceiveProps(){
+        this.setState({
+            pathUrl:[]
+        },()=>{
+            console.log(this.props.detailMsg);
+            (this.props.detailMsg.detailList||[]).forEach((element,index) => {
+                if(element.expenseFilePath!=''&&element.expenseFilePath!=undefined){
+                    this.state.pathUrl[index] = element.expenseFilePath;
+                }else{
+                    this.state.pathUrl[index] = '';
+                }
+            });
+            this.setState({pathUrl:this.state.pathUrl})
+        })
     }
     openRecord = () => {
         this.setState({
@@ -17,18 +34,32 @@ export default class PayDetail extends Component {
             visible:false
         })
     }
+    reCreatePath = (record,index) => {
+        const { detailMsg } = this.props;
+        API.GET(`/${API.ApiPath}/v1/finance/payment/regenerate/file`,{paymentId:detailMsg.id,paymentDetailId:record.id}).then(res=>{
+            if(res.code=='000000'){
+                this.state.pathUrl[index] = res.data
+                this.setState({
+                    pathUrl:this.state.pathUrl,
+                })
+            }else{
+                this.setState({
+                    pathUrl:this.state.pathUrl,
+                })
+            }
+        })
+    }
     render(){
         const { detailMsg } = this.props;
+        const self = this;
         const user = JSON.parse(window.localStorage.getItem('user'));
         const UrlPath = props => {
-            const { url } = props;
-            if(url){
-                return(
-                    url.expenseFilePath?
-                    <Button type="link" className="goldLink" href={url.expenseFilePath} download={url.expenseFilePath} target="blank">导出</Button>
-                    :null
-                )
-            }
+            const { url, index } = props;
+            return(
+                self.state.pathUrl[index]!==''&&self.state.pathUrl[index]!==undefined?
+                <Button type="link" className="goldLink" href={self.state.pathUrl[index]} download={self.state.pathUrl[index]} target="blank">导出</Button>
+                :<Button type="link" className="goldLink" onClick={()=>this.reCreatePath(url,index)}>生成</Button>
+            )
         }
         return(
             <div>
@@ -110,7 +141,7 @@ export default class PayDetail extends Component {
                                     <td key={item.id}>
                                         {
                                             detailMsg.detailList?
-                                            <UrlPath url={detailMsg.detailList[index]}></UrlPath>:
+                                            <UrlPath url={detailMsg.detailList[index]} index={index}></UrlPath>:
                                             null
                                         }
                                     </td>

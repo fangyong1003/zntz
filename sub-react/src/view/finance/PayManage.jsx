@@ -45,13 +45,6 @@ class PayManage extends Component {
                 width:100,
             },
             {
-                title: '审批完成时间',
-                dataIndex: 'payTime',
-                key: 'payTime',
-                width:180,
-                render:(text,record,index)=>formatDate(record.overTime)
-            },
-            {
                 title: '支付时间',
                 dataIndex: 'payTime',
                 key: 'payTime',
@@ -174,7 +167,7 @@ class PayManage extends Component {
         const values = await this.payFormRef.current.getFieldsValue('detailList');
         values.detailList[index].incomeCustomerBankNo = option.value;
         this.payFormRef.current.setFieldsValue(values);
-    }	
+    }
     handleBankSearch = (value,index) => {//银行卡模糊搜索
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list`,{fullName:value}).then(res=>{
             if(res.code=='000000'){
