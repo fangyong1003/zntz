@@ -106,6 +106,7 @@ export default class PayDetail extends Component {
                                 {
                                     this.props.keyStatus==1?
                                     <>
+                                    <td key={item.id}>{item.payStatusStr}</td>
                                     <td key={item.id}>
                                         {
                                             detailMsg.detailList?
@@ -113,7 +114,6 @@ export default class PayDetail extends Component {
                                             null
                                         }
                                     </td>
-                                    <td key={item.id}>{item.payStatusStr}</td>
                                     </>:null
                                 }
                             </tr>)

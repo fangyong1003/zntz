@@ -116,11 +116,11 @@ class FinanceApply extends Component {
         options:[],
         searchCurName:'',
         searchCurNames:'',
-        curtormerOption:[],
-        curtormerOptions:[],
-        curtormerOptionSingle:[],
-        curtormerOptionSingles:[],
-        curBankOption:[],
+        curtormerOption:[[]],
+        curtormerOptions:[[]],
+        curtormerOptionSingle:[[]],
+        curtormerOptionSingles:[[]],
+        curBankOption:[[]],
         handleType:1,
         rowData:'',
         detail:'',
@@ -578,11 +578,26 @@ class FinanceApply extends Component {
 		})
     }
     updateSomeOption = index => {
-        this.state.curtormerOptions[index] = [];
-        this.state.curtormerOptionSingles[index] = [];
-        this.state.curtormerOption[index] = [];
-        this.state.curtormerOptionSingle[index] = [];
-        this.state.curBankOption[index] = [];
+        let indexs = index+1;
+        this.state.curtormerOptions[indexs] = [];
+        this.state.curtormerOptionSingles[indexs] = [];
+        this.state.curtormerOption[indexs] = [];
+        this.state.curtormerOptionSingle[indexs] = [];
+        this.state.curBankOption[indexs] = [];
+        this.setState({
+            curtormerOptions:this.state.curtormerOptions,
+            curtormerOptionSingles:this.state.curtormerOptionSingles,
+            curtormerOption:this.state.curtormerOption,
+            curtormerOptionSingle:this.state.curtormerOptionSingle,
+            curBankOption:this.state.curBankOption,
+        })
+    }
+    removeSomeOption = index => {
+        this.state.curtormerOptions.splice(index,1);
+        this.state.curtormerOptionSingles.splice(index,1);
+        this.state.curtormerOption.splice(index,1);
+        this.state.curtormerOptionSingle.splice(index,1);
+        this.state.curBankOption.splice(index,1);
         this.setState({
             curtormerOptions:this.state.curtormerOptions,
             curtormerOptionSingles:this.state.curtormerOptionSingles,
@@ -787,7 +802,7 @@ class FinanceApply extends Component {
                                                                 }}/>
                                                                 {
                                                                     index!=0?
-                                                                    <MinusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'30px'}} onClick={()=>{remove(field.name);this.updateSomeOption(index)}}/>
+                                                                    <MinusCircleOutlined style={{color: '#ba9152',fontSize:20,position:'relative',top:'14px',left:'30px'}} onClick={()=>{remove(field.name);this.removeSomeOption(index)}}/>
                                                                     :null
                                                                 }
                                                             </Form.Item>
