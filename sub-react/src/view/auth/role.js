@@ -663,7 +663,7 @@ class Role extends Component {
 			>
 				{stageList}
 		</Modal>
-      <Card bordered={false} hoverable={true}  className="common_cardStyle">
+      <Card bordered={false}   className="common_cardStyle">
         <Row  align="right">
               <Col style={{width:'250px'}}>
                 <Input placeholder="请输入岗位名称进行查询"  onChange={(e)=>this.setVals(e)}/>

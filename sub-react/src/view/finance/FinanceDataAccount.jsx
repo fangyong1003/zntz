@@ -260,7 +260,7 @@ export default class FinanceDataAccount extends Component {
 	render(){
 		return (
 			<div className="financeDataAccount">
-                <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Form layout="inline">
                             <Col>

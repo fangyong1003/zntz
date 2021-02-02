@@ -163,7 +163,7 @@ export default class StatementList extends Component {
 	render(){
 		return (
 			<div className="StatementList">
-                <Card bordered={false} hoverable={true} className="common_cardStyle">
+                <Card bordered={false}  className="common_cardStyle">
                     <Row>
                         <Form ref={this.formRef} layout="inline" name="formValue" onFinish={this.search}>
                             <Col>

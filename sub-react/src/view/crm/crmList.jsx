@@ -276,7 +276,7 @@ class CrmList extends Component {
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
-          <Card bordered={false} hoverable={true}  className="common_cardStyle">
+          <Card bordered={false}   className="common_cardStyle">
             <Form layout="inline" className={styles.filterForm}>
                 <Col>
                     <Form.Item   >

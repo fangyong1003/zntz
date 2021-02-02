@@ -495,7 +495,7 @@ class Staff extends Component {
             </Row>
           </Form>
         </Modal>
-          <Card bordered={false} hoverable={true}  className="common_cardStyle">
+          <Card bordered={false}   className="common_cardStyle">
       			<Row  align="right">
                   <Col style={{width:'250px'}}>
                     <Input placeholder="请输入员工姓名/手机号进行查询"  onChange={(e)=>this.setVals(e)}/>

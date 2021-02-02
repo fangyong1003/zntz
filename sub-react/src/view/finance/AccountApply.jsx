@@ -431,7 +431,7 @@ class AccountApply extends Component {
 		return (
             <div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Card bordered={false} hoverable={true} style={{marginBottom:'20px'}} className="common_cardStyle">
+                    <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
                             <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                 <Col>
