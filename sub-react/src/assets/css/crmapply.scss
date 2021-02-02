@@ -2,7 +2,7 @@ $goldColor: #BA9152;//金色
 .common_cardsStyle{
     margin-bottom:20px;
     .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input{
-        width: 260px !important;
+        width: 260px;
         height: 40px!important;
         border-radius: 4px;
         font-size:14px;
@@ -33,7 +33,7 @@ $goldColor: #BA9152;//金色
       line-height: 22px !important;
     }
     .ant-form-item-control-input{
-      line-height: 40px;
+      line-height: 30px;
     }
     .bankIndos{
       border:none;

@@ -501,7 +501,7 @@ class Apply extends Component {
       type:value
     })
     this.formRef.current.setFieldsValue({
-      legalActualConsistent:'1'
+      legalActualConsistent:'0'
     })
   }
 
