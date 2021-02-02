@@ -13,7 +13,6 @@ export default class PayDetail extends Component {
         this.setState({
             pathUrl:[]
         },()=>{
-            console.log(this.props.detailMsg);
             (this.props.detailMsg.detailList||[]).forEach((element,index) => {
                 if(element.expenseFilePath!=''&&element.expenseFilePath!=undefined){
                     this.state.pathUrl[index] = element.expenseFilePath;
