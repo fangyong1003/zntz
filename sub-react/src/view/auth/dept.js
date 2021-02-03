@@ -118,7 +118,8 @@ class Dept extends Component {
 			this.setState({
 				visible: true,
 				title:'新增',
-        disableds:false
+        disableds:false,
+        perOption:[]
 		  });
       this.formRef.current.resetFields();
 		}else if(type===2){
@@ -135,10 +136,17 @@ class Dept extends Component {
             leaderId:record.leaderId,
             code:record.code
           });
-
+          console.log(12312);
+          let pp =[];
+          if(record.chargeLeaderId){
+            pp.push({name:record.chargeLeaderName,id:record.chargeLeaderId});
+          }
+          if(record.leaderId&&record.leaderId!=record.chargeLeaderId){
+            pp.push({name:record.leaderName,id:record.leaderId});
+          }
           this.setState({
             disableds:true,
-            perOption:[{name:record.chargeLeaderName,id:record.chargeLeaderId},{name:record.leaderName,id:record.leaderId}]
+            perOption:pp
           })
 		}
 	}
