@@ -616,9 +616,9 @@ class Apply extends Component {
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
         customerEntRelateForm:{
-          actualCustomerNo:this.state.actual.actualCustomerNo,
-          actualIdNo:this.state.actual.actualIdNo,
-          actualName:this.state.actual.actualName,
+          actualCustomerNo:this.state.actual.actualCustomerNo?this.state.actual.actualCustomerNo:this.state.legal.legalCustomerNo,
+          actualIdNo:this.state.actual.actualIdNo?this.state.actual.actualIdNo:this.state.legal.legalIdNo,
+          actualName:this.state.actual.actualName?this.state.actual.actualName:this.state.legal.legalName,
           legalActualConsistent:this.formRef.current.getFieldsValue().legalActualConsistent,
           legalCustomerNo:this.state.legal.legalCustomerNo,
           legalIdNo:this.state.legal.legalIdNo,
@@ -666,14 +666,9 @@ class Apply extends Component {
   changeleagl=(e)=>{
     if(e.target.value==1){
       //是
-      let pp ={
-        actualCustomerNo:this.state.legal.legalCustomerNo,
-        actualIdNo:this.state.legal.legalIdNo,
-        actualName:this.state.legal.legalName,
-      }
       this.setState({
         isleagle:true,
-        actual:pp
+        actual:{}
       })
     }else{
       //否

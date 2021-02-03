@@ -40,6 +40,10 @@ $goldColor: #BA9152;//金色
       border:none;
       .ant-select-selector{
         border:none !important;
+        min-width: 160px;
+      }
+      .ant-input{
+        min-width: 160px;
       }
     }
     td{
