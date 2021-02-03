@@ -283,7 +283,7 @@ export default class NodeConfig extends Component{
                                         </Col>
                                     </Row>
                                     {fields.map((field,index) => (
-                                        <Row key={field.key}>
+                                        <Row key={field.key} style={{marginBottom:'20px'}}>
                                             <Col span={24}>
                                                 <Card>
                                                     <Row style={{position:'absolute',top:'-0',right:'-0'}}>
