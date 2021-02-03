@@ -242,12 +242,13 @@ export default class NodeConfig extends Component{
         const targetNodeOption = this.props.nodeDataCount || [];
         return(
             <div>
-                <Modal title="出口条件" maskClosable={false} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+                <Modal className="moDalF4bg AddNewNode"  title="出口条件" maskClosable={false} forceRender visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
                     footer={[
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                         <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,
                     ]}>
                     <Form ref={this.formRef} name="basic" labelCol={{ span: 7 }} wrapperCol={{ span: 12 }} onFinish={this.formSubmits}
+                        style={{padding:'20px'}}
                         initialValues={
                             {
                                 "wfModelTaskExitList": [{
@@ -285,13 +286,13 @@ export default class NodeConfig extends Component{
                                     {fields.map((field,index) => (
                                         <Row key={field.key} style={{marginBottom:'20px'}}>
                                             <Col span={24}>
-                                                <Card>
+                                                <Card style={{borderRadius:'10px'}}>
                                                     <Row style={{position:'absolute',top:'-0',right:'-0'}}>
                                                         <Col span={24}>
                                                             {
                                                                 index>0?
-                                                                <Button onClick={() => {remove(field.name);this.clearTypeArr(index)}} style={{backgroundColor:'#F4F4F4',color:'red',border:'none'}}>删除</Button>:
-                                                                <Button onClick={() =>{this.clearFun();this.setState({typeArr:[]})}} style={{backgroundColor:'#F4F4F4',color:'#BA9152',border:'none'}}>清除</Button>
+                                                                <Button onClick={() => {remove(field.name);this.clearTypeArr(index)}} style={{backgroundColor:'#F4F4F4',color:'red',border:'none',borderRadius:'0 10px 0 0'}}>删除</Button>:
+                                                                <Button onClick={() =>{this.clearFun();this.setState({typeArr:[]})}} style={{backgroundColor:'#F4F4F4',color:'#BA9152',border:'none',borderRadius:'0 10px 0 0'}}>清除</Button>
                                                             }
                                                         </Col>
                                                     </Row>
@@ -307,7 +308,7 @@ export default class NodeConfig extends Component{
                                                         </Col>
                                                     </Row>
                                                     <Row>
-                                                        <Col span={12} style={{marginLeft:'126px'}}>
+                                                        <Col span={12} style={{marginLeft:'120px'}}>
                                                             <Form.Item {...field} name={[field.name, 'judgeType']} fieldKey={[field.fieldKey, 'judgeType']}  key={field.key} shouldUpdate={(prevValues, currentValues) => (prevValues.wfModelTaskExitList[index]?prevValues.wfModelTaskExitList[index].code:'')!=(currentValues.wfModelTaskExitList[index]?currentValues.wfModelTaskExitList[index].code:'')}>
                                                                 <Select>
                                                                     {
@@ -325,7 +326,7 @@ export default class NodeConfig extends Component{
                                                         </Col>
                                                     </Row>
                                                     <Row>
-                                                        <Col span={12} style={{marginLeft:'126px'}}>
+                                                        <Col span={12} style={{marginLeft:'120px'}}>
                                                             <Form.Item {...field} name={[field.name, 'logicalSymbolCode']} fieldKey={[field.fieldKey, 'logicalSymbolCode']} key={field.key}>
                                                                 <Radio.Group className="goldRadio">
                                                                     <Radio value="AND">且</Radio>
@@ -346,7 +347,7 @@ export default class NodeConfig extends Component{
                                                         </Col>
                                                     </Row>
                                                     <Row>
-                                                        <Col span={12} style={{marginLeft:'126px'}}>
+                                                        <Col span={12} style={{marginLeft:'120px'}}>
                                                             <Form.Item {...field} name={[field.name, 'judgeTypes']} fieldKey={[field.fieldKey, 'judgeTypes']} key={field.key}>
                                                                 <Select>
                                                                     {

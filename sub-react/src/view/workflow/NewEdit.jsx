@@ -3,6 +3,7 @@ import {Row, Col, Select , Modal, Form, Input, Radio, Divider, Table, Button, me
 import * as API from '@api/index'
 import { tableStyleFun } from '@public/'
 import '@assets/css/AddNewNode.scss';
+import '@assets/css/public.scss';
 import AddNewNode from '@view/workflow/AddNewNode.jsx'
 import NodeConfig from '@view/workflow/NodeConfig.jsx'
 const { Option } = Select
@@ -282,7 +283,7 @@ export default class NewEdit extends Component{
     render(){
         return(
             <div>
-                <Modal title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} className="AddNewNode" onOk={this.handleSubmits} onCancel={this.closeDialogs}style={{minWidth:'960px'}}
+                <Modal className="AddNewNode moDalF4bg" title={this.state.title} maskClosable={false} forceRender visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
                     footer={[
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                         <Button className="goldBtn" onClick={this.handleSubmits}>确定</Button>,
@@ -334,7 +335,7 @@ export default class NewEdit extends Component{
                                 <Button onClick={()=>{this.$AddNewNode.openDialog(1)}} className="goldBtn">新增节点</Button>
                             </Col>
                         </Row>
-                        <Row>
+                        <Row style={{padding:'0 20px'}}>
                             <Col span={24}>
                                 <Table rowKey={e => e.id} bordered={false} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                             </Col>

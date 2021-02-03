@@ -3,6 +3,7 @@ import {Row, Col, Select , Modal, Form, Input, Divider, Checkbox, Button, messag
 import { PlusOutlined } from '@ant-design/icons'
 import * as API from '@api/index'
 import '@assets/css/AddNewNode.scss';
+import '@assets/css/public.scss';
 const { Option } = Select
 
 export default class AddNewNode extends Component{
@@ -545,12 +546,12 @@ export default class AddNewNode extends Component{
             )
         }
         return(
-            <Modal title={this.state.title} maskClosable={false} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+            <Modal title={this.state.title} maskClosable={false} forceRender className="AddNewNode moDalF4bg" visible={this.state.visible} onOk={this.handleSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
                 footer={[
                     <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                     <Button className="goldBtn" onClick={this.handleSubmits}>确定</Button>,
                 ]}>
-                <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }}
+                <Form ref={this.formRef} labelCol={{ span: 5 }} wrapperCol={{ span: 12 }} style={{padding:'20px'}}
                     initialValues={
                         {
                             "wfModelExecuteList": [{

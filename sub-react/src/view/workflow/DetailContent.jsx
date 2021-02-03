@@ -117,7 +117,7 @@ export default class DetailMsg extends Component{
                         </Col>
                     </Row>
                     <Divider/>
-                    <Row>
+                    <Row style={{padding:'0 20px'}}>
                         <Col span={24}>
                             <Table rowKey={e => e.id} bordered={false} className="common_table" columns={this.state.list} dataSource={infoMsg.wfModelTaskList||[]} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Col>

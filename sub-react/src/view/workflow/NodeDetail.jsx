@@ -93,7 +93,7 @@ export default class NodeDetail extends Component{
         )
         return(
             <div>
-                <Modal title="查看节点信息" visible={this.state.visible} onOk={this.closeDialogs} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+                <Modal className="moDalF4bg" title="查看节点信息" visible={this.state.visible} onOk={this.closeDialogs} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
                     footer={[
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                         <Button className="goldBtn" onClick={this.closeDialogs}>确定</Button>,

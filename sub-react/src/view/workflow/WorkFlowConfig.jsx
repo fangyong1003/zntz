@@ -4,6 +4,7 @@ import { tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import '@assets/css/AddNewNode.scss';
+import '@assets/css/public.scss';
 import * as API from '@api/index'
 class WorkFlowConfig extends Component {
     formRef = React.createRef()
@@ -205,7 +206,7 @@ class WorkFlowConfig extends Component {
                         <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                     </Col>
 				</Row>
-                <Modal title={this.state.title} forceRender className="AddNewNode" visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs}style={{Width:'540px'}}
+                <Modal className="moDalF4bg AddNewNode"  title={this.state.title} forceRender visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs}style={{Width:'540px'}}
                     footer={[
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                         <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,

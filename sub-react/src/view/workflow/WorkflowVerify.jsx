@@ -2,6 +2,7 @@ import React, {Component} from 'react'
 import { Modal, message, Form, Input, Radio, Button } from 'antd';
 import * as API from '@api/index'
 import DetailContent from '@view/workflow/DetailContent.jsx'
+import '@assets/css/public.scss';
 const { TextArea } = Input;
 export default class DetailMsg extends Component{
     formRef = React.createRef()
@@ -80,7 +81,7 @@ export default class DetailMsg extends Component{
     render(){
         return(
             <div>
-                <Modal title={this.state.title} forceRender visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+                <Modal className="moDalF4bg" title={this.state.title} forceRender visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
                     footer={[
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                         <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,
