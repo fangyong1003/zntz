@@ -235,7 +235,7 @@ class FinanceVerify extends Component {
                                             <Button onClick={this.search} className="goldBtn">查询</Button>
                                         </Col>
                                         <Col>
-                                            <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                            <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                         </Col>
                                     </Form>
                                 </Row>
@@ -266,7 +266,7 @@ class FinanceVerify extends Component {
                                             <Button onClick={this.search} className="goldBtn">查询</Button>
                                         </Col>
                                         <Col>
-                                            <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                            <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                         </Col>
                                     </Form>
                                 </Row>

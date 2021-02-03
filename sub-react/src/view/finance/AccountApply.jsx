@@ -452,7 +452,7 @@ class AccountApply extends Component {
                                     <Button onClick={this.search} className="goldBtn">查询</Button>
                                 </Col>
                                 <Col>
-                                    <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                    <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
                                 <Col>
                                     <Button onClick={()=>this.add(1)} className="goldBtn">新增</Button>

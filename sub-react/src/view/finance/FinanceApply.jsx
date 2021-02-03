@@ -640,7 +640,7 @@ class FinanceApply extends Component {
                                     <Button onClick={this.search} className="goldBtn">查询</Button>
                                 </Col>
                                 <Col>
-                                    <Button onClick={this.reset} className="goldBtn">重置</Button>
+                                    <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
                                 <Col>
                                     <Button className="goldBtn" onClick={()=>this.add(1)}>新增</Button>
