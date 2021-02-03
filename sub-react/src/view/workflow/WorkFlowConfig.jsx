@@ -193,7 +193,7 @@ class WorkFlowConfig extends Component {
                         </Col>
                     </Row>
                 </Card>
-				<Row style={{marginBottom:20}}>
+                <Row style={{marginBottom:20,padding:'0 20px'}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
                             <Table rowKey={e => e.id} rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
