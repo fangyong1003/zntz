@@ -676,12 +676,12 @@ class PayManage extends Component {
                                                     </div>
                                                     <div>
                                                         <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeCustomerAccountName']} fieldKey={[field.fieldKey, 'incomeCustomerAccountName']}>
-                                                            <Input disabled style={{width:'100%'}}/>
+                                                            <Input style={{width:'100%'}} style={{border:'none'}}/>
                                                         </Form.Item>
                                                     </div>
                                                     <div>
                                                         <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeCustomerAccountNo']} fieldKey={[field.fieldKey, 'incomeCustomerAccountNo']}>
-                                                            <Input disabled style={{width:'100%'}}/>
+                                                            <Input style={{width:'100%'}} style={{border:'none'}}/>
                                                         </Form.Item>
                                                     </div>
                                                     {this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'?
@@ -790,13 +790,16 @@ class PayManage extends Component {
                                 </Form.Item>
                             </Col>
                         </Row>
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label="OA审批记录：" style={{lineHeight:'40px'}} labelCol={{span: 2}} >
-                                    <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                        {
+                            this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="OA审批记录：" style={{lineHeight:'40px'}} labelCol={{span: 2}} >
+                                        <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
+                                    </Form.Item>
+                                </Col>
+                            </Row>:null
+                        }
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closePay}>取 消</Button>

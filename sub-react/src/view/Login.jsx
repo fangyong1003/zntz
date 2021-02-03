@@ -38,16 +38,11 @@ export default class Login extends Component {
 		}
 		this.firstformRef = React.createRef();
 	}
-	onkeydown = e => {
-		// console.log(e)
-		// var key = e.keyCode;
-		// if(key==13&&this.props.location.pathname=='/login'){
-		// 	if(that.state.tabKey==1){
-		// 		that.pwdLogin();
-		// 	}else if(that.state.tabKey==2){
-		// 		that.codeLogin();
-		// 	}
-		// }
+	componentDidUpdate(){//添加事件
+		document.addEventListener('keyup',this.keyUp);
+	}
+	componentWillUnmount(){//移除事件
+		document.removeEventListener('keyup',this.keyUp);
 	}
 	getCode = () => {
 		if(this.state.phones==''){
@@ -293,46 +288,49 @@ export default class Login extends Component {
 			pwdEqualError:'',
 		})
 	};
-
-
-
-
-	 getRouters(){
-	  API.GET('/sys/v1/menu/list').then((res)=>{
-	    if(res.code === '000000'){
-					window.localStorage.setItem('mockroute',JSON.stringify(this.routerfilter(res.data)))
-	    }
-	  })
+	getRouters(){
+		API.GET('/sys/v1/menu/list').then((res)=>{
+			if(res.code === '000000'){
+				window.localStorage.setItem('mockroute',JSON.stringify(this.routerfilter(res.data)))
+			}
+		})
 	};
-
-	 routerfilter(data){
-	  let arr = [];
-	  for (var i = 0; i < data.length; i++) {
-	    arr[i] = {
-	      path:data[i].path,
-	      name:data[i].name,
-	      component: '',
-	      iconCls: data[i].iconCls,
-	      remark:data[i].remark
-	    }
-	    var children = data[i].menuChilds;
-	    if(children.length>0){
-	      arr[i]= Object.assign({}, arr[i], {children:[]})
-	      for (var j = 0; j < children.length; j++) {
+	routerfilter(data){
+		let arr = [];
+		for(var i = 0; i < data.length; i++){
+			arr[i] = {
+				path:data[i].path,
+				name:data[i].name,
+				component: '',
+				iconCls: data[i].iconCls,
+				remark:data[i].remark
+			}
+			var children = data[i].menuChilds;
+			if(children.length>0){
+				arr[i]= Object.assign({}, arr[i], {children:[]})
+				for(var j = 0; j < children.length; j++){
 					let y =require(`../${children[j].path}`).default;
-	        arr[i].children[j] = {
-	                path: children[j].href,
-	                component:y,
-	                name: children[j].name,
-									meta:children[j].meta
-	        }
-	      }
-	    }
-	  }
-	  return arr;
+					arr[i].children[j] = {
+						path: children[j].href,
+						component:y,
+						name: children[j].name,
+						meta:children[j].meta
+					}
+				}
+			}
+		}
+		return arr;
 	};
-
-
+	keyUp = e => {
+		var keyCode = e.keyCode;
+		if(keyCode==13&&this.props.location.pathname=='/login'){
+			if(this.state.tabKey==1){
+				this.login();
+			}else if(this.state.tabKey==2){
+				this.codeLogin();
+			}
+		}
+	}
     render(){
 		let currentState;
 		let publicHtml;
@@ -441,7 +439,7 @@ export default class Login extends Component {
 											<span onClick={this.toChangePwd}>忘记密码</span>
 										</p>
 										<p>
-											<button onClick={this.login} className={(this.state.phone=='' || this.state.password=='')?'disabledBtn':''}>登录</button>
+											<button onClick={this.login} className={(this.state.phone=='' || this.state.password=='')?'disabledBtn':''} onKeyUp={this.keyUp}>登录</button>
 										</p>
 									</div>
 								</TabPane>
@@ -461,7 +459,7 @@ export default class Login extends Component {
 											<span onClick={this.toChangePwd}>忘记密码</span>
 										</p>
 										<p>
-											<button onClick={this.codeLogin} className={(this.state.phones=='' || this.state.code=='')?'disabledBtn':''} onKeyDown={this.onkeydown}>登录</button>
+											<button onClick={this.codeLogin} className={(this.state.phones=='' || this.state.code=='')?'disabledBtn':''} onKeyUp={e=>this.keyUp(e)}>登录</button>
 										</p>
 									</div>
 								</TabPane>

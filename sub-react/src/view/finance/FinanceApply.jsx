@@ -388,7 +388,14 @@ class FinanceApply extends Component {
         })
     }
     lookDetail = record =>{
-        // this.$Records.getList(record.processId);
+        this.setState({
+            showToggle:2,
+            rowData:record,
+        },()=>{
+            if(record.status==1){
+                this.$Records.getList(record.processId);
+            }
+        })
         API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -398,10 +405,6 @@ class FinanceApply extends Component {
                 message.error(res.msg)
             }
             })
-        this.setState({
-            showToggle:2,
-            rowData:record,
-        })
     }
     cancel = () =>{
         this.setState({
@@ -667,8 +670,12 @@ class FinanceApply extends Component {
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancel}>关 闭</Button>
                     </div>
-                    {/* <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/> */}
+                    {
+                        this.state.rowData.status==1?<>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$Records=ref}/>
+                        </>:null
+                    }
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">用款审批单</p>
@@ -773,14 +780,17 @@ class FinanceApply extends Component {
                                                             <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']} className="common_table_form">
                                                                 <Select onChange={(value,option)=>this.bankChange(value,option,index)}>
                                                                     {
-                                                                        (this.state.curBankOption[index]||[]).map((item,index)=><Option bankNo={item.bankNo} value={item.id} key={index} bankAccountNo={item.bankAccountNo}>{item.bankName}</Option>)
+                                                                        (this.state.curBankOption[index]||[]).map((item,index)=><Option bankNo={item.bankNo} value={item.id} key={index} bankAccountNo={item.bankAccountNo}>
+                                                                            <p>{item.bankName}</p>
+                                                                            <p>{item.bankAccountNo}</p>
+                                                                        </Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
                                                         </td>
                                                         <td className="form_td">
                                                             <Form.Item name={[field.name, 'incomeCustomerBankId']} fieldKey={[field.fieldKey, 'incomeCustomerBankId']} className="common_table_form">
-                                                                <Input/>
+                                                                <Input disabled style={{backgroundColor:'#fff'}}/>
                                                             </Form.Item>
                                                         </td>
                                                         <td className="form_td">
