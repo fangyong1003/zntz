@@ -1342,7 +1342,7 @@ class Apply extends Component {
                      <tr >
                         <td colSpan={5} className={styles.tabTitle}>银行账户信息</td>
                     </tr>
-                    <tr>
+                    <tr className={styles.titleLine}>
                         <td>户名</td>
                         <td>银行账号</td>
                         <td>开户行名称</td>
