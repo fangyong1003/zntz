@@ -54,18 +54,21 @@ export default class PayDetail extends Component {
         const user = JSON.parse(window.localStorage.getItem('user'));
         const UrlPath = props => {
             const { url, index } = props;
-            console.log(url);
-            return(
-                url.payStatus==2?<>{//支付成功
-                    self.state.pathUrl[index]!==''&&self.state.pathUrl[index]!==undefined?
-                    <Button type="link" className="goldLink" href={self.state.pathUrl[index]} download={self.state.pathUrl[index]} target="blank">导出</Button>
-                    :<Button type="link" className="goldLink" onClick={()=>this.reCreatePath(url,index)}>生成</Button>
-                }
-                </>://支付失败
-                <Tooltip title={url.payResult}>
-                    <Button type="link" className="goldLink">查看</Button>
-                </Tooltip>
-            )
+            if(url.payStatus==0){//支付中
+                return null
+            }else{//支付返回结果
+                return(
+                    url.payStatus==2?<>{//支付成功
+                        self.state.pathUrl[index]!==''&&self.state.pathUrl[index]!==undefined?
+                        <Button type="link" className="goldLink" href={self.state.pathUrl[index]} download={self.state.pathUrl[index]} target="blank">导出</Button>
+                        :<Button type="link" className="goldLink" onClick={()=>this.reCreatePath(url,index)}>生成</Button>
+                    }
+                    </>://支付失败
+                    <Tooltip title={url.payResult}>
+                        <Button type="link" className="goldLink">查看</Button>
+                    </Tooltip>
+                )
+            }
         }
         return(
             <div>
