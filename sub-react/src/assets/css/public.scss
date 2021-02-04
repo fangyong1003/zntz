@@ -325,9 +325,15 @@ $goldColor: #BA9152;//金色
         color: #000;
         font-size: 16px;
         font-weight: bold;
+        background: #F8F8F8;
         td{
             text-align: center;
         }
+    }
+    .tabTitle+tr{
+        background: #E5E7E9;
+        color: #5B5B5B;
+        font-weight: bold;
     }
     .oddNum{
         background: #faf9f8;
@@ -371,6 +377,19 @@ $goldColor: #BA9152;//金色
                 border-color: $goldColor;
             }
         }
+    }
+}
+.doubleValSel{
+    border-bottom: 1px solid #E5E7E9!important;
+    .textColor{
+        margin: 0;
+        padding: 0;
+        line-height: 26px!important;
+    }
+}
+.ant-select-item-option-selected{
+    .textColor{
+        color: $goldColor!important;
     }
 }
 .common_tab_card{
@@ -501,9 +520,15 @@ input:-webkit-autofill:focus {
         color: #000;
         font-size: 16px;
         font-weight: bold;
+        background: #F8F8F8;
         td{
             text-align: center;
         }
+    }
+    .tabTitle+tr{
+        background: #E5E7E9;
+        color: #5B5B5B;
+        font-weight: bold;
     }
     .oddNum{
         background: #faf9f8;

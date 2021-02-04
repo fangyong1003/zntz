@@ -676,12 +676,12 @@ class PayManage extends Component {
                                                     </div>
                                                     <div>
                                                         <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeCustomerAccountName']} fieldKey={[field.fieldKey, 'incomeCustomerAccountName']}>
-                                                            <Input style={{width:'100%'}} style={{border:'none'}}/>
+                                                            <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
                                                         </Form.Item>
                                                     </div>
                                                     <div>
                                                         <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeCustomerAccountNo']} fieldKey={[field.fieldKey, 'incomeCustomerAccountNo']}>
-                                                            <Input style={{width:'100%'}} style={{border:'none'}}/>
+                                                            <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
                                                         </Form.Item>
                                                     </div>
                                                     {this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'?

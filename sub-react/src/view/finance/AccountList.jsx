@@ -14,8 +14,8 @@ class AccountList extends Component {
         list: [
             {
                 title: '账户类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr',
+                dataIndex: 'typeName',
+                key: 'typeName',
                 width:150,
             },
             {

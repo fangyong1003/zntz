@@ -392,7 +392,7 @@ class FinanceApply extends Component {
             showToggle:2,
             rowData:record,
         },()=>{
-            if(record.status==1){
+            if(record.status==1||record.status==2){
                 this.$Records.getList(record.processId);
             }
         })
@@ -671,7 +671,7 @@ class FinanceApply extends Component {
                         <Button className="goldBtn" onClick={this.cancel}>关 闭</Button>
                     </div>
                     {
-                        this.state.rowData.status==1?<>
+                        this.state.rowData.status==1||this.state.rowData.status==2?<>
                             <p className="fullScreenTitle">审批记录</p>
                             <Records onRef={ref => this.$Records=ref}/>
                         </>:null
@@ -780,17 +780,18 @@ class FinanceApply extends Component {
                                                             <Form.Item name={[field.name, 'bankAccountName']} fieldKey={[field.fieldKey, 'bankAccountName']} className="common_table_form">
                                                                 <Select onChange={(value,option)=>this.bankChange(value,option,index)}>
                                                                     {
-                                                                        (this.state.curBankOption[index]||[]).map((item,index)=><Option bankNo={item.bankNo} value={item.id} key={index} bankAccountNo={item.bankAccountNo}>
-                                                                            <p>{item.bankName}</p>
-                                                                            <p>{item.bankAccountNo}</p>
-                                                                        </Option>)
+                                                                        (this.state.curBankOption[index]||[]).map((item,index)=>
+                                                                            <Option className="doubleValSel" bankNo={item.bankNo} value={item.id} key={index} bankAccountNo={item.bankAccountNo}>
+                                                                                <p class="textColor">{item.bankName}</p>
+                                                                                <p class="textColor">{item.bankAccountNo}</p>
+                                                                            </Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
                                                         </td>
                                                         <td className="form_td">
                                                             <Form.Item name={[field.name, 'incomeCustomerBankId']} fieldKey={[field.fieldKey, 'incomeCustomerBankId']} className="common_table_form">
-                                                                <Input disabled style={{backgroundColor:'#fff'}}/>
+                                                                <Input disabled style={{backgroundColor:'#fff',color:'#000'}}/>
                                                             </Form.Item>
                                                         </td>
                                                         <td className="form_td">
