@@ -413,7 +413,6 @@ class Menu extends Component {
 									]}
 								>
 								<TreeSelect
-										style={{ width: '100%' }}
 										disabled={this.state.treedis}
 										dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
 										placeholder="请选择"

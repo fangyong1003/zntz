@@ -1052,15 +1052,16 @@ class Apply extends Component {
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
       <tr  key={i}>
-        <td><Input className={styles.noneBorder} placeholder="请输入户名" value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
-        <td><Input className={styles.noneBorder} placeholder="请输入银行账号" value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
-        <td>
+        <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入户名" value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
+        <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入银行账号" value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
+        <td  >
           <Select
               showSearch
               value={item.bankName}
               defaultActiveFirstOption={false}
               showArrow={false}
               filterOption={false}
+              className={styles.noneBorder}
               className="bankIndos"
               placeholder="请输入搜索开户行"
               onSearch={this.handleSearchBank}
@@ -1069,7 +1070,7 @@ class Apply extends Component {
               {banKoP}
             </Select>
         </td>
-          <td><Input placeholder="请输入开户行行号"  className={styles.noneBorder}  value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
+          <td><Input bordered={false} placeholder="请输入开户行行号"  className={styles.noneBorder}  value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
         <td style={{width:'150px'}}>
           <span ><MinusCircleOutlined style={{color: '#ba9152',fontSize:20}} onClick={()=>this.delColumn(i)}/></span>
           {i==0?<span style={{marginLeft:10}}><PlusCircleOutlined style={{color: '#ba9152',fontSize:20}}  onClick={()=>this.addColumn(i)}/></span>:''}
@@ -1343,17 +1344,17 @@ class Apply extends Component {
                         <td colSpan={5} className={styles.tabTitle}>银行账户信息</td>
                     </tr>
                     <tr className={styles.titleLine}>
-                        <td>户名</td>
-                        <td>银行账号</td>
-                        <td>开户行名称</td>
-                        <td>开户行号</td>
+                        <td className={styles.leftBord}>户名</td>
+                        <td className={styles.leftBord}>银行账号</td>
+                        <td className={styles.leftBord}>开户行名称</td>
+                        <td className={styles.leftBord}>开户行号</td>
                         <td>操作</td>
                     </tr>
                     {tt}
                    </tbody>
                  </table>
                </Row>
-                 <Col span={24} className="singleForm">
+                 <Col span={24} className="singleForm" >
                    <Form.Item {...layouts} label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
                      <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
                    </Form.Item>
