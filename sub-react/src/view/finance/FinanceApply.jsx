@@ -732,10 +732,10 @@ class FinanceApply extends Component {
                         </Row>
                         <Row>
                             <Col span={8}>
-                                <Form.Item label="用款总金额（小写）：" style={{lineHeight:'40px'}}>￥{this.state.countNum}元</Form.Item>
+                                <Form.Item label="用款总金额（小写）：" className="longLabel" style={{lineHeight:'40px'}}>￥{this.state.countNum}元</Form.Item>
                             </Col>
                             <Col span={8}>
-                                <Form.Item label="用款总金额（大写）：" style={{lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
+                                <Form.Item label="用款总金额（大写）：" className="longLabel" style={{lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
                             </Col>
                         </Row>
                         <Row>
