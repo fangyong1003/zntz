@@ -612,3 +612,23 @@ input:-webkit-autofill:focus {
 .ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected{
   background-color:#D61F2B
 }
+.ant-input:focus,.ant-select:focus {
+    border-color:$goldColor;
+    box-shadow: none;
+}
+.ant-select-focused .ant-select-selection,
+.ant-select-selection:focus,
+.ant-select-selection:active {
+  border-color: $goldColor !important;
+}
+
+.ant-select-selection:hover {
+  border-color: $goldColor !important;
+}
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled),.ant-select-tree .ant-select-tree-node-content-wrapper.ant-select-tree-node-selected{
+  background-color: $goldColor !important;
+  color:#fff;
+}
+.ant-select-open,.ant-select-focused{
+    border-color: $goldColor !important;
+}

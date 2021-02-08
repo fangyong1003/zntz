@@ -34,6 +34,7 @@ class Apply extends Component {
   formRef2 = React.createRef();
       state={
         placeholder:"请输入客户名称进行搜索",
+        processId:'',
         list: [
           {
             title: '客户编号',
@@ -200,16 +201,16 @@ class Apply extends Component {
       });
 	}
 
-  editItem =async(record) =>{
+  editItem =(record) =>{
     this.resetdatas();
     this.formRef.current.resetFields();
     this.setState({
       isShow:2,
       title:'编辑客户',
       type:record.type,
-      idis:true
+      idis:true,
     });
-    await	this.formRef.current.setFieldsValue({
+    	this.formRef.current.setFieldsValue({
         name:record.name,
         certNumber:record.certNumber,
         customerNo:record.customerNo,
@@ -217,6 +218,7 @@ class Apply extends Component {
         status:record.status
       });
       this.getDetail(record.customerNo,record.type);
+      this.$WorkFlowRd1.getList(record.processId);
   }
 
   resetdatas(){
@@ -429,6 +431,7 @@ class Apply extends Component {
 
   show =(obj) =>{
     this.getDetail(obj.customerNo,obj.type);
+    this.$WorkFlowRd.getList(obj.processId);
     this.setState({
       isShow:5,
       title:'查看客户',
@@ -1052,15 +1055,16 @@ class Apply extends Component {
     let tt=[];
     this.state.bankList.map((item,i) =>tt.push(
       <tr  key={i}>
-        <td><Input className={styles.noneBorder} placeholder="请输入户名" value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
-        <td><Input className={styles.noneBorder} placeholder="请输入银行账号" value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
-        <td>
+        <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入户名" value={item.bankAccountName} onChange={(...arg)=>this.setbankAccountName(...arg,i)}/></td>
+        <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入银行账号" value={item.bankAccountNo} onChange={(...arg)=>this.setBankAccountNo(...arg,i)}/></td>
+        <td  >
           <Select
               showSearch
               value={item.bankName}
               defaultActiveFirstOption={false}
               showArrow={false}
               filterOption={false}
+              className={styles.noneBorder}
               className="bankIndos"
               placeholder="请输入搜索开户行"
               onSearch={this.handleSearchBank}
@@ -1069,7 +1073,7 @@ class Apply extends Component {
               {banKoP}
             </Select>
         </td>
-          <td><Input placeholder="请输入开户行行号"  className={styles.noneBorder}  value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
+          <td><Input bordered={false} placeholder="请输入开户行行号"  className={styles.noneBorder}  value={item.bankNo} onChange={(...arg)=>this.setBankNo(...arg,i)}/></td>
         <td style={{width:'150px'}}>
           <span ><MinusCircleOutlined style={{color: '#ba9152',fontSize:20}} onClick={()=>this.delColumn(i)}/></span>
           {i==0?<span style={{marginLeft:10}}><PlusCircleOutlined style={{color: '#ba9152',fontSize:20}}  onClick={()=>this.addColumn(i)}/></span>:''}
@@ -1343,22 +1347,24 @@ class Apply extends Component {
                         <td colSpan={5} className={styles.tabTitle}>银行账户信息</td>
                     </tr>
                     <tr className={styles.titleLine}>
-                        <td>户名</td>
-                        <td>银行账号</td>
-                        <td>开户行名称</td>
-                        <td>开户行号</td>
+                        <td className={styles.leftBord}>户名</td>
+                        <td className={styles.leftBord}>银行账号</td>
+                        <td className={styles.leftBord}>开户行名称</td>
+                        <td className={styles.leftBord}>开户行号</td>
                         <td>操作</td>
                     </tr>
                     {tt}
                    </tbody>
                  </table>
                </Row>
-                 <Col span={24} className="singleForm">
+                 <Col span={24} className="singleForm" >
                    <Form.Item {...layouts} label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
                      <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
                    </Form.Item>
                  </Col>
                   <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
+                  <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
+                  <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
                    <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
@@ -1473,6 +1479,8 @@ class Apply extends Component {
         <div className={styles.titles}>{this.state.title}</div>
         <CrmShow  column={this.state.columns}/>
           <Col span={24} ><Button className="goldBorderBtn" onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
+            <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
+            <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/></Col>
         <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
       </div>
 			</div>

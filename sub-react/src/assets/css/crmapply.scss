@@ -20,6 +20,7 @@ $goldColor: #BA9152;//金色
             border-color: $goldColor;
         }
     }
+
     .ant-select-selection-placeholder{
       margin-top:5px;
     }
@@ -41,6 +42,7 @@ $goldColor: #BA9152;//金色
       .ant-select-selector{
         border:none !important;
         min-width: 160px;
+        padding-left: 0
       }
       .ant-input{
         min-width: 160px;
