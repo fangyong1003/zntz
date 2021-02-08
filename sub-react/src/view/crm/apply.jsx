@@ -34,6 +34,7 @@ class Apply extends Component {
   formRef2 = React.createRef();
       state={
         placeholder:"请输入客户名称进行搜索",
+        processId:'',
         list: [
           {
             title: '客户编号',
@@ -200,16 +201,16 @@ class Apply extends Component {
       });
 	}
 
-  editItem =async(record) =>{
+  editItem =(record) =>{
     this.resetdatas();
     this.formRef.current.resetFields();
     this.setState({
       isShow:2,
       title:'编辑客户',
       type:record.type,
-      idis:true
+      idis:true,
     });
-    await	this.formRef.current.setFieldsValue({
+    	this.formRef.current.setFieldsValue({
         name:record.name,
         certNumber:record.certNumber,
         customerNo:record.customerNo,
@@ -217,6 +218,7 @@ class Apply extends Component {
         status:record.status
       });
       this.getDetail(record.customerNo,record.type);
+      this.$WorkFlowRd1.getList(record.processId);
   }
 
   resetdatas(){
@@ -429,6 +431,7 @@ class Apply extends Component {
 
   show =(obj) =>{
     this.getDetail(obj.customerNo,obj.type);
+    this.$WorkFlowRd.getList(obj.processId);
     this.setState({
       isShow:5,
       title:'查看客户',
@@ -1360,6 +1363,8 @@ class Apply extends Component {
                    </Form.Item>
                  </Col>
                   <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
+                  <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
+                  <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
                    <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
@@ -1474,6 +1479,8 @@ class Apply extends Component {
         <div className={styles.titles}>{this.state.title}</div>
         <CrmShow  column={this.state.columns}/>
           <Col span={24} ><Button className="goldBorderBtn" onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
+            <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
+            <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/></Col>
         <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
       </div>
 			</div>

@@ -623,3 +623,6 @@ input:-webkit-autofill:focus {
   background-color: $goldColor !important;
   color:#fff;
 }
+.ant-select-open,.ant-select-focused{
+    border-color: $goldColor !important;
+}
