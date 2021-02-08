@@ -114,8 +114,14 @@ $goldColor: #BA9152;//金色
 }
 .financeForm{
     .ant-form-item-label{
-        width: 140px;
+        width: 100px;
         text-align: right;
+    }
+    .longLabel{
+        .ant-form-item-label{
+            width: 140px;
+            text-align: right;
+        }
     }
 }
 .common_formStyle{
