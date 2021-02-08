@@ -1363,8 +1363,8 @@ class Apply extends Component {
                    </Form.Item>
                  </Col>
                   <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
-                  <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
-                  <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
+                  <div className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide} ${styles.titles}`} style={{marginTop:20}}>审批记录</div>
+                  <Col className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`} span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
                    <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
@@ -1395,11 +1395,14 @@ class Apply extends Component {
                   <Button className={`${styles.tt} goldBtn`}  onClick={() =>this.getList(1)}>查询</Button>
                   <Button className={`${styles.tt} defaultBtn` }  onClick={() =>this.resets()}>重置</Button>
               </Col>
-              <Col className={styles.rightBtn}>
+              <Col className="rightBtn">
                   <Button className={`${styles.tt} goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>
                   <Button className={`${styles.tt} goldBorderBtn`}  onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
                   <Button className={`${styles.tt} goldBorderBtn`} onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
               </Col>
+              <Button className={`${styles.tt} leftBtn goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>
+              <Button className={`${styles.tt} leftBtn goldBorderBtn`}  onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
+              <Button className={`${styles.tt} leftBtn goldBorderBtn`} onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
             </Row>
           </Form>
         </Card>

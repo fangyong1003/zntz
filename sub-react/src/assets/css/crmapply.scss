@@ -68,3 +68,20 @@ $goldColor: #BA9152;//金色
       }
     }
 }
+@media screen and (max-device-width: 1530px) {
+  .rightBtn{
+    display: none
+  }
+  .leftBtn{
+    display: block
+  }
+}
+@media screen and (min-device-width: 1530px) {
+  .rightBtn{
+    display: block;
+    margin-left:auto
+  }
+  .leftBtn{
+      display: none
+  }
+}
