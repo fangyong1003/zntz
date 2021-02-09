@@ -1,7 +1,8 @@
 import React, {Component} from 'react'
-import {Row, Col , Form, Divider, Table, Button } from 'antd';
+import {Row, Col , Form, Divider, Table, Button, Card } from 'antd';
 import { tableStyleFun } from '@public/'
 import NodeDetail from '@view/workflow/NodeDetail.jsx'
+import '@assets/css/public.scss'
 export default class DetailMsg extends Component{
     formRef = React.createRef()
     state={
@@ -94,30 +95,29 @@ export default class DetailMsg extends Component{
         }
         return(
             <div>
-                <Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} >
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="企业名称：">{infoMsg.companyName}</Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item label="流程名称：">{infoMsg.name}</Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="流程类型：">{typeFilterStr(infoMsg.type)}</Form.Item>
-                        </Col>
-                        <Col span={12}>
-                            <Form.Item label="流程结束通知所有人：">{infoMsg.noticeStatus==1?'是':'否'}</Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={12}>
-                            <Form.Item label="模板唯一编码：">{infoMsg.businessCode}</Form.Item>
-                        </Col>
-                    </Row>
+                <Form labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} style={{padding:'20px 20px'}}>
+                    <table className="commonTable">
+                        <tbody>
+                            <tr>
+                                <td>企业名称</td>
+                                <td>{infoMsg.companyName}</td>
+                                <td>流程名称</td>
+                                <td>{infoMsg.name}</td>
+                            </tr>
+                            <tr>
+                                <td>流程类型</td>
+                                <td>{typeFilterStr(infoMsg.type)}</td>
+                                <td>流程结束通知所有人</td>
+                                <td>{infoMsg.noticeStatus==1?'是':'否'}</td>
+                            </tr>
+                            <tr>
+                                <td>模板唯一编码</td>
+                                <td colSpan={3}>{infoMsg.businessCode}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                     <Divider/>
-                    <Row style={{padding:'0 20px'}}>
+                    <Row>
                         <Col span={24}>
                             <Table rowKey={e => e.id} bordered={false} className="common_table" columns={this.state.list} dataSource={infoMsg.wfModelTaskList||[]} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Col>

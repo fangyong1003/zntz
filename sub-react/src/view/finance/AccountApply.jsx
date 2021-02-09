@@ -431,7 +431,7 @@ class AccountApply extends Component {
 		return (
             <div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
+                    <Card bordered={false} className="common_cardStyle">
                         <Row>
                             <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                 <Col>
@@ -454,8 +454,8 @@ class AccountApply extends Component {
                                 <Col>
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
-                                <Col>
-                                    <Button onClick={()=>this.add(1)} className="goldBtn">新增</Button>
+                                <Col style={{position:'absolute',right:'20px'}}>
+                                    <Button onClick={()=>this.add(1)} className="goldBorderBtn" style={{padding:'10px 30px',lineHeight:'6px'}}>新增</Button>
                                 </Col>
                             </Form>
                         </Row>

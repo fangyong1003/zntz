@@ -211,7 +211,7 @@ class WorkFlowConfig extends Component {
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                         <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,
                     ]}>
-                    <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} name="basic" onFinish={this.formSubmits} style={{marginTop:'20px'}}>
+                    <Form ref={this.formRef} labelCol={{ span: 9 }} wrapperCol={{ span: 12 }} name="basic" onFinish={this.formSubmits}>
                         <Row>
                             <Col span={24}>
                                 <Form.Item label="自定义条件名称：" name="name" rules={[{ required: true, message: '条件名称不能为空' }]}>

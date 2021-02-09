@@ -414,7 +414,7 @@ class Dept extends Component {
                   <Input placeholder="请输入部门名称进行查询"  onChange={(e)=>this.setVals(e)}/>
                 </Col>
                 <Col className="searchs"><Button className='goldBtn' onClick={() =>this.getList()}>查询</Button></Col>
-                <div  className="adds"><Button className='goldBorderBtn' onClick={() =>this.addItem(1)}>新增</Button></div>
+                <div  className="adds"><Button className='goldBorderBtn' onClick={() =>this.addItem(1)}  style={{padding:'10px 30px',lineHeight:'6px'}}>新增</Button></div>
           </Row>
         </Card>
 				<Row className="DeptList" style={{margin:20}}>

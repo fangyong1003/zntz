@@ -264,14 +264,14 @@ export default class FinanceDataAccount extends Component {
 			<div className="financeDataAccount">
                 <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
-                        <Form layout="inline">
-                            <Col>
+                        <Form layout="inline" style={{width:'100%'}}>
+                            <Col span={12}>
                                 <Form.Item>
                                     <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} defaultValue={moment(new Date(),'YYYY-MM-DD')}/>
                                 </Form.Item>
                             </Col>
-                            <Col>
-                                <Button className="goldBorderBtn" onClick={this.exportExcel}>导出</Button>
+                            <Col span={12}>
+                                <Button className="goldBorderBtn" onClick={this.exportExcel} style={{float:'right',padding:'10px 30px',lineHeight:'10px'}}>导出</Button>
                             </Col>
                         </Form>
                     </Row>
