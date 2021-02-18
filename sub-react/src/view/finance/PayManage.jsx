@@ -6,7 +6,7 @@ import Records from '@/components/workFlow/Records.jsx'
 import PayRecord from '@view/finance/PayRecord.jsx'
 import moment from 'moment';
 import md5 from 'js-md5'
-import { tableStyleFun, filterQueryString, formatDate } from '@public/'
+import { tableStyleFun, filterQueryString, formatDate, isChinese } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
@@ -172,6 +172,7 @@ class PayManage extends Component {
         this.payFormRef.current.setFieldsValue(values);
     }
     handleBankSearch = (value,index) => {//银行卡模糊搜索
+        if(isChinese(value))return
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list`,{fullName:value}).then(res=>{
             if(res.code=='000000'){
                 this.state.bankOption[index] = res.data||[];

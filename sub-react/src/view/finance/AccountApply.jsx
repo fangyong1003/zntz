@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
-import { tableStyleFun } from '@public/'
+import { tableStyleFun, isChinese } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
@@ -183,6 +183,7 @@ class AccountApply extends Component {
         })
     };
 	handleBankSearch = value=>{//银行卡模糊搜索
+        if(isChinese(value))return
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list`,{fullName:value}).then(res=>{
             if(res.code=='000000'){
                 this.setState({

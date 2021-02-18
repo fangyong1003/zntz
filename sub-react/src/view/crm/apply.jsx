@@ -10,7 +10,7 @@ import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
-import {filterQueryString,tableStyleFun } from '@public/'
+import { filterQueryString, tableStyleFun, isChinese } from '@public/'
 const { TextArea } = Input;
 const layout = {
   labelCol: {
@@ -907,6 +907,7 @@ class Apply extends Component {
   };
 
   handleSearchBank = value=> {
+    if(isChinese(value))return
     if (value) {
       API.GET('/znd/v1/customer/bank/list',{fullName:value}).then((res)=>{
         if(res.code === '000000'){

@@ -1,4 +1,4 @@
-export const dateTime = value=>{//yyyy-mm-dd hh:mm:ss
+export const dateTime = value => {//yyyy-mm-dd hh:mm:ss
     if(value){
         let d = new Date(parseInt(value)),
             year = d.getFullYear(),
@@ -10,7 +10,7 @@ export const dateTime = value=>{//yyyy-mm-dd hh:mm:ss
         return  year+ '-' + month + '-' + day + ' ' + hour + ':' + minutes + ':' + seconds;
     }
 }
-export const formatDate = value=>{//yyyy-mm-dd
+export const formatDate = value => {//yyyy-mm-dd
     if(value){
         let d = new Date(parseInt(value)),
             year = d.getFullYear(),
@@ -19,7 +19,7 @@ export const formatDate = value=>{//yyyy-mm-dd
         return  year+ '-' + month + '-' + day;
     }
 }
-export const tableStyleFun = (index)=>{//表格斑马控制
+export const tableStyleFun = index => {//表格斑马控制
     let className = 'lightRowStyle';
     if (index % 2 === 1){
         className = 'DeepRowStyle';
@@ -27,7 +27,7 @@ export const tableStyleFun = (index)=>{//表格斑马控制
     return className;
 }
 
-export const filterQueryString = (value)=>{//截取路径name
+export const filterQueryString = value => {//截取路径name
     if(value){
         let newVal = value.match(/([^?]+)$/)[1];
         let reg = new RegExp("(^|&)fileName=([^&]*)(&|$)","i");
@@ -40,7 +40,7 @@ export const filterQueryString = (value)=>{//截取路径name
       }
 }
 
-export const chineseStr = money =>{//金额大写
+export const chineseStr = money => {//金额大写
     var cnNums = new Array("零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"); //汉字的数字
     var cnIntRadice = new Array("", "拾", "佰", "仟"); //基本单位
     var cnIntUnits = new Array("", "万", "亿", "兆"); //对应整数部分扩展单位
@@ -120,4 +120,10 @@ export const chineseStr = money =>{//金额大写
     }
     ChineseStr = Symbol +ChineseStr;
     return ChineseStr;
+}
+
+export const isChinese = strValue => {//判断是否全中文
+    let reg = /[^\u4e00-\u9fa5]/;
+    if(reg.test(strValue))return true;
+    return false;
 }
