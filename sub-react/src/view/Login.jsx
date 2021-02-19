@@ -44,6 +44,19 @@ export default class Login extends Component {
 	componentWillUnmount(){//移除事件
 		document.removeEventListener('keyup',this.keyUp);
 	}
+	closepwd = () => {
+		this.setState({
+			processStatus:0,
+			islogin:true,
+			email:'',
+			emailCodes:'',
+			emailError:'',
+			codeError:'',
+			newPwd:'',
+			newPwdConfirm:'',
+			pwdEqualError:'',
+		})
+	}
 	getCode = () => {
 		if(this.state.phones==''){
 			return
@@ -152,7 +165,7 @@ export default class Login extends Component {
 
 		}
 	}
-	codeLogin = ()=>{
+	codeLogin = () => {
 		if(this.state.phones=='' || this.state.code==''){
 			return
 		}
@@ -189,22 +202,22 @@ export default class Login extends Component {
 			}
 		})
 	}
-	codechange = (event)=>{
+	codechange = event=> {
 		this.setState({
 			code:event.target.value
 		})
 	}
-	phoneschange = (event)=>{
+	phoneschange = event => {
 		this.setState({
 			phones:event.target.value
 		})
 	}
-	phonechange = (event)=>{
+	phonechange = event => {
 		this.setState({
 			phone:event.target.value
 		})
 	}
-	pwdchange = (event)=>{
+	pwdchange = event => {
 		this.setState({
 			password:event.target.value
 		})
@@ -238,7 +251,7 @@ export default class Login extends Component {
 			console.log(error);
 		}
 	};
-	newPwdChange = (event)=>{
+	newPwdChange = event => {
 		this.setState({
 			newPwd:event.target.value
 		})
@@ -248,7 +261,7 @@ export default class Login extends Component {
 			newPwdConfirm:event.target.value
 		})
 	}
-	confrimPwd = (event)=>{
+	confrimPwd = () => {
 		if(this.state.newPwd=='' || this.state.newPwdConfirm==''){
 			return
 		}
@@ -275,7 +288,7 @@ export default class Login extends Component {
 			}
 		})
 	};
-	successFul = (event)=>{
+	successFul = () => {
 		this.setState({
 			processStatus:0,
 			islogin:true,
@@ -336,7 +349,10 @@ export default class Login extends Component {
 		let publicHtml;
 		publicHtml= (
 			<div>
-				<p className="changeTitle">信息管理平台</p>
+				<p className="changeTitle">
+					<span>信息管理平台</span>
+					<span className="closeChangepwd" onClick={this.closepwd}>×</span>
+				</p>
 				<Steps progressDot current={this.state.processStatus} className="changeProcess">
 					<Step title="验证身份"/>
 					<Step title="重置登录密码"/>
