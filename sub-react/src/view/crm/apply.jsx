@@ -1224,7 +1224,7 @@ class Apply extends Component {
               {this.state.type=='PERSON'?'身份证':'营业执照'}
             </Form.Item>
 
-            <Form.Item  label="证件号"  className="labelWidth" name="certNumber" >
+            <Form.Item  label="证件号"  className="labelWidth" name="certNumber" rules={[{required: true,message: '请填写客户名称',},]}>
               <Input />
             </Form.Item>
 
