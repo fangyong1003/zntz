@@ -271,7 +271,7 @@ export default class FinanceDataAccount extends Component {
                             <Col span={12}>
                                 <Form.Item>
                                     {/* 默认取值前一天 */}
-                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} disabledDate={disabledDate} defaultValue={moment(new Date(new Date().getTime()-86400000),'YYYY-MM-DD')}/>
+                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} disabledDate={disabledDate} defaultValue={moment(moment().valueOf()-86400000)}/>
                                 </Form.Item>
                             </Col>
                             <Col span={12}>
