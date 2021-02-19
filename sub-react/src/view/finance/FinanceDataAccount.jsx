@@ -260,6 +260,9 @@ export default class FinanceDataAccount extends Component {
 		API.downLoad(`/${API.ApiPath}/v1/finance/statistics/list/export`,params)
     }
 	render(){
+        const disabledDate = current => {
+            return current > moment().startOf('day');
+        }
 		return (
 			<div className="financeDataAccount">
                 <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
@@ -267,7 +270,8 @@ export default class FinanceDataAccount extends Component {
                         <Form layout="inline" style={{width:'100%'}}>
                             <Col span={12}>
                                 <Form.Item>
-                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} defaultValue={moment(new Date(),'YYYY-MM-DD')}/>
+                                    {/* 默认取值前一天 */}
+                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} disabledDate={disabledDate} defaultValue={moment(new Date(new Date().getTime()-86400000),'YYYY-MM-DD')}/>
                                 </Form.Item>
                             </Col>
                             <Col span={12}>
