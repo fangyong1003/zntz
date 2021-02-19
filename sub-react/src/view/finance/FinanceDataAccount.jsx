@@ -260,7 +260,7 @@ export default class FinanceDataAccount extends Component {
 		API.downLoad(`/${API.ApiPath}/v1/finance/statistics/list/export`,params)
     }
 	render(){
-        const disabledDate = current => {
+        const disabledDate = current => {//限制可选日期范围
             return current > moment().startOf('day');
         }
 		return (
