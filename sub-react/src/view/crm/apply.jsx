@@ -1360,7 +1360,7 @@ class Apply extends Component {
                </Row>
                  <Col span={24} className="singleForm" >
                    <Form.Item {...layouts} label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
-                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
+                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
                    </Form.Item>
                  </Col>
                   <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
@@ -1469,7 +1469,7 @@ class Apply extends Component {
                       </Col>
                       <Col span={24}>
                           <Form.Item className="remarks" {...layouts} label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
-                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
+                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
                           </Form.Item>
                       </Col>
                 </Row>
