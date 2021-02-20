@@ -189,7 +189,7 @@ export default class StatementList extends Component {
                                     <Input placeholder="请输入账户名查询"/>
                                 </Form.Item>
                             </Col>
-                            <Col style={{marginTop:'20px'}}>
+                            <Col className="marginTopScope">
                                 <Form.Item label="查询日期：">
                                     <Form.Item style={{display:"inline-block"}}>
                                         <DatePicker placeholder="开始日期" format="YYYY-MM-DD" onChange={this.beginChange}/>-
