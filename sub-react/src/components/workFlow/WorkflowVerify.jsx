@@ -152,7 +152,7 @@ export default class WorkflowVerify extends Component {
                             <Col span={24}>
                                 <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,fatherIndex)}} fileList={fileList[fatherIndex]}>
-                                        <Button className="goldBorderBtn" style={{height:'30px',lineHeight:'20px'}}>上传文件</Button>
+                                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                     </Upload>
                                 </Form.Item>
                             </Col>

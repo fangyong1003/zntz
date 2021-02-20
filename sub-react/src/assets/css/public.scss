@@ -48,6 +48,7 @@ $goldColor: #BA9152;//金色
 }
 .goldLink{//金色Link按钮
     color: $goldColor;
+    padding: 0;
     &:hover,
     &:active,
     &:focus{
@@ -412,13 +413,19 @@ $goldColor: #BA9152;//金色
     }
 }
 .common_tab_card{
+    .common_cardStyle{
+        margin-bottom: 0!important;
+        .ant-card-body{
+            padding: 20px 20px 15px;
+        }
+    }
     .ant-tabs-nav-list{
         padding-left:20px;
-        margin-top:10px;
     }
     .ant-tabs-nav{
+        margin-bottom: 0;
         background: #f9f9f9;
-          border-radius: 4px 4px 0px 0px;
+        border-radius: 4px 4px 0px 0px;
     }
     .ant-tabs-tab{
         margin: 0;

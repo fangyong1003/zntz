@@ -36,9 +36,12 @@ class FinanceList extends Component {
             },
             {
                 title: '用款金额（元）',
-                dataIndex: 'totalAmount',
-                key: 'totalAmount',
                 width:150,
+                render:(text,record,index)=><div>
+                    {
+                        (record.detailList||[]).map(item=><div>{item.amount}</div>)
+                    }
+                </div>
             },
             {
                 title: '账号',

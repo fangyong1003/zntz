@@ -600,7 +600,7 @@ class Role extends Component {
 							>
 							<Input />
 							</Form.Item>
-              <Col span={11} >
+              <Col span={12} >
 							<Form.Item
 									label="岗位名称"
 									name="name"
@@ -614,7 +614,7 @@ class Role extends Component {
 								<Input />
 							</Form.Item>
             </Col>
-              <Col span={11} >
+              <Col span={12} >
 							<Form.Item
 									label="岗位编码"
 									name="code"
@@ -628,16 +628,16 @@ class Role extends Component {
 								<Input disabled={this.state.title=='编辑'}/>
 							</Form.Item>
             </Col>
-              <Col span={11} >
+              <Col span={12} >
               <Form.Item
 									label="公司名称"
 									>
 								浙江浙农网络小额贷款有限公司
 							</Form.Item>
             </Col>
-              <Col span={11} >
+              <Col span={12} >
 							<Form.Item label="岗位描述" name="remark">
-									<Input />
+									<Input  style={{width:'250px'}}/>
 							</Form.Item>
             </Col>
             </Row>
@@ -669,7 +669,7 @@ class Role extends Component {
                 <Input placeholder="请输入岗位名称进行查询"  onChange={(e)=>this.setVals(e)}/>
               </Col>
               <Col className="searchs"><Button className="goldBtn"  onClick={() =>this.getList()}>查询</Button></Col>
-              <div  className="adds"><Button className="goldBtn"  onClick={() =>this.addItem(1)}>新增</Button></div>
+              <div  className="adds"><Button className="goldBorderBtn"  onClick={() =>this.addItem(1)}>新增</Button></div>
         </Row>
       </Card>
 				<Row className="DeptList" style={{margin:'20px'}}>
