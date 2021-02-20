@@ -221,7 +221,7 @@ class System extends Component {
 			wrapperCol: { span: 16 },
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
-    const {openKeys} =this.state;
+		const {openKeys} =this.state;
 
 		// 渲染菜单是需要树状路由结构
 		// 渲染systemRouter是需要平级路由结构的
@@ -261,34 +261,34 @@ class System extends Component {
 						<Form {...layouts}>
 							<Row>
 								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="部门：">{userInfo.deptName}</Form.Item>
+									<Form.Item label="部门：">{userInfo.deptName}</Form.Item>
 								</Col>
 								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="角色名称：">{userInfo.roleNames}</Form.Item>
-								</Col>
-							</Row>
-							<Row>
-								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="姓名：">{userInfo.name}</Form.Item>
-								</Col>
-								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="用户名：">{userInfo.userName}</Form.Item>
+									<Form.Item label="角色名称：">{userInfo.roleNames}</Form.Item>
 								</Col>
 							</Row>
 							<Row>
 								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="手机号：">{userInfo.mobile}</Form.Item>
+									<Form.Item label="姓名：">{userInfo.name}</Form.Item>
 								</Col>
 								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="邮箱：">{userInfo.email}</Form.Item>
+									<Form.Item label="用户名：">{userInfo.userName}</Form.Item>
 								</Col>
 							</Row>
 							<Row>
 								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="工号：">{userInfo.userNo}</Form.Item>
+									<Form.Item label="手机号：">{userInfo.mobile}</Form.Item>
 								</Col>
 								<Col span={12}>
-									<Form.Item style={{lineHeight:'40px'}} label="用户名：">{userInfo.deptName}</Form.Item>
+									<Form.Item label="邮箱：">{userInfo.email}</Form.Item>
+								</Col>
+							</Row>
+							<Row>
+								<Col span={12}>
+									<Form.Item label="工号：">{userInfo.userNo}</Form.Item>
+								</Col>
+								<Col span={12}>
+									<Form.Item label="用户名：">{userInfo.deptName}</Form.Item>
 								</Col>
 							</Row>
 						</Form>
