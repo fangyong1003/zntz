@@ -194,7 +194,7 @@ export default class StatementList extends Component {
                                     <Form.Item style={{display:"inline-block"}}>
                                         <DatePicker placeholder="开始日期" format="YYYY-MM-DD" onChange={this.beginChange}/>
                                     </Form.Item>
-                                    <span style={{lineHeight:'40px',margin:'0 10px 0 -10px'}}>-</span>
+                                    <span style={{lineHeight:'40px',margin:'0 10px 0 -6px'}}>-</span>
                                     <Form.Item style={{display:"inline-block"}}>
                                         <DatePicker placeholder="结束日期" format="YYYY-MM-DD" onChange={this.endChange}/>
                                     </Form.Item>
