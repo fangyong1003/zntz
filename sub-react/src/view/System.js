@@ -221,7 +221,7 @@ class System extends Component {
 			wrapperCol: { span: 16 },
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
-    const {openKeys} =this.state;
+		const {openKeys} =this.state;
 
 		// 渲染菜单是需要树状路由结构
 		// 渲染systemRouter是需要平级路由结构的
