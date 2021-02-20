@@ -504,7 +504,7 @@ class CrmVerify extends Component {
                  </Col>
              </Form>
            </Card>
-             <Row className="DeptList" style={{margin:20}}>
+              <Row className="DeptList" style={{margin:'0 20px 20px'}}>
      						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
                    <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
      						</Spin>
@@ -534,7 +534,7 @@ class CrmVerify extends Component {
                  </Col>
              </Form>
            </Card>
-             <Row className="DeptList" style={{margin:20}}>
+             <Row className="DeptList" style={{margin:'0 20px 20px'}}>
                 <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
                    <Table className="common_table" rowKey={e => e.id} rowClassName={(record, index) => tableStyleFun(index)} scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
                 </Spin>

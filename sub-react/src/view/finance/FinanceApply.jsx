@@ -41,8 +41,6 @@ class FinanceApply extends Component {
             },
             {
                 title: '用款金额（元）',
-                dataIndex: 'totalAmount',
-                key: 'totalAmount',
                 width:150,
                 render:(text,record,index)=><div>
                     {
@@ -645,8 +643,8 @@ class FinanceApply extends Component {
                                 <Col>
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
-                                <Col>
-                                    <Button className="goldBtn" onClick={()=>this.add(1)}>新增</Button>
+                                <Col style={{position:'absolute',right:'20px'}}>
+                                    <Button onClick={()=>this.add(1)} className="goldBorderBtn" style={{padding:'10px 30px',lineHeight:'6px'}}>新增</Button>
                                 </Col>
                             </Form>
                         </Row>
@@ -831,7 +829,7 @@ class FinanceApply extends Component {
                             <Col span={8}>
                                 <Form.Item label="用款凭证：" name="voucher">
                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange}>
-                                        <Button icon={<UploadOutlined />}>上传文件</Button>
+                                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                     </Upload>
                                 </Form.Item>
                             </Col>

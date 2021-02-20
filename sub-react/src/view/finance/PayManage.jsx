@@ -786,8 +786,8 @@ class PayManage extends Component {
                         }
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="applyRemark" label="支付说明：" labelCol={{span: 2}} rules={[{ required: true, message: '不能为空' }]}>
-                                    <TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={50} showCount/>
+                                <Form.Item name="applyRemark" label="支付说明：" labelCol={{span: 2}} rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入申请说明" maxLength={50} showCount/>
                                 </Form.Item>
                             </Col>
                         </Row>

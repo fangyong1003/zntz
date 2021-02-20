@@ -311,7 +311,7 @@ class Menu extends Component {
         <div>
           <Card bordered={false}   className="common_cardStyle">
             <Row >
-                <Button className='goldBtn' onClick={() =>this.adds(0)}>新增</Button>
+                <Button className='goldBorderBtn' onClick={() =>this.adds(0)}>新增</Button>
             </Row>
           </Card>
           <Row style={{margin:20}}>

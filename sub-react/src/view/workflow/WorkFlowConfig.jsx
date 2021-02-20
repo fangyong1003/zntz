@@ -190,7 +190,7 @@ class WorkFlowConfig extends Component {
                 <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                     <Row>
                         <Col span={24} style={{textAlign:'right'}}>
-                            <Button onClick={()=>{this.addItem(1)}} className="goldBtn">新增</Button>
+                            <Button onClick={()=>{this.addItem(1)}} className="goldBorderBtn">新增</Button>
                         </Col>
                     </Row>
                 </Card>
