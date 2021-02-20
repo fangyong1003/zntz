@@ -7,7 +7,6 @@ import WorkflowVerify from '@view/workflow/WorkflowVerify.jsx'
 import { dateTime, tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import '@assets/css/workflowlist.scss';
 const { Option } = Select
 class WorkFlowList extends Component {
     state = {

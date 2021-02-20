@@ -487,7 +487,7 @@ class AccountApply extends Component {
                     <p className="fullScreenTitle">{this.state.editTitle}</p>
                     <Form ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle accountForm">
                         <Row>
-                            <Col span={8}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="账户类型：" name="type">
                                     <Select onChange={this.typeChange}>
                                         {
@@ -496,7 +496,7 @@ class AccountApply extends Component {
                                     </Select>
                                 </Form.Item>
                             </Col>
-                            <Col span={8}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="客户：" name="customerName" rules={[{ required: true, message: '不能为空' }]}>
                                     <Select showSearch filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName} onChange={this.curChange}>
                                         {
@@ -505,7 +505,7 @@ class AccountApply extends Component {
                                     </Select>
                                 </Form.Item>
                             </Col>
-                            <Col span={8}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="户名：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
                                     <Input placeholder="请输入"/>
                                 </Form.Item>
@@ -515,12 +515,12 @@ class AccountApply extends Component {
                             this.state.changeType!='SA'?(
                                 <div>
                                     <Row>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="银行账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input placeholder="请输入"/>
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
                                                     {
@@ -529,14 +529,14 @@ class AccountApply extends Component {
                                                 </Select>
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="开户行行号：" name="bankNo" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input disabled/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
                                     <Row>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="银企支付：" name="direct" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Select>
                                                     {
@@ -549,12 +549,12 @@ class AccountApply extends Component {
                             </div>):(
                                 <div>
                                     <Row>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="资金账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input placeholder="请输入"/>
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="券商名称：" name="bankName" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input placeholder="请输入"/>
                                             </Form.Item>

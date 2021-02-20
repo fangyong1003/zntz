@@ -166,7 +166,7 @@ export default class StatementList extends Component {
                 <Card bordered={false}  className="common_cardStyle">
                     <Row>
                         <Form ref={this.formRef} layout="inline" name="formValue" onFinish={this.search}>
-                            <Col style={{marginBottom:'20px'}}>
+                            <Col>
                                 <Form.Item label="查询账户：" name="accountId">
                                     <Select allowClear={true}>
                                         {
@@ -189,7 +189,7 @@ export default class StatementList extends Component {
                                     <Input placeholder="请输入账户名查询"/>
                                 </Form.Item>
                             </Col>
-                            <Col>
+                            <Col style={{marginTop:'20px'}}>
                                 <Form.Item label="查询日期：">
                                     <Form.Item style={{display:"inline-block"}}>
                                         <DatePicker placeholder="开始日期" format="YYYY-MM-DD" onChange={this.beginChange}/>-
@@ -199,7 +199,7 @@ export default class StatementList extends Component {
                                     </Form.Item>
                                 </Form.Item>
                             </Col>
-                            <Col>
+                            <Col style={{marginTop:'20px'}}>
                                 <Form.Item label="查询金额">
                                     <Form.Item style={{display:"inline-block"}}>
                                         <Input placeholder="请输入金额" onChange={this.lowAmountChange}/>-
@@ -209,7 +209,7 @@ export default class StatementList extends Component {
                                     </Form.Item>
                                 </Form.Item>
                             </Col>
-                            <Col>
+                            <Col style={{marginTop:'20px'}}>
                                 <Button onClick={this.search} className="goldBtn">查询</Button>
                             </Col>
                         </Form>
