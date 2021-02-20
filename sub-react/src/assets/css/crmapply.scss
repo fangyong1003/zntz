@@ -42,7 +42,13 @@ $goldColor: #BA9152;//金色
       .ant-select-selector{
         border:none !important;
         min-width: 160px;
-        padding-left: 0
+        padding-left: 0;
+        .ant-select-selection-search{
+            left:0;
+            input{
+              margin-top: 5px;
+            }
+        }
       }
       .ant-input{
         min-width: 160px;
@@ -84,4 +90,8 @@ $goldColor: #BA9152;//金色
   .leftBtn{
       display: none
   }
+}
+.adminPass{
+  width: 300px;
+  margin:20px;
 }

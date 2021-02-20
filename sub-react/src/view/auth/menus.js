@@ -30,12 +30,14 @@ class Menu extends Component {
 	formRef = React.createRef();
 	state={
 		list: [],
+    isPass:true,
 		visible:false,
 		confirmLoading:false,
 		isdis:false,
 		treedis:false,
 		title:'添加菜单',
     id:'',
+    password:''
 	}
 	componentWillMount(){
 		this.getList();
@@ -274,10 +276,60 @@ class Menu extends Component {
 			})
 		}
 
+    changePass=(e)=>{
+      this.setState({
+        password:e.target.value
+      })
+    }
+    adminsub(){
+      if(this.state.password=='123890'){
+        this.setState({
+          isPass:false
+        })
+      }else{
+        message.error('密码错误！');
+      }
+    }
+
 	render(){
     const { stage } = this.state.list;
+    let strust =[];
     let stageList = [];
 		let tree = [];
+
+    if(this.state.isPass){
+      strust.push(
+        <Form className="adminPass">
+          <Form.Item label="准入密码：">
+              <Input type='password' placeholder="请输入" onChange={this.changePass}/>
+          </Form.Item>
+          <Button className='goldBtn' onClick={() =>this.adminsub()}>确定</Button>
+        </Form>
+      )
+    }else{
+      strust.push(
+        <div>
+          <Card bordered={false}   className="common_cardStyle">
+            <Row >
+                <Button className='goldBtn' onClick={() =>this.adds(0)}>新增</Button>
+            </Row>
+          </Card>
+          <Row style={{margin:20}}>
+          <ul className="menuList">
+              <li className="title">
+                <span>菜单名称</span>
+                <span style={{width:'150px'}}>排序</span>
+                <span style={{width:'300px'}}>链接地址</span>
+                <span>备注</span>
+                <span>操作</span>
+              </li>
+              {stageList}
+            </ul>
+          </Row>
+        </div>
+      )
+
+    }
 		//列表
     if ( this.state.list &&  this.state.list.length > 0) {
             this.state.list.map((item, index) => (
@@ -528,23 +580,9 @@ class Menu extends Component {
 							</Form.Item>
 						</Form>
 		      </Modal>
-          <Card bordered={false}   className="common_cardStyle">
-      			<Row >
-      					<Button className='goldBtn' onClick={() =>this.adds(0)}>新增</Button>
-      			</Row>
-          </Card>
-  				<Row style={{margin:20}}>
-          <ul className="menuList">
-              <li className="title">
-                <span>菜单名称</span>
-                <span style={{width:'150px'}}>排序</span>
-                <span style={{width:'300px'}}>链接地址</span>
-                <span>备注</span>
-                <span>操作</span>
-              </li>
-              {stageList}
-            </ul>
-  				</Row>
+          <div>
+            {strust}
+          </div>
   			</div>
   		)
   }

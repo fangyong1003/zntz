@@ -1336,8 +1336,8 @@ class Apply extends Component {
         <div  className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
             <div className={styles.titles}>{this.state.title}</div>
             <Form
-                {...layout}
                  ref={this.formRef}
+                className="common_formStyle accountForm"
                 onFinish={this.onFinish}
               >
               {qq}
@@ -1359,7 +1359,7 @@ class Apply extends Component {
                  </table>
                </Row>
                  <Col span={24} className="singleForm" >
-                   <Form.Item {...layouts} label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
+                   <Form.Item label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
                      <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
                    </Form.Item>
                  </Col>
@@ -1393,8 +1393,8 @@ class Apply extends Component {
                   </Form.Item>
               </Col>
               <Col>
-                  <Button className={`${styles.tt} goldBtn`}  onClick={() =>this.getList(1)}>查询</Button>
-                  <Button className={`${styles.tt} defaultBtn` }  onClick={() =>this.resets()}>重置</Button>
+                  <Button className={`goldBtn`}  onClick={() =>this.getList(1)}>查询</Button>
+                  <Button className={`defaultBtn` }  onClick={() =>this.resets()}>重置</Button>
               </Col>
               <Col className="rightBtn">
                   <Button className={`${styles.tt} goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>
@@ -1426,11 +1426,11 @@ class Apply extends Component {
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
           <Form
-              {...layout}
                ref={this.formRef2}
+               className="common_formStyle accountForm"
             >
                 <Row gutter={24} key={2}>
-                      <Col span={24}><Col span={8} >
+                      <Col span={8} >
                         <Form.Item  label="客户名称" name="name" rules={[{ required: true, message: '客户名称为必填项' }]}>
                           <Select
                             showSearch
@@ -1446,7 +1446,8 @@ class Apply extends Component {
                             </Select>
                         </Form.Item>
                       </Col>
-                    </Col>
+                      <Col span={8}></Col>
+                      <Col span={8}></Col>
                       <Col span={8}>
                         <Form.Item  label="客户类型" >
                           {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'个人':'企业'}
@@ -1467,8 +1468,10 @@ class Apply extends Component {
                           {this.state.checkIn.certNumber}
                         </Form.Item>
                       </Col>
-                      <Col span={24}>
-                          <Form.Item className="remarks" {...layouts} label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
+                </Row>
+                <Row>
+                    <Col span={24}>
+                          <Form.Item className="remarks"  label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
                               <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
                           </Form.Item>
                       </Col>

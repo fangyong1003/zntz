@@ -293,8 +293,8 @@ class CrmList extends Component {
                     </Form.Item>
                 </Col>
                 <Col>
-                    <Button  shape="round" className={`${styles.tt} goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                    <Button  shape="round" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets()}>重置</Button>
+                    <Button  shape="round" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                    <Button  shape="round" className={`defaultBtn` } onClick={() =>this.resets()}>重置</Button>
                 </Col>
             </Form>
           </Card>
