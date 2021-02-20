@@ -372,6 +372,9 @@ $goldColor: #BA9152;//金色
     }
     .form_td{
         padding: 0;
+        .ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input) .ant-select-selector, .ant-picker-focused{
+            box-shadow: none;
+        }
     }
     .common_table_form{
         margin-bottom: 0;
@@ -467,6 +470,9 @@ $goldColor: #BA9152;//金色
     }
     .ant-select-selection-item{
         line-height: 40px!important;
+    }
+    .ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input) .ant-select-selector, .ant-picker-focused{
+        box-shadow: none;
     }
 }
 .worbench{
