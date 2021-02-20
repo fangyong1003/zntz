@@ -1028,7 +1028,7 @@ class Apply extends Component {
       isModalVisible:true,
       processId:processId
     })
-      this.$WorkFlowRd.getList(processId);
+      this.$WorkFlowRd2.getList(processId);
   }
 
 	render(){
@@ -1421,7 +1421,7 @@ class Apply extends Component {
       <Modal title="审批记录" className="moDalF4bg" forceRender width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
           <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
       ]}>
-         <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>
+         <WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/>
       </Modal>
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
