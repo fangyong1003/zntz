@@ -8,11 +8,16 @@ $goldColor: #BA9152;//金色
             &:hover,
             &:focus{
                 border-color: $goldColor;
+                box-shadow: 0 0 0 2px rgba(186,145,82,.2)
             }
             input{
                 font-size:14px;
                 overflow: hidden;
             }
+        }
+        .ant-input-affix-wrapper-focused{
+            border-color: $goldColor;
+            box-shadow: 0 0 0 2px rgba(186,145,82,.2)
         }
     }
     .datacount_card{
