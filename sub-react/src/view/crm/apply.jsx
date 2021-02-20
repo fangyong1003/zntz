@@ -1359,8 +1359,13 @@ class Apply extends Component {
                  </table>
                </Row>
                  <Col span={24} className="singleForm" >
+<<<<<<< HEAD
                    <Form.Item label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
                      <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
+=======
+                   <Form.Item {...layouts} label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
+                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
+>>>>>>> 8adb0f936dcc35344bbe86fcd6d2e86b690aff24
                    </Form.Item>
                  </Col>
                   <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
@@ -1468,11 +1473,17 @@ class Apply extends Component {
                           {this.state.checkIn.certNumber}
                         </Form.Item>
                       </Col>
+<<<<<<< HEAD
                 </Row>
                 <Row>
                     <Col span={24}>
                           <Form.Item className="remarks"  label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
                               <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500}/>
+=======
+                      <Col span={24}>
+                          <Form.Item className="remarks" {...layouts} label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
+                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
+>>>>>>> 8adb0f936dcc35344bbe86fcd6d2e86b690aff24
                           </Form.Item>
                       </Col>
                 </Row>

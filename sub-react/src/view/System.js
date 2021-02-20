@@ -258,37 +258,37 @@ class System extends Component {
 				</Layout>
                 <Modal title="个人信息" visible={this.state.infoVisible} onOk={this.infoVisibleToggle} onCancel={this.infoVisibleToggle} style={{minWidth:'640px'}} footer={null} centered>
                     <Card title="基本信息">
-						<Form {...layouts} >
+						<Form {...layouts}>
 							<Row>
 								<Col span={12}>
-									<Form.Item label="部门：">{userInfo.deptName}</Form.Item>
+									<Form.Item style={{lineHeight:'40px'}} label="部门：">{userInfo.deptName}</Form.Item>
 								</Col>
 								<Col span={12}>
-									<Form.Item label="角色名称：">{userInfo.roleNames}</Form.Item>
+									<Form.Item style={{lineHeight:'40px'}} label="角色名称：">{userInfo.roleNames}</Form.Item>
 								</Col>
 							</Row>
 							<Row>
 								<Col span={12}>
-									<Form.Item label="姓名：">{userInfo.name}</Form.Item>
+									<Form.Item style={{lineHeight:'40px'}} label="姓名：">{userInfo.name}</Form.Item>
 								</Col>
 								<Col span={12}>
-									<Form.Item label="用户名：">{userInfo.userName}</Form.Item>
-								</Col>
-							</Row>
-							<Row>
-								<Col span={12}>
-									<Form.Item label="手机号：">{userInfo.mobile}</Form.Item>
-								</Col>
-								<Col span={12}>
-									<Form.Item label="邮箱：">{userInfo.email}</Form.Item>
+									<Form.Item style={{lineHeight:'40px'}} label="用户名：">{userInfo.userName}</Form.Item>
 								</Col>
 							</Row>
 							<Row>
 								<Col span={12}>
-									<Form.Item label="工号：">{userInfo.userNo}</Form.Item>
+									<Form.Item style={{lineHeight:'40px'}} label="手机号：">{userInfo.mobile}</Form.Item>
 								</Col>
 								<Col span={12}>
-									<Form.Item label="用户名：">{userInfo.deptName}</Form.Item>
+									<Form.Item style={{lineHeight:'40px'}} label="邮箱：">{userInfo.email}</Form.Item>
+								</Col>
+							</Row>
+							<Row>
+								<Col span={12}>
+									<Form.Item style={{lineHeight:'40px'}} label="工号：">{userInfo.userNo}</Form.Item>
+								</Col>
+								<Col span={12}>
+									<Form.Item style={{lineHeight:'40px'}} label="用户名：">{userInfo.deptName}</Form.Item>
 								</Col>
 							</Row>
 						</Form>

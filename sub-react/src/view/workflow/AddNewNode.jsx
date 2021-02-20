@@ -489,7 +489,7 @@ export default class AddNewNode extends Component{
                                             </Col>
                                             <Col span={12} pull={2} style={{marginBottom:'-20px'}}>
                                                 <Form.Item {...innerField} key={outerField.key}>
-                                                    <Form.Item key={outerField.key} name={[innerField.name, 'required']} fieldKey={[innerField.fieldKey, 'required']}>
+                                                    <Form.Item key={outerField.key} name={[innerField.name, 'required']} fieldKey={[innerField.fieldKey, 'required']} style={{position:'absolute',top:'5px'}}>
                                                         <Checkbox.Group className="goldCheckBox">
                                                             <Checkbox value={true}>必填</Checkbox>
                                                         </Checkbox.Group>
