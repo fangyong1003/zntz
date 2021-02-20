@@ -645,8 +645,8 @@ class FinanceApply extends Component {
                                 <Col>
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
-                                <Col>
-                                    <Button className="goldBtn" onClick={()=>this.add(1)}>新增</Button>
+                                <Col style={{position:'absolute',right:'20px'}}>
+                                    <Button onClick={()=>this.add(1)} className="goldBorderBtn" style={{padding:'10px 30px',lineHeight:'6px'}}>新增</Button>
                                 </Col>
                             </Form>
                         </Row>
