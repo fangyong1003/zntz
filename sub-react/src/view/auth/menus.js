@@ -433,10 +433,11 @@ class Menu extends Component {
 		      >
 					<Form
 							{...layout}
-              className="common_cardsStyle"
+              className="common_cardsStyle paddingR"
 							ref={this.formRef}
 							onFinish={this.onFinish}
 						>
+              <div className='FromRow'>
 								<Form.Item
 										className="columns"
 										label="选择是否菜单"
@@ -474,6 +475,8 @@ class Menu extends Component {
 										{tree}
 									</TreeSelect>
 								</Form.Item>
+              </div>
+              <div className='FromRow'>
 								<Form.Item
 									className="columns"
 									label="图标"
@@ -505,6 +508,8 @@ class Menu extends Component {
 							>
 							<Input />
 							</Form.Item>
+            </div>
+            <div className='FromRow'>
               <Form.Item
 								className="columns"
 								label="id"
@@ -526,6 +531,8 @@ class Menu extends Component {
 							>
 								<Input />
 							</Form.Item>
+            </div>
+            <div className='FromRow'>
 							<Form.Item
 								className="columns"
 								label="权限"
@@ -552,6 +559,8 @@ class Menu extends Component {
 							>
 								<Input disabled={this.state.isdis} />
 							</Form.Item>
+            </div>
+            <div className='FromRow'>
 							<Form.Item
 								className="columns"
 								label="目录地址"
@@ -578,6 +587,7 @@ class Menu extends Component {
 							>
 								<Input />
 							</Form.Item>
+          </div>
 						</Form>
 		      </Modal>
           <div>
