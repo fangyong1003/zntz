@@ -310,11 +310,10 @@ class Dept extends Component {
         >
         <Form
             {...layout}
-            className="common_cardsStyle"
+            className="common_cardsStyle paddingR"
              ref={this.formRef}
             onFinish={this.onFinish}
           >
-        <Row gutter={24} key={1} >
           <Form.Item
             label="id"
             name="id"
@@ -322,63 +321,65 @@ class Dept extends Component {
           >
           <Input />
           </Form.Item>
-          <Col span={11} >
-              <Form.Item
-                  label="公司名称"
-                  >
-              浙农投资发展有限公司
-              </Form.Item>
-            </Col>
-          <Col span={11} >
-              <Form.Item
-                  label="部门名称"
-                  name="name"
-                  rules={[
-                    {
-                      required: true,
-                      message: '请填写部门名称',
-                    },
-                  ]}
-                  >
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={11} >
-              <Form.Item
-                  label="部门编码"
-                  name="code"
-                  rules={[
-                    {
-                      required: true,
-                      message: '请填写部门编码',
-                    },
-                  ]}
-                  >
-                <Input disabled={this.state.disableds}/>
-              </Form.Item>
-            </Col>
-            <Col span={11} >
-              <Form.Item
-                  label="部门负责人"
-                  name="leaderId"
-                  >
-                  <Select
-                    showSearch
-                    placeholder={this.props.placeholder}
-                    style={this.props.style}
-                    defaultActiveFirstOption={false}
-                    filterOption={false}
-                    allowClear
-                    onSearch={this.handleSearch}
-                    notFoundContent={null}
-                  >
-                    {options}
-                  </Select>
-              </Form.Item>
-            </Col>
-            <Col span={11} >
+            <div className='FromRow'>
+                  <Form.Item
+                      label="公司名称"
+                      className="labelWidth"
+                      >
+                  浙农投资发展有限公司
+                  </Form.Item>
+                  <Form.Item
+                      label="部门名称"
+                      name="name"
+                      className="labelWidth"
+                      rules={[
+                        {
+                          required: true,
+                          message: '请填写部门名称',
+                        },
+                      ]}
+                      >
+                    <Input />
+                  </Form.Item>
+          </div>
+              <div className='FromRow'>
+                    <Form.Item
+                        label="部门编码"
+                        className="labelWidth"
+                        name="code"
+                        rules={[
+                          {
+                            required: true,
+                            message: '请填写部门编码',
+                          },
+                        ]}
+                        >
+                      <Input disabled={this.state.disableds}/>
+                    </Form.Item>
+
+                    <Form.Item
+                        label="部门负责人"
+                        className="labelWidth"
+                        name="leaderId"
+                        >
+                        <Select
+                          showSearch
+                          placeholder={this.props.placeholder}
+                          style={this.props.style}
+                          defaultActiveFirstOption={false}
+                          filterOption={false}
+                          allowClear
+                          onSearch={this.handleSearch}
+                          notFoundContent={null}
+                        >
+                          {options}
+                        </Select>
+                    </Form.Item>
+        </div>
+        <div className='FromRow' >
               <Form.Item
                   label="分管领导"
+                  className="labelWidth"
                   name="chargeLeaderId"
                   >
                   <Select
@@ -394,18 +395,16 @@ class Dept extends Component {
                     {options}
                   </Select>
               </Form.Item>
-            </Col>
-            <Col span={11} >
               <Form.Item
                   label="上级部门"
+                  className="labelWidth"
                   name="parentId"
                   >
                   <Select  allowClear>
                     {stageList}
                   </Select>
               </Form.Item>
-            </Col>
-            </Row>
+            </div>
           </Form>
         </Modal>
         <Card bordered={false}   className="common_cardStyle">

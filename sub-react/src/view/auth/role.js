@@ -589,10 +589,10 @@ class Role extends Component {
         <Form
             {...layout}
              ref={this.formRef}
-             className="common_cardsStyle"
+             className="common_cardsStyle paddingR"
             onFinish={this.onFinish}
           >
-            <Row gutter={24} key={1} >
+            <div className='FromRow'>
 							<Form.Item
 								label="id"
 								name="id"
@@ -600,9 +600,9 @@ class Role extends Component {
 							>
 							<Input />
 							</Form.Item>
-              <Col span={12} >
 							<Form.Item
 									label="岗位名称"
+                    className="labelWidth"
 									name="name"
 									rules={[
 										{
@@ -613,10 +613,9 @@ class Role extends Component {
 									>
 								<Input />
 							</Form.Item>
-            </Col>
-              <Col span={12} >
 							<Form.Item
 									label="岗位编码"
+                    className="labelWidth"
 									name="code"
 									rules={[
 										{
@@ -627,20 +626,19 @@ class Role extends Component {
 									>
 								<Input disabled={this.state.title=='编辑'}/>
 							</Form.Item>
-            </Col>
-              <Col span={12} >
+        </div>
+      <div className='FromRow'>
               <Form.Item
 									label="公司名称"
+                    className="labelWidth"
 									>
 								浙江浙农网络小额贷款有限公司
 							</Form.Item>
-            </Col>
-              <Col span={12} >
-							<Form.Item label="岗位描述" name="remark">
+
+							<Form.Item label="岗位描述"   className="labelWidth" name="remark">
 									<Input  style={{width:'250px'}}/>
 							</Form.Item>
-            </Col>
-            </Row>
+            </div>
 				</Form>
 			</Modal>
 			<Modal

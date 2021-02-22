@@ -1028,7 +1028,7 @@ class Apply extends Component {
       isModalVisible:true,
       processId:processId
     })
-      this.$WorkFlowRd.getList(processId);
+      this.$WorkFlowRd2.getList(processId);
   }
 
 	render(){
@@ -1359,8 +1359,8 @@ class Apply extends Component {
                  </table>
                </Row>
                  <Col span={24} className="singleForm" >
-                   <Form.Item label="申请说明"  name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
-                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
+                   <Form.Item label="申请说明"   name="remark" rules={[{required: true,message: '请填写申请说明',},]}>
+                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
                    </Form.Item>
                  </Col>
                   <Col span={24} className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`}><Button  className="goldBorderBtn" onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
@@ -1421,7 +1421,7 @@ class Apply extends Component {
       <Modal title="审批记录" className="moDalF4bg" forceRender width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
           <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
       ]}>
-         <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>
+         <WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/>
       </Modal>
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
@@ -1472,7 +1472,7 @@ class Apply extends Component {
                 <Row>
                     <Col span={24}>
                           <Form.Item className="remarks"  label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
-                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
+                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} className='remarks' placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
                           </Form.Item>
                       </Col>
                 </Row>

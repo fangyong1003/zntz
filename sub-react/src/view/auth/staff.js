@@ -371,10 +371,9 @@ class Staff extends Component {
         <Form
             {...layout}
              ref={this.formRef}
-             className="common_cardsStyle"
+             className="common_cardsStyle paddingR"
             onFinish={this.onFinish}
           >
-          <Row gutter={24} key={1} >
           <Form.Item
             label="id"
             name="id"
@@ -382,10 +381,10 @@ class Staff extends Component {
           >
           <Input />
           </Form.Item>
-
-          <Col span={11} >
+  <div className='FromRow'>
               <Form.Item
                   label="姓名"
+                    className="labelWidth"
                   name="name"
                   rules={[
                     {
@@ -396,10 +395,10 @@ class Staff extends Component {
                   >
                 <Input />
               </Form.Item>
-          </Col>
-          <Col span={11} >
+
               <Form.Item
                   label="手机号"
+                    className="labelWidth"
                   name="mobile"
                   rules={[
                     {
@@ -410,10 +409,11 @@ class Staff extends Component {
                   >
                 <Input />
               </Form.Item>
-          </Col>
-            <Col span={11} >
+        </div>
+          <div className='FromRow'>
               <Form.Item
                   label="邮箱"
+                    className="labelWidth"
                   name="email"
                   rules={[
                     {
@@ -424,17 +424,19 @@ class Staff extends Component {
                   >
                   <Input />
               </Form.Item>
-            </Col>
-              <Col span={11} >
+
               <Form.Item
                   label="公司名称"
+                    className="labelWidth"
                   >
                   浙农投资发展有限公司
               </Form.Item>
-            </Col>
-              <Col span={11} >
+            </div>
+              <div className='FromRow'>
+
               <Form.Item
                   label="部门名称"
+                    className="labelWidth"
                   name="deptId"
                   rules={[
                     {
@@ -447,10 +449,10 @@ class Staff extends Component {
                     {stageList}
                   </Select>
               </Form.Item>
-            </Col>
-              <Col span={11} >
+
               <Form.Item
                   label="岗位名称"
+                    className="labelWidth"
                   name="roleIdStrings"
                   rules={[
                     {
@@ -463,10 +465,12 @@ class Staff extends Component {
                     {stageList1}
                   </Select>
               </Form.Item>
-            </Col>
-              <Col span={11} >
+            </div>
+              <div className='FromRow'>
+
               <Form.Item
                   label="工号"
+                    className="labelWidth"
                   name="userNo"
                   rules={[
                     {
@@ -477,12 +481,11 @@ class Staff extends Component {
                   >
                   <Input />
               </Form.Item>
-            </Col>
-              <Col span={11} >
+
               <Form.Item
                   label="入职时间"
+                  className="labelWidth timeInp"
                   name="entryTime"
-                  className="timeInp"
                   rules={[
                     {
                       required: true,
@@ -492,8 +495,7 @@ class Staff extends Component {
                   >
                   <DatePicker locale={locale} style={{width:"100%"}}/>
               </Form.Item>
-            </Col>
-            </Row>
+            </div>
           </Form>
         </Modal>
           <Card bordered={false}   className="common_cardStyle">

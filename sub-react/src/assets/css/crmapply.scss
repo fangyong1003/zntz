@@ -62,7 +62,7 @@ $goldColor: #BA9152;//金色
       width: 100%;
       justify-content: space-between;
       .labelWidth{
-        width:375px;
+        width:350px;
       }
     }
     .timeInp{
@@ -70,6 +70,9 @@ $goldColor: #BA9152;//金色
         width: 250px
       }
     }
+}
+.paddingR{
+  padding-right: 20px !important;
 }
 @media screen and (max-device-width: 1530px) {
   .rightBtn{
