@@ -252,7 +252,7 @@ class FinanceApply extends Component {
 			}
 		})
     }
-    curChange = (value,option,index) => {
+    curChange = async (value,option,index) => {
         let arr = [];
         (this.state.curtormerOption[index] || []).forEach(item=>{
             if(option.customerNo==item.customerNo){
@@ -263,6 +263,10 @@ class FinanceApply extends Component {
         this.setState({
             curBankOption:this.state.curBankOption
         })
+        const values = await this.submitformRef.current.getFieldsValue('detailList');
+        values.detailList[index].incomeCustomerBankId = '';
+        values.detailList[index].bankAccountName = '';
+        this.submitformRef.current.setFieldsValue(values);
     }
     bankChange = async (value,option,index) => {
         const values = await this.submitformRef.current.getFieldsValue('detailList');
