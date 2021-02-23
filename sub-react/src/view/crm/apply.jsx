@@ -511,11 +511,6 @@ class Apply extends Component {
 
 
   onFinish = (index) => {
-    var bank =this.state.bankList;
-    bank[0].bankAccountName =this.state.accountName;
-    this.setState({
-      bankList:bank
-    })
     if(index==2){
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
@@ -1065,6 +1060,7 @@ class Apply extends Component {
               defaultActiveFirstOption={false}
               showArrow={false}
               filterOption={false}
+              style={{marginTop:'3px'}}
               className={styles.noneBorder}
               className="bankIndos"
               placeholder="请输入搜索开户行"
