@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table,Card, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Select} from 'antd';
+import {Row, Col, Table,Card, message, Spin, Button, Popconfirm, Modal, Form, Input,Select} from 'antd';
 import './dept.scss'
 import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'
@@ -64,7 +64,7 @@ class Dept extends Component {
             width:120,
             render: (text, record) => {
               return (
-                <Space size="middle">
+                <>
                        {ishasBtn(this.props.location.state,'编辑')? <span>{record.status=='0'?'':<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>}</span>:''}
                      {record.status=='0'?
                        <Popconfirm
@@ -85,7 +85,7 @@ class Dept extends Component {
                             {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
                          </Popconfirm>
                      }
-                </Space>
+                </>
               )
             },
           },
@@ -412,7 +412,7 @@ class Dept extends Component {
                   <Input placeholder="请输入部门名称进行查询"  onChange={(e)=>this.setVals(e)}/>
                 </Col>
                 <Col className="searchs"><Button className='goldBtn' onClick={() =>this.getList()}>查询</Button></Col>
-                <div  className="adds"><Button className='goldBorderBtn' onClick={() =>this.addItem(1)}  style={{padding:'10px 30px',lineHeight:'6px'}}>新增</Button></div>
+                <div  className="adds"><Button className='goldBorderBtn' onClick={() =>this.addItem(1)}>新增</Button></div>
           </Row>
         </Card>
 				<Row className="DeptList" style={{margin:20}}>

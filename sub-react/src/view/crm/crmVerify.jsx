@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Space,Select} from 'antd';
+import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select} from 'antd';
 import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
@@ -66,14 +66,14 @@ class CrmVerify extends Component {
               fixed: 'right',
             render: (text, record) => {
               return (
-                <Space size="middle">
+                <>
                     {
                       ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                     }
-                </Space>
+                </>
               )
             },
           },
@@ -520,8 +520,8 @@ class CrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`${styles.tt} goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`${styles.tt} defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
            </Card>

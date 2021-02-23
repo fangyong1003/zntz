@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Table, message, Spin, Button, Modal, Card,Form, Input,Space,Select} from 'antd';
+import {Row, Col,Table, message, Spin, Button, Modal, Card,Form, Input,Select} from 'antd';
 import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
@@ -62,11 +62,11 @@ class CrmList extends Component {
               fixed: 'right',
             render: (text, record) => {
               return (
-                <Space size="middle">
+                <>
                   {
                     ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                   }
-                </Space>
+                </>
               )
             },
           },

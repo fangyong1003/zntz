@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Tooltip,Space,Popover,Checkbox } from 'antd';
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Tooltip,Popover,Checkbox } from 'antd';
 import * as API from '../../api/index'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -84,14 +84,14 @@ class Role extends Component {
 					</div>
 					)
 					return (
-						<Space size="middle">
+						<>
               {
                 ishasBtn(this.props.location.state,'编辑')?<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>:''
               }
 								<Popover  placement="bottom" content={content}  trigger="hover">
 									<a className="goldLink">更多</a>
 								</Popover>
-						</Space>
+						</>
 					)
 				},
       },

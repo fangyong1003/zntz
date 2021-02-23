@@ -10,18 +10,20 @@ $goldColor: #BA9152;//金色
     color: #fff;
 }
 .goldBorderBtn{
-  color:  $goldColor;
-  background:#faf9f7;
-  height:40px;
-  border-radius:20px;
-  border:1px solid $goldColor;
-  &:hover,
-  &:active,
-  &:focus{
-      color:$goldColor;
-      border:1px solid $goldColor;
-      background:#fff ;
-  }
+    padding: 10px 30px;
+    line-height: 6px;
+    color:  $goldColor;
+    background:#faf9f7;
+    height:40px;
+    border-radius:20px;
+    border:1px solid $goldColor;
+    &:hover,
+    &:active,
+    &:focus{
+        color:$goldColor;
+        border:1px solid $goldColor;
+        background:#fff ;
+    }
 }
 .goldBtn,.goldBtnsmall{//金色按钮
     color: #fff;
@@ -47,6 +49,7 @@ $goldColor: #BA9152;//金色
 
 }
 .goldLink{//金色Link按钮
+    margin-right:10px;
     color: $goldColor;
     padding: 0;
     &:hover,

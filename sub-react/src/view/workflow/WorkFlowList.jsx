@@ -269,7 +269,7 @@ class WorkFlowList extends Component {
                             <Col>
                                 <Button onClick={this.search} className="goldBtn">查询</Button>
                             </Col>
-                            <Col>
+                            <Col style={{position:'absolute',right:'20px'}}>
                                 <Button onClick={()=>{this.addItem(1)}} className="goldBorderBtn">新增</Button>
                             </Col>
                         </Form>
