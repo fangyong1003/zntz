@@ -1,6 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table,Card, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Pagination,Select} from 'antd';
-import {observer} from 'mobx-react'
+import {Row, Col, Table,Card, message, Spin, Button, Popconfirm, Modal, Form, Input,Space,Select} from 'antd';
 import './dept.scss'
 import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'

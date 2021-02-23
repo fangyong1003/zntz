@@ -1,6 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Table, message, Spin, Button, Modal, Card,Form, Input,Space,Pagination,Select} from 'antd';
-import {observer} from 'mobx-react'
+import {Row, Col,Table, message, Spin, Button, Modal, Card,Form, Input,Space,Select} from 'antd';
 import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
@@ -10,14 +9,6 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import {tableStyleFun } from '@public/'
-const layout = {
-  labelCol: {
-    span: 7,
-  },
-  wrapperCol: {
-    span: 12,
-  },
-};
 class CrmList extends Component {
   formRef = React.createRef();
       state={

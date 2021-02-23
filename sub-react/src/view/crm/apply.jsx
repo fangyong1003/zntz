@@ -1,6 +1,5 @@
 import React, {Component} from 'react'
-import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Radio, Form, Input,Space,Pagination,Select} from 'antd';
-import {observer} from 'mobx-react'
+import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Radio, Form, Input,Select} from 'antd';
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined,} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
@@ -12,22 +11,6 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { filterQueryString, tableStyleFun, isChinese } from '@public/'
 const { TextArea } = Input;
-const layout = {
-  labelCol: {
-    span: 8,
-  },
-  wrapperCol:{
-    span:16
-  }
-};
-const layouts = {
-  labelCol: {
-    span: 2,
-  },
-  wrapperCol:{
-    span:22
-  }
-};
 class Apply extends Component {
   formRef = React.createRef();
   formRef1 = React.createRef();

@@ -1,6 +1,4 @@
 import React, {Component} from 'react'
-import {Row, Col,Table, message, Spin, Button, Modal, Card,Form, Input,Space,Pagination,Select} from 'antd';
-import {observer} from 'mobx-react'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 class CrmShow extends Component {

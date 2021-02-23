@@ -1,12 +1,11 @@
 import React, {Component} from 'react'
-import {Row, Col,Card,Table, message, Spin, Button, Popconfirm,Tooltip, Modal, Form, Input,Space,Pagination,Select,DatePicker,Popover} from 'antd';
-import {observer} from 'mobx-react'
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm,Tooltip, Modal, Form, Input,Space,Select,DatePicker,Popover} from 'antd';
 import './dept.scss'
 import { withRouter } from 'react-router-dom'
 import * as API from '../../api/index'
 import 'moment/locale/zh-cn';
 import moment from 'moment';
-import { dateTime,tableStyleFun } from '@public/'
+import { tableStyleFun } from '@public/'
 import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'
 import locale from 'antd/es/date-picker/locale/zh_CN';

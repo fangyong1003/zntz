@@ -1,6 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Tooltip,Space,Popover,Collapse,Checkbox } from 'antd';
-import {observer} from 'mobx-react'
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Tooltip,Space,Popover,Checkbox } from 'antd';
 import * as API from '../../api/index'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -8,7 +7,6 @@ import './dept.scss'
 import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'
 import { dateTime,tableStyleFun } from '@public/'
-const { Panel } = Collapse;
 const layout = {
   labelCol: {
     span: 7,

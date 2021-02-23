@@ -1,6 +1,5 @@
 import React, {Component} from 'react'
-import {Row,Modal,Card,Space,Button,Input,Select,Form,TreeSelect,message} from 'antd';
-import {observer} from 'mobx-react'
+import {Row,Modal,Card,Button,Input,Select,Form,TreeSelect,message} from 'antd';
 import './menus.scss'
 import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'
