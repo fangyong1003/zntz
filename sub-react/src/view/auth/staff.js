@@ -421,6 +421,12 @@ class Staff extends Component {
                   label="部门名称"
                     className="labelWidth"
                   name="deptId"
+                  rules={[
+                    {
+                      required: true,
+                      message: '请填写部门名称',
+                    },
+                  ]}
                   >
                   <Select allowClear={true}>
                     {stageList}

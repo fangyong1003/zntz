@@ -367,7 +367,7 @@ export default class Login extends Component {
 						{publicHtml}
 						<div className="changepwd">
 							<Form name="first" initialValues={{remember: true}} ref={this.firstformRef}>
-							<Form.Item label="邮箱">
+							<Form.Item label="邮箱或手机号">
 								<Form.Item name="email">
 									<Input placeholder="请输入" bordered={false} value={this.state.email} onChange={this.emailChange}/>
 								</Form.Item>
