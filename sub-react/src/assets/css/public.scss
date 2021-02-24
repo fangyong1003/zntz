@@ -410,6 +410,11 @@ $goldColor: #BA9152;//金色
                 border-color: $goldColor;
             }
         }
+        .ant-select-selector{
+            &:hover{
+                box-shadow: none!important;
+            }
+        }
     }
 }
 .doubleValSel{
@@ -482,6 +487,7 @@ $goldColor: #BA9152;//金色
         border: none!important;
         &:hover{
             border-color: transparent;
+            box-shadow: none!important;
         }
         &:focus{
             outline: none!important;
