@@ -133,11 +133,11 @@ class PayManage extends Component {
 		})
     } 
     handleCurSearchs = (value,index) => {
+        let deepSearchCurNames = JSON.parse(JSON.stringify(this.state.searchCurNames))
+        let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
+        let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
 		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
-                let deepSearchCurNames = JSON.parse(JSON.stringify(this.state.searchCurNames))
-                let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
-                let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
                 deepOptions[index] = res.data || [];
                 let singleArr = [];
                 (res.data || []).forEach(item=>{

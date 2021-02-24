@@ -128,11 +128,11 @@ class CrmVerify extends Component {
               fixed: 'right',
             render: (text, record) => {
               return (
-                <Space size="middle">
+                <>
                       {
                         ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>:''
                       }
-                </Space>
+                </>
               )
             },
           },

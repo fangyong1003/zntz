@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col, message, Button, Radio, Form, Input, Upload, Select, Checkbox} from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { Option } = Select;
