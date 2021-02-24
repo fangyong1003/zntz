@@ -82,7 +82,7 @@ class Staff extends Component {
             title: '操作',
             key: 'action',
             fixed: 'right',
-            width:200,
+            width:220,
             render: (text, record) => {
               return (
                 <>
@@ -360,7 +360,7 @@ class Staff extends Component {
         <Form
             {...layout}
              ref={this.formRef}
-             className="common_cardsStyle paddingR"
+             className="common_cardsStyle paddingR heightAuto"
             onFinish={this.onFinish}
           >
           <Form.Item
@@ -449,12 +449,6 @@ class Staff extends Component {
                   label="工号"
                     className="labelWidth"
                   name="userNo"
-                  rules={[
-                    {
-                      required: true,
-                      message: '请填写工号',
-                    },
-                  ]}
                   >
                   <Input />
               </Form.Item>

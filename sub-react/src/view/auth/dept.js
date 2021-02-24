@@ -108,11 +108,11 @@ class Dept extends Component {
       }
 	componentWillMount(){
 		this.getList();
-    this.getDataList();
     console.log(this);
 	}
 
 	addItem = (type,record) => {
+    this.getDataList();
 		if(type===1){
 			this.setState({
 				visible: true,
@@ -135,7 +135,6 @@ class Dept extends Component {
             leaderId:record.leaderId,
             code:record.code
           });
-          console.log(12312);
           let pp =[];
           if(record.chargeLeaderId){
             pp.push({name:record.chargeLeaderName,id:record.chargeLeaderId});
@@ -277,11 +276,13 @@ class Dept extends Component {
 
     let stageList = [];
     if ( this.state.datas &&  this.state.datas.length > 0) {
-            this.state.datas.map((item, index) => (
-               stageList.push(
-                 	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
-               )
-             )
+            this.state.datas.map((item, index) => {
+              if(item.status==0){
+                stageList.push(
+                  <Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
+                )
+              }
+            }
            )
     }
     const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);

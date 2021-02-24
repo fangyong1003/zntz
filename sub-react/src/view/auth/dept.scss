@@ -1,5 +1,12 @@
 .DeptList{
-  .ant-spin-nested-loading{width:100%}
+  .ant-spin-nested-loading{width:100%};
+}
+.heightAuto{
+  .ant-select,
+  .ant-select-selector{
+    min-height: 40px;
+    height: auto!important;
+  }
 }
 .cot{
   line-height: 32px;
