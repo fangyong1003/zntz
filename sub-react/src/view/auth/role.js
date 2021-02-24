@@ -32,12 +32,12 @@ class Role extends Component {
         key: 'companyName',
       },
       {
-        title: '岗位名称',
+        title: '角色名称',
         dataIndex: 'name',
         key: 'name',
       },
       {
-        title: '岗位描述',
+        title: '角色描述',
         dataIndex: 'remark',
         key: 'remark',
         render:value=> <div  className="ellipsis"><Tooltip placement="topLeft" title={value}>{value}</Tooltip></div>,
@@ -56,41 +56,34 @@ class Role extends Component {
       {
         title: '操作',
         key: 'action',
-				width:120,
+				width:150,
 				fixed: 'right',
 				render: (text, record) => {
-					const content =(
-						<div key={record.id}>
-						<div>	{ishasBtn(this.props.location.state,'授权')?<a className="goldLink" onClick={()=>this.auth(record)}>授权</a>:''}</div>
-						{record.status=='0'&&record.canAllow!=0?
-							<Popconfirm
-								 title="请确认是否禁用该部门！"
-								 onConfirm={() => this.sets(false,record.id)}
-								 okText="确定"
-								 cancelText="否"
-							 >
-								{ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
-							 </Popconfirm>
-							 :
-							 <Popconfirm
-									title="请确认是否启用该部门！"
-									onConfirm={() => this.sets(true,record.id)}
-									okText="确定"
-									cancelText="否"
-								>
-								{ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
-								</Popconfirm>
-						}
-					</div>
-					)
 					return (
 						<>
               {
                 ishasBtn(this.props.location.state,'编辑')?<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>:''
-              }
-								<Popover  placement="bottom" content={content}  trigger="hover">
-									<a className="goldLink">更多</a>
-								</Popover>
+              }					
+								{ishasBtn(this.props.location.state,'授权')?<a className="goldLink" onClick={()=>this.auth(record)}>授权</a>:''}
+								{record.status=='0'&&record.canAllow!=0?
+									<Popconfirm
+										title="请确认是否禁用该部门！"
+										onConfirm={() => this.sets(false,record.id)}
+										okText="确定"
+										cancelText="否"
+									>
+										{ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
+									</Popconfirm>
+									:
+									<Popconfirm
+											title="请确认是否启用该部门！"
+											onConfirm={() => this.sets(true,record.id)}
+											okText="确定"
+											cancelText="否"
+										>
+										{ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
+										</Popconfirm>
+								}
 						</>
 					)
 				},
@@ -599,26 +592,26 @@ class Role extends Component {
 							<Input />
 							</Form.Item>
 							<Form.Item
-									label="岗位名称"
+									label="角色名称"
                     className="labelWidth"
 									name="name"
 									rules={[
 										{
 											required: true,
-											message: '岗位名称',
+											message: '角色名称',
 										},
 									]}
 									>
-								<Input />
+								<Input/>
 							</Form.Item>
 							<Form.Item
-									label="岗位编码"
+									label="角色编码"
                     className="labelWidth"
 									name="code"
 									rules={[
 										{
 											required: true,
-											message: '岗位编码',
+											message: '角色编码',
 										},
 									]}
 									>
@@ -633,7 +626,7 @@ class Role extends Component {
 								浙江浙农网络小额贷款有限公司
 							</Form.Item>
 
-							<Form.Item label="岗位描述"   className="labelWidth" name="remark">
+							<Form.Item label="角色描述"   className="labelWidth" name="remark">
 									<Input  style={{width:'250px'}}/>
 							</Form.Item>
             </div>
@@ -662,7 +655,7 @@ class Role extends Component {
       <Card bordered={false}   className="common_cardStyle">
         <Row  align="right">
               <Col style={{width:'250px'}}>
-                <Input placeholder="请输入岗位名称进行查询"  onChange={(e)=>this.setVals(e)}/>
+                <Input placeholder="请输入角色名称进行查询"  onChange={(e)=>this.setVals(e)}/>
               </Col>
               <Col className="searchs"><Button className="goldBtn"  onClick={() =>this.getList()}>查询</Button></Col>
               <div  className="adds"><Button className="goldBorderBtn"  onClick={() =>this.addItem(1)}>新增</Button></div>

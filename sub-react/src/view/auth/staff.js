@@ -54,7 +54,7 @@ class Staff extends Component {
               width:180
           },
           {
-            title: '岗位名称',
+            title: '角色名称',
             dataIndex: 'roleNames',
             key: 'roleNames',
               width:150,
@@ -82,56 +82,46 @@ class Staff extends Component {
             title: '操作',
             key: 'action',
             fixed: 'right',
-            width:120,
+            width:200,
             render: (text, record) => {
-              const content = (
-                <div >
-                  {record.status=='0'?
-                    <Popconfirm
-                       title="请确认是否禁用该员工！"
-                       onConfirm={() => this.sets(false,record.id)}
-                       okText="确定"
-                       cancelText="否"
-                     >
-                      {ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
-                     </Popconfirm>
-                     :
-                     <Popconfirm
-                        title="请确认是否启用该员工！"
-                        onConfirm={() => this.sets(true,record.id)}
-                        okText="确定"
-                        cancelText="否"
-                      >
-                        {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
-                      </Popconfirm>
-                  }
-                  <div>
-                      {ishasBtn(this.props.location.state,'删除')?<Popconfirm
-                         title="请确认是否删除该员工！"
-                         onConfirm={() => this.delt(record.id)}
-                         okText="确定"
-                         cancelText="否"
-                       >
-                        <a className="goldLink">删除</a>
-                       </Popconfirm>:''}
-                  </div>
-                    {ishasBtn(this.props.location.state,'重置密码')?<div>
-                      {
-                        record.status=='0'?<a className="goldLink" onClick={()=>this.resetPass(record.id)}>重置密码</a>:''
-                      }
-                    </div>:''
-                    }
-                </div>
-              );
-
               return (
                 <>
                       {
                         ishasBtn(this.props.location.state,'编辑')?<a className="goldLink" onClick={()=>this.addItem(2,record)}>编辑</a>:''
                       }
-                       <Popover  placement="bottom" content={content}  trigger="hover">
-                         <a className="goldLink">更多</a>
-                       </Popover>
+                      {record.status=='0'?
+                        <Popconfirm
+                           title="请确认是否禁用该员工！"
+                           onConfirm={() => this.sets(false,record.id)}
+                           okText="确定"
+                           cancelText="否"
+                         >
+                          {ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
+                         </Popconfirm>
+                         :
+                         <Popconfirm
+                            title="请确认是否启用该员工！"
+                            onConfirm={() => this.sets(true,record.id)}
+                            okText="确定"
+                            cancelText="否"
+                          >
+                            {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
+                          </Popconfirm>
+                      }
+                          {ishasBtn(this.props.location.state,'删除')?<Popconfirm
+                             title="请确认是否删除该员工！"
+                             onConfirm={() => this.delt(record.id)}
+                             okText="确定"
+                             cancelText="否"
+                           >
+                            <a className="goldLink">删除</a>
+                          </Popconfirm>:''}
+                        {ishasBtn(this.props.location.state,'重置密码')?<>
+                          {
+                            record.status=='0'?<a className="goldLink" onClick={()=>this.resetPass(record.id)}>重置密码</a>:''
+                          }
+                        </>:''
+                        }
                 </>
               )
             },
@@ -414,12 +404,6 @@ class Staff extends Component {
                   label="邮箱"
                     className="labelWidth"
                   name="email"
-                  rules={[
-                    {
-                      required: true,
-                      message: '请填写邮箱',
-                    },
-                  ]}
                   >
                   <Input />
               </Form.Item>
@@ -437,26 +421,20 @@ class Staff extends Component {
                   label="部门名称"
                     className="labelWidth"
                   name="deptId"
-                  rules={[
-                    {
-                      required: true,
-                      message: '请填写部门名称',
-                    },
-                  ]}
                   >
-                  <Select>
+                  <Select allowClear={true}>
                     {stageList}
                   </Select>
               </Form.Item>
 
               <Form.Item
-                  label="岗位名称"
+                  label="角色名称"
                     className="labelWidth"
                   name="roleIdStrings"
                   rules={[
                     {
                       required: true,
-                      message: '请填写岗位名称',
+                      message: '请填写角色名称',
                     },
                   ]}
                   >
