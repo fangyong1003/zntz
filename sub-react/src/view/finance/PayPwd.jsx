@@ -157,7 +157,7 @@ class PayPwd extends Component {
                             <Col span={24}>
                                 <Form.Item label="手机号码：">
                                     <span style={{lineHeight:'40px'}}>{userInfo.mobile}</span>
-                                    <Button type="link" onClick={this.getCodes} className={this.state.codeDisableds?'classDisabled':''} style={{position: 'absolute',right: '101px',top: '3px'}}>{this.state.validStr}</Button>
+                                    <Button type="link" onClick={this.getCodes} className={`goldLink ${ this.state.codeDisableds?'classDisabled':''}`} style={{position: 'absolute',right: '101px',top: '3px'}}>{this.state.validStr}</Button>
                                 </Form.Item>
                             </Col>
                         </Row>
