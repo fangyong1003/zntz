@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Tooltip,Popover,Checkbox } from 'antd';
+import {Row, Col,Card,Table, message, Spin, Button, Popconfirm, Modal, Form, Input,Tooltip,Checkbox } from 'antd';
 import * as API from '../../api/index'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -7,6 +7,7 @@ import './dept.scss'
 import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'
 import { dateTime,tableStyleFun } from '@public/'
+const { TextArea } = Input;
 const layout = {
   labelCol: {
     span: 7,
@@ -201,7 +202,7 @@ class Role extends Component {
         this.formRef.current.setFieldsValue({
 						id:record.id,
 				    name:record.name,
-				    code:record.code,
+				    // code:record.code,
 				    remark:record.remark
           });
 		}
@@ -557,7 +558,7 @@ class Role extends Component {
 
 
 		return (
-			<div >
+			<div>
 				<Modal
           title={this.state.title}
           forceRender
@@ -604,7 +605,7 @@ class Role extends Component {
 									>
 								<Input/>
 							</Form.Item>
-							<Form.Item
+							{/* <Form.Item
 									label="角色编码"
                     className="labelWidth"
 									name="code"
@@ -616,20 +617,19 @@ class Role extends Component {
 									]}
 									>
 								<Input disabled={this.state.title=='编辑'}/>
-							</Form.Item>
-        </div>
-      <div className='FromRow'>
+							</Form.Item> */}
               <Form.Item
 									label="公司名称"
                     className="labelWidth"
 									>
 								浙江浙农网络小额贷款有限公司
 							</Form.Item>
-
-							<Form.Item label="角色描述"   className="labelWidth" name="remark">
-									<Input  style={{width:'250px'}}/>
-							</Form.Item>
-            </div>
+        </div>
+      	<div className='FromRow'>
+					<Form.Item label="角色描述"   className="labelWidth" name="remark" className="textareaForm">
+						<TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入备注" style={{width:'270px'}} maxLength={200} showCount/>
+					</Form.Item>
+        </div>
 				</Form>
 			</Modal>
 			<Modal

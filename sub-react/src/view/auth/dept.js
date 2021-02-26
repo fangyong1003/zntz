@@ -149,12 +149,12 @@ class Dept extends Component {
 		  });
         this.formRef.current.resetFields();
         this.formRef.current.setFieldsValue({
-            parentId:record.parentId,
+            parentId:record.parentId==0?'':record.parentId,
             id:record.id,
             name:record.name,
             chargeLeaderId:record.chargeLeaderId,
             leaderId:record.leaderId,
-            code:record.code
+            // code:record.code
           });
           let pp =[];
           if(record.chargeLeaderId){
@@ -250,8 +250,10 @@ class Dept extends Component {
      this.setState({
            confirmLoading:true
      });
+     let deepCopy = JSON.parse(JSON.stringify(fieldsValue));
+     deepCopy.parentId = deepCopy.parentId==''||deepCopy.parentId==undefined?0:deepCopy.parentId;
      if(this.state.title=="新增"){
-       API.POST('/sys/v1/dept/add',fieldsValue).then((res)=>{
+       API.POST('/sys/v1/dept/add',deepCopy).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
@@ -267,7 +269,7 @@ class Dept extends Component {
         }
       })
      }else{
-       API.POST('/sys/v1/dept/edit',fieldsValue).then((res)=>{
+       API.POST('/sys/v1/dept/edit',deepCopy).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
@@ -366,7 +368,7 @@ class Dept extends Component {
                   </Form.Item>
           </div>
               <div className='FromRow'>
-                    <Form.Item
+                    {/* <Form.Item
                         label="部门编码"
                         className="labelWidth"
                         name="code"
@@ -378,7 +380,7 @@ class Dept extends Component {
                         ]}
                         >
                       <Input disabled={this.state.disableds}/>
-                    </Form.Item>
+                    </Form.Item> */}
 
                     <Form.Item
                         label="部门负责人"
@@ -397,10 +399,8 @@ class Dept extends Component {
                         >
                           {options}
                         </Select>
-                    </Form.Item>
-        </div>
-        <div className='FromRow' >
-              <Form.Item
+                    </Form.Item>              
+                <Form.Item
                   label="分管领导"
                   className="labelWidth"
                   name="chargeLeaderId"
@@ -418,6 +418,9 @@ class Dept extends Component {
                     {options}
                   </Select>
               </Form.Item>
+        </div>
+        <div className='FromRow' >
+
               <Form.Item
                   label="上级部门"
                   className="labelWidth"
