@@ -703,9 +703,19 @@ input:-webkit-autofill:focus {
 }
 .ant-popover{
     .ant-popover-content{
+        .ant-btn{
+            &:hover{
+                color:rgba(0, 0, 0, 0.85);
+                border-color:#d9d9d9;
+            }
+
+        }
         .ant-btn-primary{
             background-color: $goldColor;
             border: none;
+            &:hover{
+                color:#fff;
+            }
         }
     }
 }
