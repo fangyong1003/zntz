@@ -84,7 +84,7 @@ class Dept extends Component {
                           >
                             {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:null}
                          </Popconfirm>
-                     }        
+                     }
                      {record.showDel?
                      <Popconfirm
                         title="请确认是否删除该部门！"

@@ -57,7 +57,7 @@ class Role extends Component {
       {
         title: '操作',
         key: 'action',
-				width:150,
+				width:200,
 				fixed: 'right',
 				render: (text, record) => {
 					return (
@@ -85,6 +85,17 @@ class Role extends Component {
 										{ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
 										</Popconfirm>
 								}
+								{record.showDel?
+								<Popconfirm
+									 title="请确认是否删除该该角色！"
+									 onConfirm={() => this.deleteRole(record.id)}
+									 okText="确 定"
+									 cancelText="取 消"
+								 >
+										 {ishasBtn(this.props.location.state,'删除')? <a className="goldLink">删除</a>:null}
+								 </Popconfirm>
+								 :null
+							}
 						</>
 					)
 				},
@@ -110,7 +121,16 @@ class Role extends Component {
 		this.getAll();//获取所有菜单
     console.log(this);
 	}
-
+  deleteRole = id => {
+    API.GET('/sys/v1/role/del',{roleId:id}).then((res)=>{
+      if(res.code === '000000'){
+        message.success(res.msg);
+        this.getList();
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
 	sets =(status,id) =>{
 		API.GET('/sys/v1/role/status/update',{roleId:id,enable:status}).then((res)=>{
 			if(res.code === '000000'){
