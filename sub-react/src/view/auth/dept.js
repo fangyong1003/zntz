@@ -188,10 +188,12 @@ class Dept extends Component {
       loading:true,
     })
     API.POST('/sys/v1/dept/list',{status:this.state.status,pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
+      this.setState({          
+        loading:false,
+      })
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
-          loading:false,
           total:res.data.total
         })
       }else{
