@@ -61,7 +61,7 @@ class Dept extends Component {
           {
             title: '操作',
             key: 'action',
-            width:120,
+            width:150,
             render: (text, record) => {
               return (
                 <>
@@ -84,7 +84,19 @@ class Dept extends Component {
                          >
                             {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:null}
                          </Popconfirm>
-                     }
+                     }        
+                     {record.showDel?
+                     <Popconfirm
+                        title="请确认是否删除该部门！"
+                        onConfirm={() => this.deleteDept(record.id)}
+                        okText="确定"
+                        cancelText="否"
+                      >
+                          {ishasBtn(this.props.location.state,'删除')? <a className="goldLink">删除</a>:null}
+                      </Popconfirm>
+                      :null
+                   }
+
                 </>
               )
             },
@@ -110,7 +122,16 @@ class Dept extends Component {
 		this.getList();
     console.log(this);
 	}
-
+  deleteDept = id => {
+    API.GET('/sys/v1/dept/del',{deptId:id}).then((res)=>{
+      if(res.code === '000000'){
+        message.success(res.msg);
+        this.getList();
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
 	addItem = (type,record) => {
     this.getDataList();
 		if(type===1){
