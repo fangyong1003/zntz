@@ -592,6 +592,12 @@ class Role extends Component {
 							>
 							<Input />
 							</Form.Item>
+              <Form.Item
+									label="公司名称"
+                    className="labelWidth"
+									>
+								浙江浙农网络小额贷款有限公司
+							</Form.Item>
 							<Form.Item
 									label="角色名称"
                     className="labelWidth"
@@ -618,12 +624,6 @@ class Role extends Component {
 									>
 								<Input disabled={this.state.title=='编辑'}/>
 							</Form.Item> */}
-              <Form.Item
-									label="公司名称"
-                    className="labelWidth"
-									>
-								浙江浙农网络小额贷款有限公司
-							</Form.Item>
         </div>
       	<div className='FromRow'>
 					<Form.Item label="角色描述"   className="labelWidth" name="remark" className="textareaForm">
