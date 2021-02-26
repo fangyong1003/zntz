@@ -74,8 +74,8 @@ class AccountApply extends Component {
                             <Popconfirm
                                 title="请确认是否删除数据！"
                                 onConfirm={() => this.delete(record)}
-                                okText="确定"
-                                cancelText="取消"
+                                okText="确 定"
+                                cancelText="取 消"
                             >
                                 <Button type="link" className="goldLink" size="small">删除</Button>
                             </Popconfirm>:null

@@ -87,9 +87,9 @@ class Apply extends Component {
                          <Popconfirm
                             title="请确认是否删除该客户！"
                             onConfirm={() => this.delt(record.customerNo)}
-                            okText="确定"
-                            cancelText="否"
-                          >
+                            okText="确 定"
+                            cancelText="取 消"
+                            >
                           {record.status=='0'?<a className={`${styles.btnSpace} goldLink`}>删除</a>:''}
                           </Popconfirm>
                         </Col>:''

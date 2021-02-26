@@ -69,18 +69,18 @@ class Role extends Component {
 									<Popconfirm
 										title="请确认是否禁用该部门！"
 										onConfirm={() => this.sets(false,record.id)}
-										okText="确定"
-										cancelText="否"
-									>
+										okText="确 定"
+										cancelText="取 消"
+										>
 										{ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
 									</Popconfirm>
 									:
 									<Popconfirm
 											title="请确认是否启用该部门！"
 											onConfirm={() => this.sets(true,record.id)}
-											okText="确定"
-											cancelText="否"
-										>
+											okText="确 定"
+											cancelText="取 消"
+											>
 										{ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
 										</Popconfirm>
 								}

@@ -93,27 +93,27 @@ class Staff extends Component {
                         <Popconfirm
                            title="请确认是否禁用该员工！"
                            onConfirm={() => this.sets(false,record.id)}
-                           okText="确定"
-                           cancelText="否"
-                         >
+                           okText="确 定"
+                           cancelText="取 消"
+                           >
                           {ishasBtn(this.props.location.state,'禁用')? <a className="goldLink">禁用</a>:''}
                          </Popconfirm>
                          :
                          <Popconfirm
                             title="请确认是否启用该员工！"
                             onConfirm={() => this.sets(true,record.id)}
-                            okText="确定"
-                            cancelText="否"
-                          >
+                            okText="确 定"
+                            cancelText="取 消"
+                            >
                             {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
                           </Popconfirm>
                       }
                           {ishasBtn(this.props.location.state,'删除')?<Popconfirm
                              title="请确认是否删除该员工！"
                              onConfirm={() => this.delt(record.id)}
-                             okText="确定"
-                             cancelText="否"
-                           >
+                             okText="确 定"
+                             cancelText="取 消"
+                             >
                             <a className="goldLink">删除</a>
                           </Popconfirm>:''}
                         {ishasBtn(this.props.location.state,'重置密码')?<>

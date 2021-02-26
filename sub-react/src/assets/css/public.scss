@@ -701,3 +701,11 @@ input:-webkit-autofill:focus {
         }
     }
 }
+.ant-popover{
+    .ant-popover-content{
+        .ant-btn-primary{
+            background-color: $goldColor;
+            border: none;
+        }
+    }
+}
