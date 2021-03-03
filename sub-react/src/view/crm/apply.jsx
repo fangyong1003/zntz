@@ -1376,13 +1376,13 @@ class Apply extends Component {
                   <Button className={`defaultBtn` }  onClick={() =>this.resets()}>重置</Button>
               </Col>
               <Col className="rightBtn">
-                  <Button className={`${styles.tt} goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>
-                  <Button className={`${styles.tt} goldBorderBtn`}  onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
-                  <Button className={`${styles.tt} goldBorderBtn`} onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
+                {ishasBtn(this.props.location.state,'变更客户性质')?<Button className={`${styles.tt} goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>:''}
+                {ishasBtn(this.props.location.state,'新增内部单位')?<Button className={`${styles.tt} goldBorderBtn`}  onClick={()=>{this.addItem(1)}}>新增内部单位</Button>:''}
+                {ishasBtn(this.props.location.state,'新增外部客户')?<Button className={`${styles.tt} goldBorderBtn`} onClick={()=>{this.addItem(2)}}>新增外部客户</Button>:''}
               </Col>
-              <Button className={`${styles.tt} leftBtn goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>
-              <Button className={`${styles.tt} leftBtn goldBorderBtn`}  onClick={()=>{this.addItem(1)}}>新增内部单位</Button>
-              <Button className={`${styles.tt} leftBtn goldBorderBtn`} onClick={()=>{this.addItem(2)}}>新增外部客户</Button>
+              {ishasBtn(this.props.location.state,'变更客户性质')?<Button className={`${styles.tt} leftBtn goldBorderBtn`}   onClick={()=>{this.change()}}>变更客户性质</Button>:''}
+              {ishasBtn(this.props.location.state,'新增内部单位')?<Button className={`${styles.tt} leftBtn goldBorderBtn`}  onClick={()=>{this.addItem(1)}}>新增内部单位</Button>:''}
+              {ishasBtn(this.props.location.state,'新增外部客户')?<Button className={`${styles.tt} leftBtn goldBorderBtn`} onClick={()=>{this.addItem(2)}}>新增外部客户</Button>:''}
             </Row>
           </Form>
         </Card>
