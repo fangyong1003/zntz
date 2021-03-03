@@ -642,7 +642,7 @@ class PayManage extends Component {
                                                 <td key={field.id}>
                                                     <div>
                                                     <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames[index]} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)}>
+                                                            <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames[index]} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)} disabled={this.state.detail.sourceChannel=='CREDIT_FINANCE_EXPENSE'?true:false}>
                                                                 {
                                                                     (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
                                                                 }

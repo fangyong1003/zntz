@@ -78,8 +78,12 @@ export default class FinanceDataAccount extends Component {
     }
 	UNSAFE_componentWillMount(){
         this.setState({
-            dateValue: formatDate(new Date().getTime())
-        },()=>this.getList())
+            dateValue: formatDate(new Date().getTime()-86400000)
+        },()=>{
+            this.getList();
+            this.getCurList(1);
+            this.getBankList(1);
+        })
     }
     chartsOne = () => {
         var myChart = echarts.init(document.getElementById('chartsOne'));
@@ -200,11 +204,15 @@ export default class FinanceDataAccount extends Component {
 			}
 		})
     }
-	getCurList = e => {
-        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
+	getCurList = (type,e) => {
+        let amount = 0;
+        if(type==2){
+            amount = e.target.value;
+            if(this.state.dateValue=='' || this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
+        }
 		API.GET(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
             searchTime:this.state.dateValue,
-            amount:e.target.value,
+            amount:amount,
 		}).then(res=>{
             if(res.code=='000000'){
                 let arr = [];
@@ -227,11 +235,15 @@ export default class FinanceDataAccount extends Component {
 			}
 		})
     }
-	getBankList = e => {
-        if(this.state.dateValue==''||this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
+	getBankList = (type,e) => {
+        let amount = 0;
+        if(type==2){
+            amount = e.target.value;
+            if(this.state.dateValue=='' || this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
+        }
 		API.GET(`/${API.ApiPath}/v1/finance/statistics/bank/balance`,{
             searchTime:this.state.dateValue,
-            amount:e.target.value,
+            amount:amount,
 		}).then(res=>{
             if(res.code=='000000'){
                 let arr = [];
@@ -300,7 +312,7 @@ export default class FinanceDataAccount extends Component {
                                     <Form className="searchForm">
                                         <Col>
                                             <Form.Item label="设置筛选金额：">
-                                                <Input suffix="万元" onChange={this.getCurList}/>
+                                                <Input suffix="万元" onChange={e=>this.getCurList(1,e)} defaultValue="0"/>
                                             </Form.Item>
                                         </Col>
                                     </Form>
@@ -327,7 +339,7 @@ export default class FinanceDataAccount extends Component {
                                     <Form className="searchForm">
                                         <Col>
                                             <Form.Item label="设置筛选金额：">
-                                                <Input suffix="万元" onChange={this.getBankList}/>
+                                                <Input suffix="万元" onChange={e=>this.getBankList(2,e)} defaultValue="0"/>
                                             </Form.Item>
                                         </Col>
                                     </Form>
