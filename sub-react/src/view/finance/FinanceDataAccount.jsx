@@ -73,12 +73,16 @@ export default class FinanceDataAccount extends Component {
         dateValue:'',
         chartOneLe:[],
         chartTwoLe:[],
+        curAmount:0,
+        bankAmount:0,
     }
     componentDidMount(){
     }
 	UNSAFE_componentWillMount(){
         this.setState({
-            dateValue: formatDate(new Date().getTime()-86400000)
+            dateValue: formatDate(new Date().getTime()-86400000),
+            curAmount:0,
+            bankAmount:0,
         },()=>{
             this.getList();
             this.getCurList(1);
@@ -90,13 +94,9 @@ export default class FinanceDataAccount extends Component {
         let option = {
             tooltip: {
                 trigger: 'item',
-                formatter: '{a} <br/>{b}: {c} ({d}%)'
             },
             legend: {
                 orient: 'vertical',
-                right: 0,
-                top:0,
-                data: this.state.chartOneLe
             },
             series: [{
                 type: "pie",
@@ -109,9 +109,9 @@ export default class FinanceDataAccount extends Component {
                         position: 'center'
                     },
                     emphasis: {
-                        show: true,
+                        show: false,
                         textStyle: {
-                            fontSize: '30',
+                            fontSize: '14',
                             fontWeight: 'bold'
                         }
                     }
@@ -131,13 +131,9 @@ export default class FinanceDataAccount extends Component {
         let option = {
             tooltip: {
                 trigger: 'item',
-                formatter: '{a} <br/>{b}: {c} ({d}%)'
             },
             legend: {
                 orient: 'vertical',
-                right: 0,
-                top:0,
-                data:this.state.chartTwoLe,
             },
             series: [{
                 type: "pie",
@@ -150,9 +146,9 @@ export default class FinanceDataAccount extends Component {
                         position: 'center'
                     },
                     emphasis: {
-                        show: true,
+                        show: false,
                         textStyle: {
-                            fontSize: '30',
+                            fontSize: '14',
                             fontWeight: 'bold'
                         }
                     }
@@ -175,8 +171,14 @@ export default class FinanceDataAccount extends Component {
     dateChange = async value => {
         this.setState({
             dateValue: moment(value).format('YYYY-MM-DD'),
+            curAmount:0,
+            bankAmount:0,
             pageNum:1,
-        },()=>this.getList())
+        },()=>{
+            this.getList();
+            this.getCurList(1);
+            this.getBankList(1);
+        })
     }
 	getList = () => {
         if(this.state.dateValue==''||this.state.dateValue==undefined) return
@@ -206,65 +208,77 @@ export default class FinanceDataAccount extends Component {
     }
 	getCurList = (type,e) => {
         let amount = 0;
-        if(type==2){
+        if(type==1){
+            amount = this.state.curAmount;
+        }else{
             amount = e.target.value;
-            if(this.state.dateValue=='' || this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
         }
-		API.GET(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
-            searchTime:this.state.dateValue,
-            amount:amount,
-		}).then(res=>{
-            if(res.code=='000000'){
-                let arr = [];
-                let leArr = [];
-                (res.data||[]).forEach(element => {
-                    leArr.push(element.customerName);
-                    arr.push({
-                        name:element.customerName,
-                        value:element.amount,
+        this.setState({
+            curAmount:amount
+        },()=>{
+            if(this.state.dateValue==='' || this.state.dateValue==undefined || this.state.curAmount==='' || this.state.curAmount==undefined) return
+            API.GET(`/${API.ApiPath}/v1/finance/statistics/cutomer/balance`,{
+                searchTime:this.state.dateValue,
+                amount:this.state.curAmount,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    let arr = [];
+                    let leArr = [];
+                    (res.data||[]).forEach(element => {
+                        leArr.push(element.customerName);
+                        arr.push({
+                            name:element.customerName,
+                            value:element.amount,
+                        })
+                    });
+                    this.setState({
+                        chartOneLe:leArr,
+                        curListData:arr || [],
+                    },()=>this.chartsOne())
+                }else{
+                    this.setState({
+                        curListData:[],
                     })
-                });
-                this.setState({
-                    chartOneLe:leArr,
-                    curListData:arr || [],
-                },()=>this.chartsOne())
-			}else{
-                this.setState({
-                    curListData:[],
-                })
-			}
-		})
+                }
+            })
+        })
     }
 	getBankList = (type,e) => {
         let amount = 0;
-        if(type==2){
+        if(type==1){
+            amount = this.state.bankAmount;
+        }else{
             amount = e.target.value;
-            if(this.state.dateValue=='' || this.state.dateValue==undefined || e.target.value==''||e.target.value==undefined) return
         }
-		API.GET(`/${API.ApiPath}/v1/finance/statistics/bank/balance`,{
-            searchTime:this.state.dateValue,
-            amount:amount,
-		}).then(res=>{
-            if(res.code=='000000'){
-                let arr = [];
-                let leArr = [];
-                (res.data||[]).forEach(element => {
-                    leArr.push(element.customerName);
-                    arr.push({
-                        name:element.bankName,
-                        value:element.amount,
+        this.setState({
+            bankAmount:amount
+        },()=>{
+            if(this.state.dateValue==='' || this.state.dateValue==undefined || this.state.bankAmount==='' || this.state.bankAmount==undefined) return
+            API.GET(`/${API.ApiPath}/v1/finance/statistics/bank/balance`,{
+                searchTime:this.state.dateValue,
+                amount:this.state.bankAmount,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    let arr = [];
+                    let leArr = [];
+                    (res.data||[]).forEach(element => {
+                        leArr.push(element.customerName);
+                        arr.push({
+                            name:element.bankName,
+                            value:element.amount,
+                        })
+                    });
+                    this.setState({
+                        chartTwoLe:leArr,
+                        bankListData:arr || [],
+                    },()=>this.chartsTwo())
+                }else{
+                    this.setState({
+                        bankListData:[],
                     })
-                });
-                this.setState({
-                    chartTwoLe:leArr,
-                    bankListData:arr || [],
-                },()=>this.chartsTwo())
-			}else{
-                this.setState({
-                    bankListData:[],
-                })
-			}
-		})
+                }
+            })
+        })
     }
     exportExcel = () => {
         let params = new URLSearchParams();
@@ -312,7 +326,7 @@ export default class FinanceDataAccount extends Component {
                                     <Form className="searchForm">
                                         <Col>
                                             <Form.Item label="设置筛选金额：">
-                                                <Input suffix="万元" onChange={e=>this.getCurList(1,e)} defaultValue="0"/>
+                                                <Input suffix="万元" onChange={e=>this.getCurList(2,e)} value={this.state.curAmount}/>
                                             </Form.Item>
                                         </Col>
                                     </Form>
@@ -339,7 +353,7 @@ export default class FinanceDataAccount extends Component {
                                     <Form className="searchForm">
                                         <Col>
                                             <Form.Item label="设置筛选金额：">
-                                                <Input suffix="万元" onChange={e=>this.getBankList(2,e)} defaultValue="0"/>
+                                                <Input suffix="万元" onChange={e=>this.getBankList(2,e)} value={this.state.bankAmount}/>
                                             </Form.Item>
                                         </Col>
                                     </Form>
