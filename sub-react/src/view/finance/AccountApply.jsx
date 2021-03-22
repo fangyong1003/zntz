@@ -510,11 +510,9 @@ class AccountApply extends Component {
                                     <Input placeholder="请输入"/>
                                 </Form.Item>
                             </Col>
-                        </Row>
-                        {
-                            this.state.changeType!='SA'?(
-                                <div>
-                                    <Row>
+                            {
+                                this.state.changeType!='SA'?(
+                                    <>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="银行账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input placeholder="请输入"/>
@@ -534,8 +532,6 @@ class AccountApply extends Component {
                                                 <Input disabled/>
                                             </Form.Item>
                                         </Col>
-                                    </Row>
-                                    <Row>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="银企支付：" name="direct" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Select>
@@ -545,10 +541,9 @@ class AccountApply extends Component {
                                                 </Select>
                                             </Form.Item>
                                         </Col>
-                                    </Row>
-                            </div>):(
-                                <div>
-                                    <Row>
+                                    </>
+                                ):(
+                                    <>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="资金账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input placeholder="请输入"/>
@@ -559,10 +554,10 @@ class AccountApply extends Component {
                                                 <Input placeholder="请输入"/>
                                             </Form.Item>
                                         </Col>
-                                    </Row>
-                                </div>
-                            )
-                        }
+                                    </>
+                                )
+                            }
+                        </Row>
                         <Row>
                             <Col span={24}>
                                 <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
