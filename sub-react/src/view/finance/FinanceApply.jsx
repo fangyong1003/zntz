@@ -703,8 +703,6 @@ class FinanceApply extends Component {
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="发起部门：" style={{lineHeight:'40px'}}>{this.state.deptName}</Form.Item>
                             </Col>
-                        </Row>
-                        <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="关联信息：" name="relatedInfoId">
                                     <Select allowClear={true}></Select> 
@@ -719,24 +717,22 @@ class FinanceApply extends Component {
                                     </Select>
                                 </Form.Item>
                             </Col>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="用款日期：" name="paymentTime" rules={[{ required: true, message: '不能为空' }]}>                                        
                                     <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
                                 </Form.Item>
                             </Col>
-                        </Row>
-                        <Row>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="付款方式：" name="payType" rules={[{ required: true, message: '不能为空' }]}>
                                     <Input placeholder="请输入"/>
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col lg={{span:12}}>
                                 <Form.Item label="用款总金额（小写）：" className="longLabel" style={{lineHeight:'40px'}}>￥{this.state.countNum}元</Form.Item>
                             </Col>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col lg={{span:12}}>
                                 <Form.Item label="用款总金额（大写）：" className="longLabel" style={{lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
                             </Col>
                         </Row>
