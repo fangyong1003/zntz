@@ -167,7 +167,8 @@ export default class WorkflowVerify extends Component {
         };
         return(
             <div>
-                <p className="fullScreenTitle" style={{marginTop:'20px'}}>{workflowData.taskName}</p>
+                {/* <p className="fullScreenTitle" style={{marginTop:'20px'}}>{workflowData.taskName}</p> */}
+                <div className="titles" style={{marginTop:'20px'}}> {workflowData.taskName}</div>
                 <Form {...layout} ref={this.formRef} name="searchform" onFinish={this.submitForm} className="common_formStyle">
                     <Row>
                         <Col span={24}>

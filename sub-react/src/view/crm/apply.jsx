@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Radio, Form, Input,Select} from 'antd';
+import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Checkbox, Form, Input,Select} from 'antd';
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined,} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
@@ -134,6 +134,7 @@ class Apply extends Component {
         checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
+        chektag:0,
         isModalVisible:false,
         type:'PERSON',
         nature:'INTERNAL',
@@ -335,7 +336,7 @@ class Apply extends Component {
             actualPath:datas.actualPath,
             certPath:datas.certPath,
             customerBankFormList:datas.customerBankApplyWrappers||[],
-            legalActualConsistent:datas.legalActualConsistent,
+            legalActualConsistent:datas.legalActualConsistent==1?true:false,
             legalIdNo:datas.legalIdNo,
             legalName:datas.legalName,
             legalPath:datas.legalPath,
@@ -344,6 +345,7 @@ class Apply extends Component {
             otherPath:datas.otherPath,
             phoneNumber:datas.phoneNumber,
             seatNumber:datas.seatNumber,
+            chektags:datas.checktag==1?true:false
             });
 
             this.setState({
@@ -354,6 +356,7 @@ class Apply extends Component {
                   bankAccountName:''
                 }],
                 nature:datas.nature,
+                checktag:datas.checktag,
               isleagle:datas.legalActualConsistent==1?true:false,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
@@ -487,7 +490,7 @@ class Apply extends Component {
       type:value
     })
     this.formRef.current.setFieldsValue({
-      legalActualConsistent:'0'
+      legalActualConsistent:false
     })
   }
 
@@ -593,6 +596,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
+        chektag:this.state.chektag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -645,7 +649,7 @@ class Apply extends Component {
   }
 
   changeleagl=(e)=>{
-    if(e.target.value==1){
+    if(e.target.checked){
       //是
       this.setState({
         isleagle:true,
@@ -659,6 +663,20 @@ class Apply extends Component {
       })
       this.formRef.current.setFieldsValue({
         actualName:null
+      })
+    }
+  }
+
+  isvalidate=(e)=>{
+    if(e.target.checked){
+      //是
+      this.setState({
+        chektag:1,
+      })
+    }else{
+      //否
+      this.setState({
+        chektag:0,
       })
     }
   }
@@ -1168,14 +1186,14 @@ class Apply extends Component {
                     <Input />
                   </Form.Item>
 
-                  <Form.Item  label="身份证" className="labelWidth"   name="certPath"  >
-                      <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                  <Form.Item  label="身份证(附件)" className="labelWidth"   name="certPath"  >
+                      <Upload action={`/${API.ApiPath}/v1/upload/file`} multiple="true" fileList={this.state.fileList} onChange={this.fileChange}>
                           <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                       </Upload>
                   </Form.Item>
 
                 <Form.Item  label="其他资料" className="labelWidth"   name="otherPath" >
-                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                 </Form.Item>
@@ -1208,10 +1226,7 @@ class Apply extends Component {
             </Form.Item>
 
             <Form.Item   label="法人是否实控人"  className="labelWidth" name="legalActualConsistent" >
-              <Radio.Group onChange={this.changeleagl} >
-                 <Radio value={'1'}>是</Radio>
-                 <Radio value={'0'}>否</Radio>
-               </Radio.Group>
+               <Checkbox onChange={this.changeleagl}>是</Checkbox>
             </Form.Item>
           </div>
           <div className="FromRow">
@@ -1278,25 +1293,28 @@ class Apply extends Component {
               <Form.Item  label="联系人电话"  className="labelWidth" >
                 {this.state.relate?this.state.relate.relatedNumber:''}
               </Form.Item>
-
-              <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
+              <Form.Item  label="校验身份信息"  className="labelWidth" name="chektags" rules={[{required: true,message: '请选择是否校验身份信息',},]}>
+                 <Checkbox onChange={this.isvalidate} value={this.state.chektags}>是</Checkbox> 
+              </Form.Item>
+ 
+            </div>
+            <div className="FromRow">
+            <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
                 <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
-            </div>
-            <div className="FromRow">
               <Form.Item  label="法人身份证"  className="labelWidth">
-                {legalPath}
+                {legalPath!=''?legalPath:'暂无附件'}
               </Form.Item>
 
               { this.state.isleagle?'':
                   <Form.Item  label="实控人身份证"  className="labelWidth">
-                    {actualPath}
+                    {actualPath!=''?actualPath:'暂无附件'}
                   </Form.Item>
               }
               <Form.Item  label="其他资料" name="otherPath"  className="labelWidth">
-                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
+                <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
@@ -1348,8 +1366,7 @@ class Apply extends Component {
                    <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
-                    <Button className="goldBtn"onClick={()=>this.onFinish(2)}>提交（校验）</Button>
-                    <Button className="goldBtn" onClick={()=>this.onFinish(3)}>提交（不校验）</Button>
+                    <Button className="goldBtn"onClick={()=>this.onFinish(2)}>提交</Button>
                    </Col>
               </Form>
         </div>

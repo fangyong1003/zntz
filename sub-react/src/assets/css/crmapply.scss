@@ -63,6 +63,9 @@ $goldColor: #BA9152;//金色
       justify-content: space-between;
       .labelWidth{
         width:350px;
+        .ant-form-item-control-input{
+          height: 40px;
+        }
       }
     }
     .timeInp{
