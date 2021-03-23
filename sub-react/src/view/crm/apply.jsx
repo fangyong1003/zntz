@@ -860,6 +860,14 @@ class Apply extends Component {
     console.log(info);
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
+      for (var i in info.fileList){
+        if(this.state.type!='COMPANY'){
+          info.fileList[i].name = `身份证(${this.state.name})`
+        }else{
+          info.fileList[i].name = `营业执照(${this.state.name})`
+        }
+      }
+
       this.setState({
         fileList:info.fileList
       })
