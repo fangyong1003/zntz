@@ -26,7 +26,7 @@ export default class AccountDetail extends Component {
                         rowData.type!='SA'?<>
                             <tr>
                                 <td>开户行名称</td>
-                                <td>{rowData.bankName}</td>
+                                <td>{rowData.bankNameAlias}</td>
                                 <td>开户行行号</td>
                                 <td>{rowData.bankNo}</td>
                             </tr>

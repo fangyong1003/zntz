@@ -34,9 +34,11 @@ class AccountApply extends Component {
             },
             {
                 title: '开户行名称/券商名称',
-                dataIndex: 'bankName',
-                key: 'bankName',
                 width:150,
+                render:(text,record,index)=>
+                <>{
+                    record.type=='SA'?record.bankName:record.bankNameAlias
+                }</>
             },
             {
                 title: '银行账号/资金账号',
@@ -150,6 +152,7 @@ class AccountApply extends Component {
         changeType:'',
         editBankNo:'',
         editCustomerNo:'',
+        bankNameStr:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -284,9 +287,10 @@ class AccountApply extends Component {
             editCustomerNo:value,
         })
     }
-    bankChange = objVal =>{
+    bankChange = (objVal,option) =>{
         this.setState({
             editBankNo:objVal.value,
+            bankNameStr:option.name,
         })
         this.submitformRef.current.setFieldsValue({
             bankNo:objVal.value,
@@ -317,6 +321,7 @@ class AccountApply extends Component {
             this.setState({
                 changeType:record.type,
                 editBankNo:record.bankNo,
+                bankNameStr:record.bankName,
                 editCustomerNo:record.customerNo,
             })
         }
@@ -349,9 +354,9 @@ class AccountApply extends Component {
         let bankNameAlias = '';
         if(values.type=='SA'){//证券户
             bankName = values.bankName;
-            bankNameAlias = values.bankNameAlias;
+            bankNameAlias = '';
         }else{
-            bankName = values.bankName?values.bankName:values.bankNameAlias.label;
+            bankName = this.state.bankNameStr;
             bankNameAlias = values.bankNameAlias.label;
         }
         let para = {
@@ -398,9 +403,9 @@ class AccountApply extends Component {
         let bankNameAlias = '';
         if(values.type=='SA'){//证券户
             bankName = values.bankName;
-            bankNameAlias = values.bankNameAlias;
+            bankNameAlias = '';
         }else{
-            bankName = values.bankName?values.bankName:values.bankNameAlias.label;
+            bankName = this.state.bankNameStr;
             bankNameAlias = values.bankNameAlias.label;
         }
         let para = {
@@ -520,9 +525,9 @@ class AccountApply extends Component {
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
-                                                <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                                <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option)}>
                                                     {
-                                                        (this.state.bankOption || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                        (this.state.bankOption || []).map(item=><Option value={item.lineNumber} key={item.lineNumber} name={item.name}>{item.branchAlias}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
