@@ -94,7 +94,7 @@ export default class FinanceDataAccount extends Component {
         let option = {
             tooltip: {
                 trigger: 'item',
-            },           
+            },
             title: {
                 zlevel: 0,//默认展示
                 text: ['{name|账户余额}','{value|' + `￥${this.state.totalOne}` + '}'].join('\n'),
@@ -150,7 +150,12 @@ export default class FinanceDataAccount extends Component {
                         show: false
                     }
                 },
-                data: this.state.curListData || []
+                data: this.state.curListData || [],
+                itemStyle: {
+                    borderRadius: 10,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }
             }]
         };
         myChart.setOption(option);
@@ -216,7 +221,12 @@ export default class FinanceDataAccount extends Component {
                         show: false
                     }
                 },
-                data: this.state.bankListData || []
+                data: this.state.bankListData || [],
+                itemStyle: {
+                    borderRadius: 10,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }
             }]
         };
         myChart.setOption(option);
