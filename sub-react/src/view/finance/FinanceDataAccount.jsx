@@ -95,9 +95,12 @@ export default class FinanceDataAccount extends Component {
             },
             legend: {
                 orient: 'vertical',
-                x:400,
+                x: 400,
                 y: 'center',
-
+                textStyle:{//图例文字的样式
+                    fontSize: '14px',
+                    color: '#8C8C8C',
+                }
             },
             series: [{
                 type: "pie",
@@ -135,15 +138,18 @@ export default class FinanceDataAccount extends Component {
             },
             legend: {
                 orient: 'vertical',
-                x:400,
+                x: 400,
                 y: 'center',
-                   
+                textStyle:{//图例文字的样式
+                    fontSize: '14px',
+                    color: '#8C8C8C',
+                }
             },
             series: [{
                 type: "pie",
                 radius: ['40%', '70%'],
                 avoidLabelOverlap: false,
-                right:350,
+                right: 350,
                 label: {
                     normal: {
                         show: false,
