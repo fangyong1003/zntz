@@ -334,7 +334,7 @@ export default class FinanceDataAccount extends Component {
                             })
                             arrs.push({
                                 name:element.customerName,
-                                value:element.amount,
+                                value:`￥${element.amount}`,
                             })
                         }else if(element.typeFlag==1){//其他
                             tempArr.push({
@@ -357,7 +357,7 @@ export default class FinanceDataAccount extends Component {
                     arr.push(obj);
                     arrs.push({
                         name:'其他',
-                        value:obj.value,
+                        value:`￥${obj.value}`,
                     })
                     this.setState({
                         curPieData:arr || [],
@@ -401,7 +401,7 @@ export default class FinanceDataAccount extends Component {
                             })
                             arrs.push({
                                 name:element.bankName,
-                                value:element.amount,
+                                value:`￥${element.amount}`,
                             })
                         }else if(element.typeFlag==1){//其他
                             tempArr.push({
@@ -424,7 +424,7 @@ export default class FinanceDataAccount extends Component {
                     arr.push(obj);
                     arrs.push({
                         name:'其他',
-                        value:obj.value,
+                        value:`￥${obj.value}`,
                     })
                     this.setState({
                         bankPieData:arr || [],
