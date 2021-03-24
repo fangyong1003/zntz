@@ -207,6 +207,20 @@ $goldColor: #BA9152;//金色
     .ant-table-tbody > tr.ant-table-row:hover > td{
         background: transparent;
     }
+    th{
+        line-height: 30px;
+        font-size: 18px;
+        color: #000;
+    }
+    td{
+        line-height: 30px;
+        font-size: 14px;
+        color: #5D5D5D;
+    }
+    tr th:nth-child(2),
+    tr td:nth-child(2){
+        text-align: right;
+    }
 }
 .goldCheckBox{
     .ant-checkbox-checked .ant-checkbox-inner{

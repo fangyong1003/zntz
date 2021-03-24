@@ -1,5 +1,6 @@
 $goldColor: #BA9152;//金色
 .financeDataAccount{
+    padding-bottom: 20px;
     .searchForm{
         .ant-input-affix-wrapper{
             width: 250px;
@@ -35,5 +36,10 @@ $goldColor: #BA9152;//金色
                 padding: 0;
             }
         }
+    }
+    .midLine{
+        height: 2px;
+        background: #E5E7E9;
+        margin-bottom: 20px;
     }
 }

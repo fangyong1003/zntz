@@ -13,13 +13,13 @@ export default class FinanceDataAccount extends Component {
                 title: '银行名称',
                 dataIndex: 'name',
                 key: 'name',
-                width:150,
+                width:'50%',
             },
             {
                 title: '总金额',
                 dataIndex: 'value',
                 key: 'value',
-                width:150,
+                width:'50%',
             },
         ],
         curColumns:[
@@ -27,13 +27,13 @@ export default class FinanceDataAccount extends Component {
                 title: '单位名称',
                 dataIndex: 'name',
                 key: 'name',
-                width:150,
+                width:'50%',
             },
             {
                 title: '账户余额',
                 dataIndex: 'value',
                 key: 'value',
-                width:150,
+                width:'50%',
             },
         ],
         list: [
@@ -88,19 +88,22 @@ export default class FinanceDataAccount extends Component {
         })
     }
     chartsOne = () => {
-        var myChart = echarts.init(document.getElementById('chartsOne'));
+        var myChart = echarts.init(document.getElementById('chartsOne'),'light');
         let option = {
             tooltip: {
                 trigger: 'item',
             },
             legend: {
                 orient: 'vertical',
+                x:400,
+                y: 'center',
+
             },
             series: [{
                 type: "pie",
-                radius: ['60%', '80%'],
+                radius: ['40%', '70%'],
                 avoidLabelOverlap: false,
-                right:60,
+                right: 350,
                 label: {
                     normal: {
                         show: false,
@@ -125,19 +128,22 @@ export default class FinanceDataAccount extends Component {
         myChart.setOption(option);
     }
     chartsTwo = () => {
-        var myChart = echarts.init(document.getElementById('chartsTwo'));
+        var myChart = echarts.init(document.getElementById('chartsTwo'),'light');
         let option = {
             tooltip: {
                 trigger: 'item',
             },
             legend: {
                 orient: 'vertical',
+                x:400,
+                y: 'center',
+                   
             },
             series: [{
                 type: "pie",
-                radius: ['60%', '80%'],
+                radius: ['40%', '70%'],
                 avoidLabelOverlap: false,
-                right:60,
+                right:350,
                 label: {
                     normal: {
                         show: false,
@@ -299,7 +305,7 @@ export default class FinanceDataAccount extends Component {
                             <Col span={12}>
                                 <Form.Item>
                                     {/* 默认取值前一天 */}
-                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} disabledDate={disabledDate} defaultValue={moment(moment().valueOf()-86400000)}/>
+                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD" onChange={this.dateChange} disabledDate={disabledDate} defaultValue={moment(moment().valueOf()-86400000)} style={{width:"160px"}}/>
                                 </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -338,11 +344,14 @@ export default class FinanceDataAccount extends Component {
                                 <Col span={24}>
                                     <Card title="活期存款单位分布图" style={{ width: '100%' }} className="datacount_card">
                                         <Row>
-                                            <Col span={14}>
-                                                <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            <Col span={24}>
+                                                <div id="chartsOne" style={{ width: '100%', height: 380 }} ></div>
                                             </Col>
-                                            <Col span={10}>
-                                                <div id="chartsOne" style={{ width: 200, height: 200 }} ></div>
+                                        </Row>
+                                        <div className="midLine"></div>
+                                        <Row>
+                                            <Col span={24}>
+                                                <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.curColumns} dataSource={this.state.curListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                             </Col>
                                         </Row>
                                     </Card>
@@ -365,11 +374,14 @@ export default class FinanceDataAccount extends Component {
                                 <Col span={24}>
                                     <Card title="活期存款银行分布图" style={{ width: '100%' }} className="datacount_card">
                                         <Row>
-                                            <Col span={14}>
-                                                <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                            <Col span={24}>
+                                                <div id="chartsTwo" style={{ width: '100%', height: 380 }} ></div>
                                             </Col>
-                                            <Col span={10}>
-                                                <div id="chartsTwo" style={{ width: 200, height: 200 }} ></div>
+                                        </Row>
+                                        <div className="midLine"></div>
+                                        <Row>
+                                            <Col span={24}>
+                                                <Table rowKey={e => e.id} className="common_table common_table_data" columns={this.state.bankColumns} dataSource={this.state.bankListData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                                             </Col>
                                         </Row>
                                     </Card>
