@@ -64,15 +64,15 @@ export default class FinanceDataAccount extends Component {
         ],
         loading:false,
         listData:[],
+        curPieData:[],
         curListData:[],
+        bankPieData:[],
         bankListData:[],
         listData:[],
         pageNum:1,
         pageSize:10,
         total:0,
         dateValue:'',
-        chartOneLe:[],
-        chartTwoLe:[],
         curAmount:0,
         bankAmount:0,
         totalOne:0,
@@ -94,9 +94,16 @@ export default class FinanceDataAccount extends Component {
         let option = {
             tooltip: {
                 trigger: 'item',
+                formatter:function(obj){
+                    if(obj.name.includes('其他')){
+                        return obj.name.split(',').join('<br/>');
+                    }else{
+                        return `${obj.name}  ￥${obj.value}`
+                    }
+                },
             },
             title: {
-                zlevel: 0,//默认展示
+                zlevel: 0,
                 text: ['{name|账户余额}','{value|' + `￥${this.state.totalOne}` + '}'].join('\n'),
                 top: 'center',
                 left: 200,
@@ -122,9 +129,16 @@ export default class FinanceDataAccount extends Component {
                 orient: 'vertical',
                 x: 400,
                 y: 'center',
-                textStyle:{//图例文字的样式
+                textStyle:{
                     fontSize: '14px',
                     color: '#8C8C8C',
+                },
+                formatter:function(name){
+                    if(name.includes('其他')){
+                        return '其他'
+                    }else{
+                        return name
+                    }
                 }
             },
             series: [{
@@ -150,7 +164,7 @@ export default class FinanceDataAccount extends Component {
                         show: false
                     }
                 },
-                data: this.state.curListData || [],
+                data: this.state.curPieData || [],
                 itemStyle: {
                     borderRadius: 10,
                     borderColor: '#fff',
@@ -165,9 +179,16 @@ export default class FinanceDataAccount extends Component {
         let option = {
             tooltip: {
                 trigger: 'item',
+                formatter:function(obj){
+                    if(obj.name.includes('其他')){
+                        return obj.name.split(',').join('<br/>');
+                    }else{
+                        return `${obj.name}  ￥${obj.value}`
+                    }
+                },
             },
             title: {
-                zlevel: 0,//默认展示
+                zlevel: 0,
                 text: ['{name|存量余额}','{value|' + `￥${this.state.totalTwo}` + '}'].join('\n'),
                 top: 'center',
                 left: 200,
@@ -193,9 +214,16 @@ export default class FinanceDataAccount extends Component {
                 orient: 'vertical',
                 x: 400,
                 y: 'center',
-                textStyle:{//图例文字的样式
+                textStyle:{
                     fontSize: '14px',
                     color: '#8C8C8C',
+                },
+                formatter:function(name){
+                    if(name.includes('其他')){
+                        return '其他'
+                    }else{
+                        return name
+                    }
                 }
             },
             series: [{
@@ -221,7 +249,7 @@ export default class FinanceDataAccount extends Component {
                         show: false
                     }
                 },
-                data: this.state.bankListData || [],
+                data: this.state.bankPieData || [],
                 itemStyle: {
                     borderRadius: 10,
                     borderColor: '#fff',
@@ -295,19 +323,45 @@ export default class FinanceDataAccount extends Component {
             }).then(res=>{
                 if(res.code=='000000'){
                     let arr = [];
-                    let leArr = [];
+                    let arrs = [];
                     let countTotal = 0;
-                    (res.data||[]).forEach(element => {
-                        leArr.push(element.customerName);
-                        arr.push({
-                            name:element.customerName,
-                            value:element.amount,
-                        })
+                    let tempArr = [];
+                    (res.data || []).forEach(element => {
+                        if(element.typeFlag==0){//符合条件
+                            arr.push({
+                                name:element.customerName,
+                                value:element.amount,
+                            })
+                            arrs.push({
+                                name:element.customerName,
+                                value:element.amount,
+                            })
+                        }else if(element.typeFlag==1){//其他
+                            tempArr.push({
+                                name:element.customerName,
+                                value:element.amount,
+                            })
+                        }
                         countTotal+=Number(element.amount);
                     });
+                    let obj={
+                        name:[],
+                        value:0,
+                    };
+                    (tempArr || []).forEach(element => {
+                        obj.name.push(`${element.name} ￥${element.value}`);
+                        obj.value += Number(element.value);
+                    })
+                    obj.name.unshift(`其他合计 ￥${obj.value}`)
+                    obj.name = obj.name.join(',')
+                    arr.push(obj);
+                    arrs.push({
+                        name:'其他',
+                        value:obj.value,
+                    })
                     this.setState({
-                        chartOneLe:leArr,
-                        curListData:arr || [],
+                        curPieData:arr || [],
+                        curListData:arrs || [],
                         totalOne:countTotal,
                     },()=>this.chartsOne())
                 }else{
@@ -336,23 +390,50 @@ export default class FinanceDataAccount extends Component {
             }).then(res=>{
                 if(res.code=='000000'){
                     let arr = [];
-                    let leArr = [];
+                    let arrs = [];
                     let countTotal = 0;
-                    (res.data||[]).forEach(element => {
-                        leArr.push(element.customerName);
-                        arr.push({
-                            name:element.bankName,
-                            value:element.amount,
-                        })
+                    let tempArr = [];
+                    (res.data || []).forEach(element => {
+                        if(element.typeFlag==0){//符合条件
+                            arr.push({
+                                name:element.bankName,
+                                value:element.amount,
+                            })
+                            arrs.push({
+                                name:element.bankName,
+                                value:element.amount,
+                            })
+                        }else if(element.typeFlag==1){//其他
+                            tempArr.push({
+                                name:element.bankName,
+                                value:element.amount,
+                            })
+                        }
                         countTotal+=Number(element.amount);
                     });
+                    let obj={
+                        name:[],
+                        value:0,
+                    };
+                    (tempArr || []).forEach(element => {
+                        obj.name.push(`${element.name} ￥${element.value}`);
+                        obj.value += Number(element.value);
+                    })
+                    obj.name.unshift(`其他合计 ￥${obj.value}`)
+                    obj.name = obj.name.join(',')
+                    arr.push(obj);
+                    arrs.push({
+                        name:'其他',
+                        value:obj.value,
+                    })
                     this.setState({
-                        chartTwoLe:leArr,
-                        bankListData:arr || [],
+                        bankPieData:arr || [],
+                        bankListData:arrs || [],
                         totalTwo:countTotal,
                     },()=>this.chartsTwo())
                 }else{
                     this.setState({
+                        bankPieData:[],
                         bankListData:[],
                         totalTwo:0,
                     })
