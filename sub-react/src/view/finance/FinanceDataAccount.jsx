@@ -75,6 +75,8 @@ export default class FinanceDataAccount extends Component {
         chartTwoLe:[],
         curAmount:0,
         bankAmount:0,
+        totalOne:0,
+        totalTwo:0,
     }
     componentDidMount(){
     }
@@ -92,6 +94,29 @@ export default class FinanceDataAccount extends Component {
         let option = {
             tooltip: {
                 trigger: 'item',
+            },           
+            title: {
+                zlevel: 0,//默认展示
+                text: ['{name|账户余额}','{value|' + `￥${this.state.totalOne}` + '}'].join('\n'),
+                top: 'center',
+                left: 200,
+                textAlign: 'center',
+                textStyle: {
+                    rich: {
+                        value: {
+                            color: '#5D5D5D',
+                            fontSize: 16,
+                            lineHeight: 40,
+                            fontWeight: 'bold',
+                        },
+                        name: {
+                            color: '#5D5D5D',
+                            fontSize:14,
+                            lineHeight: 30,
+                            
+                        },
+                    },
+                },
             },
             legend: {
                 orient: 'vertical',
@@ -135,6 +160,29 @@ export default class FinanceDataAccount extends Component {
         let option = {
             tooltip: {
                 trigger: 'item',
+            },
+            title: {
+                zlevel: 0,//默认展示
+                text: ['{name|存量余额}','{value|' + `￥${this.state.totalTwo}` + '}'].join('\n'),
+                top: 'center',
+                left: 200,
+                textAlign: 'center',
+                textStyle: {
+                    rich: {
+                        value: {
+                            color: '#5D5D5D',
+                            fontSize: 16,
+                            lineHeight: 40,
+                            fontWeight: 'bold',
+                        },
+                        name: {
+                            color: '#5D5D5D',
+                            fontSize:14,
+                            lineHeight: 30,
+                            
+                        },
+                    },
+                },
             },
             legend: {
                 orient: 'vertical',
@@ -238,20 +286,24 @@ export default class FinanceDataAccount extends Component {
                 if(res.code=='000000'){
                     let arr = [];
                     let leArr = [];
+                    let countTotal = 0;
                     (res.data||[]).forEach(element => {
                         leArr.push(element.customerName);
                         arr.push({
                             name:element.customerName,
                             value:element.amount,
                         })
+                        countTotal+=Number(element.amount);
                     });
                     this.setState({
                         chartOneLe:leArr,
                         curListData:arr || [],
+                        totalOne:countTotal,
                     },()=>this.chartsOne())
                 }else{
                     this.setState({
                         curListData:[],
+                        totalOne:0,
                     })
                 }
             })
@@ -275,20 +327,24 @@ export default class FinanceDataAccount extends Component {
                 if(res.code=='000000'){
                     let arr = [];
                     let leArr = [];
+                    let countTotal = 0;
                     (res.data||[]).forEach(element => {
                         leArr.push(element.customerName);
                         arr.push({
                             name:element.bankName,
                             value:element.amount,
                         })
+                        countTotal+=Number(element.amount);
                     });
                     this.setState({
                         chartTwoLe:leArr,
                         bankListData:arr || [],
+                        totalTwo:countTotal,
                     },()=>this.chartsTwo())
                 }else{
                     this.setState({
                         bankListData:[],
+                        totalTwo:0,
                     })
                 }
             })
