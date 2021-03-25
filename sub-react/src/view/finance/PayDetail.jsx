@@ -107,20 +107,22 @@ export default class PayDetail extends Component {
                 <table className="longTable">
                     <tbody>
                         <tr className="tabTitle">
-                            <td colSpan={this.props.keyStatus==1?6:4}>账户信息</td>
+                            <td colSpan={this.props.keyStatus==2?8:6}>账户信息</td>
                         </tr>
                         <tr>
                             <td style={{minWidth:'250px'}}>用款单位</td>
                             <td style={{minWidth:'250px'}}>收款单位</td>
                             <td style={{width:'150px'}}>用款金额（元）</td>
-                            <td style={{width:'200px'}}>性质</td>
+                            <td style={{width:'150px'}}>支付方式</td>
+                            <td style={{width:'150px'}}>支付性质</td>
                             {
-                                this.props.keyStatus==1?
+                                this.props.keyStatus==2?
                                 <>
                                     <td style={{width:'150px'}}>支付状态</td>
                                     <td style={{width:'100px'}}>操作</td>
                                 </>:null
                             }
+                            <td style={{width:'150px'}}>备注</td>
                         </tr>
                         {
                             (detailMsg.detailList||[]).map((item,index)=>
@@ -138,13 +140,18 @@ export default class PayDetail extends Component {
                                     <p>银行名称：{item.incomeCustomerBankName}</p>
                                 </td>
                                 <td key={item.id}>{item.amount}</td>
+                                <td key={item.id}>{item.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
                                 <td key={item.id}>
-                                    <p>对公转账：{item.toPublic==0?'是':'否'}</p>
-                                    <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
-                                    <p>付款用途：{item.payPurpose}</p>
+                                    {
+                                        item.paymentType=='B_C_DIRECT'?<>
+                                            <p>对公转账：{item.toPublic==0?'是':'否'}</p>
+                                            <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
+                                            <p>付款用途：{item.payPurpose}</p>
+                                        </>:<>{formatDate(item.payTime)}</>
+                                    }
                                 </td>
                                 {
-                                    this.props.keyStatus==1?
+                                    this.props.keyStatus==2?
                                     <>
                                     <td key={item.id}>{item.payStatusStr}</td>
                                     <td key={item.id}>
@@ -156,25 +163,13 @@ export default class PayDetail extends Component {
                                     </td>
                                     </>:null
                                 }
+                                <td key={item.id}>{item.payResult}</td>
                             </tr>)
                         }
                     </tbody>
                 </table>
                 <table className="commonTable">
                     <tbody>
-                        {
-                            detailMsg.paymentType=='B_C_DIRECT'?
-                            <tr>
-                                <td>支付方式</td>
-                                <td colSpan={3}>{detailMsg.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
-                            </tr>:
-                            <tr>
-                                <td>支付方式</td>
-                                <td>{detailMsg.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
-                                <td>支付时间</td>
-                                <td>{formatDate(detailMsg.payTime)}</td>
-                            </tr>
-                        }
                         {
                             detailMsg.sourceChannel=='OA_FINANCE_EXPENSE'?
                             <tr>
