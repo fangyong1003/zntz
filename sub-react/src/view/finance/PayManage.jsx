@@ -6,7 +6,7 @@ import Records from '@/components/workFlow/Records.jsx'
 import PayRecord from '@view/finance/PayRecord.jsx'
 import moment from 'moment';
 import md5 from 'js-md5'
-import { tableStyleFun, filterQueryString, formatDate, isChinese } from '@public/'
+import { tableStyleFun, filterQueryString, dateTime, isChinese } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
@@ -19,7 +19,70 @@ class PayManage extends Component {
     payFormRef = React.createRef()
     pwdFormRef = React.createRef()
     state = {
-        list: [
+        waitPay: [
+            {
+                title: '流程名称',
+                dataIndex: 'title',
+                key: 'title',
+                width:200,
+            },
+            {
+                title: '单据编号',
+                dataIndex: 'paymentNo',
+                key: 'paymentNo',
+                width:150,
+            },
+            {
+                title: '金额（元）',
+                dataIndex: 'totalAmount',
+                key: 'totalAmount',
+                width:150,
+            },
+            {
+                title: '经办人',
+                dataIndex: 'operatorName',
+                key: 'operatorName',
+                width:100,
+            },
+            {
+                title: '审批完成时间',
+                dataIndex: 'overTime',
+                key: 'overTime',
+                width:180,
+                render:(text,record,index)=>dateTime(record.overTime)
+            },
+            {
+                title: '支付时间',
+                dataIndex: 'payTime',
+                key: 'payTime',
+                width:180,
+                render:(text,record,index)=>dateTime(record.payTime)
+            },
+            {
+                title: '支付状态',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:100,
+            },
+            {
+                title: '操作',
+                width:150,
+                fixed: 'right',
+                render:(text,record,index)=><>
+                    {
+                        ishasBtn(this.props.location.state,'支付')&&record.status==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>:null
+                    }
+                    {
+                        record.approvalPermission&&record.status==1&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                    }
+                    {
+                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                    }
+                    
+                </>
+            },
+        ],
+        paieing: [
             {
                 title: '流程名称',
                 dataIndex: 'title',
@@ -49,7 +112,73 @@ class PayManage extends Component {
                 dataIndex: 'payTime',
                 key: 'payTime',
                 width:180,
-                render:(text,record,index)=>formatDate(record.payTime)
+                render:(text,record,index)=>dateTime(record.payTime)
+            },
+            {
+                title: '支付状态',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:100,
+            },
+            {
+                title: '操作',
+                width:150,
+                fixed: 'right',
+                render:(text,record,index)=><>
+                    {
+                        ishasBtn(this.props.location.state,'再次支付')&&(record.status==1||record.status==3)?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>再次支付</Button>:null
+                    }
+                    {
+                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                    }
+                    
+                </>
+            },
+        ],
+        paied: [
+            {
+                title: '流程名称',
+                dataIndex: 'title',
+                key: 'title',
+                width:200,
+            },
+            {
+                title: '单据编号',
+                dataIndex: 'paymentNo',
+                key: 'paymentNo',
+                width:150,
+            },
+            {
+                title: '应付支付金额（元）',
+                dataIndex: 'totalAmount',
+                key: 'totalAmount',
+                width:150,
+            },
+            {
+                title: '实际支付金额（元）',
+                dataIndex: 'realTotalAmount',
+                key: 'realTotalAmount',
+                width:150,
+            },
+            {
+                title: '经办人',
+                dataIndex: 'operatorName',
+                key: 'operatorName',
+                width:100,
+            },
+            {
+                title: '审批完成时间',
+                dataIndex: 'overTime',
+                key: 'overTime',
+                width:180,
+                render:(text,record,index)=>dateTime(record.overTime)
+            },
+            {
+                title: '支付时间',
+                dataIndex: 'payTime',
+                key: 'payTime',
+                width:180,
+                render:(text,record,index)=>dateTime(record.payTime)
             },
             {
                 title: '支付状态',
@@ -103,7 +232,7 @@ class PayManage extends Component {
     bankChanges = async (value,option,index) => {
         const values = await this.payFormRef.current.getFieldsValue('detailList');
         values.detailList[index].expendCustomerAccountName = option.bankAccountName;
-        values.detailList[index].expendCustomerAccountNo = option.bankAccountNo;
+        values.detailList[index].expendCustomerBankName = option.bankName;
         this.payFormRef.current.setFieldsValue(values);
     }
     curChange = async (value,option,index) => {
@@ -136,7 +265,7 @@ class PayManage extends Component {
         let deepSearchCurNames = JSON.parse(JSON.stringify(this.state.searchCurNames))
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
-		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{customerName:value}).then(res=>{
             if(res.code=='000000'){
                 deepOptions[index] = res.data || [];
                 let singleArr = [];
@@ -199,7 +328,7 @@ class PayManage extends Component {
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
             status:this.state.searchFormValue.status,
-            approvalOver:this.state.tabStatus,
+            viewTabCode:this.state.tabStatus,
 		}).then(res=>{
             this.setState({
                 loading:false,
@@ -458,7 +587,7 @@ class PayManage extends Component {
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="未支付" key="0">
+                        <TabPane tab="待支付" key="0">
                             <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
@@ -490,7 +619,7 @@ class PayManage extends Component {
                             <Row style={{marginBottom:20,padding:'0 20px'}}>
                                 <Col span={24}>
                                     <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                        <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                        <Table rowKey={e => e.id} className="common_table" columns={this.state.waitPay} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                                     </Spin>
                                 </Col>
                             </Row>
@@ -500,7 +629,7 @@ class PayManage extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已支付" key="1">
+                        <TabPane tab="支付中" key="1">
                             <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
@@ -509,8 +638,8 @@ class PayManage extends Component {
                                                 <Input placeholder="请输入单据编号/创建人查询"/>
                                             </Form.Item>
                                         </Col>
-                                        {/* <Col>
-                                            <Form.Item name="status">
+                                        <Col>
+                                            <Form.Item name="status" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
                                                     <Option value={0} key={0}>待提交</Option>
@@ -519,7 +648,7 @@ class PayManage extends Component {
                                                     <Option value={3} key={3}>审批不通过</Option>
                                                 </Select>
                                             </Form.Item>
-                                        </Col> */}
+                                        </Col>
                                         <Col>
                                             <Button onClick={this.search} className="goldBtn">查询</Button>
                                         </Col>
@@ -532,7 +661,49 @@ class PayManage extends Component {
                             <Row style={{marginBottom:20,padding:'0 20px'}}>
                                 <Col span={24}>
                                     <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                        <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                        <Table rowKey={e => e.id} className="common_table" columns={this.state.paieing} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                    </Spin>
+                                </Col>
+                            </Row>
+                            <Row style={{textAlign:'right',padding:'0 20px'}}>
+                                <Col span={24}>
+                                    <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                                </Col>
+                            </Row>
+                        </TabPane>
+                        <TabPane tab="支付成功" key="2">
+                            <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
+                                <Row>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                        <Col>
+                                            <Form.Item name="searchName">
+                                                <Input placeholder="请输入单据编号/创建人查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="status" label="支付状态：">
+                                                <Select allowClear={true}>
+                                                    <Option value="" key="">全部</Option>
+                                                    <Option value={0} key={0}>待提交</Option>
+                                                    <Option value={1} key={1}>审批中</Option>
+                                                    <Option value={2} key={2}>审批通过</Option>
+                                                    <Option value={3} key={3}>审批不通过</Option>
+                                                </Select>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.search} className="goldBtn">查询</Button>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.reset} className="defaultBtn">重置</Button>
+                                        </Col>
+                                    </Form>
+                                </Row>
+                            </Card>
+                            <Row style={{marginBottom:20,padding:'0 20px'}}>
+                                <Col span={24}>
+                                    <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                        <Table rowKey={e => e.id} className="common_table" columns={this.state.paied} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
                                     </Spin>
                                 </Col>
                             </Row>
@@ -650,10 +821,10 @@ class PayManage extends Component {
                                                         </Form.Item>
                                                     </div>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']} rules={[{ required: true, message: '不能为空' }]}>
+                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']}>
                                                             <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'100%'}}>
                                                                 {
-                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName} bankAccountNo={item.bankAccountNo}>{item.bankName}</Option>)
+                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName} bankName={item.bankName}>{item.bankAccountNo}</Option>)
                                                                 }
                                                             </Select>
                                                         </Form.Item>
@@ -664,7 +835,7 @@ class PayManage extends Component {
                                                         </Form.Item>
                                                     </div>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']}>
+                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']} rules={[{ required: true, message: '不能为空' }]}>
                                                             <Input disabled style={{width:'100%'}}/>
                                                         </Form.Item>
                                                     </div>
@@ -747,6 +918,7 @@ class PayManage extends Component {
                                                                 <Option value="业务费">业务费</Option>
                                                                 <Option value="租赁费">租赁费</Option>
                                                                 <Option value="水电费">水电费</Option>
+                                                                <Option value="其他">其他</Option>
                                                             </Select>
                                                         </Form.Item>
                                                     </div>
