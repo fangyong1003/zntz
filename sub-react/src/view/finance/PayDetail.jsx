@@ -140,7 +140,7 @@ export default class PayDetail extends Component {
                                     <p>银行名称：{item.incomeCustomerBankName}</p>
                                 </td>
                                 <td key={item.id}>{item.amount}</td>
-                                <td key={item.id}>{item.paymentType=='B_C_DIRECT'?'银企直连':'网银支付'}</td>
+                                <td key={item.id}>{item.paymentType=='B_C_DIRECT'?'银企直连':(item.paymentType=='E_BANK'?'网银支付':'')}</td>
                                 <td key={item.id}>
                                     {
                                         item.paymentType=='B_C_DIRECT'?<>
