@@ -66,7 +66,7 @@ class AccountApply extends Component {
                             ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                         }
                         {
-                            (record.status==0||record.status==2||record.status==3||(record.processTaskType=='START_NODE'&&record.status==1))&&ishasBtn(this.props.location.state,'编辑')?
+                            ((record.status==0&&record.hasEditPrivilege==true)||(record.status==2&&record.hasEditPrivilege==true)||(record.status==3&&record.hasEditPrivilege==true)||(record.processTaskType=='START_NODE'&&record.status==1))&&ishasBtn(this.props.location.state,'编辑')?
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>:null
                         }
                         {
