@@ -224,18 +224,54 @@ class PayManage extends Component {
         curtormerOptionSingles:[],
         searchCurNames:[],
         accountOption:[],
-        typeStr:'',
+        typeArr:[],
+        directArr:[],
+        purposeArr:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
     }
     bankChanges = async (value,option,index) => {
         const values = await this.payFormRef.current.getFieldsValue('detailList');
+        this.state.directArr[index] = option.direct
+        if(option.direct=='NODIRECT'){
+            values.detailList[index].paymentType = 'E_BANK';
+            this.state.typeArr[index] = 'E_BANK'
+        }else{
+            values.detailList[index].paymentType = 'B_C_DIRECT';
+            this.state.typeArr[index] = 'B_C_DIRECT'
+        }
+        values.detailList[index].toPublic = '';
+        values.detailList[index].identicalBank = '';
+        values.detailList[index].payPurpose = '';
+        values.detailList[index].payTime = '';
+        values.detailList[index].purposeRemark = '';
+
         values.detailList[index].expendCustomerAccountName = option.bankAccountName;
         values.detailList[index].expendCustomerBankName = option.bankName;
         this.payFormRef.current.setFieldsValue(values);
+        this.setState({
+            typeArr:this.state.typeArr,
+            directArr:this.state.directArr
+        })
     }
     curChange = async (value,option,index) => {
+        this.setState({
+            typeArr:[],
+            directArr:[],
+            purposeArr:[],
+        })
+        const values = await this.payFormRef.current.getFieldsValue('detailList');
+        values.detailList[index].paymentType = '';
+        values.detailList[index].toPublic = '';
+        values.detailList[index].identicalBank = '';
+        values.detailList[index].payPurpose = '';
+        values.detailList[index].payTime = '';
+        values.detailList[index].purposeRemark = '';
+        values.detailList[index].expendCustomerAccountName = '';
+        values.detailList[index].expendCustomerAccountNo = '';
+        values.detailList[index].expendCustomerBankName = '';
+        await this.payFormRef.current.setFieldsValue(values);
 		API.POST(`/${API.ApiPath}/v1/finance/account/list`,{customerNo:option.value}).then(async res=>{
             if(res.code=='000000'){
                 if(Array.isArray(res.data.list)&&res.data.list.length>0){
@@ -245,11 +281,8 @@ class PayManage extends Component {
                     })
                 }else{
                     const values = await this.payFormRef.current.getFieldsValue('detailList');
-                    values.detailList[index].expendCustomerAccountName = '';
-                    values.detailList[index].expendCustomerAccountNo = '';
-                    values.detailList[index].expendCustomerBankName = '';
                     this.state.accountOption[index] = [];
-                    this.payFormRef.current.setFieldsValue(values);
+                    await this.payFormRef.current.setFieldsValue(values);
                     this.setState({
                         accountOption:this.state.accountOption,
                     })
@@ -431,6 +464,9 @@ class PayManage extends Component {
             searchCurNames:[],
             rowData:record,
             showToggle:4,
+            typeArr:[],
+            directArr:[],
+            purposeArr:[],
         },()=>{
             if(record.processId!=''&&record.processId!=undefined){
                 this.$Recordsss.getList(record.processId);
@@ -458,9 +494,8 @@ class PayManage extends Component {
         let para = JSON.parse(JSON.stringify(values));
         let arr = [];
         para.id = this.state.rowData.id;
-        para.payTime = moment(values.payTime).valueOf();
         para.payPassword = md5(values.payPassword);
-        if(this.state.rowData.processTaskType=='START_NODE'){
+        if(this.state.rowData.processTaskType=='START_NODE'){//退回
             API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:this.state.rowData.processId}).then(async res=>{
                 if(res.code=='000000'){
                     let verifyData = {
@@ -483,7 +518,9 @@ class PayManage extends Component {
                             incomeCustomerBankNo:element.incomeCustomerBankNo,
                             toPublic:element.toPublic,
                             identicalBank:element.identicalBank,
-                            payPurpose:element.payPurpose,
+                            payPurpose:element.payPurpose.includes('其他')?element.purposeRemark:element.payPurpose,
+                            payTime:element.payTime?moment(element.payTime).valueOf():'',
+                            paymentType:element.paymentType,
                         })
                     })
                     para.detailList = arr;
@@ -502,7 +539,7 @@ class PayManage extends Component {
                     message.error(res.msg)
                 }
             })
-        }else{
+        }else{//正常
             (values.detailList || []).forEach((element,index)=>{
                 arr.push({
                     id:this.state.detail.detailList[index].id,
@@ -514,7 +551,9 @@ class PayManage extends Component {
                     incomeCustomerBankNo:element.incomeCustomerBankNo,
                     toPublic:element.toPublic,
                     identicalBank:element.identicalBank,
-                    payPurpose:element.payPurpose,
+                    payPurpose:element.payPurpose.includes('其他')?element.purposeRemark:element.payPurpose,
+                    payTime:element.payTime?moment(element.payTime).valueOf():'',
+                    paymentType:element.paymentType,
                 })
             })
             para.detailList = arr;
@@ -549,10 +588,29 @@ class PayManage extends Component {
 			}
 		})
     }
-    typeChange = e => {
+    typeChange = async (e,index) => {
+        const values = await this.payFormRef.current.getFieldsValue('detailList');
+        values.detailList[index].toPublic = '';
+        values.detailList[index].identicalBank = '';
+        values.detailList[index].payPurpose = '';
+        values.detailList[index].payTime = '';
+        values.detailList[index].purposeRemark = '';
+        await this.payFormRef.current.setFieldsValue(values);
+        this.state.typeArr[index] = e.target.value;
         this.setState({
-            typeStr:e.target.value
+            typeArr:this.state.typeArr
         })
+    }
+    purposeChange = async (value,index) => {
+        const values = await this.payFormRef.current.getFieldsValue('detailList');
+        values.detailList[index].purposeRemark = '';
+        await this.payFormRef.current.setFieldsValue(values);
+        if(values.detailList[index].payPurpose.includes('其他')){
+            this.state.purposeArr[index] = true;
+            this.setState({
+                purposeArr:this.state.purposeArr,
+            })
+        }
     }
     tabCallBack = async key => {
         let clearForm = {
@@ -803,7 +861,8 @@ class PayManage extends Component {
                                     <td style={{minWidth:'250px'}}>用款单位</td>
                                     <td style={{minWidth:'250px'}}>收款单位</td>
                                     <td style={{width:'150px'}}>用款金额（元）</td>
-                                    <td style={{minWidth:'200px'}}>性质</td>
+                                    <td style={{width:'150px'}}>支付方式</td>
+                                    <td style={{minWidth:'200px'}}>支付性质</td>
                                 </tr>
                                 <Form.List name="detailList">
                                     {(fields, { add, remove }) => (
@@ -821,10 +880,10 @@ class PayManage extends Component {
                                                         </Form.Item>
                                                     </div>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']}>
+                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']} rules={[{ required: true, message: '不能为空' }]}>
                                                             <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'100%'}}>
                                                                 {
-                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName} bankName={item.bankName}>{item.bankAccountNo}</Option>)
+                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName} bankName={item.bankName} direct={item.direct}>{item.bankAccountNo}</Option>)
                                                                 }
                                                             </Select>
                                                         </Form.Item>
@@ -835,7 +894,7 @@ class PayManage extends Component {
                                                         </Form.Item>
                                                     </div>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']} rules={[{ required: true, message: '不能为空' }]}>
+                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']}>
                                                             <Input disabled style={{width:'100%'}}/>
                                                         </Form.Item>
                                                     </div>
@@ -891,37 +950,67 @@ class PayManage extends Component {
                                                     <Form.Item className="common_disabled" name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']} rules={[{ required: true, message: '不能为空' }]}>
                                                         <Input disabled style={{width:'100%'}}/>
                                                     </Form.Item>
+                                                </td>      
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled" name={[field.name, 'paymentType']} fieldKey={[field.fieldKey, 'paymentType']} rules={[{ required: true, message: '不能为空' }]}>
+                                                        <Radio.Group className="goldRadio" onChange={e=>this.typeChange(e,index)}>
+                                                            <Radio value="B_C_DIRECT" disabled={this.state.directArr[index]=='NODIRECT'}>银企直连</Radio>
+                                                            <Radio value="E_BANK">网银支付</Radio>
+                                                            <Radio value="CANCEL">取消支付</Radio>
+                                                        </Radio.Group>
+                                                    </Form.Item>
                                                 </td>
                                                 <td key={field.id}>
-                                                    <div>
-                                                        <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select style={{width:'100%'}}>
-                                                                <Option value='0'>是</Option>
-                                                                <Option value='1'>否</Option>
-                                                            </Select>
-                                                        </Form.Item>
-                                                    </div>
-                                                    <div>
-                                                        <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select style={{width:'100%'}}>
-                                                                <Option value='0'>是</Option>
-                                                                <Option value='1'>否</Option>
-                                                            </Select>
-                                                        </Form.Item>
-                                                    </div>
-                                                    <div>
-                                                        <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']} rules={[{ required: true, message: '不能为空' }]}>
-                                                            <Select style={{width:'100%'}}>
-                                                                <Option value="服务费">服务费</Option>
-                                                                <Option value="往来款">往来款</Option>
-                                                                <Option value="报销款">报销款</Option>
-                                                                <Option value="业务费">业务费</Option>
-                                                                <Option value="租赁费">租赁费</Option>
-                                                                <Option value="水电费">水电费</Option>
-                                                                <Option value="其他">其他</Option>
-                                                            </Select>
-                                                        </Form.Item>
-                                                    </div>
+                                                    {
+                                                        this.state.typeArr[index]=='B_C_DIRECT'?
+                                                        <>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <Select style={{width:'100%'}}>
+                                                                        <Option value='0'>是</Option>
+                                                                        <Option value='1'>否</Option>
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <Select style={{width:'100%'}}>
+                                                                        <Option value='0'>是</Option>
+                                                                        <Option value='1'>否</Option>
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <Select style={{width:'100%'}} onChange={value=>this.purposeChange(value,index)}>
+                                                                        <Option value="服务费">服务费</Option>
+                                                                        <Option value="往来款">往来款</Option>
+                                                                        <Option value="报销款">报销款</Option>
+                                                                        <Option value="业务费">业务费</Option>
+                                                                        <Option value="租赁费">租赁费</Option>
+                                                                        <Option value="水电费">水电费</Option>
+                                                                        <Option value="其他">其他</Option>
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            {
+                                                                this.state.purposeArr[index]?
+                                                                <div>
+                                                                    <Form.Item className="common_disabled" label="其他用途：" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
+                                                                        <Input style={{width:'100%'}}/>
+                                                                    </Form.Item>
+                                                                </div>:null
+                                                            }
+                                                        </>:
+                                                        (
+                                                            this.state.typeArr[index]=='E_BANK'?
+                                                            <div>
+                                                                <Form.Item className="common_disabled" name="payTime" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>:null
+                                                        )
+                                                    }
                                                 </td>
                                             </tr>
                                         ))}
@@ -932,30 +1021,11 @@ class PayManage extends Component {
                         </table>
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="paymentType" label="支付方式：" labelCol={{span: 2}} rules={[{ required: true, message: '不能为空' }]}>
-                                    <Radio.Group className="goldRadio" onChange={this.typeChange}>
-                                        <Radio value="B_C_DIRECT">银企直连</Radio>
-                                        <Radio value="E_BANK">网银支付</Radio>
-                                    </Radio.Group>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span={24}>
                                 <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
                                     <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
                                 </Form.Item>
                             </Col>
                         </Row>
-                        {
-                            this.state.typeStr!='B_C_DIRECT'?<Row>
-                                <Col span={24}>
-                                    <Form.Item name="payTime" label="交易时间：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
-                                        <DatePicker placeholder="开始日期" format="YYYY-MM-DD" style={{wdith:'350px'}}/>
-                                    </Form.Item>
-                                </Col>
-                            </Row>:null
-                        }
                         <Row>
                             <Col span={24}>
                                 <Form.Item name="applyRemark" label="支付说明：" labelCol={{span: 2}} rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
