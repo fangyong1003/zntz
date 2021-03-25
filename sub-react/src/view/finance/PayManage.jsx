@@ -597,8 +597,10 @@ class PayManage extends Component {
         values.detailList[index].purposeRemark = '';
         await this.payFormRef.current.setFieldsValue(values);
         this.state.typeArr[index] = e.target.value;
+        this.state.purposeArr[index] = false;
         this.setState({
-            typeArr:this.state.typeArr
+            typeArr:this.state.typeArr,
+            purposeArr:this.state.purposeArr,
         })
     }
     purposeChange = async (value,index) => {
