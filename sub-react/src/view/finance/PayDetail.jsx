@@ -126,22 +126,22 @@ export default class PayDetail extends Component {
                         </tr>
                         {
                             (detailMsg.detailList||[]).map((item,index)=>
-                            <tr key={item.id}>
-                                <td key={item.id}>
+                            <tr key={item.id+index+item.paymentId+this.props.typeStr}>
+                                <td key={item.id+index+item.paymentId+this.props.typeStr}>
                                     <p>客户名称：{item.expendCustomerName}</p>
                                     <p>银行户名：{item.expendCustomerAccountName}</p>
                                     <p>银行账号：{item.expendCustomerAccountNo}</p>
                                     <p>银行名称：{item.expendCustomerBankName}</p>
                                 </td>
-                                <td key={item.id}>
+                                <td key={item.id+index+item.paymentId+this.props.typeStr}>
                                     <p>客户名称：{item.incomeCustomerName}</p>
                                     <p>银行户名：{item.incomeCustomerAccountName}</p>
                                     <p>银行账号：{item.incomeCustomerAccountNo}</p>
                                     <p>银行名称：{item.incomeCustomerBankName}</p>
                                 </td>
-                                <td key={item.id}>{item.amount}</td>
-                                <td key={item.id}>{item.paymentType=='B_C_DIRECT'?'银企直连':(item.paymentType=='E_BANK'?'网银支付':'')}</td>
-                                <td key={item.id}>
+                                <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.amount}</td>
+                                <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.paymentType=='B_C_DIRECT'?'银企直连':(item.paymentType=='E_BANK'?'网银支付':'')}</td>
+                                <td key={item.id+index+item.paymentId+this.props.typeStr}>
                                     {
                                         item.paymentType=='B_C_DIRECT'?<>
                                             <p>对公转账：{item.toPublic==0?'是':'否'}</p>
@@ -153,8 +153,8 @@ export default class PayDetail extends Component {
                                 {
                                     this.props.keyStatus==2?
                                     <>
-                                    <td key={item.id}>{item.payStatusStr}</td>
-                                    <td key={item.id}>
+                                    <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.payStatusStr}</td>
+                                    <td key={item.id+index+item.paymentId+this.props.typeStr}>
                                         {
                                             detailMsg.detailList?
                                             <UrlPath url={detailMsg.detailList[index]} index={index}></UrlPath>:
@@ -163,7 +163,7 @@ export default class PayDetail extends Component {
                                     </td>
                                     </>:null
                                 }
-                                <td key={item.id}>{item.payResult}</td>
+                                <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.payResult}</td>
                             </tr>)
                         }
                     </tbody>
@@ -173,12 +173,18 @@ export default class PayDetail extends Component {
                         {
                             detailMsg.sourceChannel=='OA_FINANCE_EXPENSE'?
                             <tr>
-                                <td>原审批记录</td>
+                                <td>OA审批记录</td>
                                 <td colSpan={3}>
                                     <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
                                 </td>
                             </tr>:null
                         }
+                        <tr>
+                            <td>支付审批记录</td>
+                            <td colSpan={3}>
+                                <Button type="link" className="goldLink" size="small">查看（未完）</Button>
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
                 <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
