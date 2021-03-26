@@ -126,22 +126,22 @@ export default class PayDetail extends Component {
                         </tr>
                         {
                             (detailMsg.detailList||[]).map((item,index)=>
-                            <tr key={item.id+index+item.paymentId+this.props.typeStr}>
-                                <td key={item.id+index+item.paymentId+this.props.typeStr}>
+                            <tr key={item.id+index+item.paymentId}>
+                                <td key={item.id+index+item.paymentId}>
                                     <p>客户名称：{item.expendCustomerName}</p>
-                                    <p>银行户名：{item.expendCustomerAccountName}</p>
-                                    <p>银行账号：{item.expendCustomerAccountNo}</p>
-                                    <p>银行名称：{item.expendCustomerBankName}</p>
+                                    <p>银行户名：{item.expendAccountName}</p>
+                                    <p>银行账号：{item.expendAccountNo}</p>
+                                    <p>银行名称：{item.expendBankName}</p>
                                 </td>
-                                <td key={item.id+index+item.paymentId+this.props.typeStr}>
+                                <td key={item.id+index+item.paymentId}>
                                     <p>客户名称：{item.incomeCustomerName}</p>
-                                    <p>银行户名：{item.incomeCustomerAccountName}</p>
-                                    <p>银行账号：{item.incomeCustomerAccountNo}</p>
-                                    <p>银行名称：{item.incomeCustomerBankName}</p>
+                                    <p>银行户名：{item.incomeAccountName}</p>
+                                    <p>银行账号：{item.incomeAccountNo}</p>
+                                    <p>银行名称：{item.incomeBankName}</p>
                                 </td>
-                                <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.amount}</td>
-                                <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.paymentType=='B_C_DIRECT'?'银企直连':(item.paymentType=='E_BANK'?'网银支付':'')}</td>
-                                <td key={item.id+index+item.paymentId+this.props.typeStr}>
+                                <td key={item.id+index+item.paymentId}>{item.amount}</td>
+                                <td key={item.id+index+item.paymentId}>{item.paymentType=='B_C_DIRECT'?'银企直连':(item.paymentType=='E_BANK'?'网银支付':'')}</td>
+                                <td key={item.id+index+item.paymentId}>
                                     {
                                         item.paymentType=='B_C_DIRECT'?<>
                                             <p>对公转账：{item.toPublic==0?'是':'否'}</p>
@@ -153,8 +153,8 @@ export default class PayDetail extends Component {
                                 {
                                     this.props.keyStatus==2?
                                     <>
-                                    <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.payStatusStr}</td>
-                                    <td key={item.id+index+item.paymentId+this.props.typeStr}>
+                                    <td key={item.id+index+item.paymentId}>{item.payStatusStr}</td>
+                                    <td key={item.id+index+item.paymentId}>
                                         {
                                             detailMsg.detailList?
                                             <UrlPath url={detailMsg.detailList[index]} index={index}></UrlPath>:
@@ -163,7 +163,7 @@ export default class PayDetail extends Component {
                                     </td>
                                     </>:null
                                 }
-                                <td key={item.id+index+item.paymentId+this.props.typeStr}>{item.payResult}</td>
+                                <td key={item.id+index+item.paymentId}>{item.payResult}</td>
                             </tr>)
                         }
                     </tbody>

@@ -17,6 +17,7 @@ const { Option } = Select;
 class PayManage extends Component {
     searchFormRef = React.createRef()
     payFormRef = React.createRef()
+    repayFormRef = React.createRef()
     pwdFormRef = React.createRef()
     state = {
         waitPay: [
@@ -70,7 +71,7 @@ class PayManage extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                     {
-                        ishasBtn(this.props.location.state,'支付')&&record.status==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>:null
+                        ishasBtn(this.props.location.state,'支付')&&record.status==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,2)}>支付</Button>:null
                     }
                     {
                         record.approvalPermission&&record.status==1&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
@@ -126,7 +127,7 @@ class PayManage extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                     {
-                        ishasBtn(this.props.location.state,'再次支付')&&(record.status==1||record.status==3)?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>再次支付</Button>:null
+                        ishasBtn(this.props.location.state,'再次支付')&&(record.status==1||record.status==3)?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,2)}>再次支付</Button>:null
                     }
                     {
                         ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
@@ -192,12 +193,6 @@ class PayManage extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                     {
-                        ishasBtn(this.props.location.state,'支付')&&record.status==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record)}>支付</Button>:null
-                    }
-                    {
-                        record.approvalPermission&&record.status==1&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
-                    }
-                    {
                         ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                     }
                     
@@ -227,19 +222,24 @@ class PayManage extends Component {
         typeArr:[],
         directArr:[],
         purposeArr:[],
+        incomCurtormerOptions:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
     }
     bankChanges = async (value,option,index) => {
-        const values = await this.payFormRef.current.getFieldsValue('detailList');
-        this.state.directArr[index] = option.direct
+        if(this.state.showToggle==4){
+            var values = await this.payFormRef.current.getFieldsValue('detailList');
+        }else if(this.state.showToggle==5){
+            var values = await this.repayFormRef.current.getFieldsValue('detailList');
+        }
+        this.state.directArr[index] = option.direct;
         if(option.direct=='NODIRECT'){
             values.detailList[index].paymentType = 'E_BANK';
-            this.state.typeArr[index] = 'E_BANK'
+            this.state.typeArr[index] = 'E_BANK';
         }else{
             values.detailList[index].paymentType = 'B_C_DIRECT';
-            this.state.typeArr[index] = 'B_C_DIRECT'
+            this.state.typeArr[index] = 'B_C_DIRECT';
         }
         values.detailList[index].toPublic = '';
         values.detailList[index].identicalBank = '';
@@ -247,12 +247,16 @@ class PayManage extends Component {
         values.detailList[index].payTime = '';
         values.detailList[index].purposeRemark = '';
 
-        values.detailList[index].expendCustomerAccountName = option.bankAccountName;
-        values.detailList[index].expendCustomerBankName = option.bankName;
-        this.payFormRef.current.setFieldsValue(values);
+        values.detailList[index].expendAccountName = option.bankAccountName;
+        values.detailList[index].expendBankName = option.bankName;
+        if(this.state.showToggle==4){
+            await this.payFormRef.current.setFieldsValue(values);
+        }else if(this.state.showToggle==5){
+            await this.repayFormRef.current.setFieldsValue(values);
+        }
         this.setState({
             typeArr:this.state.typeArr,
-            directArr:this.state.directArr
+            directArr:this.state.directArr,
         })
     }
     curChange = async (value,option,index) => {
@@ -261,17 +265,25 @@ class PayManage extends Component {
             directArr:[],
             purposeArr:[],
         })
-        const values = await this.payFormRef.current.getFieldsValue('detailList');
+        if(this.state.showToggle==4){
+            var values = await this.payFormRef.current.getFieldsValue('detailList');
+        }else if(this.state.showToggle==5){
+            var values = await this.repayFormRef.current.getFieldsValue('detailList');
+        }
         values.detailList[index].paymentType = '';
         values.detailList[index].toPublic = '';
         values.detailList[index].identicalBank = '';
         values.detailList[index].payPurpose = '';
         values.detailList[index].payTime = '';
         values.detailList[index].purposeRemark = '';
-        values.detailList[index].expendCustomerAccountName = '';
-        values.detailList[index].expendCustomerAccountNo = '';
-        values.detailList[index].expendCustomerBankName = '';
-        await this.payFormRef.current.setFieldsValue(values);
+        values.detailList[index].expendAccountName = '';
+        values.detailList[index].expendAccountNo = '';
+        values.detailList[index].expendBankName = '';
+        if(this.state.showToggle==4){
+            await this.payFormRef.current.setFieldsValue(values);
+        }else if(this.state.showToggle==5){
+            await this.repayFormRef.current.setFieldsValue(values);
+        }
 		API.POST(`/${API.ApiPath}/v1/finance/account/list`,{customerNo:option.value}).then(async res=>{
             if(res.code=='000000'){
                 if(Array.isArray(res.data.list)&&res.data.list.length>0){
@@ -280,9 +292,17 @@ class PayManage extends Component {
                         accountOption:this.state.accountOption,
                     })
                 }else{
-                    const values = await this.payFormRef.current.getFieldsValue('detailList');
+                    if(this.state.showToggle==4){
+                        var values = await this.payFormRef.current.getFieldsValue('detailList');
+                    }else if(this.state.showToggle==5){
+                        var values = await this.repayFormRef.current.getFieldsValue('detailList');
+                    }
                     this.state.accountOption[index] = [];
-                    await this.payFormRef.current.setFieldsValue(values);
+                    if(this.state.showToggle==4){
+                        await this.payFormRef.current.setFieldsValue(values);
+                    }else if(this.state.showToggle==5){
+                        await this.repayFormRef.current.setFieldsValue(values);
+                    }
                     this.setState({
                         accountOption:this.state.accountOption,
                     })
@@ -328,10 +348,34 @@ class PayManage extends Component {
 			}
 		})
     }
+    handleCurSearch = (value,index) => {
+        let deepOptions = JSON.parse(JSON.stringify(this.state.incomCurtormerOptions))
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{customerName:value}).then(res=>{
+            if(res.code=='000000'){
+                deepOptions[index] = res.data || [];
+                this.setState({
+                    incomCurtormerOptions:deepOptions,
+                })
+                
+			}else{
+                this.setState({
+                    incomCurtormerOptions:deepOptions,
+                })
+			}
+		})
+    }
     bankChange = async (value,option,index) =>{
-        const values = await this.payFormRef.current.getFieldsValue('detailList');
-        values.detailList[index].incomeCustomerBankNo = option.value;
-        this.payFormRef.current.setFieldsValue(values);
+        if(this.state.showToggle==4){
+            var values = await this.payFormRef.current.getFieldsValue('detailList');
+        }else if(this.state.showToggle==5){
+            var values = await this.repayFormRef.current.getFieldsValue('detailList');
+        }
+        values.detailList[index].incomeBankNo = option.value;
+        if(this.state.showToggle==4){
+            await this.payFormRef.current.setFieldsValue(values);
+        }else if(this.state.showToggle==5){
+            await this.repayFormRef.current.setFieldsValue(values);
+        }
     }
     handleBankSearch = (value,index) => {//银行卡模糊搜索
         if(isChinese(value))return
@@ -458,12 +502,13 @@ class PayManage extends Component {
             showToggle:1,
         })
     }
-    toPay = async record => {
+    toPay = async (record,type) => {
         await this.payFormRef.current.resetFields();
+        await this.repayFormRef.current.resetFields();
         this.setState({
             searchCurNames:[],
             rowData:record,
-            showToggle:4,
+            showToggle:type==1?4:5,
             typeArr:[],
             directArr:[],
             purposeArr:[],
@@ -475,22 +520,38 @@ class PayManage extends Component {
         API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(async res=>{
             if(res.code=='000000'){
                 let detailList = JSON.parse(JSON.stringify(res.data.detailList)) || [];
-                await (res.data.detailList || []).forEach(async (element,index) => {
-                    this.handleCurSearchs(element.expendCustomerName, index);
-                    this.handleBankSearch(element.incomeCustomerBankName, index);
-                    await this.curChange(element.expendCustomerName,{value:element.expendCustomerNo},index);
-                });
                 this.setState({
                     detail:res.data,
-                },async ()=> await this.payFormRef.current.setFieldsValue({detailList:detailList}))
-                await this.payFormRef.current.setFieldsValue({detailList:detailList})
+                },async ()=> {
+                    if(this.state.showToggle==4){
+                        await this.payFormRef.current.setFieldsValue({detailList:detailList});
+                    }else if(this.state.showToggle==5){
+                        await this.repayFormRef.current.setFieldsValue({detailList:detailList});
+                    }
+                })
+                if(this.state.showToggle==4){
+                    await this.payFormRef.current.setFieldsValue({detailList:detailList});
+                }else if(this.state.showToggle==5){
+                    await this.repayFormRef.current.setFieldsValue({detailList:detailList});
+                }
+                await (res.data.detailList || []).forEach(async (element,index) => {
+                    this.handleCurSearchs(element.expendCustomerName, index);
+                    this.handleCurSearch(element.incomeCustomerName, index);
+                    this.handleBankSearch(element.incomeBankName, index);
+                    await this.curChange(element.expendCustomerName,{value:element.expendCustomerNo},index);
+                });
             }else{
                 message.error(res.msg)
             }
         })
     }
-    submitPay = async () => {
-        const values = await this.payFormRef.current.validateFields();
+    submitPay = async () => {//正常支付
+        if(this.state.showToggle==4){
+            var values = await this.payFormRef.current.validateFields();
+        }else if(this.state.showToggle==5){
+            var values = await this.repayFormRef.current.validateFields();
+        }
+        console.log(values);
         let para = JSON.parse(JSON.stringify(values));
         let arr = [];
         para.id = this.state.rowData.id;
@@ -503,7 +564,32 @@ class PayManage extends Component {
                         executeType: res.data.executeType,
                         executeId: res.data.executeId,
                     }
-                    (values.detailList || []).forEach((element,index)=>{
+                    (values.detailList || []).forEach((element,index)=>{  
+                        let expendBankId = element.expendAccountNo?element.expendAccountNo.value:'';
+                        let expendFindObj = this.state.accountOption[index].find(item=>expendBankId==item.id);
+                        let incomeFindObj = this.state.incomCurtormerOptions[index].find(item=>element.incomeCustomerBankId==item.id);
+                        let expendCustomerAccountTag = true;
+                        let incomeCustomerAccountTag = true;               
+                        // 用款账户
+                        if(expendFindObj.bankAccountName!=element.expendAccountName||
+                            expendFindObj.bankAccountNo!=(element.expendAccountNo?element.expendAccountNo.label:'')||
+                            expendFindObj.bankName!=element.expendBankName||
+                            expendFindObj.bankNo!=element.expendBankNo)
+                        {
+                            expendCustomerAccountTag = true;
+                        }else{
+                            expendCustomerAccountTag = false;
+                        }
+                        // 收款账户
+                        if(incomeFindObj.bankAccountName!=element.incomeAccountName||
+                            incomeFindObj.bankAccountNo!=element.incomeAccountNo||
+                            incomeFindObj.bankName!=element.incomeBankName||
+                            incomeFindObj.bankNo!=element.incomeBankNo)
+                        {
+                            incomeCustomerAccountTag = true;
+                        }else{
+                            incomeCustomerAccountTag = false;
+                        }
                         arr.push({
                             processId:verifyData.processId,
                             executeType:verifyData.executeType,
@@ -513,9 +599,18 @@ class PayManage extends Component {
                             paymentId:this.state.rowData.id,
                             expendCustomerNo:element.expendCustomerNo,
                             expendCustomerName:element.expendCustomerName,
-                            expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
-                            incomeCustomerBankName:element.incomeCustomerBankName,
-                            incomeCustomerBankNo:element.incomeCustomerBankNo,
+                            expendCustomerBankId:element.expendAccountNo?element.expendAccountNo.value:'',
+                            
+                            expendCustomerAccountTag:expendCustomerAccountTag,
+        
+                            incomeBankName:element.incomeBankName,
+                            incomeBankNo:element.incomeBankNo,
+        
+                            incomeAccountName:element.incomeAccountName,
+                            incomeAccountNo:element.incomeAccountNo,
+                            incomeCustomerBankId:element.incomeCustomerBankId,
+                            incomeCustomerAccountTag:incomeCustomerAccountTag,
+                            
                             toPublic:element.toPublic,
                             identicalBank:element.identicalBank,
                             payPurpose:element.payPurpose.includes('其他')?element.purposeRemark:element.payPurpose,
@@ -541,14 +636,48 @@ class PayManage extends Component {
             })
         }else{//正常
             (values.detailList || []).forEach((element,index)=>{
+                let expendBankId = element.expendAccountNo?element.expendAccountNo.value:'';
+                let expendFindObj = this.state.accountOption[index].find(item=>expendBankId==item.id);
+                let incomeFindObj = this.state.incomCurtormerOptions[index].find(item=>element.incomeCustomerBankId==item.id);
+                let expendCustomerAccountTag = true;
+                let incomeCustomerAccountTag = true;
+                // 用款账户
+                if(expendFindObj.bankAccountName!=element.expendAccountName||
+                    expendFindObj.bankAccountNo!=(element.expendAccountNo?element.expendAccountNo.label:'')||
+                    expendFindObj.bankName!=element.expendBankName||
+                    expendFindObj.bankNo!=element.expendBankNo)
+                {
+                    expendCustomerAccountTag = true;
+                }else{
+                    expendCustomerAccountTag = false;
+                }
+                // 收款账户
+                if(incomeFindObj.bankAccountName!=element.incomeAccountName||
+                    incomeFindObj.bankAccountNo!=element.incomeAccountNo||
+                    incomeFindObj.bankName!=element.incomeBankName||
+                    incomeFindObj.bankNo!=element.incomeBankNo)
+                {
+                    incomeCustomerAccountTag = true;
+                }else{
+                    incomeCustomerAccountTag = false;
+                }
                 arr.push({
                     id:this.state.detail.detailList[index].id,
                     paymentId:this.state.rowData.id,
                     expendCustomerNo:element.expendCustomerNo,
                     expendCustomerName:element.expendCustomerName,
-                    expendCustomerBankId:element.expendCustomerBankName?element.expendCustomerBankName.key:'',
-                    incomeCustomerBankName:element.incomeCustomerBankName,
-                    incomeCustomerBankNo:element.incomeCustomerBankNo,
+                    expendCustomerBankId:element.expendAccountNo?element.expendAccountNo.value:'',
+                    
+                    expendCustomerAccountTag:expendCustomerAccountTag,
+
+                    incomeBankName:element.incomeBankName,
+                    incomeBankNo:element.incomeBankNo,
+
+                    incomeAccountName:element.incomeAccountName,
+                    incomeAccountNo:element.incomeAccountNo,
+                    incomeCustomerBankId:element.incomeCustomerBankId,
+                    incomeCustomerAccountTag:incomeCustomerAccountTag,
+                    
                     toPublic:element.toPublic,
                     identicalBank:element.identicalBank,
                     payPurpose:element.payPurpose.includes('其他')?element.purposeRemark:element.payPurpose,
@@ -589,13 +718,21 @@ class PayManage extends Component {
 		})
     }
     typeChange = async (e,index) => {
-        const values = await this.payFormRef.current.getFieldsValue('detailList');
+        if(this.state.showToggle==4){
+            var values = await this.payFormRef.current.getFieldsValue('detailList');
+        }else if(this.state.showToggle==5){
+            var values = await this.repayFormRef.current.getFieldsValue('detailList');
+        }
         values.detailList[index].toPublic = '';
         values.detailList[index].identicalBank = '';
         values.detailList[index].payPurpose = '';
         values.detailList[index].payTime = '';
-        values.detailList[index].purposeRemark = '';
-        await this.payFormRef.current.setFieldsValue(values);
+        values.detailList[index].purposeRemark = '';        
+        if(this.state.showToggle==4){
+            this.payFormRef.current.setFieldsValue(values);
+        }else if(this.state.showToggle==5){
+            this.repayFormRef.current.setFieldsValue(values);
+        }
         this.state.typeArr[index] = e.target.value;
         this.state.purposeArr[index] = false;
         this.setState({
@@ -604,9 +741,17 @@ class PayManage extends Component {
         })
     }
     purposeChange = async (value,index) => {
-        const values = await this.payFormRef.current.getFieldsValue('detailList');
-        values.detailList[index].purposeRemark = '';
-        await this.payFormRef.current.setFieldsValue(values);
+        if(this.state.showToggle==4){
+            var values = await this.payFormRef.current.getFieldsValue('detailList');
+        }else if(this.state.showToggle==5){
+            var values = await this.repayFormRef.current.getFieldsValue('detailList');
+        }
+        values.detailList[index].purposeRemark = '';        
+        if(this.state.showToggle==4){
+            this.payFormRef.current.setFieldsValue(values);
+        }else if(this.state.showToggle==5){
+            this.repayFormRef.current.setFieldsValue(values);
+        }
         if(values.detailList[index].payPurpose.includes('其他')){
             this.state.purposeArr[index] = true;
             this.setState({
@@ -816,6 +961,7 @@ class PayManage extends Component {
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>
                 </div>
+                {/* 正常支付 */}
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
                     <p className="fullScreenTitle" style={{position:'relative'}}>
                         <span>支付</span>
@@ -853,7 +999,7 @@ class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form autocomplete="new-password" ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
@@ -882,7 +1028,7 @@ class PayManage extends Component {
                                                         </Form.Item>
                                                     </div>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendCustomerAccountNo']} fieldKey={[field.fieldKey, 'expendCustomerAccountNo']} rules={[{ required: true, message: '不能为空' }]}>
+                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendAccountNo']} fieldKey={[field.fieldKey, 'expendAccountNo']} rules={[{ required: true, message: '不能为空' }]}>
                                                             <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'100%'}}>
                                                                 {
                                                                     (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName} bankName={item.bankName} direct={item.direct}>{item.bankAccountNo}</Option>)
@@ -891,12 +1037,12 @@ class PayManage extends Component {
                                                         </Form.Item>
                                                     </div>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'expendCustomerAccountName']} fieldKey={[field.fieldKey, 'expendCustomerAccountName']}>
+                                                        <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'expendAccountName']} fieldKey={[field.fieldKey, 'expendAccountName']}>
                                                             <Input disabled style={{width:'100%'}}/>
                                                         </Form.Item>
                                                     </div>
                                                     <div>
-                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendCustomerBankName']} fieldKey={[field.fieldKey, 'expendCustomerBankName']}>
+                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendBankName']} fieldKey={[field.fieldKey, 'expendBankName']}>
                                                             <Input disabled style={{width:'100%'}}/>
                                                         </Form.Item>
                                                     </div>
@@ -907,32 +1053,42 @@ class PayManage extends Component {
                                                             <Input disabled style={{width:'100%'}}/>
                                                         </Form.Item>
                                                     </div>
-                                                    <div>
-                                                        <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeCustomerAccountName']} fieldKey={[field.fieldKey, 'incomeCustomerAccountName']}>
-                                                            <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
-                                                        </Form.Item>
-                                                    </div>
-                                                    <div>
-                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeCustomerAccountNo']} fieldKey={[field.fieldKey, 'incomeCustomerAccountNo']}>
-                                                            <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
-                                                        </Form.Item>
-                                                    </div>
                                                     {this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'?
                                                         <>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeCustomerBankName']} fieldKey={[field.fieldKey, 'incomeCustomerBankName']}>
+                                                                <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeAccountName']} fieldKey={[field.fieldKey, 'incomeAccountName']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeCustomerBankNo']} fieldKey={[field.fieldKey, 'incomeCustomerBankNo']}>
+                                                                <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeAccountNo']} fieldKey={[field.fieldKey, 'incomeAccountNo']}>
+                                                                    <Input disabled style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeBankName']} fieldKey={[field.fieldKey, 'incomeBankName']}>
+                                                                    <Input disabled style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
                                                         </>
                                                         :<>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeCustomerBankName']} fieldKey={[field.fieldKey, 'incomeCustomerBankName']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeAccountName']} fieldKey={[field.fieldKey, 'incomeAccountName']}>
+                                                                    <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeAccountNo']} fieldKey={[field.fieldKey, 'incomeAccountNo']}>
+                                                                    <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeBankName']} fieldKey={[field.fieldKey, 'incomeBankName']} rules={[{ required: true, message: '不能为空' }]}>
                                                                     <Select showSearch filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'100%'}}>
                                                                         {
                                                                             (this.state.bankOption[index] || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
@@ -941,7 +1097,7 @@ class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeCustomerBankNo']} fieldKey={[field.fieldKey, 'incomeCustomerBankNo']}>
+                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
@@ -998,7 +1154,273 @@ class PayManage extends Component {
                                                             {
                                                                 this.state.purposeArr[index]?
                                                                 <div>
-                                                                    <Form.Item className="common_disabled" label="其他用途：" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
+                                                                    <Form.Item className="common_disabled" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
+                                                                        <Input style={{width:'100%'}}/>
+                                                                    </Form.Item>
+                                                                </div>:null
+                                                            }
+                                                        </>:
+                                                        (
+                                                            this.state.typeArr[index]=='E_BANK'?
+                                                            <div>
+                                                                <Form.Item className="common_disabled" name="payTime" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>:null
+                                                        )
+                                                    }
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        </>
+                                    )}
+                                </Form.List>
+                            </tbody>
+                        </table>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
+                                    <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item name="applyRemark" label="支付说明：" labelCol={{span: 2}} rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入申请说明" maxLength={50} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        {
+                            this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="OA审批记录：" style={{lineHeight:'40px'}} labelCol={{span: 2}} >
+                                        <Button type="link" className="goldLink" size="small" onClick={this.openRecord}>查看</Button>
+                                    </Form.Item>
+                                </Col>
+                            </Row>:null
+                        }
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.closePay}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitPay}>确 认</Button>
+                    </div>
+                    {
+                        this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$Recordsss=ref}/>
+                        </>
+                        :null
+                    }
+                </div>
+                {/* 再次支付 */}
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==5?'':'none'}`}}>
+                    <p className="fullScreenTitle" style={{position:'relative'}}>
+                        <span>支付</span>
+                        <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
+                    </p>
+                    <table className="commonTable">
+                        <tbody>
+                            <tr>
+                                <td>流程名称</td>
+                                <td>{this.state.detail.title}</td>
+                                <td>发起人</td>
+                                <td>{userInfo.name}</td>
+                            </tr>
+                            <tr>
+                                <td>发起部门</td>
+                                <td>{userInfo.deptName}</td>
+                                <td>报销/用款金额</td>
+                                <td>{this.state.detail.totalAmount}</td>
+                            </tr>
+                            <tr>
+                                <td>类型</td>
+                                <td colSpan={3}>{this.state.detail.typeStr}</td>
+                            </tr>
+                            <tr>
+                                <td>报销/用款说明</td>
+                                <td colSpan={3}>{this.state.detail.applyRemark}</td>
+                            </tr>
+                            <tr>
+                                <td>用款凭证</td>
+                                <td colSpan={3}>
+                                    {
+                                        (fileList?fileList.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink" key={item}>{filterQueryString(item)}</Button>)
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <Form autocomplete="new-password" ref={this.repayFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                        <table className="longTable">
+                            <tbody>
+                                <tr className="tabTitle">
+                                    <td colSpan={7}>账户信息</td>
+                                </tr>
+                                <tr>
+                                    <td style={{minWidth:'250px'}}>用款单位</td>
+                                    <td style={{minWidth:'250px'}}>收款单位</td>
+                                    <td style={{width:'150px'}}>用款金额（元）</td>
+                                    <td style={{width:'150px'}}>支付状态</td>
+                                    <td style={{width:'150px'}}>备注</td>
+                                    <td style={{width:'150px'}}>支付方式</td>
+                                    <td style={{minWidth:'200px'}}>支付性质</td>
+                                </tr>
+                                <Form.List name="detailList">
+                                    {(fields, { add, remove }) => (
+                                        <>
+                                        {fields.map((field,index) => (
+                                            <tr key={index}>
+                                                <td key={field.id}>
+                                                    <div>
+                                                    <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']} rules={[{ required: true, message: '不能为空' }]}>
+                                                            <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames[index]} style={{width:'100%'}} onChange={(value,option)=>this.curChange(value,option,index)} disabled={this.state.detail.sourceChannel=='CREDIT_FINANCE_EXPENSE'?true:false}>
+                                                                {
+                                                                    (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                                }
+                                                            </Select>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'expendAccountNo']} fieldKey={[field.fieldKey, 'expendAccountNo']} rules={[{ required: true, message: '不能为空' }]}>
+                                                            <Select showSearch labelInValue filterOption={false} value={this.state.searchBankName} onChange={(value,option)=>this.bankChanges(value,option,index)} style={{width:'100%'}}>
+                                                                {
+                                                                    (this.state.accountOption[index] || []).map(item=><Option value={item.id} key={item.id} bankAccountName={item.bankAccountName} bankName={item.bankName} direct={item.direct}>{item.bankAccountNo}</Option>)
+                                                                }
+                                                            </Select>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'expendAccountName']} fieldKey={[field.fieldKey, 'expendAccountName']}>
+                                                            <Input disabled style={{width:'100%'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'expendBankName']} fieldKey={[field.fieldKey, 'expendBankName']}>
+                                                            <Input disabled style={{width:'100%'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <div>
+                                                        <Form.Item className="common_disabled" label="客户名称：" name={[field.name, 'incomeCustomerName']} fieldKey={[field.fieldKey, 'incomeCustomerName']}>
+                                                            <Input disabled style={{width:'100%'}}/>
+                                                        </Form.Item>
+                                                    </div>
+                                                    {this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'?
+                                                        <>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeAccountName']} fieldKey={[field.fieldKey, 'incomeAccountName']}>
+                                                                    <Input disabled style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeAccountNo']} fieldKey={[field.fieldKey, 'incomeAccountNo']}>
+                                                                    <Input disabled style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeBankName']} fieldKey={[field.fieldKey, 'incomeBankName']}>
+                                                                    <Input disabled style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                    <Input disabled style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                        </>
+                                                        :<>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行户名：" name={[field.name, 'incomeAccountName']} fieldKey={[field.fieldKey, 'incomeAccountName']}>
+                                                                    <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行账号：" name={[field.name, 'incomeAccountNo']} fieldKey={[field.fieldKey, 'incomeAccountNo']}>
+                                                                    <Input style={{width:'100%',border:'1px solid #DCDFE6',marginBottom:'5px'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeBankName']} fieldKey={[field.fieldKey, 'incomeBankName']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <Select showSearch filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'100%'}}>
+                                                                        {
+                                                                            (this.state.bankOption[index] || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                                        }
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                    <Input disabled style={{width:'100%'}}/>
+                                                                </Form.Item>
+                                                            </div>
+                                                        </>
+                                                    }
+                                                </td>
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled" name={[field.name, 'amount']} fieldKey={[field.fieldKey, 'amount']}>
+                                                        <Input disabled style={{width:'100%'}}/>
+                                                    </Form.Item>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled" name={[field.name, 'payStatusStr']} fieldKey={[field.fieldKey, 'payStatusStr']}>
+                                                        <Input disabled style={{width:'100%'}}/>
+                                                    </Form.Item>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled" name={[field.name, 'payResult']} fieldKey={[field.fieldKey, 'payResult']}>
+                                                        <Input disabled style={{width:'100%'}}/>
+                                                    </Form.Item>
+                                                </td>
+                                                <td key={field.id}>
+                                                    <Form.Item className="common_disabled" name={[field.name, 'paymentType']} fieldKey={[field.fieldKey, 'paymentType']} rules={[{ required: true, message: '不能为空' }]}>
+                                                        <Radio.Group className="goldRadio" onChange={e=>this.typeChange(e,index)}>
+                                                            <Radio value="B_C_DIRECT" disabled={this.state.directArr[index]=='NODIRECT'}>银企直连</Radio>
+                                                            <Radio value="E_BANK">网银支付</Radio>
+                                                            <Radio value="CANCEL">取消支付</Radio>
+                                                        </Radio.Group>
+                                                    </Form.Item>
+                                                </td>
+                                                <td key={field.id}>
+                                                    {
+                                                        this.state.typeArr[index]=='B_C_DIRECT'?
+                                                        <>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <Select style={{width:'100%'}}>
+                                                                        <Option value='0'>是</Option>
+                                                                        <Option value='1'>否</Option>
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <Select style={{width:'100%'}}>
+                                                                        <Option value='0'>是</Option>
+                                                                        <Option value='1'>否</Option>
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            <div>
+                                                                <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                    <Select style={{width:'100%'}} onChange={value=>this.purposeChange(value,index)}>
+                                                                        <Option value="服务费">服务费</Option>
+                                                                        <Option value="往来款">往来款</Option>
+                                                                        <Option value="报销款">报销款</Option>
+                                                                        <Option value="业务费">业务费</Option>
+                                                                        <Option value="租赁费">租赁费</Option>
+                                                                        <Option value="水电费">水电费</Option>
+                                                                        <Option value="其他">其他</Option>
+                                                                    </Select>
+                                                                </Form.Item>
+                                                            </div>
+                                                            {
+                                                                this.state.purposeArr[index]?
+                                                                <div>
+                                                                    <Form.Item className="common_disabled" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
                                                                         <Input style={{width:'100%'}}/>
                                                                     </Form.Item>
                                                                 </div>:null
