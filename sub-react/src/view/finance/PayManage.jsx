@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, DatePicker, Card, Tabs, Select, Radio, Modal } from 'antd';
 import PayDetail from '@view/finance/PayDetail.jsx'
+import PayVerifyDetail from '@view/finance/PayVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import PayRecord from '@view/finance/PayRecord.jsx'
@@ -71,7 +72,7 @@ class PayManage extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                     {
-                        ishasBtn(this.props.location.state,'支付')&&record.status==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,2)}>支付</Button>:null
+                        ishasBtn(this.props.location.state,'支付')&&record.status==0?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,1)}>支付</Button>:null
                     }
                     {
                         record.approvalPermission&&record.status==1&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
@@ -223,9 +224,46 @@ class PayManage extends Component {
         directArr:[],
         purposeArr:[],
         incomCurtormerOptions:[],
+        verifyDetail:[],
+        visibles:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+    }
+    openRecords = ()=> {
+        if(this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined){
+            this.$RecordDetail.getList(this.state.rowData.processId);
+        }
+        this.setState({
+            visibles:true,
+        })
+    }
+    closeRecords = () => {
+        this.setState({
+            visibles:false,
+        })
+    }
+    onpenVerify = ()=> {
+        let para = this.state.rowData;
+        API.GET(`/${API.ApiPath}/v1/finance/payment/history/list`,{paymentId:para.id}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    verifyDetail:res.data,
+                })
+			}else{
+                this.setState({
+                    verifyDetail:res.data,
+                })
+			}
+		})
+        this.setState({
+            showToggle:6
+        })
+    }
+    closeVerifyDetail = ()=> {
+        this.setState({
+            showToggle:2
+        })
     }
     bankChanges = async (value,option,index) => {
         if(this.state.showToggle==4){
@@ -513,8 +551,14 @@ class PayManage extends Component {
             directArr:[],
             purposeArr:[],
         },()=>{
-            if(record.processId!=''&&record.processId!=undefined){
-                this.$Recordsss.getList(record.processId);
+            if(this.state.showToggle==4){
+                if(record.processId!=''&&record.processId!=undefined){
+                    this.$Recordsss.getList(record.processId);
+                }
+            }else if(this.state.showToggle==5){
+                if(record.processId!=''&&record.processId!=undefined){
+                    this.$Recordssss.getList(record.processId);
+                }
             }
         })
         API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.id}).then(async res=>{
@@ -925,7 +969,7 @@ class PayManage extends Component {
                         <span>查看</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus}/>
+                    <PayDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} open={this.onpenVerify}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeLook}>关 闭</Button>
                     </div>
@@ -943,7 +987,7 @@ class PayManage extends Component {
                         <span>审批</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayDetail detailMsg={this.state.detail}/>
+                    <PayDetail detailMsg={this.state.detail} open={this.onpenVerify}/>
                     <Form ref={this.pwdFormRef} {...layout} labelAlign="right" name="pwdForm" onFinish={this.pwdPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <Row>
                             <Col span={24}>
@@ -1476,7 +1520,7 @@ class PayManage extends Component {
                         this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$Recordsss=ref}/>
+                            <Records onRef={ref => this.$Recordssss=ref}/>
                         </>
                         :null
                     }
@@ -1487,6 +1531,24 @@ class PayManage extends Component {
                         <Button className="goldBtn" onClick={this.closeRecord}>确定</Button>,
                     ]}>
                     <PayRecord recordList={this.state.detail.oaApprovalRecordList}/>
+                </Modal>
+                {/* 支付审批记录 */}
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==6?'':'none'}`}}>
+                    <p className="fullScreenTitle" style={{position:'relative'}}>
+                        <span>支付审批记录</span>
+                        <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
+                    </p>
+                    <PayVerifyDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} detailMsg={this.state.verifyDetail} openVerifyDetail={this.openRecords}/>
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.closeVerifyDetail}>关 闭</Button>
+                    </div>
+                </div>         
+                <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}}
+                    footer={[
+                        <Button className="defaultBtn" onClick={this.closeRecords}>取消</Button>,
+                        <Button className="goldBtn" onClick={this.closeRecords}>确定</Button>,
+                    ]}>
+                    <Records onRef={ref => this.$RecordDetail=ref}/>
                 </Modal>
             </div>
 		)

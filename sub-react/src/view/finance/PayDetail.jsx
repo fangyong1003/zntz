@@ -170,6 +170,10 @@ export default class PayDetail extends Component {
                 </table>
                 <table className="commonTable">
                     <tbody>
+                            <tr>
+                                <td>申请说明</td>
+                                <td colSpan={3}>{detailMsg.applyRemark}</td>
+                            </tr>
                         {
                             detailMsg.sourceChannel=='OA_FINANCE_EXPENSE'?
                             <tr>
