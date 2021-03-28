@@ -182,7 +182,7 @@ export default class PayDetail extends Component {
                         <tr>
                             <td>支付审批记录</td>
                             <td colSpan={3}>
-                                <Button type="link" className="goldLink" size="small">查看（未完）</Button>
+                                <Button type="link" className="goldLink" size="small" onClick={this.props.open}>查看</Button>
                             </td>
                         </tr>
                     </tbody>
