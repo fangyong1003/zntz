@@ -73,7 +73,8 @@ export default class payVerifyDetail extends Component {
                                                             <p>对公转账：{item.toPublic==0?'是':'否'}</p>
                                                             <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
                                                             <p>付款用途：{item.payPurpose}</p>
-                                                        </>:<>{item.payTime}</>
+                                                            <p>支付时间：{item.payTime}</p>
+                                                        </>:<>转账时间：{item.payTime}</>
                                                     }
                                                 </td>
                                                 {

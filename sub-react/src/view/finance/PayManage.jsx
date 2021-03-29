@@ -601,7 +601,6 @@ class PayManage extends Component {
         }else if(this.state.showToggle==5){
             var values = await this.repayFormRef.current.validateFields();
         }
-        console.log(values);
         let para = JSON.parse(JSON.stringify(values));
         let arr = [];
         para.id = this.state.rowData.id;
@@ -621,24 +620,28 @@ class PayManage extends Component {
                         let expendCustomerAccountTag = true;
                         let incomeCustomerAccountTag = true;               
                         // 用款账户
-                        if(expendFindObj.bankAccountName!=element.expendAccountName||
-                            expendFindObj.bankAccountNo!=(element.expendAccountNo?element.expendAccountNo.label:'')||
-                            expendFindObj.bankName!=element.expendBankName||
-                            expendFindObj.bankNo!=element.expendBankNo)
-                        {
-                            expendCustomerAccountTag = true;
-                        }else{
-                            expendCustomerAccountTag = false;
+                        if(expendFindObj){
+                            if(expendFindObj.bankAccountName!=element.expendAccountName||
+                                expendFindObj.bankAccountNo!=(element.expendAccountNo?element.expendAccountNo.label:'')||
+                                expendFindObj.bankName!=element.expendBankName||
+                                expendFindObj.bankNo!=element.expendBankNo)
+                            {
+                                expendCustomerAccountTag = true;
+                            }else{
+                                expendCustomerAccountTag = false;
+                            }
                         }
                         // 收款账户
-                        if(incomeFindObj.bankAccountName!=element.incomeAccountName||
-                            incomeFindObj.bankAccountNo!=element.incomeAccountNo||
-                            incomeFindObj.bankName!=element.incomeBankName||
-                            incomeFindObj.bankNo!=element.incomeBankNo)
-                        {
-                            incomeCustomerAccountTag = true;
-                        }else{
-                            incomeCustomerAccountTag = false;
+                        if(incomeFindObj){
+                            if(incomeFindObj.bankAccountName!=element.incomeAccountName||
+                                incomeFindObj.bankAccountNo!=element.incomeAccountNo||
+                                incomeFindObj.bankName!=element.incomeBankName||
+                                incomeFindObj.bankNo!=element.incomeBankNo)
+                            {
+                                incomeCustomerAccountTag = true;
+                            }else{
+                                incomeCustomerAccountTag = false;
+                            }
                         }
                         arr.push({
                             processId:verifyData.processId,
@@ -692,24 +695,28 @@ class PayManage extends Component {
                 let expendCustomerAccountTag = true;
                 let incomeCustomerAccountTag = true;
                 // 用款账户
-                if(expendFindObj.bankAccountName!=element.expendAccountName||
-                    expendFindObj.bankAccountNo!=(element.expendAccountNo?element.expendAccountNo.label:'')||
-                    expendFindObj.bankName!=element.expendBankName||
-                    expendFindObj.bankNo!=element.expendBankNo)
-                {
-                    expendCustomerAccountTag = true;
-                }else{
-                    expendCustomerAccountTag = false;
+                if(expendFindObj){
+                    if(expendFindObj.bankAccountName!=element.expendAccountName||
+                        expendFindObj.bankAccountNo!=(element.expendAccountNo?element.expendAccountNo.label:'')||
+                        expendFindObj.bankName!=element.expendBankName||
+                        expendFindObj.bankNo!=element.expendBankNo)
+                    {
+                        expendCustomerAccountTag = true;
+                    }else{
+                        expendCustomerAccountTag = false;
+                    }
                 }
                 // 收款账户
-                if(incomeFindObj.bankAccountName!=element.incomeAccountName||
-                    incomeFindObj.bankAccountNo!=element.incomeAccountNo||
-                    incomeFindObj.bankName!=element.incomeBankName||
-                    incomeFindObj.bankNo!=element.incomeBankNo)
-                {
-                    incomeCustomerAccountTag = true;
-                }else{
-                    incomeCustomerAccountTag = false;
+                if(incomeFindObj){
+                    if(incomeFindObj.bankAccountName!=element.incomeAccountName||
+                        incomeFindObj.bankAccountNo!=element.incomeAccountNo||
+                        incomeFindObj.bankName!=element.incomeBankName||
+                        incomeFindObj.bankNo!=element.incomeBankNo)
+                    {
+                        incomeCustomerAccountTag = true;
+                    }else{
+                        incomeCustomerAccountTag = false;
+                    }
                 }
                 arr.push({
                     id:this.state.detail.detailList[index].id,
