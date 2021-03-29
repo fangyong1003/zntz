@@ -147,7 +147,7 @@ export default class PayDetail extends Component {
                                             <p>对公转账：{item.toPublic==0?'是':'否'}</p>
                                             <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
                                             <p>付款用途：{item.payPurpose}</p>
-                                        </>:<>{formatDate(item.payTime)}</>
+                                        </>:<>{item.payTime}</>
                                     }
                                 </td>
                                 {
