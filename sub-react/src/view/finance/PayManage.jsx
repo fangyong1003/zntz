@@ -1067,7 +1067,7 @@ class PayManage extends Component {
                                     <td style={{minWidth:'250px'}}>收款单位</td>
                                     <td style={{width:'150px'}}>用款金额（元）</td>
                                     <td style={{width:'150px'}}>支付方式</td>
-                                    <td style={{minWidth:'200px'}}>支付性质</td>
+                                    <td style={{minWidth:'230px'}}>支付性质</td>
                                 </tr>
                                 <Form.List name="detailList">
                                     {(fields, { add, remove }) => (
@@ -1181,7 +1181,7 @@ class PayManage extends Component {
                                                         <>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <Select style={{width:'100%'}}>
+                                                                    <Select style={{width:'120px'}}>
                                                                         <Option value='0'>是</Option>
                                                                         <Option value='1'>否</Option>
                                                                     </Select>
@@ -1189,7 +1189,7 @@ class PayManage extends Component {
                                                             </div>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <Select style={{width:'100%'}}>
+                                                                    <Select style={{width:'120px'}}>
                                                                         <Option value='0'>是</Option>
                                                                         <Option value='1'>否</Option>
                                                                     </Select>
@@ -1197,7 +1197,7 @@ class PayManage extends Component {
                                                             </div>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <Select style={{width:'100%'}} onChange={value=>this.purposeChange(value,index)}>
+                                                                    <Select style={{width:'120px'}} onChange={value=>this.purposeChange(value,index)}>
                                                                         <Option value="服务费">服务费</Option>
                                                                         <Option value="往来款">往来款</Option>
                                                                         <Option value="报销款">报销款</Option>
@@ -1212,7 +1212,7 @@ class PayManage extends Component {
                                                                 this.state.purposeArr[index]?
                                                                 <div>
                                                                     <Form.Item className="common_disabled" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
-                                                                        <Input style={{width:'100%'}}/>
+                                                                        <Input style={{width:'120px'}}/>
                                                                     </Form.Item>
                                                                 </div>:null
                                                             }
@@ -1221,7 +1221,7 @@ class PayManage extends Component {
                                                             this.state.typeArr[index]=='E_BANK'?
                                                             <div>
                                                                 <Form.Item className="common_disabled" name="payTime" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'100%'}} suffixIcon=""/>
+                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'120px'}} suffixIcon=""/>
                                                                 </Form.Item>
                                                             </div>:null
                                                         )
@@ -1323,7 +1323,7 @@ class PayManage extends Component {
                                     <td style={{width:'150px'}}>支付状态</td>
                                     <td style={{width:'150px'}}>备注</td>
                                     <td style={{width:'150px'}}>支付方式</td>
-                                    <td style={{minWidth:'200px'}}>支付性质</td>
+                                    <td style={{minWidth:'230px'}}>支付性质</td>
                                 </tr>
                                 <Form.List name="detailList">
                                     {(fields, { add, remove }) => (
@@ -1447,7 +1447,7 @@ class PayManage extends Component {
                                                         <>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="对公转账：" name={[field.name, 'toPublic']} fieldKey={[field.fieldKey, 'toPublic']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <Select style={{width:'100%'}}>
+                                                                    <Select style={{width:'120px'}}>
                                                                         <Option value='0'>是</Option>
                                                                         <Option value='1'>否</Option>
                                                                     </Select>
@@ -1455,7 +1455,7 @@ class PayManage extends Component {
                                                             </div>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="同行转账：" name={[field.name, 'identicalBank']} fieldKey={[field.fieldKey, 'identicalBank']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <Select style={{width:'100%'}}>
+                                                                    <Select style={{width:'120px'}}>
                                                                         <Option value='0'>是</Option>
                                                                         <Option value='1'>否</Option>
                                                                     </Select>
@@ -1463,7 +1463,7 @@ class PayManage extends Component {
                                                             </div>
                                                             <div>
                                                                 <Form.Item className="common_disabled" label="付款用途：" name={[field.name, 'payPurpose']} fieldKey={[field.fieldKey, 'payPurpose']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <Select style={{width:'100%'}} onChange={value=>this.purposeChange(value,index)}>
+                                                                    <Select style={{width:'120px'}} onChange={value=>this.purposeChange(value,index)}>
                                                                         <Option value="服务费">服务费</Option>
                                                                         <Option value="往来款">往来款</Option>
                                                                         <Option value="报销款">报销款</Option>
@@ -1478,7 +1478,7 @@ class PayManage extends Component {
                                                                 this.state.purposeArr[index]?
                                                                 <div>
                                                                     <Form.Item className="common_disabled" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
-                                                                        <Input style={{width:'100%'}}/>
+                                                                        <Input style={{width:'120px'}}/>
                                                                     </Form.Item>
                                                                 </div>:null
                                                             }
@@ -1487,7 +1487,7 @@ class PayManage extends Component {
                                                             this.state.typeArr[index]=='E_BANK'?
                                                             <div>
                                                                 <Form.Item className="common_disabled" name="payTime" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'100%'}}/>
+                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'120px'}}/>
                                                                 </Form.Item>
                                                             </div>:null
                                                         )
