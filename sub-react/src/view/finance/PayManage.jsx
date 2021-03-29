@@ -1221,7 +1221,7 @@ class PayManage extends Component {
                                                             this.state.typeArr[index]=='E_BANK'?
                                                             <div>
                                                                 <Form.Item className="common_disabled" name="payTime" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
-                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'100%'}}/>
+                                                                    <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'100%'}} suffixIcon=""/>
                                                                 </Form.Item>
                                                             </div>:null
                                                         )
