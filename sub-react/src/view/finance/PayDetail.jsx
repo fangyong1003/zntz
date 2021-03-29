@@ -113,7 +113,7 @@ export default class PayDetail extends Component {
                             <td style={{minWidth:'250px'}}>用款单位</td>
                             <td style={{minWidth:'250px'}}>收款单位</td>
                             <td style={{width:'150px'}}>用款金额（元）</td>
-                            <td style={{width:'150px'}}>支付方式</td>
+                            <td style={{width:'120px'}}>支付方式</td>
                             <td style={{width:'180px'}}>支付性质</td>
                             {
                                 this.props.keyStatus==2?
