@@ -356,7 +356,10 @@ class PayManage extends Component {
         let deepSearchCurNames = JSON.parse(JSON.stringify(this.state.searchCurNames))
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
-		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{customerName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
+            customerName:value,
+            customerNature:'',
+        }).then(res=>{
             if(res.code=='000000'){
                 deepOptions[index] = res.data || [];
                 let singleArr = [];
@@ -388,7 +391,10 @@ class PayManage extends Component {
     }
     handleCurSearch = (value,index) => {
         let deepOptions = JSON.parse(JSON.stringify(this.state.incomCurtormerOptions))
-		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{customerName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
+            customerName:value,
+            customerNature:'',
+        }).then(res=>{
             if(res.code=='000000'){
                 deepOptions[index] = res.data || [];
                 this.setState({
