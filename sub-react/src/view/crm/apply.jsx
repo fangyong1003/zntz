@@ -134,7 +134,7 @@ class Apply extends Component {
         checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
-        chektag:0,
+        checktag:0,
         isModalVisible:false,
         type:'PERSON',
         nature:'INTERNAL',
@@ -281,6 +281,7 @@ class Apply extends Component {
               phoneNumber:datas.phoneNumber,
               seatNumber:datas.seatNumber,
               customerBankFormList:datas.customerBankApplyWrappers||[],
+              checktags:datas.checktag==1?true:false
             });
 
             this.setState({
@@ -292,6 +293,7 @@ class Apply extends Component {
                 },],
                 nature:datas.nature,
                 rdList:datas.recordViewWrappers||[],
+                checktag:datas.checktag,
                 columns:datas,
                 accountName:datas.name,
                 fileList:fileNewArr,
@@ -345,7 +347,7 @@ class Apply extends Component {
             otherPath:datas.otherPath,
             phoneNumber:datas.phoneNumber,
             seatNumber:datas.seatNumber,
-            chektags:datas.checktag==1?true:false
+            checktags:datas.checktag==1?true:false
             });
 
             this.setState({
@@ -501,7 +503,7 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,companyName:this.formRef.current.getFieldsValue().name},index)
+       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checktag:this.state.checktag,companyName:this.formRef.current.getFieldsValue().name},index)
     }else{
       //不校验提交或者保存
       this.submits(index)
@@ -553,6 +555,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
+        checktag:this.state.checktag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -596,7 +599,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
-        chektag:this.state.chektag,
+        checktag:this.state.checktag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -671,13 +674,19 @@ class Apply extends Component {
     if(e.target.checked){
       //是
       this.setState({
-        chektag:1,
+        checktag:1,
       })
+      this.formRef.current.setFieldsValue({
+        checktags:true
+        });
     }else{
       //否
       this.setState({
-        chektag:0,
+        checktag:0,
       })
+      this.formRef.current.setFieldsValue({
+        checktags:false
+        });
     }
   }
 
@@ -862,9 +871,9 @@ class Apply extends Component {
       message.success(`${info.file.name}上传成功`);
       for (var i in info.fileList){
         if(this.state.type!='COMPANY'){
-          info.fileList[i].name = `身份证(${this.state.name})`
+          info.fileList[i].name = `身份证(${this.state.accountName})`
         }else{
-          info.fileList[i].name = `营业执照(${this.state.name})`
+          info.fileList[i].name = `营业执照(${this.state.accountName})`
         }
       }
 
@@ -1193,19 +1202,20 @@ class Apply extends Component {
                   <Form.Item  label="座机号" className="labelWidth"  name="seatNumber" >
                     <Input />
                   </Form.Item>
-
+                  <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" rules={[{required: true,message: '请选择是否校验身份信息',},]}>
+                    <Checkbox onChange={this.isvalidate} value={this.state.checktags}>是</Checkbox> 
+                  </Form.Item>
                   <Form.Item  label="身份证(附件)" className="labelWidth"   name="certPath"  >
                       <Upload action={`/${API.ApiPath}/v1/upload/file`} multiple="true" fileList={this.state.fileList} onChange={this.fileChange}>
                           <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                       </Upload>
                   </Form.Item>
-
-                <Form.Item  label="其他资料" className="labelWidth"   name="otherPath" >
+            </div>
+            <Form.Item  label="其他资料" className="labelWidth"   name="otherPath" >
                     <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                 </Form.Item>
-            </div>
           </Row>
       )
   }else{
@@ -1301,8 +1311,8 @@ class Apply extends Component {
               <Form.Item  label="联系人电话"  className="labelWidth" >
                 {this.state.relate?this.state.relate.relatedNumber:''}
               </Form.Item>
-              <Form.Item  label="校验身份信息"  className="labelWidth" name="chektags" rules={[{required: true,message: '请选择是否校验身份信息',},]}>
-                 <Checkbox onChange={this.isvalidate} value={this.state.chektags}>是</Checkbox> 
+              <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" rules={[{required: true,message: '请选择是否校验身份信息',},]}>
+                 <Checkbox onChange={this.isvalidate} value={this.state.checktags}>是</Checkbox> 
               </Form.Item>
  
             </div>
