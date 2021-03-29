@@ -1,6 +1,5 @@
 import React, {Component} from 'react'
 import { Button } from 'antd';
-import { formatDate } from '@public/'
 import { Collapse } from 'antd';
 import '@assets/css/public.scss'
 import '@assets/css/payVerifyDetail.scss'
@@ -74,7 +73,7 @@ export default class payVerifyDetail extends Component {
                                                             <p>对公转账：{item.toPublic==0?'是':'否'}</p>
                                                             <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
                                                             <p>付款用途：{item.payPurpose}</p>
-                                                        </>:<>{formatDate(item.payTime)}</>
+                                                        </>:<>{item.payTime}</>
                                                     }
                                                 </td>
                                                 {

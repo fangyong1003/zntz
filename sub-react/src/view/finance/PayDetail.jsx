@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import { Button, Modal, Tooltip } from 'antd';
 import PayRecord from '@view/finance/PayRecord.jsx'
-import { filterQueryString, formatDate } from '@public/'
+import { filterQueryString } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 export default class PayDetail extends Component {
