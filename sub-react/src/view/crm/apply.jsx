@@ -1222,7 +1222,7 @@ class Apply extends Component {
                 </Select>
             </Form.Item>
 
-            <Form.Item  label="客户性质"  className="labelWidth">{'外部客户'}</Form.Item>
+            <Form.Item  label="客户性质"  className="labelWidth">{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
             </div>
             <div className="FromRow">
             <Form.Item  label="证件类型"  className="labelWidth" >
