@@ -54,7 +54,7 @@ class FinanceVerify extends Component {
                 width:180,
                 render:(text,record,index)=><div>
                     {
-                        (record.detailList||[]).map(item=><div>{item.incomeCustomerBankCardNo}</div>)
+                        (record.detailList||[]).map(item=><div>{item.incomeBankNo}</div>)
                     }
                 </div>
             },
