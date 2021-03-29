@@ -50,12 +50,12 @@ class FinanceApply extends Component {
             },
             {
                 title: '账号',
-                dataIndex: 'bankAccountNo',
-                key: 'bankAccountNo',
+                dataIndex: 'incomeBankNo',
+                key: 'incomeBankNo',
                 width:180,
                 render:(text,record,index)=><div>
                     {
-                        (record.detailList||[]).map(item=><div>{item.incomeCustomerBankCardNo}</div>)
+                        (record.detailList||[]).map(item=><div>{item.incomeBankNo}</div>)
                     }
                 </div>
             },
@@ -190,7 +190,10 @@ class FinanceApply extends Component {
     handleCurSearch = (value,index,type,options) => {
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOption))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingle))
-		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
+            customerName:value,
+            customerNature:'',
+        }).then(res=>{
             if(res.code=='000000'){
                 deepOptions[index] = res.data || [];
                 let singleArr = [];
@@ -224,7 +227,10 @@ class FinanceApply extends Component {
     handleCurSearchs = (value,index) => {
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
-		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
+            customerName:value,
+            customerNature:'INTERNAL',
+        }).then(res=>{
             if(res.code=='000000'){
                 deepOptions[index] = res.data || [];
                 let singleArr = [];

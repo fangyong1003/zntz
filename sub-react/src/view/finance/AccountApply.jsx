@@ -34,11 +34,9 @@ class AccountApply extends Component {
             },
             {
                 title: '开户行名称/券商名称',
+                dataIndex: 'bankName',
+                key: 'bankName',
                 width:150,
-                render:(text,record,index)=>
-                <>{
-                    record.type=='SA'?record.bankName:record.bankNameAlias
-                }</>
             },
             {
                 title: '银行账号/资金账号',
@@ -68,7 +66,7 @@ class AccountApply extends Component {
                             ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                         }
                         {
-                            (record.status==0||record.status==2||record.status==3||(record.processTaskType=='START_NODE'&&record.status==1))&&ishasBtn(this.props.location.state,'编辑')?
+                            ((record.status==0&&record.hasEditPrivilege==true)||(record.status==2&&record.hasEditPrivilege==true)||(record.status==3&&record.hasEditPrivilege==true)||(record.processTaskType=='START_NODE'&&record.status==1))&&ishasBtn(this.props.location.state,'编辑')?
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>:null
                         }
                         {
@@ -310,7 +308,7 @@ class AccountApply extends Component {
                 bankName:record.bankName,
                 bankNo:record.bankNo,
                 bankNameAlias:{
-                    label:record.bankNameAlias,
+                    label:record.bankName,
                     value:record.bankNo,
                     key:record.bankNo,
                 },
@@ -321,7 +319,7 @@ class AccountApply extends Component {
             this.setState({
                 changeType:record.type,
                 editBankNo:record.bankNo,
-                bankNameStr:record.bankName,
+                bankNameStr:record.bankNameAlias,
                 editCustomerNo:record.customerNo,
             })
         }
@@ -356,8 +354,8 @@ class AccountApply extends Component {
             bankName = values.bankName;
             bankNameAlias = '';
         }else{
-            bankName = this.state.bankNameStr;
-            bankNameAlias = values.bankNameAlias.label;
+            bankNameAlias = this.state.bankNameStr;
+            bankName = values.bankNameAlias.label;
         }
         let para = {
             id:id,
@@ -405,8 +403,8 @@ class AccountApply extends Component {
             bankName = values.bankName;
             bankNameAlias = '';
         }else{
-            bankName = this.state.bankNameStr;
-            bankNameAlias = values.bankNameAlias.label;
+            bankNameAlias = this.state.bankNameStr;
+            bankName = values.bankNameAlias.label;
         }
         let para = {
             id:id,

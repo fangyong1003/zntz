@@ -301,7 +301,7 @@ export default class NodeConfig extends Component{
                                                             <Form.Item label="出口条件：" {...field} name={[field.name, 'code']} fieldKey={[field.fieldKey, 'code']} key={field.key}>
                                                                 <Select onChange={(...arg)=>this.codeChange(...arg,index,1)}>
                                                                     {
-                                                                        this.state.options.map(item=><Option value={item.code} key={item.code}>{item.code}</Option>)
+                                                                        this.state.options.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -340,7 +340,7 @@ export default class NodeConfig extends Component{
                                                             <Form.Item label="出口条件：" {...field} name={[field.name, 'codes']} fieldKey={[field.fieldKey, 'codes']} key={field.key}>
                                                                 <Select onChange={(...arg)=>this.codeChange(...arg,index,2)}>
                                                                     {
-                                                                        this.state.options.map(item=><Option value={item.code} key={item.code}>{item.code}</Option>)
+                                                                        this.state.options.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
