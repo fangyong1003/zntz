@@ -134,7 +134,8 @@ class Apply extends Component {
         checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
-        checktag:0,
+        checkTag:0,
+        legalActualConsistent:0,
         isModalVisible:false,
         type:'PERSON',
         nature:'INTERNAL',
@@ -281,7 +282,7 @@ class Apply extends Component {
               phoneNumber:datas.phoneNumber,
               seatNumber:datas.seatNumber,
               customerBankFormList:datas.customerBankApplyWrappers||[],
-              checktags:datas.checktag==1?true:false
+              checktags:datas.checkTag==1?true:false
             });
 
             this.setState({
@@ -293,7 +294,7 @@ class Apply extends Component {
                 },],
                 nature:datas.nature,
                 rdList:datas.recordViewWrappers||[],
-                checktag:datas.checktag,
+                checkTag:datas.checkTag,
                 columns:datas,
                 accountName:datas.name,
                 fileList:fileNewArr,
@@ -338,7 +339,7 @@ class Apply extends Component {
             actualPath:datas.actualPath,
             certPath:datas.certPath,
             customerBankFormList:datas.customerBankApplyWrappers||[],
-            legalActualConsistent:datas.legalActualConsistent==1?true:false,
+            legalActualConsistents:datas.legalActualConsistent==1?true:false,
             legalIdNo:datas.legalIdNo,
             legalName:datas.legalName,
             legalPath:datas.legalPath,
@@ -347,7 +348,7 @@ class Apply extends Component {
             otherPath:datas.otherPath,
             phoneNumber:datas.phoneNumber,
             seatNumber:datas.seatNumber,
-            checktags:datas.checktag==1?true:false
+            checktags:datas.checkTag==1?true:false
             });
 
             this.setState({
@@ -358,7 +359,8 @@ class Apply extends Component {
                   bankAccountName:''
                 }],
                 nature:datas.nature,
-                checktag:datas.checktag,
+                checkTag:datas.checkTag,
+                legalActualConsistent:datas.legalActualConsistent,
               isleagle:datas.legalActualConsistent==1?true:false,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
@@ -503,7 +505,7 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checktag:this.state.checktag,companyName:this.formRef.current.getFieldsValue().name},index)
+       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checkTag:this.state.checkTag,companyName:this.formRef.current.getFieldsValue().name},index)
     }else{
       //不校验提交或者保存
       this.submits(index)
@@ -555,7 +557,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
-        checktag:this.state.checktag,
+        checkTag:this.state.checkTag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -599,7 +601,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
-        checktag:this.state.checktag,
+        checkTag:this.state.checkTag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -607,7 +609,7 @@ class Apply extends Component {
           actualCustomerNo:this.state.actual.actualCustomerNo?this.state.actual.actualCustomerNo:this.state.legal.legalCustomerNo,
           actualIdNo:this.state.actual.actualIdNo?this.state.actual.actualIdNo:this.state.legal.legalIdNo,
           actualName:this.state.actual.actualName?this.state.actual.actualName:this.state.legal.legalName,
-          legalActualConsistent:this.formRef.current.getFieldsValue().legalActualConsistent,
+          legalActualConsistent:this.state.legalActualConsistent,
           legalCustomerNo:this.state.legal.legalCustomerNo,
           legalIdNo:this.state.legal.legalIdNo,
           legalName:this.state.legal.legalName,
@@ -656,16 +658,22 @@ class Apply extends Component {
       //是
       this.setState({
         isleagle:true,
+        legalActualConsistent:1,
         actual:{}
       })
+      this.formRef.current.setFieldsValue({
+        legalActualConsistents:true
+        });
     }else{
       //否
       this.setState({
         isleagle:false,
+        legalActualConsistent:0,
         actual:{}
       })
       this.formRef.current.setFieldsValue({
-        actualName:null
+        actualName:null,
+        legalActualConsistents:false
       })
     }
   }
@@ -674,7 +682,7 @@ class Apply extends Component {
     if(e.target.checked){
       //是
       this.setState({
-        checktag:1,
+        checkTag:1,
       })
       this.formRef.current.setFieldsValue({
         checktags:true
@@ -682,7 +690,7 @@ class Apply extends Component {
     }else{
       //否
       this.setState({
-        checktag:0,
+        checkTag:0,
       })
       this.formRef.current.setFieldsValue({
         checktags:false
@@ -1243,8 +1251,8 @@ class Apply extends Component {
               <Input />
             </Form.Item>
 
-            <Form.Item   label="法人是否实控人"  className="labelWidth" name="legalActualConsistent" >
-               <Checkbox onChange={this.changeleagl}>是</Checkbox>
+            <Form.Item   label="法人是否实控人"  className="labelWidth" name="legalActualConsistents" >
+               <Checkbox onChange={this.changeleagl} value={this.state.legalActualConsistents}>是</Checkbox>
             </Form.Item>
           </div>
           <div className="FromRow">
