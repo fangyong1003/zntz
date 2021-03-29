@@ -50,12 +50,12 @@ class FinanceApply extends Component {
             },
             {
                 title: '账号',
-                dataIndex: 'incomeBankNo',
-                key: 'incomeBankNo',
+                dataIndex: 'incomeAccountNo',
+                key: 'incomeAccountNo',
                 width:180,
                 render:(text,record,index)=><div>
                     {
-                        (record.detailList||[]).map(item=><div>{item.incomeBankNo}</div>)
+                        (record.detailList||[]).map(item=><div>{item.incomeAccountNo}</div>)
                     }
                 </div>
             },

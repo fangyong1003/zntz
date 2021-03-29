@@ -45,12 +45,12 @@ class FinanceList extends Component {
             },
             {
                 title: '账号',
-                dataIndex: 'incomeBankNo',
-                key: 'incomeBankNo',
+                dataIndex: 'incomeAccountNo',
+                key: 'incomeAccountNo',
                 width:180,
                 render:(text,record,index)=><>
                     {
-                        (record.detailList||[]).map(item=><p>{item.incomeBankNo}</p>)
+                        (record.detailList||[]).map(item=><p>{item.incomeAccountNo}</p>)
                     }
                 </>
             },

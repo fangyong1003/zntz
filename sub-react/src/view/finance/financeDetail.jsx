@@ -57,7 +57,7 @@ export default class FinanceDetail extends Component {
                                 <td key={item.id}>{item.expendCustomerName}</td>
                                 <td key={item.id}>{item.incomeCustomerName}</td>
                                 <td key={item.id}>{item.incomeBankName}</td>
-                                <td key={item.id}>{item.incomeBankNo}</td>
+                                <td key={item.id}>{item.incomeAccountNo}</td>
                                 <td key={item.id}>￥{item.amount}</td>
                             </tr>)
                         }
