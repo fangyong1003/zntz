@@ -134,7 +134,7 @@ class Apply extends Component {
         checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
-        checktag:0,
+        checkTag:0,
         isModalVisible:false,
         type:'PERSON',
         nature:'INTERNAL',
@@ -281,7 +281,7 @@ class Apply extends Component {
               phoneNumber:datas.phoneNumber,
               seatNumber:datas.seatNumber,
               customerBankFormList:datas.customerBankApplyWrappers||[],
-              checktags:datas.checktag==1?true:false
+              checktags:datas.checkTag==1?true:false
             });
 
             this.setState({
@@ -293,7 +293,7 @@ class Apply extends Component {
                 },],
                 nature:datas.nature,
                 rdList:datas.recordViewWrappers||[],
-                checktag:datas.checktag,
+                checkTag:datas.checkTag,
                 columns:datas,
                 accountName:datas.name,
                 fileList:fileNewArr,
@@ -347,7 +347,7 @@ class Apply extends Component {
             otherPath:datas.otherPath,
             phoneNumber:datas.phoneNumber,
             seatNumber:datas.seatNumber,
-            checktags:datas.checktag==1?true:false
+            checktags:datas.checkTag==1?true:false
             });
 
             this.setState({
@@ -358,7 +358,7 @@ class Apply extends Component {
                   bankAccountName:''
                 }],
                 nature:datas.nature,
-                checktag:datas.checktag,
+                checkTag:datas.checkTag,
               isleagle:datas.legalActualConsistent==1?true:false,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
@@ -503,7 +503,7 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checktag:this.state.checktag,companyName:this.formRef.current.getFieldsValue().name},index)
+       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checkTag:this.state.checkTag,companyName:this.formRef.current.getFieldsValue().name},index)
     }else{
       //不校验提交或者保存
       this.submits(index)
@@ -555,7 +555,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
-        checktag:this.state.checktag,
+        checkTag:this.state.checkTag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -599,7 +599,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
-        checktag:this.state.checktag,
+        checkTag:this.state.checkTag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -674,7 +674,7 @@ class Apply extends Component {
     if(e.target.checked){
       //是
       this.setState({
-        checktag:1,
+        checkTag:1,
       })
       this.formRef.current.setFieldsValue({
         checktags:true
@@ -682,7 +682,7 @@ class Apply extends Component {
     }else{
       //否
       this.setState({
-        checktag:0,
+        checkTag:0,
       })
       this.formRef.current.setFieldsValue({
         checktags:false
