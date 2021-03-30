@@ -59,7 +59,7 @@ export default class payVerifyDetail extends Component {
                                 <table className="longTable" style={{marginTop:0}}>
                                     <tbody>
                                         <tr className="tabTitle">
-                                            <td colSpan={this.props.keyStatus==2?7:6} style={{fontSize:'16px'}}>账户信息</td>
+                                            <td colSpan={(this.props.keyStatus==1||this.props.keyStatus==2)?7:6} style={{fontSize:'16px'}}>账户信息</td>
                                         </tr>
                                         <tr>
                                             <td style={{minWidth:'250px'}}>用款单位</td>
@@ -68,7 +68,7 @@ export default class payVerifyDetail extends Component {
                                             <td style={{width:'120px'}}>支付方式</td>
                                             <td style={{width:'180px'}}>支付性质</td>
                                             {
-                                                this.props.keyStatus==2?
+                                                (this.props.keyStatus==1||this.props.keyStatus==2)?
                                                 <>
                                                     <td style={{width:'150px'}}>支付状态</td>
                                                 </>:null
@@ -98,7 +98,7 @@ export default class payVerifyDetail extends Component {
                                                     <PayMentXZ rowData={item}/>
                                                 </td>
                                                 {
-                                                    this.props.keyStatus==2?
+                                                    (this.props.keyStatus==1||this.props.keyStatus==2)?
                                                     <>
                                                     <td key={item.id+index+item.paymentId}>{item.payStatusStr}</td>
                                                     </>:null

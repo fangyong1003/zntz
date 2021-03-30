@@ -132,7 +132,7 @@ export default class PayDetail extends Component {
                 <table className="longTable">
                     <tbody>
                         <tr className="tabTitle">
-                            <td colSpan={this.props.keyStatus==2?8:6}>账户信息</td>
+                            <td colSpan={(this.props.keyStatus==1||this.props.keyStatus==2)?8:6}>账户信息</td>
                         </tr>
                         <tr>
                             <td style={{minWidth:'250px'}}>用款单位</td>
@@ -141,7 +141,7 @@ export default class PayDetail extends Component {
                             <td style={{width:'120px'}}>支付方式</td>
                             <td style={{width:'180px'}}>支付性质</td>
                             {
-                                this.props.keyStatus==2?
+                                (this.props.keyStatus==1||this.props.keyStatus==2)?
                                 <>
                                     <td style={{width:'150px'}}>支付状态</td>
                                     <td style={{width:'100px'}}>操作</td>
@@ -172,7 +172,7 @@ export default class PayDetail extends Component {
                                     <PayMentXZ rowData={item}/>
                                 </td>
                                 {
-                                    this.props.keyStatus==2?
+                                    (this.props.keyStatus==1||this.props.keyStatus==2)?
                                     <>
                                     <td key={item.id+index+item.paymentId}>{item.payStatusStr}</td>
                                     <td key={item.id+index+item.paymentId}>
