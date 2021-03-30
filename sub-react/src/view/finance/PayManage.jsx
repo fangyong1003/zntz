@@ -392,17 +392,15 @@ class PayManage extends Component {
 		})
     }
     handleCurSearch = (value,index) => {
-        let deepOptions = JSON.parse(JSON.stringify(this.state.incomCurtormerOptions))
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
             customerName:value,
             customerNature:'',
         }).then(res=>{
             if(res.code=='000000'){
-                deepOptions[index] = res.data || [];
+                this.state.incomCurtormerOptions[index] = res.data;
                 this.setState({
-                    incomCurtormerOptions:deepOptions,
+                    incomCurtormerOptions:this.state.incomCurtormerOptions,
                 })
-                
 			}else{
                 this.setState({
                     incomCurtormerOptions:deepOptions,
@@ -632,7 +630,7 @@ class PayManage extends Component {
                         let expendFindObj = this.state.accountOption[index].find(item=>expendBankId==item.id);
                         let incomeFindObj = this.state.incomCurtormerOptions[index].find(item=>element.incomeCustomerBankId==item.id);
                         let expendCustomerAccountTag = true;
-                        let incomeCustomerAccountTag = true;               
+                        let incomeCustomerAccountTag = true;
                         // 用款账户
                         if(expendFindObj){
                             if(expendFindObj.bankAccountName!=element.expendAccountName||
@@ -705,6 +703,9 @@ class PayManage extends Component {
             (values.detailList || []).forEach((element,index)=>{
                 let expendBankId = element.expendAccountNo?element.expendAccountNo.value:'';
                 let expendFindObj = this.state.accountOption[index].find(item=>expendBankId==item.id);
+                console.log('xxxxxxxxx',this.state.incomCurtormerOptions);
+                console.log(index,this.state.incomCurtormerOptions[index]);
+                console.log(index,element.incomeCustomerBankId);
                 let incomeFindObj = this.state.incomCurtormerOptions[index].find(item=>element.incomeCustomerBankId==item.id);
                 let expendCustomerAccountTag = true;
                 let incomeCustomerAccountTag = true;
