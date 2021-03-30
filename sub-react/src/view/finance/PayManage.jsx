@@ -703,9 +703,6 @@ class PayManage extends Component {
             (values.detailList || []).forEach((element,index)=>{
                 let expendBankId = element.expendAccountNo?element.expendAccountNo.value:'';
                 let expendFindObj = this.state.accountOption[index].find(item=>expendBankId==item.id);
-                console.log('xxxxxxxxx',this.state.incomCurtormerOptions);
-                console.log(index,this.state.incomCurtormerOptions[index]);
-                console.log(index,element.incomeCustomerBankId);
                 let incomeFindObj = this.state.incomCurtormerOptions[index].find(item=>element.incomeCustomerBankId==item.id);
                 let expendCustomerAccountTag = true;
                 let incomeCustomerAccountTag = true;
