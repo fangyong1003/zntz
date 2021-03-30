@@ -113,3 +113,57 @@ $goldColor: #BA9152;//金色
 .martop{
   margin-top: 10px;  
 }
+
+.common_formStyle1{
+  .textareaForm{
+      .ant-form-item-control-input{
+          width: 100%;
+          textarea{
+              width:100%;
+          }
+      }
+  }
+  .ant-input-password{
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+  }
+  .ant-select,
+  .ant-input,
+  .ant-picker,
+  .ant-select-selector,
+  .ant-input-password{
+      width: 220px;
+      height: 40px!important;
+      border-radius: 4px;
+      &:hover{
+          border-color: $goldColor;
+      }
+      &:focus{
+          border-color: $goldColor;
+          box-shadow: 0 0 0 3px rgba(186,145,82,.2);
+      }
+  }
+  .ant-input-affix-wrapper-focused{
+      border-color: $goldColor;
+      box-shadow: 0 0 0 3px rgba(186,145,82,.2);
+  }
+  .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+      border-radius: 4px;
+      &:hover{
+          border-color: $goldColor;
+          box-shadow: 0 0 0 3px rgba(186,145,82,.2);
+      }
+  }
+  .ant-form-item-label{
+      line-height: 40px!important;
+  }
+  .ant-select-selection-item{
+      line-height: 40px!important;
+  }
+  .labelWidth{
+    .ant-form-item-control-input-content{
+      line-height: 40px !important;
+    }
+  }
+}

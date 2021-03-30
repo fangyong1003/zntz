@@ -33,7 +33,7 @@ class CrmShow extends Component {
            <td className={styles.oddNum}>身份证</td>
            <td className={styles.contentTd}>		 {
 	 							 ot.certPath?(ot.certPath.split(',').map((it, i) =>
-	 								<a style={{marginRight:10}} target="_blank" className="goldLink"  href={it}>身份证(`${styles.oddNum}`)</a>)):''
+	 								<a style={{marginRight:10}} target="_blank" className="goldLink"  href={it}>身份证({ot.name})</a>)):''
 	 						 }</td>
          </tr>
          <tr>
@@ -91,14 +91,14 @@ class CrmShow extends Component {
 			<td className={styles.contentTd}>
 				{
 					ot.certPath?(ot.certPath.split(',').map((it, i) =>
-					<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>营业执照(`${ot.name}`)</a>)):''
+					<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>营业执照({ot.name})</a>)):''
 				}
 			</td>
 			<td className={styles.oddNum}>法人身份证</td>
 			<td className={styles.contentTd}>
 				{
 					ot.legalPath?(ot.legalPath.split(',').map((it, i) =>
-					<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>身份证(`${ot.legalName}`)</a>)):''
+					<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>身份证({ot.legalName})</a>)):''
 				}
 			</td>
 		</tr>
@@ -107,7 +107,7 @@ class CrmShow extends Component {
 			<td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.contentTd}`}>
 				{
 					ot.actualPath?(ot.actualPath.split(',').map((it, i) =>
-					<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>身份证(`${ot.actualName}`)</a>)):''
+					<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>身份证({ot.actualName})</a>)):''
 				}
 			</td>
 			<td className={styles.oddNum}>其他资料</td>
