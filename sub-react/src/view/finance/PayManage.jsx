@@ -17,6 +17,8 @@ const { TextArea } = Input;
 const { Option } = Select;
 class PayManage extends Component {
     searchFormRef = React.createRef()
+    searchFormRefs = React.createRef()
+    searchFormRefss = React.createRef()
     payFormRef = React.createRef()
     repayFormRef = React.createRef()
     pwdFormRef = React.createRef()
@@ -469,7 +471,13 @@ class PayManage extends Component {
 		})
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform')
+        if(this.state.tabStatus==0){
+            var values = await this.searchFormRef.current.getFieldsValue('searchform')
+        }else if(this.state.tabStatus==1){
+            var values = await this.searchFormRefs.current.getFieldsValue('searchform')
+        }else if(this.state.tabStatus==2){
+            var values = await this.searchFormRefss.current.getFieldsValue('searchform')
+        }
         this.setState({
             searchFormValue:values,
             pageNum:1,
@@ -485,7 +493,13 @@ class PayManage extends Component {
             searchName:'',
             status:'',
         }
-        this.searchFormRef.current.resetFields();
+        if(this.state.tabStatus==0){
+            this.searchFormRef.current.resetFields();
+        }else if(this.state.tabStatus==1){
+            this.searchFormRefs.current.resetFields();
+        }else if(this.state.tabStatus==2){
+            this.searchFormRefss.current.resetFields();
+        }
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
@@ -821,7 +835,13 @@ class PayManage extends Component {
             searchName:'',
             status:'',
         }
-        await this.searchFormRef.current.resetFields();
+        if(this.state.tabStatus==0){
+            await this.searchFormRef.current.resetFields();
+        }else if(this.state.tabStatus==1){
+            await this.searchFormRefs.current.resetFields();
+        }else if(this.state.tabStatus==2){
+            await this.searchFormRefss.current.resetFields();
+        }
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
@@ -862,10 +882,9 @@ class PayManage extends Component {
                                             <Form.Item name="status" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
-                                                    <Option value={0} key={0}>待提交</Option>
-                                                    <Option value={1} key={1}>审批中</Option>
-                                                    <Option value={2} key={2}>审批通过</Option>
-                                                    <Option value={3} key={3}>审批不通过</Option>
+                                                    <Option value='-99' key='-99'>待提交</Option>
+                                                    <Option value='0' key='0'>审批中</Option>
+                                                    <Option value='3' key='3'>审批不通过</Option>
                                                 </Select>
                                             </Form.Item>
                                         </Col>
@@ -894,7 +913,7 @@ class PayManage extends Component {
                         <TabPane tab="支付中" key="1">
                             <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRefs} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入单据编号/创建人查询"/>
@@ -904,10 +923,9 @@ class PayManage extends Component {
                                             <Form.Item name="status" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
-                                                    <Option value={0} key={0}>待提交</Option>
-                                                    <Option value={1} key={1}>审批中</Option>
-                                                    <Option value={2} key={2}>审批通过</Option>
-                                                    <Option value={3} key={3}>审批不通过</Option>
+                                                    <Option value='0' key='0'>支付中</Option>
+                                                    <Option value='1' key='1'>部分成功</Option>
+                                                    <Option value='3' key='3'>支付失败</Option>
                                                 </Select>
                                             </Form.Item>
                                         </Col>
@@ -936,7 +954,7 @@ class PayManage extends Component {
                         <TabPane tab="支付成功" key="2">
                             <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRefss} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入单据编号/创建人查询"/>
@@ -946,10 +964,8 @@ class PayManage extends Component {
                                             <Form.Item name="status" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
-                                                    <Option value={0} key={0}>待提交</Option>
-                                                    <Option value={1} key={1}>审批中</Option>
-                                                    <Option value={2} key={2}>审批通过</Option>
-                                                    <Option value={3} key={3}>审批不通过</Option>
+                                                    <Option value='2' key='2'>支付成功</Option>
+                                                    <Option value='-1' key='-1'>取消支付</Option>
                                                 </Select>
                                             </Form.Item>
                                         </Col>
