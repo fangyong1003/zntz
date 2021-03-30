@@ -355,15 +355,12 @@ class PayManage extends Component {
 		})
     } 
     handleCurSearchs = (value,index) => {
-        let deepSearchCurNames = JSON.parse(JSON.stringify(this.state.searchCurNames))
-        let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
-        let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
             customerName:value,
             customerNature:'',
         }).then(res=>{
             if(res.code=='000000'){
-                deepOptions[index] = res.data || [];
+                this.state.curtormerOptions[index] = res.data || [];
                 let singleArr = [];
                 (res.data || []).forEach(item=>{
                     if(singleArr.length<=0){
@@ -375,18 +372,19 @@ class PayManage extends Component {
                         }
                     }
                 })                
-                deepOptionSingle[index] = singleArr || [];
-                deepSearchCurNames[index] = value;
+                this.state.curtormerOptionSingles[index] = singleArr || [];
+                this.state.searchCurNames[index] = value;
                 this.setState({
-                    curtormerOptions:deepOptions,
-                    curtormerOptionSingles:deepOptionSingle,
-                    searchCurNames:deepSearchCurNames,
+                    curtormerOptions:this.state.curtormerOptions,
+                    curtormerOptionSingles:this.state.curtormerOptionSingles,
+                    searchCurNames:this.state.searchCurNames,
                 })
                 
 			}else{
                 this.setState({
-                    curtormerOptions:deepOptions,
-                    curtormerOptionSingles:deepOptionSingle,
+                    curtormerOptions:this.state.curtormerOptions,
+                    curtormerOptionSingles:this.state.curtormerOptionSingles,
+                    searchCurNames:this.state.searchCurNames,
                 })
 			}
 		})
@@ -403,7 +401,7 @@ class PayManage extends Component {
                 })
 			}else{
                 this.setState({
-                    incomCurtormerOptions:deepOptions,
+                    incomCurtormerOptions:this.state.incomCurtormerOptions,
                 })
 			}
 		})
