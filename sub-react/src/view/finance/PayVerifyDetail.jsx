@@ -55,7 +55,7 @@ export default class payVerifyDetail extends Component {
                 <Collapse defaultActiveKey={['0']} ghost>
                     {
                         (detailMsg||[]).map((element,index)=>
-                            <Panel header={<HeaderContent content={element}/>} key={index} showArrow={false}>
+                            <Panel header={<HeaderContent content={element}/>} showArrow={false}>
                                 <table className="longTable" style={{marginTop:0}}>
                                     <tbody>
                                         <tr className="tabTitle">
@@ -77,33 +77,33 @@ export default class payVerifyDetail extends Component {
                                         </tr>
                                         {
                                             (element.detailHistoryList||[]).map((item,index)=>
-                                            <tr key={item.id+index+item.paymentId}>
-                                                <td key={item.id+index+item.paymentId}>
+                                            <tr>
+                                                <td>
                                                     <p>客户名称：{item.expendCustomerName}</p>
                                                     <p>银行户名：{item.expendAccountName}</p>
                                                     <p>银行账号：{item.expendAccountNo}</p>
                                                     <p>银行名称：{item.expendBankName}</p>
                                                 </td>
-                                                <td key={item.id+index+item.paymentId}>
+                                                <td>
                                                     <p>客户名称：{item.incomeCustomerName}</p>
                                                     <p>银行户名：{item.incomeAccountName}</p>
                                                     <p>银行账号：{item.incomeAccountNo}</p>
                                                     <p>银行名称：{item.incomeBankName}</p>
                                                 </td>
-                                                <td key={item.id+index+item.paymentId}>{item.amount}</td>
-                                                <td key={item.id+index+item.paymentId}>
+                                                <td>{item.amount}</td>
+                                                <td>
                                                     <PayMentType paymentType={item.paymentType}/>
                                                 </td>
-                                                <td key={item.id+index+item.paymentId}>
+                                                <td>
                                                     <PayMentXZ rowData={item}/>
                                                 </td>
                                                 {
                                                     (this.props.keyStatus==1||this.props.keyStatus==2)?
                                                     <>
-                                                    <td key={item.id+index+item.paymentId}>{item.payStatusStr}</td>
+                                                    <td>{item.payStatusStr}</td>
                                                     </>:null
                                                 }
-                                                <td key={item.id+index+item.paymentId}>{item.payResult}</td>
+                                                <td>{item.payResult}</td>
                                             </tr>)
                                         }
                                     </tbody>
