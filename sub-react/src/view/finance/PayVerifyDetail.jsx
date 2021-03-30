@@ -25,6 +25,31 @@ export default class payVerifyDetail extends Component {
                 </table>
             )
         }
+        const PayMentType = props => {
+            if(props.paymentType=='B_C_DIRECT'){
+                return <>银企直连</>
+            }else if(props.paymentType=='E_BANK'){
+                return <>网银支付</>
+            }else if(props.paymentType=='CANCEL'){
+                return <>取消支付</>
+            }else{
+                return <></>
+            }
+        }
+        const PayMentXZ= props => {
+            if(props.rowData.paymentType=='B_C_DIRECT'){
+                return <>
+                    <p>对公转账：{props.rowData.toPublic==0?'是':'否'}</p>
+                    <p>同行转账：{props.rowData.identicalBank==0?'是':'否'}</p>
+                    <p>付款用途：{props.rowData.payPurpose}</p>
+                    <p>支付时间：{props.rowData.payTime}</p>
+                </>
+            }else if(props.rowData.paymentType=='E_BANK'){
+                return <>转账时间：{props.rowData.payTime}</>
+            }else{
+                return <></>
+            }
+        }
         return(
             <div className="payVerifyDetail">
                 <Collapse defaultActiveKey={['0']} ghost>
@@ -66,16 +91,11 @@ export default class payVerifyDetail extends Component {
                                                     <p>银行名称：{item.incomeBankName}</p>
                                                 </td>
                                                 <td key={item.id+index+item.paymentId}>{item.amount}</td>
-                                                <td key={item.id+index+item.paymentId}>{item.paymentType=='B_C_DIRECT'?'银企直连':(item.paymentType=='E_BANK'?'网银支付':'')}</td>
                                                 <td key={item.id+index+item.paymentId}>
-                                                    {
-                                                        item.paymentType=='B_C_DIRECT'?<>
-                                                            <p>对公转账：{item.toPublic==0?'是':'否'}</p>
-                                                            <p>同行转账：{item.identicalBank==0?'是':'否'}</p>
-                                                            <p>付款用途：{item.payPurpose}</p>
-                                                            <p>支付时间：{item.payTime}</p>
-                                                        </>:<>转账时间：{item.payTime}</>
-                                                    }
+                                                    <PayMentType paymentType={item.paymentType}/>
+                                                </td>
+                                                <td key={item.id+index+item.paymentId}>
+                                                    <PayMentXZ rowData={item}/>
                                                 </td>
                                                 {
                                                     this.props.keyStatus==2?
