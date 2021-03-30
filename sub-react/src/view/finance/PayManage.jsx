@@ -130,7 +130,7 @@ class PayManage extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                     {
-                        ishasBtn(this.props.location.state,'再次支付')&&record.status==2?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,2)}>再次支付</Button>:null
+                        ishasBtn(this.props.location.state,'再次支付')&&record.payStatus==1?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,2)}>再次支付</Button>:null
                     }
                     {
                         ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
