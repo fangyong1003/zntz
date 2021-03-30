@@ -505,7 +505,14 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checkTag:this.state.checkTag,companyName:this.formRef.current.getFieldsValue().name},index)
+       if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag==1){
+        this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checkTag:this.state.checkTag,companyName:this.formRef.current.getFieldsValue().name},index)
+       }else if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag==0){
+        this.submits(index)
+      }else{
+        //do nothing
+      }
+      
     }else{
       //不校验提交或者保存
       this.submits(index)
@@ -1206,11 +1213,11 @@ class Apply extends Component {
                   <Input />
                 </Form.Item>
               </div>
-              <div className="FromRow">
+              <div className="FromRows">
                   <Form.Item  label="座机号" className="labelWidth"  name="seatNumber" >
                     <Input />
                   </Form.Item>
-                  <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" rules={[{required: true,message: '请选择是否校验身份信息',},]}>
+                  <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
                     <Checkbox onChange={this.isvalidate} value={this.state.checktags}>是</Checkbox> 
                   </Form.Item>
                   <Form.Item  label="身份证(附件)" className="labelWidth"   name="certPath"  >
@@ -1260,6 +1267,7 @@ class Apply extends Component {
               <Select
                   showSearch
                   allowClear
+                  className="martop"
                   placeholder={this.state.placeholder}
                   defaultActiveFirstOption={false}
                   filterOption={false}
@@ -1274,7 +1282,10 @@ class Apply extends Component {
             <Form.Item  label="法人身份证号"  className="labelWidth" >
               {this.state.legal?this.state.legal.legalIdNo:''}
             </Form.Item>
-            <div className="labelWidth"></div>
+            <Form.Item  label="法人身份证附件"  className="labelWidth">
+                {legalPath!=''?legalPath:'暂无附件'}
+              </Form.Item>
+
             </div>
             <div className="FromRow">
             { this.state.isleagle?'':
@@ -1282,6 +1293,7 @@ class Apply extends Component {
                       <Select
                           showSearch
                           allowClear
+                          className="martop"
                           placeholder={this.state.placeholder}
                           defaultActiveFirstOption={false}
                           filterOption={false}
@@ -1298,13 +1310,19 @@ class Apply extends Component {
                       {this.state.actual?this.state.actual.actualIdNo:''}
                   </Form.Item>
             }
-            { this.state.isleagle?'':  <div className="labelWidth"></div>}
+           
+           { this.state.isleagle?'':
+                  <Form.Item  label="实控人身份证附件"  className="labelWidth">
+                    {actualPath!=''?actualPath:'暂无附件'}
+                  </Form.Item>
+              }
           </div>
           <div className="FromRow">
               <Form.Item  label="联系人姓名"  className="labelWidth" name="relatedName">
                 <Select
                     showSearch
                     allowClear
+                    className="martop"
                     placeholder={this.state.placeholder}
                     defaultActiveFirstOption={false}
                     filterOption={false}
@@ -1319,31 +1337,23 @@ class Apply extends Component {
               <Form.Item  label="联系人电话"  className="labelWidth" >
                 {this.state.relate?this.state.relate.relatedNumber:''}
               </Form.Item>
-              <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" rules={[{required: true,message: '请选择是否校验身份信息',},]}>
+              <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
                  <Checkbox onChange={this.isvalidate} value={this.state.checktags}>是</Checkbox> 
               </Form.Item>
  
             </div>
-            <div className="FromRow">
+            <div className="FromRows">
             <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
                 <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
-              <Form.Item  label="法人身份证"  className="labelWidth">
-                {legalPath!=''?legalPath:'暂无附件'}
-              </Form.Item>
-
-              { this.state.isleagle?'':
-                  <Form.Item  label="实控人身份证"  className="labelWidth">
-                    {actualPath!=''?actualPath:'暂无附件'}
-                  </Form.Item>
-              }
               <Form.Item  label="其他资料" name="otherPath"  className="labelWidth">
                 <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
+              <div className="labelWidth"></div>
                 </div>
         </Row>)
   }
