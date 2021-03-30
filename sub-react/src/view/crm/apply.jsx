@@ -3,7 +3,6 @@ import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Chec
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined,} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
-import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
@@ -1459,7 +1458,7 @@ class Apply extends Component {
         <div className={styles.titles}>{this.state.title}</div>
           <Form
                ref={this.formRef2}
-               className="common_formStyle accountForm"
+               className="common_formStyle1 accountForm"
             >
                 <Row gutter={24} key={2}>
                       <Col span={8} >
