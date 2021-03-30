@@ -2,7 +2,7 @@ $goldColor: #BA9152;//金色
 .common_cardsStyle{
     margin-bottom:20px;
     .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input{
-        width: 250px;
+        width: 220px;
         height: 40px!important;
         border-radius: 4px;
         font-size:14px;
@@ -19,6 +19,9 @@ $goldColor: #BA9152;//金色
         &:hover{
             border-color: $goldColor;
         }
+    }
+    .accountForm .ant-form-item-label{
+      width: 130px;
     }
 
     .ant-select-selection-placeholder{
@@ -68,6 +71,15 @@ $goldColor: #BA9152;//金色
         }
       }
     }
+    .FromRows{
+      display:flex;
+      flex-wrap:wrap;
+      width: 100%;
+      justify-content: space-between;
+      .labelWidth{
+        width:350px;
+      }
+    }
     .timeInp{
       .ant-form-item-control-input{
         width: 250px
@@ -97,4 +109,7 @@ $goldColor: #BA9152;//金色
 .adminPass{
   width: 300px;
   margin:20px;
+}
+.martop{
+  margin-top: 10px;  
 }
