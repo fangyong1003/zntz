@@ -596,7 +596,7 @@ class PayManage extends Component {
                 var purposeArr = [];
                 await (res.data.detailList || []).forEach(async (element,index) => {
                     typeArr[index] = element.paymentType;
-                    if(element.payPurpose!='服务费'&&element.payPurpose!='往来款'&&element.payPurpose!='报销款'&&element.payPurpose!='业务费'&&element.payPurpose!='租赁费'&&element.payPurpose!='水电费'){
+                    if(element.payPurpose!='服务费'&&element.payPurpose!='往来款'&&element.payPurpose!='报销款'&&element.payPurpose!='业务费'&&element.payPurpose!='租赁费'&&element.payPurpose!='水电费'&&element.payPurpose!=''&&element.payPurpose!=undefined){
                         purposeArr[index] = true;
                         detailList[index].purposeRemark = element.payPurpose;
                     }
