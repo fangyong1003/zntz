@@ -840,10 +840,12 @@ class PayManage extends Component {
         }
         if(values.detailList[index].payPurpose.includes('其他')){
             this.state.purposeArr[index] = true;
-            this.setState({
-                purposeArr:this.state.purposeArr,
-            })
+        }else{
+            this.state.purposeArr[index] = false;
         }
+        this.setState({
+            purposeArr:this.state.purposeArr,
+        })
     }
     tabCallBack = async key => {
         let clearForm = {
