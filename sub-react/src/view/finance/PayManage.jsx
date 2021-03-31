@@ -130,7 +130,7 @@ class PayManage extends Component {
                 fixed: 'right',
                 render:(text,record,index)=><>
                     {
-                        ishasBtn(this.props.location.state,'再次支付')&&record.payStatus==1?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,2)}>再次支付</Button>:null
+                        ishasBtn(this.props.location.state,'再次支付')&&(record.payStatus==1||record.payStatus==3)?<Button type="link" className="goldLink" size="small" onClick={()=>this.toPay(record,2)}>再次支付</Button>:null
                     }
                     {
                         ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
@@ -209,6 +209,7 @@ class PayManage extends Component {
         pageSize:10,
         searchFormValue:{
             searchName:'',
+            payStatus:'',
             status:'',
         },
         showToggle:1,
@@ -445,6 +446,7 @@ class PayManage extends Component {
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
             status:this.state.searchFormValue.status,
+            payStatus:this.state.searchFormValue.payStatus,
             viewTabCode:this.state.tabStatus,
 		}).then(res=>{
             this.setState({
@@ -485,6 +487,7 @@ class PayManage extends Component {
     reset = () => {
         let clearForm = {
             searchName:'',
+            payStatus:'',
             status:'',
         }
         if(this.state.tabStatus==0){
@@ -849,6 +852,7 @@ class PayManage extends Component {
     tabCallBack = async key => {
         let clearForm = {
             searchName:'',
+            payStatus:'',
             status:'',
         }
         if(this.state.tabStatus==0){
@@ -895,11 +899,11 @@ class PayManage extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="status" label="支付状态：">
+                                            <Form.Item name="payStatus" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
-                                                    <Option value='-99' key='-99'>待提交</Option>
-                                                    <Option value='0' key='0'>审批中</Option>
+                                                    <Option value='0' key='0'>待提交</Option>
+                                                    <Option value='1' key='1'>审批中</Option>
                                                     <Option value='3' key='3'>审批不通过</Option>
                                                 </Select>
                                             </Form.Item>
