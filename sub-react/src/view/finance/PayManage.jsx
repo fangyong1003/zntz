@@ -895,7 +895,7 @@ class PayManage extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="payStatus" label="支付状态：">
+                                            <Form.Item name="status" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
                                                     <Option value='0' key='0'>待提交</Option>
@@ -936,7 +936,7 @@ class PayManage extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="status" label="支付状态：">
+                                            <Form.Item name="payStatus" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
                                                     <Option value='0' key='0'>支付中</Option>
@@ -977,7 +977,7 @@ class PayManage extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="status" label="支付状态：">
+                                            <Form.Item name="payStatus" label="支付状态：">
                                                 <Select allowClear={true}>
                                                     <Option value="" key="">全部</Option>
                                                     <Option value='2' key='2'>支付成功</Option>
