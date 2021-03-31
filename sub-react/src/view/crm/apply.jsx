@@ -1369,7 +1369,7 @@ class Apply extends Component {
             <div className={styles.titles}>{this.state.title}</div>
             <Form
                  ref={this.formRef}
-                className="common_formStyle accountForm"
+                className="common_formStyle1 accountForm"
                 onFinish={this.onFinish}
               >
               {qq}
