@@ -587,24 +587,20 @@ class PayManage extends Component {
                 this.setState({
                     detail:res.data,
                 })
-
                 if(this.state.showToggle==4){
                     await this.payFormRef.current.setFieldsValue({detailList:detailList});
                 }else if(this.state.showToggle==5){
                     await this.repayFormRef.current.setFieldsValue({detailList:detailList});
                 }
-                if(this.state.showToggle==5){
-                    var typeArr = [];
-                    var purposeArr = [];
-                }
+                var typeArr = [];
+                var purposeArr = [];
                 await (res.data.detailList || []).forEach(async (element,index) => {
-                    if(this.state.showToggle==5){
-                        typeArr[index] = element.paymentType;
-                        if(element.payPurpose!='服务费'&&element.payPurpose!='往来款'&&element.payPurpose!='报销款'&&element.payPurpose!='业务费'&&element.payPurpose!='租赁费'&&element.payPurpose!='水电费'){
-                            purposeArr[index] = true;
-                            detailList[index].purposeRemark = element.payPurpose;
-                        }
+                    typeArr[index] = element.paymentType;
+                    if(element.payPurpose!='服务费'&&element.payPurpose!='往来款'&&element.payPurpose!='报销款'&&element.payPurpose!='业务费'&&element.payPurpose!='租赁费'&&element.payPurpose!='水电费'){
+                        purposeArr[index] = true;
+                        detailList[index].purposeRemark = element.payPurpose;
                     }
+                    detailList[index].payTime = moment(element.payTime);
                     this.handleCurSearchs(element.expendCustomerName, index);
                     this.handleCurSearch(element.incomeCustomerName, index);
                     this.handleBankSearch(element.incomeBankName, index);
@@ -614,11 +610,11 @@ class PayManage extends Component {
                     await this.payFormRef.current.setFieldsValue({detailList:detailList});
                 }else if(this.state.showToggle==5){
                     await this.repayFormRef.current.setFieldsValue({detailList:detailList});
-                    this.setState({
-                        typeArr:typeArr,
-                        purposeArr:purposeArr,
-                    })
                 }
+                this.setState({
+                    typeArr:typeArr,
+                    purposeArr:purposeArr,
+                })
             }else{
                 message.error(res.msg)
             }
@@ -1092,7 +1088,7 @@ class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form autocomplete="off" ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form autoComplete="off" ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
@@ -1346,7 +1342,7 @@ class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form autocomplete="off" ref={this.repayFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form autoComplete="off" ref={this.repayFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
