@@ -1088,7 +1088,7 @@ class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form autocomplete="new-password" ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form autocomplete="off" ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
@@ -1342,7 +1342,7 @@ class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form autocomplete="new-password" ref={this.repayFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form autocomplete="off" ref={this.repayFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
