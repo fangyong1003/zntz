@@ -124,6 +124,8 @@ class FinanceApply extends Component {
         detail:'',
         amountArr:[],
         countNum:0,
+        saveLoading:false,
+        submitLoading:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -496,13 +498,20 @@ class FinanceApply extends Component {
                         detailList:arr
                     }
                     API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
+                        this.setState({
+                            submitLoading:true
+                        })
                         if(res.code=='000000'){
                             message.success(res.msg);
                             this.setState({
                                 showToggle:1,
                                 pageNum:1,
+                                submitLoading:false
                             },()=>this.getList())
                         }else{
+                            this.setState({
+                                submitLoading:false
+                            })
                             message.error(res.msg)
                         }
                     })
@@ -577,13 +586,20 @@ class FinanceApply extends Component {
             detailList:arr
         }
 		API.POST(`/${API.ApiPath}/v1/finance/expense/save`,formData).then(res=>{
+            this.setState({
+                saveLoading:true,
+            })
             if(res.code=='000000'){
                 message.success(res.msg);
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    saveLoading:false,
                 },()=>this.getList())
 			}else{
+                this.setState({
+                    saveLoading:false,
+                })
                 message.error(res.msg)
 			}
 		})
@@ -850,8 +866,8 @@ class FinanceApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.saveForm}>保 存</Button>
-                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
+                        <Button className="goldBtn" onClick={this.saveForm} loading={saveLoading}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitForm} loading={submitLoading}>提 交</Button>
                     </div>
                 </div>
             </div>
