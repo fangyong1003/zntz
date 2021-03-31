@@ -1246,7 +1246,7 @@ class PayManage extends Component {
                                                                 this.state.purposeArr[index]?
                                                                 <div>
                                                                     <Form.Item className="common_disabled" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
-                                                                        <Input style={{width:'120px'}}/>
+                                                                        <Input style={{width:'185px'}}/>
                                                                     </Form.Item>
                                                                 </div>:null
                                                             }
@@ -1518,7 +1518,7 @@ class PayManage extends Component {
                                                                         this.state.purposeArr[index]?
                                                                         <div>
                                                                             <Form.Item className="common_disabled" name={[field.name, 'purposeRemark']} fieldKey={[field.fieldKey, 'purposeRemark']} rules={[{ required: true, message: '请输入付款用途'}]}>
-                                                                                <Input style={{width:'120px'}}/>
+                                                                                <Input style={{width:'185px'}}/>
                                                                             </Form.Item>
                                                                         </div>:null
                                                                     }
