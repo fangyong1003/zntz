@@ -328,7 +328,7 @@ class PayManage extends Component {
 		API.POST(`/${API.ApiPath}/v1/finance/account/list`,{customerNo:option.value}).then(async res=>{
             if(res.code=='000000'){
                 if(Array.isArray(res.data.list)&&res.data.list.length>0){
-                    if(this.state.showToggle==5){
+                    if(this.state.detail.detailList[index].expendCustomerBankId){
                         var obj = res.data.list.find(item=>item.id==this.state.detail.detailList[index].expendCustomerBankId);
                         this.state.directArr[index] = obj.direct;
                         this.setState({
