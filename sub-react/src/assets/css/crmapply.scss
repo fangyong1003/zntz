@@ -69,6 +69,10 @@ $goldColor: #BA9152;//金色
         .ant-form-item-control-input{
           height: 40px;
         }
+        .ant-checkbox-checked .ant-checkbox-inner{
+          background-color:#BA9152;
+          border-color:#BA9152
+        }
       }
     }
     .FromRows{
@@ -78,7 +82,15 @@ $goldColor: #BA9152;//金色
       justify-content: space-between;
       .labelWidth{
         width:350px;
+        .ant-upload-list{
+          width: 220px;
+        }
+        .ant-checkbox-checked .ant-checkbox-inner{
+          background-color:#BA9152;
+          border-color:#BA9152
+        }
       }
+
     }
     .timeInp{
       .ant-form-item-control-input{
