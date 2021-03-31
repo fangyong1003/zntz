@@ -234,7 +234,8 @@ class PayManage extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
     }
-    openRecords = ()=> {
+    openRecords = e=> {
+        e.stopPropagation();
         if(this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined){
             this.$RecordDetail.getList(this.state.rowData.processId);
         }
@@ -1607,7 +1608,7 @@ class PayManage extends Component {
                         <span>支付审批记录</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayVerifyDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} detailMsg={this.state.verifyDetail} openVerifyDetail={this.openRecords}/>
+                    <PayVerifyDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} detailMsg={this.state.verifyDetail} openVerifyDetail={e=>this.openRecords(e)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeVerifyDetail}>关 闭</Button>
                     </div>
