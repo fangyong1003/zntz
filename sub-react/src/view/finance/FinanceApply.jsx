@@ -866,8 +866,8 @@ class FinanceApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.saveForm} loading={saveLoading}>保 存</Button>
-                        <Button className="goldBtn" onClick={this.submitForm} loading={submitLoading}>提 交</Button>
+                        <Button className="goldBtn" onClick={this.saveForm} loading={this.state.saveLoading}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitForm} loading={this.state.submitLoading}>提 交</Button>
                     </div>
                 </div>
             </div>
