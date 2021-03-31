@@ -281,8 +281,19 @@ class Apply extends Component {
               phoneNumber:datas.phoneNumber,
               seatNumber:datas.seatNumber,
               customerBankFormList:datas.customerBankApplyWrappers||[],
-              checktags:datas.checkTag==1?true:false
             });
+
+            // if(datas.checkTag=='1'){
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:true
+            //   })
+            // }else{
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:false
+            //   })
+            // }
+
+            
 
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
@@ -293,7 +304,7 @@ class Apply extends Component {
                 },],
                 nature:datas.nature,
                 rdList:datas.recordViewWrappers||[],
-                checkTag:datas.checkTag,
+                checkTag:datas.checkTag||0,
                 columns:datas,
                 accountName:datas.name,
                 fileList:fileNewArr,
@@ -338,7 +349,6 @@ class Apply extends Component {
             actualPath:datas.actualPath,
             certPath:datas.certPath,
             customerBankFormList:datas.customerBankApplyWrappers||[],
-            legalActualConsistents:datas.legalActualConsistent==1?true:false,
             legalIdNo:datas.legalIdNo,
             legalName:datas.legalName,
             legalPath:datas.legalPath,
@@ -347,8 +357,28 @@ class Apply extends Component {
             otherPath:datas.otherPath,
             phoneNumber:datas.phoneNumber,
             seatNumber:datas.seatNumber,
-            checktags:datas.checkTag==1?true:false
             });
+
+
+            // if(datas.checkTag=='1'){
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:true
+            //   })
+            // }else{
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:false
+            //   })
+            // }
+
+            // if(datas.legalActualConsistent=='1'){
+            //   this.formRef.current.setFieldsValue({
+            //     legalActualConsistents:true
+            //   })
+            // }else{
+            //   this.formRef.current.setFieldsValue({
+            //     legalActualConsistents:false
+            //   })
+            // }
 
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
@@ -358,9 +388,9 @@ class Apply extends Component {
                   bankAccountName:''
                 }],
                 nature:datas.nature,
-                checkTag:datas.checkTag,
-                legalActualConsistent:datas.legalActualConsistent,
-              isleagle:datas.legalActualConsistent==1?true:false,
+                checkTag:datas.checkTag||0,
+                legalActualConsistent:datas.legalActualConsistent||0,
+              isleagle:datas.legalActualConsistent=='1'?true:false,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
               accountName:datas.name,
@@ -385,6 +415,8 @@ class Apply extends Component {
               }
             })
         }
+
+      console.log( this.formRef.current.getFieldsValue().checktags) 
 
       }else{
         message.error(res.msg);
@@ -685,6 +717,7 @@ class Apply extends Component {
   }
 
   isvalidate=(e)=>{
+    console.log(12312);
     if(e.target.checked){
       //是
       this.setState({
@@ -1217,7 +1250,7 @@ class Apply extends Component {
                     <Input />
                   </Form.Item>
                   <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
-                    <Checkbox onChange={this.isvalidate} value={this.state.checktags}>是</Checkbox> 
+                    <Checkbox onChange={this.isvalidate} checked={this.state.checkTag=='1'}>是</Checkbox> 
                   </Form.Item>
                   <Form.Item  label="身份证(附件)" className="labelWidth"   name="certPath"  >
                       <Upload action={`/${API.ApiPath}/v1/upload/file`} multiple="true" fileList={this.state.fileList} onChange={this.fileChange}>
@@ -1258,7 +1291,7 @@ class Apply extends Component {
             </Form.Item>
 
             <Form.Item   label="法人是否实控人"  className="labelWidth" name="legalActualConsistents" >
-               <Checkbox onChange={this.changeleagl} value={this.state.legalActualConsistents}>是</Checkbox>
+               <Checkbox onChange={this.changeleagl} checked={this.state.legalActualConsistent=='1'}>是</Checkbox>
             </Form.Item>
           </div>
           <div className="FromRow">
@@ -1337,7 +1370,7 @@ class Apply extends Component {
                 {this.state.relate?this.state.relate.relatedNumber:''}
               </Form.Item>
               <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
-                 <Checkbox onChange={this.isvalidate} value={this.state.checktags}>是</Checkbox> 
+                 <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 
               </Form.Item>
  
             </div>

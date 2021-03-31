@@ -30,7 +30,7 @@ class CrmShow extends Component {
          <tr>
            <td className={styles.oddNum}>座机号</td>
            <td className={styles.contentTd}>{ot.seatNumber}</td>
-           <td className={styles.oddNum}>身份证</td>
+           <td className={styles.oddNum}>身份证附件</td>
            <td className={styles.contentTd}>		 {
 	 							 ot.certPath?(ot.certPath.split(',').map((it, i) =>
 	 								<a style={{marginRight:10}} target="_blank" className="goldLink"  href={it}>身份证({ot.name})</a>)):''
@@ -71,7 +71,7 @@ class CrmShow extends Component {
          <tr>
            <td className={styles.oddNum}>法人姓名</td>
            <td className={styles.contentTd}>{ot.legalName}</td>
-           <td className={styles.oddNum}>法人身份证</td>
+           <td className={styles.oddNum}>法人身份证附件</td>
            <td className={styles.contentTd}>{ot.legalIdNo}</td>
          </tr>
 		<tr className={`${ot.legalActualConsistent=='1'?styles.is_hide:''}`}>
@@ -84,7 +84,7 @@ class CrmShow extends Component {
 			<td className={styles.oddNum}>联系人姓名</td>
 			<td className={styles.contentTd}>{ot.relatedName}</td>
 			<td className={styles.oddNum}>联系人电话</td>
-			<td className={styles.contentTd}>{ot.relatedIdNo}</td>
+			<td className={styles.contentTd}>{ot.relatedNumber}</td>
 		</tr>
 		<tr>
 			<td className={styles.oddNum}>营业执照</td>
@@ -94,7 +94,7 @@ class CrmShow extends Component {
 					<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>营业执照({ot.name})</a>)):''
 				}
 			</td>
-			<td className={styles.oddNum}>法人身份证</td>
+			<td className={styles.oddNum}>法人身份证附件</td>
 			<td className={styles.contentTd}>
 				{
 					ot.legalPath?(ot.legalPath.split(',').map((it, i) =>
@@ -103,7 +103,7 @@ class CrmShow extends Component {
 			</td>
 		</tr>
 		<tr>
-			<td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.oddNum}`}>实控人身份证</td>
+			<td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.oddNum}`}>实控人身份证附件</td>
 			<td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.contentTd}`}>
 				{
 					ot.actualPath?(ot.actualPath.split(',').map((it, i) =>
