@@ -212,10 +212,9 @@ export default class PayDetail extends Component {
                         </tr>
                     </tbody>
                 </table>
-                <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
+                <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}} onCancel={this.closeRecord}
                     footer={[
-                        <Button className="defaultBtn" onClick={this.closeRecord}>取消</Button>,
-                        <Button className="goldBtn" onClick={this.closeRecord}>确定</Button>,
+                        <Button className="goldBtn" onClick={this.closeRecord}>关 闭</Button>,
                     ]}>
                     <PayRecord recordList={detailMsg.oaApprovalRecordList}/>
                 </Modal>

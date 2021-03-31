@@ -1595,10 +1595,9 @@ class PayManage extends Component {
                         :null
                     }
                 </div>
-                <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
+                <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}} onCancel={this.closeRecord}
                     footer={[
-                        <Button className="defaultBtn" onClick={this.closeRecord}>取消</Button>,
-                        <Button className="goldBtn" onClick={this.closeRecord}>确定</Button>,
+                        <Button className="goldBtn" onClick={this.closeRecord}>关 闭</Button>,
                     ]}>
                     <PayRecord recordList={this.state.detail.oaApprovalRecordList}/>
                 </Modal>
@@ -1613,10 +1612,9 @@ class PayManage extends Component {
                         <Button className="goldBtn" onClick={this.closeVerifyDetail}>关 闭</Button>
                     </div>
                 </div>         
-                <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}}
+                <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
                     footer={[
-                        <Button className="defaultBtn" onClick={this.closeRecords}>取消</Button>,
-                        <Button className="goldBtn" onClick={this.closeRecords}>确定</Button>,
+                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
                     ]}>
                     <Records onRef={ref => this.$RecordDetail=ref}/>
                 </Modal>
