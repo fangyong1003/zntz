@@ -229,6 +229,7 @@ class PayManage extends Component {
         incomCurtormerOptions:[],
         verifyDetail:[],
         visibles:false,
+        btnLoading:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -632,6 +633,9 @@ class PayManage extends Component {
         para.payPassword = md5(values.payPassword);
         if(this.state.rowData.processTaskType=='START_NODE'){//退回
             API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:this.state.rowData.processId}).then(async res=>{
+                this.setState({
+                    btnLoading:true
+                })
                 if(res.code=='000000'){
                     let verifyData = {
                         processId: this.state.rowData.processId,
@@ -705,8 +709,12 @@ class PayManage extends Component {
                             this.setState({
                                 showToggle:1,
                                 pageNum:1,
+                                btnLoading:false,
                             },()=>this.getList())
                         }else{
+                            this.setState({
+                                btnLoading:false
+                            })
                             message.error(res.msg)
                         }
                     })
@@ -773,13 +781,20 @@ class PayManage extends Component {
             })
             para.detailList = arr;
             API.POST(`/${API.ApiPath}/v1/finance/payment/submit`,para).then(res=>{
+                this.setState({
+                    btnLoading:true
+                })
                 if(res.code=='000000'){
                     message.success(res.msg);
                     this.setState({
                         showToggle:1,
                         pageNum:1,
+                        btnLoading:false,
                     },()=>this.getList())
                 }else{
+                    this.setState({
+                        btnLoading:false
+                    })
                     message.error(res.msg)
                 }
             })
@@ -1295,7 +1310,7 @@ class PayManage extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closePay}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.submitPay}>确 认</Button>
+                        <Button className="goldBtn" onClick={this.submitPay} loading={this.state.btnLoading}>确 认</Button>
                     </div>
                     {
                         this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
@@ -1569,7 +1584,7 @@ class PayManage extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closePay}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.submitPay}>确 认</Button>
+                        <Button className="goldBtn" onClick={this.submitPay} loading={this.state.btnLoading}>确 认</Button>
                     </div>
                     {
                         this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
