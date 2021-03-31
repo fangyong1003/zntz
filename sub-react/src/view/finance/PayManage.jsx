@@ -1477,8 +1477,8 @@ class PayManage extends Component {
                                                     </Form.Item>
                                                 </td>
                                                 <td key={field.id}>
-                                                    <Form.Item className="common_disabled" name={[field.name, 'payResult']} fieldKey={[field.fieldKey, 'payResult']}>
-                                                        <Input disabled style={{width:'100%'}}/>
+                                                    <Form.Item className="common_disabled">
+                                                        {this.state.detail.detailList[index]?this.state.detail.detailList[index].payResult:null}
                                                     </Form.Item>
                                                 </td>
                                                 <td key={field.id}>
