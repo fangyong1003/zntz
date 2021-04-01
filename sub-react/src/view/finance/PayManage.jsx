@@ -234,7 +234,8 @@ class PayManage extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
     }
-    openRecords = ()=> {
+    openRecords = e=> {
+        e.stopPropagation();
         if(this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined){
             this.$RecordDetail.getList(this.state.rowData.processId);
         }
@@ -1595,10 +1596,9 @@ class PayManage extends Component {
                         :null
                     }
                 </div>
-                <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}}
+                <Modal title="审批记录" forceRender visible={this.state.visible} style={{minWidth:'960px'}} onCancel={this.closeRecord}
                     footer={[
-                        <Button className="defaultBtn" onClick={this.closeRecord}>取消</Button>,
-                        <Button className="goldBtn" onClick={this.closeRecord}>确定</Button>,
+                        <Button className="goldBtn" onClick={this.closeRecord}>关 闭</Button>,
                     ]}>
                     <PayRecord recordList={this.state.detail.oaApprovalRecordList}/>
                 </Modal>
@@ -1608,15 +1608,14 @@ class PayManage extends Component {
                         <span>支付审批记录</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayVerifyDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} detailMsg={this.state.verifyDetail} openVerifyDetail={this.openRecords}/>
+                    <PayVerifyDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} detailMsg={this.state.verifyDetail} openVerifyDetail={e=>this.openRecords(e)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeVerifyDetail}>关 闭</Button>
                     </div>
                 </div>         
-                <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}}
+                <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
                     footer={[
-                        <Button className="defaultBtn" onClick={this.closeRecords}>取消</Button>,
-                        <Button className="goldBtn" onClick={this.closeRecords}>确定</Button>,
+                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
                     ]}>
                     <Records onRef={ref => this.$RecordDetail=ref}/>
                 </Modal>
