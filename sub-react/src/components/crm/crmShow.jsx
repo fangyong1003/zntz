@@ -25,7 +25,7 @@ class CrmShow extends Component {
 				 </tr>
 				 <tr>
 				   <td className={styles.oddNum}>变更原因</td>
-				   <td colSpan={3} className={styles.contentTd}>{pt.remark}</td>
+				   <td colSpan={3} className={styles.contentTd}>{pt.applyRemark}</td>
 				 </tr>
 				</tbody>
 			</table>	 
