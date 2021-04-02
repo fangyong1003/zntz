@@ -105,9 +105,9 @@ export default class FinanceDataAccount extends Component {
             title: {
                 zlevel: 0,
                 text: ['{name|账户余额}','{value|' + `￥${this.state.totalOne}` + '}'].join('\n'),
-                top: 'center',
-                left: 200,
-                textAlign: 'center',
+                x: '35%',
+                y: 'center',
+                textAlign:'center',
                 textStyle: {
                     rich: {
                         value: {
@@ -127,8 +127,8 @@ export default class FinanceDataAccount extends Component {
             },
             legend: {
                 orient: 'vertical',
-                x: 400,
-                y: 'center',
+                top: 'center',
+                right: '5%',
                 textStyle:{
                     fontSize: '14px',
                     color: '#8C8C8C',
@@ -145,7 +145,7 @@ export default class FinanceDataAccount extends Component {
                 type: "pie",
                 radius: ['40%', '70%'],
                 avoidLabelOverlap: false,
-                right: 350,
+                right: '30%',
                 label: {
                     normal: {
                         show: false,
@@ -190,9 +190,9 @@ export default class FinanceDataAccount extends Component {
             title: {
                 zlevel: 0,
                 text: ['{name|存量余额}','{value|' + `￥${this.state.totalTwo}` + '}'].join('\n'),
-                top: 'center',
-                left: 200,
-                textAlign: 'center',
+                x: '35%',
+                y: 'center',
+                textAlign:'center',
                 textStyle: {
                     rich: {
                         value: {
@@ -212,8 +212,8 @@ export default class FinanceDataAccount extends Component {
             },
             legend: {
                 orient: 'vertical',
-                x: 400,
-                y: 'center',
+                top: 'center',
+                right: '5%',
                 textStyle:{
                     fontSize: '14px',
                     color: '#8C8C8C',
@@ -230,7 +230,7 @@ export default class FinanceDataAccount extends Component {
                 type: "pie",
                 radius: ['40%', '70%'],
                 avoidLabelOverlap: false,
-                right: 350,
+                right: '30%',
                 label: {
                     normal: {
                         show: false,
