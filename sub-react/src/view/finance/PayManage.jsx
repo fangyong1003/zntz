@@ -230,6 +230,8 @@ class PayManage extends Component {
         verifyDetail:[],
         visibles:false,
         btnLoading:false,
+        expendTag:[],
+        incomeCustomerAccountTag:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -396,15 +398,46 @@ class PayManage extends Component {
         }).then(res=>{
             if(res.code=='000000'){
                 this.state.incomCurtormerOptions[index] = res.data;
+                let detailObj = this.state.detail.detailList[index]?this.state.detail.detailList[index]:'';
+                let resObj = (res.data||[]).find(item=>detailObj.incomeCustomerBankId==item.id);
+                if(resObj.bankAccountName==detailObj.incomeAccountName&&resObj.bankAccountNo==detailObj.incomeAccountNo&&resObj.bankName==detailObj.incomeBankName&&resObj.bankNo==detailObj.incomeBankNo){
+                    this.state.expendTag[index] = false;
+                }else{
+                    this.state.expendTag[index] = true;
+                }
                 this.setState({
+                    expendTag:this.state.expendTag,
                     incomCurtormerOptions:this.state.incomCurtormerOptions,
                 })
 			}else{
                 this.setState({
+                    expendTag:this.state.expendTag,
                     incomCurtormerOptions:this.state.incomCurtormerOptions,
                 })
 			}
 		})
+    }
+    updateAccount = async index => {
+        if(this.state.showToggle==4){
+            var values = await this.payFormRef.current.getFieldsValue('detailList');
+        }else if(this.state.showToggle==5){
+            var values = await this.repayFormRef.current.getFieldsValue('detailList');
+        }
+        let incomeFindObj = this.state.incomCurtormerOptions[index].find(item=>values.detailList[index].incomeCustomerBankId==item.id);
+        values.detailList[index].incomeAccountName = incomeFindObj.bankAccountName;
+        values.detailList[index].incomeAccountNo = incomeFindObj.bankAccountNo;
+        values.detailList[index].incomeBankName = incomeFindObj.bankName;
+        values.detailList[index].incomeBankNo = incomeFindObj.bankName;
+        this.state.incomeCustomerAccountTag[index] = true;
+        this.setState({
+            incomeCustomerAccountTag:this.state.incomeCustomerAccountTag
+        })
+        if(this.state.showToggle==4){
+            await this.payFormRef.current.setFieldsValue(values);
+        }else if(this.state.showToggle==5){
+            await this.repayFormRef.current.setFieldsValue(values);
+        }
+
     }
     bankChange = async (value,option,index) =>{
         if(this.state.showToggle==4){
@@ -572,6 +605,8 @@ class PayManage extends Component {
             typeArr:[],
             directArr:[],
             purposeArr:[],
+            expendTag:[],
+            incomeCustomerAccountTag:[],
         },()=>{
             if(this.state.showToggle==4){
                 if(record.processId!=''&&record.processId!=undefined){
@@ -644,7 +679,6 @@ class PayManage extends Component {
                         let payStatus = this.state.detail.detailList[index]?this.state.detail.detailList[index].payStatus:'';
                         if(payStatus!=2){
                             let expendFindObj = this.state.accountOption[index].find(item=>element.expendCustomerBankId==item.id);
-                            let incomeFindObj = this.state.incomCurtormerOptions[index].find(item=>element.incomeCustomerBankId==item.id);
                             let expendCustomerAccountTag = true;
                             let incomeCustomerAccountTag = true;
                             // 用款账户
@@ -660,16 +694,10 @@ class PayManage extends Component {
                                 }
                             }
                             // 收款账户
-                            if(incomeFindObj){
-                                if(incomeFindObj.bankAccountName!=element.incomeAccountName||
-                                    incomeFindObj.bankAccountNo!=element.incomeAccountNo||
-                                    incomeFindObj.bankName!=element.incomeBankName||
-                                    incomeFindObj.bankNo!=element.incomeBankNo)
-                                {
-                                    incomeCustomerAccountTag = true;
-                                }else{
-                                    incomeCustomerAccountTag = false;
-                                }
+                            if(this.state.incomeCustomerAccountTag[index]){
+                                incomeCustomerAccountTag = true;
+                            }else{
+                                incomeCustomerAccountTag = false;
                             }
                             arr.push({
                                 processId:verifyData.processId,
@@ -744,16 +772,10 @@ class PayManage extends Component {
                         }
                     }
                     // 收款账户
-                    if(incomeFindObj){
-                        if(incomeFindObj.bankAccountName!=element.incomeAccountName||
-                            incomeFindObj.bankAccountNo!=element.incomeAccountNo||
-                            incomeFindObj.bankName!=element.incomeBankName||
-                            incomeFindObj.bankNo!=element.incomeBankNo)
-                        {
-                            incomeCustomerAccountTag = true;
-                        }else{
-                            incomeCustomerAccountTag = false;
-                        }
+                    if(this.state.incomeCustomerAccountTag[index]){
+                        incomeCustomerAccountTag = true;
+                    }else{
+                        incomeCustomerAccountTag = false;
                     }
                     arr.push({
                         id:this.state.detail.detailList[index].id,
@@ -1177,10 +1199,13 @@ class PayManage extends Component {
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
-                                                            <div>
+                                                            <div style={{position:"relative"}}>
                                                                 <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
+                                                                {
+                                                                    this.state.expendTag[index]?<Button type="link" className="goldLink" style={{position:'absolute',right:'5px',top:'5px'}} onClick={e=>this.updateAccount(index)}>更新</Button>:null
+                                                                }
                                                             </div>
                                                         </>
                                                         :<>
@@ -1433,10 +1458,13 @@ class PayManage extends Component {
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
-                                                            <div>
+                                                            <div style={{position:"relative"}}>
                                                                 <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
+                                                                {
+                                                                    this.state.expendTag[index]?<Button type="link" className="goldLink" style={{position:'absolute',right:'5px',top:'5px'}} onClick={e=>this.updateAccount(index)}>更新</Button>:null
+                                                                }                                                            
                                                             </div>
                                                         </>
                                                         :<>
