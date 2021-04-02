@@ -163,6 +163,7 @@ export default class PayDetail extends Component {
                                     <p>银行户名：{item.incomeAccountName}</p>
                                     <p>银行账号：{item.incomeAccountNo}</p>
                                     <p>银行名称：{item.incomeBankName}</p>
+                                    <p>银行行号：{item.incomeBankNo}</p>
                                 </td>
                                 <td>{item.amount}</td>
                                 <td>

@@ -1178,7 +1178,7 @@ class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
@@ -1204,7 +1204,7 @@ class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
@@ -1434,7 +1434,7 @@ class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
@@ -1460,7 +1460,7 @@ class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="联行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
