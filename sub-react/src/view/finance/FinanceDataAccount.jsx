@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Card, Pagination, DatePicker } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Card, Pagination, DatePicker, Divider } from 'antd';
 import moment from 'moment';
 import { tableStyleFun, formatDate } from '@public/'
 import * as echarts from 'echarts';
@@ -480,8 +480,9 @@ export default class FinanceDataAccount extends Component {
                             <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                         </Col>
                     </Row>
+                    <Divider/>
                     <Row style={{margin:'20px 0'}}>
-                    <Col span={12} style={{paddingRight:'10px'}}>
+                        <Col span={12} style={{paddingRight:'10px'}}>
                             <Row>
                                 <Col>
                                     <Form className="searchForm">
@@ -495,7 +496,7 @@ export default class FinanceDataAccount extends Component {
                             </Row>
                             <Row>
                                 <Col span={24}>
-                                    <Card title="活期存款单位分布图" style={{ width: '100%' }} className="datacount_card">
+                                    <Card title="活期存款单位分布图（元）" style={{ width: '100%' }} className="datacount_card">
                                         <Row>
                                             <Col span={24}>
                                                 <div id="chartsOne" style={{ width: '100%', height: 380 }} ></div>
@@ -525,7 +526,7 @@ export default class FinanceDataAccount extends Component {
                             </Row>
                             <Row>
                                 <Col span={24}>
-                                    <Card title="活期存款银行分布图" style={{ width: '100%' }} className="datacount_card">
+                                    <Card title="活期存款银行分布图（元）" style={{ width: '100%' }} className="datacount_card">
                                         <Row>
                                             <Col span={24}>
                                                 <div id="chartsTwo" style={{ width: '100%', height: 380 }} ></div>

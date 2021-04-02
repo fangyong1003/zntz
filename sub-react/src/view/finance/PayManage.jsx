@@ -424,7 +424,7 @@ class PayManage extends Component {
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list`,{fullName:value}).then(res=>{
             if(res.code=='000000'){
                 this.state.bankOption[index] = res.data||[];
-                this.state.searchBankName[index] = value,
+                this.state.searchBankName[index] = value;
                 this.setState({
                     searchBankName:this.state.searchBankName,
                     bankOption:this.state.bankOption
