@@ -427,7 +427,7 @@ class PayManage extends Component {
         values.detailList[index].incomeAccountName = incomeFindObj.bankAccountName;
         values.detailList[index].incomeAccountNo = incomeFindObj.bankAccountNo;
         values.detailList[index].incomeBankName = incomeFindObj.bankName;
-        values.detailList[index].incomeBankNo = incomeFindObj.bankName;
+        values.detailList[index].incomeBankNo = incomeFindObj.bankNo;
         this.state.incomeCustomerAccountTag[index] = true;
         this.setState({
             incomeCustomerAccountTag:this.state.incomeCustomerAccountTag
