@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Card, Pagination, DatePicker } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Card, Pagination, DatePicker, Divider } from 'antd';
 import moment from 'moment';
 import { tableStyleFun, formatDate } from '@public/'
 import * as echarts from 'echarts';
@@ -105,9 +105,9 @@ export default class FinanceDataAccount extends Component {
             title: {
                 zlevel: 0,
                 text: ['{name|账户余额}','{value|' + `￥${this.state.totalOne}` + '}'].join('\n'),
-                top: 'center',
-                left: 200,
-                textAlign: 'center',
+                x: '35%',
+                y: 'center',
+                textAlign:'center',
                 textStyle: {
                     rich: {
                         value: {
@@ -127,8 +127,8 @@ export default class FinanceDataAccount extends Component {
             },
             legend: {
                 orient: 'vertical',
-                x: 400,
-                y: 'center',
+                top: 'center',
+                right: '5%',
                 textStyle:{
                     fontSize: '14px',
                     color: '#8C8C8C',
@@ -145,7 +145,7 @@ export default class FinanceDataAccount extends Component {
                 type: "pie",
                 radius: ['40%', '70%'],
                 avoidLabelOverlap: false,
-                right: 350,
+                right: '30%',
                 label: {
                     normal: {
                         show: false,
@@ -190,9 +190,9 @@ export default class FinanceDataAccount extends Component {
             title: {
                 zlevel: 0,
                 text: ['{name|存量余额}','{value|' + `￥${this.state.totalTwo}` + '}'].join('\n'),
-                top: 'center',
-                left: 200,
-                textAlign: 'center',
+                x: '35%',
+                y: 'center',
+                textAlign:'center',
                 textStyle: {
                     rich: {
                         value: {
@@ -212,8 +212,8 @@ export default class FinanceDataAccount extends Component {
             },
             legend: {
                 orient: 'vertical',
-                x: 400,
-                y: 'center',
+                top: 'center',
+                right: '5%',
                 textStyle:{
                     fontSize: '14px',
                     color: '#8C8C8C',
@@ -230,7 +230,7 @@ export default class FinanceDataAccount extends Component {
                 type: "pie",
                 radius: ['40%', '70%'],
                 avoidLabelOverlap: false,
-                right: 350,
+                right: '30%',
                 label: {
                     normal: {
                         show: false,
@@ -481,8 +481,9 @@ export default class FinanceDataAccount extends Component {
                             <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
                         </Col>
                     </Row>
+                    <Divider/>
                     <Row style={{margin:'20px 0'}}>
-                    <Col span={12} style={{paddingRight:'10px'}}>
+                        <Col span={12} style={{paddingRight:'10px'}}>
                             <Row>
                                 <Col>
                                     <Form className="searchForm">
@@ -496,7 +497,7 @@ export default class FinanceDataAccount extends Component {
                             </Row>
                             <Row>
                                 <Col span={24}>
-                                    <Card title="活期存款单位分布图" style={{ width: '100%' }} className="datacount_card">
+                                    <Card title="活期存款单位分布图（元）" style={{ width: '100%' }} className="datacount_card">
                                         <Row>
                                             <Col span={24}>
                                                 <div id="chartsOne" style={{ width: '100%', height: 380 }} ></div>
@@ -526,7 +527,7 @@ export default class FinanceDataAccount extends Component {
                             </Row>
                             <Row>
                                 <Col span={24}>
-                                    <Card title="活期存款银行分布图" style={{ width: '100%' }} className="datacount_card">
+                                    <Card title="活期存款银行分布图（元）" style={{ width: '100%' }} className="datacount_card">
                                         <Row>
                                             <Col span={24}>
                                                 <div id="chartsTwo" style={{ width: '100%', height: 380 }} ></div>
