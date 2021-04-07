@@ -279,32 +279,33 @@ export default class FinanceDataAccount extends Component {
         this.setState({
             loading:true,
         })
-        setTimeout(()=>{
-            API.POST(`/${API.ApiPath}/v1/finance/statistics/list`,{
-                searchTime:this.state.dateValue,
-                pageNum:this.state.pageNum,
-                pageSize:this.state.pageSize,
-            }).then(res=>{
-                if(type==1){
-                    this.getCurList(1);
-                    this.getBankList(1);
-                }
-                this.setState({
-                    loading:false,
-                })
-                if(res.code=='000000'){
-                    this.setState({
-                        listData:res.data.list || [],
-                        total:res.data.total || 0
-                    })
-                }else{
-                    this.setState({
-                        listData:[],
-                        total:0,
-                    })
-                }
+        // setTimeout(()=>{
+           
+        // },5000)
+        API.POST(`/${API.ApiPath}/v1/finance/statistics/list`,{
+            searchTime:this.state.dateValue,
+            pageNum:this.state.pageNum,
+            pageSize:this.state.pageSize,
+        }).then(res=>{
+            if(type==1){
+                this.getCurList(1);
+                this.getBankList(1);
+            }
+            this.setState({
+                loading:false,
             })
-        },5000)
+            if(res.code=='000000'){
+                this.setState({
+                    listData:res.data.list || [],
+                    total:res.data.total || 0
+                })
+            }else{
+                this.setState({
+                    listData:[],
+                    total:0,
+                })
+            }
+        })
     }
 	getCurList = (type,e) => {
         let amount = 0;
