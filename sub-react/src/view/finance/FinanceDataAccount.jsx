@@ -279,9 +279,6 @@ export default class FinanceDataAccount extends Component {
         this.setState({
             loading:true,
         })
-        // setTimeout(()=>{
-           
-        // },5000)
         API.POST(`/${API.ApiPath}/v1/finance/statistics/list`,{
             searchTime:this.state.dateValue,
             pageNum:this.state.pageNum,
