@@ -88,7 +88,7 @@ class ProjectList extends Component {
         pageSize:10,
         searchFormValue:{
             type:'',
-            customerName:'',
+            name:'',
         },
         showToggle:1,
         rowData:'',
@@ -113,13 +113,13 @@ class ProjectList extends Component {
         this.setState({
             loading:true,
         })
-        let UrlStrDoing = `/${API.ApiPath}/v1/finance/account/apply/doing`;
-        let UrlStrDone = `/${API.ApiPath}/v1/finance/account/apply/done`;
-		API.POST(this.state.tabKey==1?UrlStrDoing:UrlStrDone,{
+		API.POST(`${API.ApiPath}/v1/project/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            customerName:this.state.searchFormValue.customerName,
+            name:this.state.searchFormValue.name,
             type:this.state.searchFormValue.type,
+            projectTabTag:'',
+            enablePaging:true,
 		}).then(res=>{
             this.setState({
                 loading:false,
@@ -152,7 +152,7 @@ class ProjectList extends Component {
     reset = () => {
         let clearForm = {
             type:'',
-            customerName:'',
+            name:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -206,7 +206,7 @@ class ProjectList extends Component {
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
-                                            <Form.Item name="customerName">
+                                            <Form.Item name="name">
                                                 <Input placeholder="请输入客户名称/证件号查询"/>
                                             </Form.Item>
                                         </Col>
@@ -237,7 +237,7 @@ class ProjectList extends Component {
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
-                                            <Form.Item name="customerName">
+                                            <Form.Item name="name">
                                                 <Input placeholder="请输入客户名称/证件号查询"/>
                                             </Form.Item>
                                         </Col>
