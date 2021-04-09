@@ -174,13 +174,14 @@ class WorkFlowList extends Component {
 		})
 	}
 	getList = ()=>{
+        let companyId = JSON.parse(window.localStorage.getItem('user')).companyId
         this.setState({
             loading:true,
         })
 		API.POST(`/${API.ApiPath}/v1/approval/model/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            companyId:'',
+            companyId:companyId,
             status:this.state.status,
             type:this.state.type,
             name:this.state.name,
