@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Tabs } from 'antd';
-import AccountDetail from '@view/finance/AccountDetail.jsx'
+import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -11,56 +11,56 @@ import '@assets/css/public.scss'
 const { TextArea } = Input;
 const { Option } = Select;
 const { TabPane } = Tabs;
-class ProjectList extends Component {
+class ProjectApply extends Component {
     searchFormRef = React.createRef()
     state = {
         list: [
             {
-                title: '项目名称',
-                dataIndex: 'typeName',
-                key: 'typeName',
+                title: '项目编号',
+                dataIndex: 'projectNo',
+                key: 'projectNo',
                 width:150,
             },
             {
-                title: '项目编号',
-                dataIndex: 'customerName',
-                key: 'customerName',
+                title: '项目名称',
+                dataIndex: 'name',
+                key: 'name',
                 width:150,
             },
             {
                 title: '类型',
-                dataIndex: 'bankAccountName',
-                key: 'bankAccountName',
+                dataIndex: 'type',
+                key: 'type',
                 width:150,
             },
             {
                 title: '融资金额/投资金额（元）',
-                dataIndex: 'bankName',
-                key: 'bankName',
+                dataIndex: 'amount',
+                key: 'amount',
                 width:180,
             },
             {
                 title: '融资期限/投资周期',
-                dataIndex: 'bankAccountNo',
-                key: 'bankAccountNo',
+                dataIndex: 'termUnit',
+                key: 'termUnit',
                 width:180,
             },
             {
                 title: '发起人',
-                dataIndex: 'directName',
-                key: 'directName',
+                dataIndex: 'applyOperatorName',
+                key: 'applyOperatorName',
                 width:100,
             },
             {
                 title: '接收时间',
-                dataIndex: 'directName',
-                key: 'directName',
+                dataIndex: 'createTime',
+                key: 'createTime',
                 width:100,
             },
             {
                 title: '状态',
-                dataIndex: 'directName',
-                key: 'directName',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
                 width:100,
             },
             {
@@ -82,7 +82,7 @@ class ProjectList extends Component {
             },
         ],
         loading:false,
-        listData:[],
+        listData:[1,1,2,2,3,3,4,4],
         total:0,
         pageNum:1,
         pageSize:10,
@@ -92,11 +92,11 @@ class ProjectList extends Component {
         },
         showToggle:1,
         rowData:'',
-        tabKey:1,
+        tabKey:0,
         dialogTitle:'项目申请',
     }
 	UNSAFE_componentWillMount(){
-        this.getList();
+        // this.getList();
     }
 
     submitForm = () => {
@@ -118,7 +118,7 @@ class ProjectList extends Component {
             pageSize:this.state.pageSize,
             name:this.state.searchFormValue.name,
             type:this.state.searchFormValue.type,
-            projectTabTag:'',
+            projectTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -200,14 +200,14 @@ class ProjectList extends Component {
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Tabs defaultActiveKey="1" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="存续项目" key="1">
+                    <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
+                        <TabPane tab="存续项目" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="name">
-                                                <Input placeholder="请输入客户名称/证件号查询"/>
+                                                <Input placeholder="请输入项目名称查询"/>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -232,13 +232,13 @@ class ProjectList extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已结束项目" key="2">
+                        <TabPane tab="已结束项目" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="name">
-                                                <Input placeholder="请输入客户名称/证件号查询"/>
+                                                <Input placeholder="请输入项目名称查询"/>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -267,7 +267,7 @@ class ProjectList extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <AccountDetail rowData={this.state.rowData} type={1}/>
+                    <ProjectDetail rowData={this.state.rowData} type={1}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
@@ -401,4 +401,4 @@ class ProjectList extends Component {
 		)
     }
 }
-export default withRouter(ProjectList)
+export default withRouter(ProjectApply)

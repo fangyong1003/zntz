@@ -1,0 +1,416 @@
+import React, {Component} from 'react'
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select } from 'antd';
+import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
+import Records from '@/components/workFlow/Records.jsx'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
+import { tableStyleFun } from '@public/'
+import * as API from '@api/index'
+import '@assets/css/public.scss'
+const { TextArea } = Input;
+const { Option } = Select;
+class ProjectList extends Component {
+    searchFormRef = React.createRef()
+    state = {
+        list: [
+            {
+                title: '项目编号',
+                dataIndex: 'projectNo',
+                key: 'projectNo',
+                width:150,
+            },
+            {
+                title: '项目名称',
+                dataIndex: 'name',
+                key: 'name',
+                width:150,
+            },
+            {
+                title: '类型',
+                dataIndex: 'type',
+                key: 'type',
+                width:150,
+            },
+            {
+                title: '融资金额/投资金额（元）',
+                dataIndex: 'amount',
+                key: 'amount',
+                width:180,
+            },
+            {
+                title: '融资期限/投资周期',
+                dataIndex: 'termUnit',
+                key: 'termUnit',
+                width:180,
+                render:(text,record,index)=><>{
+                    `${record.termNum||''}${record.termUnit||''}`
+                }</>
+            },
+            {
+                title: '发起人',
+                dataIndex: 'applyOperatorName',
+                key: 'applyOperatorName',
+                width:100,
+            },
+            {
+                title: '添加时间',
+                dataIndex: 'createTime',
+                key: 'createTime',
+                width:100,
+            },
+            {
+                title: '状态',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:100,
+            },
+            {
+                title: '操作',
+                width:100,
+                fixed: 'right',
+                render:(text,record,index)=>
+                    <div>
+                            {/* // this.state.tabKey==1 && ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null */}
+                            <Button type="link" className="goldLink" size="small">编辑</Button>
+                            <Button type="link" className="goldLink" size="small">发起合同</Button>
+                            <Button type="link" className="goldLink" size="small">发起用款</Button>
+                            <Button type="link" className="goldLink" size="small">还款</Button>
+                            <Button type="link" className="goldLink" size="small">结束</Button>
+                            <Button type="link" className="goldLink" size="small">查看</Button>
+                            <Button type="link" className="goldLink" size="small">删除</Button>
+                            <Button type="link" className="goldLink" size="small">结束</Button>
+                        {
+                            // ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                            <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                        }
+                        
+                    </div>
+            },
+        ],
+        loading:false,
+        listData:[1,1,2,2,3,3,4,4],
+        total:0,
+        pageNum:1,
+        pageSize:10,
+        searchFormValue:{
+            type:'',
+            name:'',
+        },
+        showToggle:2,
+        rowData:'',
+        tabKey:0,
+        dialogTitle:'项目申请',
+        typeOption:[
+            {
+                label:'权益类-可转债',
+                value:'0',
+            },
+            {
+                label:'权益类-可交债',
+                value:'1',
+            },
+            {
+                label:'权益类-股票',
+                value:'2',
+            },
+            {
+                label:'债项类-房产类',
+                value:'3',
+            },
+            {
+                label:'债项类-非房产类',
+                value:'4',
+            },
+        ]
+    }
+	UNSAFE_componentWillMount(){
+        // this.getList();
+    }
+
+    submitForm = () => {
+
+    }
+    toVerify = record => {
+        this.setState({
+            rowData:record,
+            showToggle:3,
+        })
+        this.$WorkflowVerify.getWorkflowData(record);
+    }
+	getList = ()=>{
+        this.setState({
+            loading:true,
+        })
+		API.POST(`${API.ApiPath}/v1/project/list`,{
+			pageNum:this.state.pageNum || 1,
+            pageSize:this.state.pageSize,
+            name:this.state.searchFormValue.name,
+            type:this.state.searchFormValue.type,
+            projectTabTag:this.state.tabKey,
+            enablePaging:true,
+		}).then(res=>{
+            this.setState({
+                loading:false,
+            })
+            if(res.code=='000000'){
+                this.setState({
+                    listData:res.data.list||[],
+                    total:res.data.total || 0,
+                })
+			}else{
+                this.setState({
+                    listData:[],
+                    total:0,
+                })
+			}
+		})
+    }
+    search = async () => {
+        const values = await this.searchFormRef.current.getFieldsValue('searchform');
+        this.setState({
+            searchFormValue:values,
+            pageNum:1,
+        },()=>this.getList())
+    }
+    pageChange = page => {
+        this.setState({
+            pageNum:page,
+        },()=>this.getList())
+    }
+    reset = () => {
+        let clearForm = {
+            type:'',
+            name:'',
+        }
+        this.searchFormRef.current.resetFields();
+        this.setState({
+            searchFormValue:clearForm,
+            pageNum:1,
+        },()=>this.getList())
+    }
+    lookDetail = record =>{
+        this.$Recordss.getList(record.processId);
+        this.setState({
+            showToggle:2,
+            rowData:record,
+        })
+    }
+    cancelModal = record =>{
+        this.setState({
+            showToggle:1,
+        })
+    }
+    submitVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.applyId = this.state.rowData.id;
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    tabCallBack = async (key) => {
+        await this.searchFormRef.current.resetFields();
+        this.setState({
+            pageNum:1,
+            total:0,
+            listData:[],
+            tabKey:key,
+            pageNum:1,
+        },()=>this.getList())
+    }
+	render(){
+		return (
+			<div>
+                <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
+                    <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
+                        <Row>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                <Col>
+                                    <Form.Item name="name">
+                                        <Input placeholder="请输入项目名称查询"/>
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Form.Item name="type" label="类型">
+                                        <Select onChange={this.typeChange}>
+                                            {
+                                                (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                            }
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Form.Item name="status" label="状态">
+                                        <Select onChange={this.typeChange}>
+                                            {
+                                                (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                            }
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.search} className="goldBtn">查询</Button>
+                                </Col>
+                                <Col>
+                                    <Button onClick={this.reset} className="defaultBtn">重置</Button>
+                                </Col>
+                            </Form>
+                        </Row>
+                    </Card>
+                    <Row style={{marginBottom:20,padding:'0 20px'}}>
+                        <Col span={24}>
+                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            </Spin>
+                        </Col>
+                    </Row>
+                    <Row style={{textAlign:'right',padding:'0 20px'}}>
+                        <Col span={24}>
+                            <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                        </Col>
+                    </Row>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
+                    <p className="fullScreenTitle">查看</p>
+                    <ProjectDetail rowData={this.state.rowData} type={1}/>
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
+                    </div>
+                    <p className="fullScreenTitle">审批记录</p>
+                    <Records onRef={ref => this.$Recordss=ref}/>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">{this.state.dialogTitle}</p>
+                    <Form ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle accountForm">
+                        <Row>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="项目名称：" name="type">
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="业务类型：" name="type">
+                                    <Select onChange={this.typeChange}>
+                                        {
+                                            (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="融资方名称：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="融资方证件号：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="法人名称："></Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="法人证件号："></Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="实控人人名称："></Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="法人是否是实控人"></Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="实控人名称"></Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="实控人证件号"></Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="融资金额：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入" suffix="元"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="融资期限：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入" suffix="月"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="融资方式：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select onChange={this.typeChange}>
+                                        {
+                                            (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>                                
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="还款方式：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select onChange={this.typeChange}>
+                                        {
+                                            (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>  
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="年化收益率：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入" suffix="月"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="融资用途：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="管理费率：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="管理费用" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Input placeholder="请输入"/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="还款来源：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="风控措施：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="defaultBtn" onClick={this.cancelModal}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify}>提 交</Button>
+                    </div>
+                </div>
+			</div>
+		)
+    }
+}
+export default withRouter(ProjectList)
