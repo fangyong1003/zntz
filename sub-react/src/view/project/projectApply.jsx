@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker } from 'antd';
+import moment from 'moment';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
-import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -10,8 +10,11 @@ import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TextArea } = Input;
 const { Option } = Select;
-class ProjectList extends Component {
+class ProjectApply extends Component {
+    submitformRef = React.createRef()
     searchFormRef = React.createRef()
+    finishFormRef = React.createRef()
+    repayFormRef = React.createRef()
     state = {
         list: [
             {
@@ -71,25 +74,29 @@ class ProjectList extends Component {
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
-                            {/* // this.state.tabKey==1 && ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null */}
-                            <Button type="link" className="goldLink" size="small">编辑</Button>
-                            <Button type="link" className="goldLink" size="small">发起合同</Button>
-                            <Button type="link" className="goldLink" size="small">发起用款</Button>
-                            <Button type="link" className="goldLink" size="small">还款</Button>
-                            <Button type="link" className="goldLink" size="small">结束</Button>
-                            <Button type="link" className="goldLink" size="small">查看</Button>
-                            <Button type="link" className="goldLink" size="small">删除</Button>
-                            <Button type="link" className="goldLink" size="small">结束</Button>
-                        {
-                            // ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={record=>this.addItem(2,record)}>编辑</Button>
+                        <Button type="link" className="goldLink" size="small">发起合同</Button>
+                        <Button type="link" className="goldLink" size="small">发起用款</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={record=>this.repay(record)}>还款</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={record=>this.finish(record)}>结束</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={record=>this.lookDetail(record)}>查看</Button>
+                        {record.status=='新增'?
+                            <Popconfirm
+                                title="请确认是否删除该项目！"
+                                onConfirm={record=>this.deleteProject(record)}
+                                okText="确 定"
+                                cancelText="取 消"
+                            >
+                            {ishasBtn(this.props.location.state,'删除')?
+                            <Button type="link" className="goldLink" size="small">删除</Button>:null}
+                            </Popconfirm>
+                            :null
                         }
-                        
                     </div>
             },
         ],
         loading:false,
-        listData:[1,1,2,2,3,3,4,4],
+        listData:[],
         total:0,
         pageNum:1,
         pageSize:10,
@@ -97,11 +104,14 @@ class ProjectList extends Component {
             type:'',
             name:'',
         },
-        showToggle:2,
+        showToggle:5,
         rowData:'',
-        tabKey:0,
         dialogTitle:'项目申请',
         typeOption:[
+            {
+                label:'全部',
+                value:'',
+            },
             {
                 label:'权益类-可转债',
                 value:'0',
@@ -122,31 +132,98 @@ class ProjectList extends Component {
                 label:'债项类-非房产类',
                 value:'4',
             },
-        ]
+        ],
+        statusOption:[],
     }
 	UNSAFE_componentWillMount(){
-        // this.getList();
+        this.getList();
     }
     submitForm = () => {
 
     }
-    toVerify = record => {
+    repay = record => {
         this.setState({
+            rowData:record,
+            showToggle:5,
+        })
+    }
+    submitRepay = async () => {//还款
+        const values = await this.finishFormRef.current.validateFields();
+		API.POST(`/${API.ApiPath}/v1/project/repayment/submit`,{
+			id:this.state.rowData.id,
+			projectNo:this.state.rowData.projectNo,
+			projectApplyId:values.projectApplyId,
+			payTime:values.payTime,
+			principal:values.principal,
+			interest:values.interest,
+			managementAmount:values.managementAmount,
+			penaltyAmount:values.penaltyAmount,
+			processRemark:values.processRemark,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                })
+                this.getList();
+                message.success(res.msg);
+			}else{
+                message.error(res.msg);
+			}
+		})
+    }
+    finish = record => {
+        this.setState({
+            rowData:record,
+            showToggle:4,
+        })
+    }
+    submitFinish = async () => {//结束
+        const values = await this.finishFormRef.current.validateFields();
+		API.POST(`/${API.ApiPath}/v1/project/over/submit`,{
+			id:this.state.rowData.id,
+			projectNo:this.state.rowData.projectNo,
+			overTime:values.overTime,
+			processRemark:values.processRemark,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                })
+                this.getList();
+                message.success(res.msg);
+			}else{
+                message.error(res.msg);
+			}
+		})
+    }
+    deleteProject = record => {//删除
+		API.POST(`/${API.ApiPath}/v1/project/delete`,{
+			projectId:record.id,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.getList();
+                message.success(res.msg);
+			}else{
+                message.error(res.msg);
+			}
+		})
+    }
+    addItem = (type,record) => {
+        this.setState({
+            dialogTitle:type==1?'项目申请':'编辑项目',
             rowData:record,
             showToggle:3,
         })
-        this.$WorkflowVerify.getWorkflowData(record);
     }
 	getList = ()=>{
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/apply/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             name:this.state.searchFormValue.name,
             type:this.state.searchFormValue.type,
-            projectTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -158,6 +235,7 @@ class ProjectList extends Component {
                     total:res.data.total || 0,
                 })
 			}else{
+                message.error(res.msg);
                 this.setState({
                     listData:[],
                     total:0,
@@ -195,34 +273,10 @@ class ProjectList extends Component {
             rowData:record,
         })
     }
-    cancelModal = record =>{
+    cancelModal = () =>{
         this.setState({
             showToggle:1,
         })
-    }
-    submitVerify = async () => {
-        const verifyData = await this.$WorkflowVerify.submitForm();
-        verifyData.applyId = this.state.rowData.id;
-		API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
-            if(res.code=='000000'){
-                this.setState({
-                    showToggle:1,
-                    pageNum:1,
-                },()=>this.getList())
-			}else{
-				message.error(res.msg)
-			}
-		})
-    }
-    tabCallBack = async (key) => {
-        await this.searchFormRef.current.resetFields();
-        this.setState({
-            pageNum:1,
-            total:0,
-            listData:[],
-            tabKey:key,
-            pageNum:1,
-        },()=>this.getList())
     }
 	render(){
 		return (
@@ -240,7 +294,7 @@ class ProjectList extends Component {
                                     <Form.Item name="type" label="类型">
                                         <Select onChange={this.typeChange}>
                                             {
-                                                (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                                (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                             }
                                         </Select>
                                     </Form.Item>
@@ -249,7 +303,7 @@ class ProjectList extends Component {
                                     <Form.Item name="status" label="状态">
                                         <Select onChange={this.typeChange}>
                                             {
-                                                (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                                (this.state.statusOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                             }
                                         </Select>
                                     </Form.Item>
@@ -259,6 +313,12 @@ class ProjectList extends Component {
                                 </Col>
                                 <Col>
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
+                                </Col>
+                                <Col>
+                                    <Button className="goldBorderBtn" onClick={() =>this.addItem(1)}>新 增</Button>
+                                </Col>
+                                <Col>
+                                    <Button className="goldBorderBtn" style={{marginLeft:'10px'}}>导 出</Button>
                                 </Col>
                             </Form>
                         </Row>
@@ -287,7 +347,7 @@ class ProjectList extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.dialogTitle}</p>
-                    <Form ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle accountForm">
+                    <Form ref={this.submitformRef} name="submitform" onFinish={this.submitForm} className="common_formStyle accountForm">
                         <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="项目名称：" name="type">
@@ -298,7 +358,7 @@ class ProjectList extends Component {
                                 <Form.Item label="业务类型：" name="type">
                                     <Select onChange={this.typeChange}>
                                         {
-                                            (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                            (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -345,7 +405,7 @@ class ProjectList extends Component {
                                 <Form.Item label="融资方式：" name="bankAccountName" rules={[{ required: true, message: '不能为空' }]}>
                                     <Select onChange={this.typeChange}>
                                         {
-                                            (this.state.typeOption || []).map(item=><Option value={item.value.toString()} key={item.value}>{item.label}</Option>)
+                                            (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
                                     </Select>                                
                                 </Form.Item>
@@ -408,8 +468,79 @@ class ProjectList extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>提 交</Button>
                     </div>
                 </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
+                    <p className="fullScreenTitle">登记结束</p>
+                    <Form ref={this.finishFormRef} name="finishForm" onFinish={this.submitFinish} className="common_formStyle accountForm">
+                        <Row>
+                            <Col span={12}>
+                                <Form.Item label="项目名称："></Form.Item>
+                            </Col>
+                            <Col span={12}>
+                                <Form.Item label="结束日期：" name="overTime" rules={[{ required: true, message: '不能为空' }]} >
+                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
+                                </Form.Item>
+                            </Col>
+                            <Col span={24}>
+                                <Form.Item label="结束原因：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入结束原因" maxLength={200} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="goldBtn" onClick={this.submitFinish}>提 交</Button>
+                    </div>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==5?'':'none'}`}}>
+                    <p className="fullScreenTitle">还款登记</p>
+                    <Form ref={this.repayFormRef} name="repayForm" onFinish={this.submitRepay} className="common_formStyle accountForm">
+                        <Row>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="项目名称："></Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="还款日期：" name="payTime" rules={[{ required: true, message: '不能为空' }]} >
+                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="还款本金：" name="principal" rules={[{ required: true, message: '不能为空' }]} >
+                                    <Input placeholder="请输入" suffix="元"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="还款利息：" name="interest" rules={[{ required: true, message: '不能为空' }]} >
+                                    <Input placeholder="请输入" suffix="元"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="管理费：" name="managementAmount" rules={[{ required: true, message: '不能为空' }]} >
+                                    <Input placeholder="请输入" suffix="元"/>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="罚息：" name="penaltyAmount" rules={[{ required: true, message: '不能为空' }]} >
+                                    <Input placeholder="请输入" suffix="元"/>
+                                </Form.Item>
+                            </Col>
+                            <Col span={24}>
+                                <Form.Item label="还款总额："></Form.Item>
+                            </Col>
+                            <Col span={24}>
+                                <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" maxLength={200} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="goldBtn" onClick={this.submitRepay}>提 交</Button>
+                    </div>
+                </div>
 			</div>
 		)
     }
 }
-export default withRouter(ProjectList)
+export default withRouter(ProjectApply)

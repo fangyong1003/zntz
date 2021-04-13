@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
-class ProjectApply extends Component {
+class ProjectVerify extends Component {
     searchFormRef = React.createRef()
     state = {
         list: [
@@ -75,7 +75,7 @@ class ProjectApply extends Component {
             },
         ],
         loading:false,
-        listData:[1,1,2,2,3,3,4,4],
+        listData:[],
         total:0,
         pageNum:1,
         pageSize:10,
@@ -109,6 +109,7 @@ class ProjectApply extends Component {
                     total:res.data.total || 0,
                 })
 			}else{
+                message.error(res.msg);
                 this.setState({
                     listData:[],
                     total:0,
@@ -145,7 +146,7 @@ class ProjectApply extends Component {
             rowData:record,
         })
     }
-    cancelModal = record =>{
+    cancelModal = () =>{
         this.setState({
             showToggle:1,
         })
@@ -242,4 +243,4 @@ class ProjectApply extends Component {
 		)
     }
 }
-export default withRouter(ProjectApply)
+export default withRouter(ProjectVerify)

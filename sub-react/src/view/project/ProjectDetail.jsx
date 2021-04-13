@@ -4,7 +4,7 @@ import '@assets/css/public.scss'
 const { TabPane } = Tabs;
 export default class ProjectDetail extends Component {
     render(){
-        const rowData = this.props.rowData;
+        const rowData = this.props.rowData || {};
         return(
             <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
                 <TabPane tab="项目信息" key="0">

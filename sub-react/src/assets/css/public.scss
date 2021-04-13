@@ -144,6 +144,14 @@ $goldColor: #BA9152;//金色
         padding-bottom: 0;
         overflow: hidden;
     }
+    
+    .ant-input-affix-wrapper .ant-input{
+        position: relative;
+        top: -5px;
+        left: 0;
+        background-color: transparent;
+    }
+    .ant-input-affix-wrapper,
     .ant-select,
     .ant-input,
     .ant-picker,
