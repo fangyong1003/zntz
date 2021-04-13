@@ -93,7 +93,7 @@ class ProjectApply extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             name:this.state.searchFormValue.name,

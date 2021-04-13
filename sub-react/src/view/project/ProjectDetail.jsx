@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import { Tabs, Image, Space, Row, Col } from 'antd';
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
-export default class AccountDetail extends Component {
+export default class ProjectDetail extends Component {
     render(){
         const rowData = this.props.rowData;
         return(
@@ -246,7 +246,7 @@ export default class AccountDetail extends Component {
                             </tr>
                             {
                                 [1,2,3,4,5,8].map(item=>
-                                <tr>
+                                <tr key={item}>
                                     <td>{item}</td>
                                     <td>{item}</td>
                                     <td>{item}</td>
