@@ -174,7 +174,7 @@ class AccountVerify extends Component {
             rowData:record,
         })
     }
-    cancelModal = record =>{
+    cancelModal = () =>{
         this.setState({
             showToggle:1,
         })
