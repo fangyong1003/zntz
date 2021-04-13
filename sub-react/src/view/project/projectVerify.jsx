@@ -1,6 +1,9 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import FinishDetail from '@view/project/FinishDetail.jsx'
+import RepayDetail from '@view/project/RepayDetail.jsx'
+import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -66,10 +69,9 @@ class ProjectVerify extends Component {
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
-                        {
-                            // ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                            {/* ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null */}
                             <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
-                        }
+                            <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
                         
                     </div>
             },
@@ -82,18 +84,26 @@ class ProjectVerify extends Component {
         searchFormValue:{
             name:'',
         },
-        showToggle:1,
+        showToggle:3,
         rowData:'',
         tabKey:0,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
     }
+    toVerify = record =>{
+        this.$Records.getList(record.processId);
+        this.$WorkflowVerify.getWorkflowData(record);
+        this.setState({
+            rowData:record,
+            showToggle:3,
+        })
+    }
 	getList = ()=>{
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/approval/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             name:this.state.searchFormValue.name,
@@ -151,7 +161,7 @@ class ProjectVerify extends Component {
             showToggle:1,
         })
     }
-    tabCallBack = async (key) => {
+    tabCallBack = async key => {
         await this.searchFormRef.current.resetFields();
         this.setState({
             pageNum:1,
@@ -232,7 +242,19 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.rowData} type={1}/>
+                    <ProjectDetail rowData={this.state.rowData}/>
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
+                    </div>
+                    <p className="fullScreenTitle">审批记录</p>
+                    <Records onRef={ref => this.$Recordss=ref}/>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">审批</p>
+                    <ProjectDetail rowData={this.state.rowData}/>
+                    {/* <RepayDetail rowData={this.state.rowData}/>
+                    <FinishDetail rowData={this.state.rowData}/> */}
+                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
