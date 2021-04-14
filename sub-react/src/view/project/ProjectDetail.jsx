@@ -1,7 +1,9 @@
 import React, {Component} from 'react'
-import { Tabs, Image, Space, Row, Col } from 'antd';
+import { Tabs, Image, Space, Row, Col, Collapse } from 'antd';
 import '@assets/css/public.scss'
+import '@assets/css/payVerifyDetail.scss'
 const { TabPane } = Tabs;
+const { Panel } = Collapse;
 export default class ProjectDetail extends Component {
     render(){
         const rowData = this.props.rowData || {};
@@ -113,94 +115,130 @@ export default class ProjectDetail extends Component {
                     </Row>
                 </TabPane>
                 <TabPane tab="合同信息" key="1">
-                    <table className="commonTable" style={{marginTop:'20px'}}>
-                        <tbody>
-                            <tr>
-                                <td>标题</td>
-                                <td>{rowData.typeName}</td>
-                                <td>发起人</td>
-                                <td>{rowData.customerName}</td>
-                            </tr>
-                            <tr>
-                                <td>发起部门</td>
-                                <td>{rowData.bankAccountName}</td>
-                                <td>发起单位</td>
-                                <td>{rowData.bankAccountNo}</td>
-                            </tr>
-                            <tr>
-                                <td>项目范围</td>
-                                <td>{rowData.bankAccountName}</td>
-                                <td>合同类别</td>
-                                <td>{rowData.bankAccountNo}</td>
-                            </tr>
-                            <tr>
-                                <td>我方单位</td>
-                                <td>{rowData.bankAccountName}</td>
-                                <td>对方单位</td>
-                                <td>{rowData.bankAccountNo}</td>
-                            </tr>
-                            <tr>
-                                <td>金额</td>
-                                <td>{rowData.bankAccountName}</td>
-                                <td>合同期限</td>
-                                <td>{rowData.bankAccountNo}</td>
-                            </tr>
-                            <tr>
-                                <td>合同预签订日期</td>
-                                <td>{rowData.bankAccountName}</td>
-                                <td>合同附件</td>
-                                <td>{rowData.bankAccountNo}</td>
-                            </tr>
-                            <tr>
-                                <td>相关流程</td>
-                                <td colSpan="3">{rowData.bankAccountName}</td>
-                            </tr>
-                            <tr>
-                                <td>申请说明</td>
-                                <td colSpan="3">{rowData.bankAccountName}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <Collapse defaultActiveKey={['0']} ghost>
+                        {
+                            (rowData||[]).map((element,index)=>
+                                <Panel header={<HeaderContent content={element}/>} showArrow={false}>
+                                    <table className="longTable" style={{marginTop:0}}>
+                                        <tbody>
+                                            <tr className="tabTitle">
+                                                <td colSpan={(this.props.keyStatus==1||this.props.keyStatus==2)?7:6} style={{fontSize:'16px'}}>账户信息</td>
+                                            </tr>
+                                            <tr>
+                                                <td style={{minWidth:'250px'}}>用款单位</td>
+                                                <td style={{minWidth:'250px'}}>收款单位</td>
+                                                <td style={{width:'150px'}}>用款金额（元）</td>
+                                                <td style={{width:'120px'}}>支付方式</td>
+                                                <td style={{width:'180px'}}>支付性质</td>
+                                                {
+                                                    (this.props.keyStatus==1||this.props.keyStatus==2)?
+                                                    <>
+                                                        <td style={{width:'150px'}}>支付状态</td>
+                                                    </>:null
+                                                }
+                                                <td style={{width:'150px'}}>备注</td>
+                                            </tr>
+                                            {
+                                                (element.detailHistoryList||[]).map((item,index)=>
+                                                <tr>
+                                                    <td>
+                                                        <p>客户名称：{item.expendCustomerName}</p>
+                                                        <p>银行户名：{item.expendAccountName}</p>
+                                                        <p>银行账号：{item.expendAccountNo}</p>
+                                                        <p>银行名称：{item.expendBankName}</p>
+                                                    </td>
+                                                    <td>
+                                                        <p>客户名称：{item.incomeCustomerName}</p>
+                                                        <p>银行户名：{item.incomeAccountName}</p>
+                                                        <p>银行账号：{item.incomeAccountNo}</p>
+                                                        <p>银行名称：{item.incomeBankName}</p>
+                                                        <p>银行行号：{item.incomeBankNo}</p>
+                                                    </td>
+                                                    <td>{item.amount}</td>
+                                                    <td>
+                                                        <PayMentType paymentType={item.paymentType}/>
+                                                    </td>
+                                                    <td>
+                                                        <PayMentXZ rowData={item}/>
+                                                    </td>
+                                                    {
+                                                        (this.props.keyStatus==1||this.props.keyStatus==2)?
+                                                        <>
+                                                        <td>{item.payStatusStr}</td>
+                                                        </>:null
+                                                    }
+                                                    <td>{item.payResult}</td>
+                                                </tr>)
+                                            }
+                                        </tbody>
+                                    </table>
+                                </Panel>
+                            )
+                        }
+                    </Collapse>
                 </TabPane>
                 <TabPane tab="放款信息" key="2">
-                    <table className="commonTable" style={{marginTop:'20px'}}>
-                        <tbody>
-                            <tr>
-                                <td>项目名称</td>
-                                <td>{rowData.typeName}</td>
-                                <td>担保品编号</td>
-                                <td>{rowData.customerName}</td>
-                            </tr>
-                            <tr>
-                                <td>收款单位</td>
-                                <td>{rowData.typeName}</td>
-                                <td>开户银行</td>
-                                <td>{rowData.customerName}</td>
-                            </tr>
-                            <tr>
-                                <td>用款日期</td>
-                                <td>{rowData.typeName}</td>
-                                <td>付款方式</td>
-                                <td>{rowData.customerName}</td>
-                            </tr>
-                            <tr>
-                                <td>账号</td>
-                                <td>{rowData.typeName}</td>
-                                <td>用款类别</td>
-                                <td>{rowData.customerName}</td>
-                            </tr>
-                            <tr>
-                                <td>用款金额（小写）</td>
-                                <td>{rowData.typeName}</td>
-                                <td>用款金额（大写）</td>
-                                <td>{rowData.customerName}</td>
-                            </tr>
-                            <tr>
-                                <td>申请说明</td>
-                                <td colSpan="3">{rowData.bankAccountName}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <Collapse defaultActiveKey={['0']} ghost>
+                        {
+                            (rowData||[]).map((element,index)=>
+                                <Panel header={<HeaderContent content={element}/>} showArrow={false}>
+                                    <table className="longTable" style={{marginTop:0}}>
+                                        <tbody>
+                                            <tr className="tabTitle">
+                                                <td colSpan={(this.props.keyStatus==1||this.props.keyStatus==2)?7:6} style={{fontSize:'16px'}}>账户信息</td>
+                                            </tr>
+                                            <tr>
+                                                <td style={{minWidth:'250px'}}>用款单位</td>
+                                                <td style={{minWidth:'250px'}}>收款单位</td>
+                                                <td style={{width:'150px'}}>用款金额（元）</td>
+                                                <td style={{width:'120px'}}>支付方式</td>
+                                                <td style={{width:'180px'}}>支付性质</td>
+                                                {
+                                                    (this.props.keyStatus==1||this.props.keyStatus==2)?
+                                                    <>
+                                                        <td style={{width:'150px'}}>支付状态</td>
+                                                    </>:null
+                                                }
+                                                <td style={{width:'150px'}}>备注</td>
+                                            </tr>
+                                            {
+                                                (element.detailHistoryList||[]).map((item,index)=>
+                                                <tr>
+                                                    <td>
+                                                        <p>客户名称：{item.expendCustomerName}</p>
+                                                        <p>银行户名：{item.expendAccountName}</p>
+                                                        <p>银行账号：{item.expendAccountNo}</p>
+                                                        <p>银行名称：{item.expendBankName}</p>
+                                                    </td>
+                                                    <td>
+                                                        <p>客户名称：{item.incomeCustomerName}</p>
+                                                        <p>银行户名：{item.incomeAccountName}</p>
+                                                        <p>银行账号：{item.incomeAccountNo}</p>
+                                                        <p>银行名称：{item.incomeBankName}</p>
+                                                        <p>银行行号：{item.incomeBankNo}</p>
+                                                    </td>
+                                                    <td>{item.amount}</td>
+                                                    <td>
+                                                        <PayMentType paymentType={item.paymentType}/>
+                                                    </td>
+                                                    <td>
+                                                        <PayMentXZ rowData={item}/>
+                                                    </td>
+                                                    {
+                                                        (this.props.keyStatus==1||this.props.keyStatus==2)?
+                                                        <>
+                                                        <td>{item.payStatusStr}</td>
+                                                        </>:null
+                                                    }
+                                                    <td>{item.payResult}</td>
+                                                </tr>)
+                                            }
+                                        </tbody>
+                                    </table>
+                                </Panel>
+                            )
+                        }
+                    </Collapse>
                 </TabPane>
                 <TabPane tab="还款信息" key="3">
                     <table className="commonTable" style={{marginTop:'20px'}}>
