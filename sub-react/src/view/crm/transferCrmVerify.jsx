@@ -5,65 +5,41 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
-import CrmShow from '@/components/crm/crmShow.jsx'
+import CrmTrans from '@/components/crm/crmShowTrans.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun } from '@public/'
 const { TabPane } = Tabs;
-class CrmVerify extends Component {
+class TransferCrmVerify extends Component {
   formRef = React.createRef();
       state={
         visibles:false,
         list: [
           {
-            title: '客户编号',
-            dataIndex: 'customerNo',
-            key: 'customerNo',
+            title: '移交人',
+            dataIndex: 'operatorName',
+            key: 'operatorName',
             width:190
           },
           {
-            title: '客户名称',
-            dataIndex: 'name',
-            key: 'name',
+            title: '接收人',
+            dataIndex: 'targetOperatorName',
+            key: 'targetOperatorName',
             width:200,
           },
           {
-            title: '证件类型',
+            title: '申请时间',
             width:150,
-            render:(text,record) =>(<div>{record.type=='PERSON'?'身份证号':'社会信用代码'}</div>)
-          },
-          {
-            title: '证件号',
-            dataIndex: 'certNumber',
-            key: 'certNumber',
-            width:180,
-          },
-          {
-            title: '客户类型',
-            dataIndex: 'type',
-            width:120,
-            key: 'type',
-            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
-          },
-          {
-            title: '联系人姓名',
-            dataIndex: 'relatedName',
-            key: 'relatedName',
-            width:120
-          },
-          {
-            title: '联系人电话',
-            dataIndex: 'relatedNumber',
-            key: 'relatedNumber',
-            width:150
+            dataIndex: 'createTime',
+            key: 'createTime',
           },
           {
             title: '操作',
             key: 'action',
             width:120,
-              fixed: 'right',
+            fixed: 'right',
             render: (text, record) => {
               return (
                 <>
@@ -80,46 +56,22 @@ class CrmVerify extends Component {
         ],
         list1: [
           {
-            title: '客户编号',
-            dataIndex: 'customerNo',
-            key: 'customerNo',
+            title: '移交人',
+            dataIndex: 'operatorName',
+            key: 'operatorName',
             width:190
           },
           {
-            title: '客户名称',
-            dataIndex: 'name',
-            key: 'name',
+            title: '接收人',
+            dataIndex: 'targetOperatorName',
+            key: 'targetOperatorName',
             width:200,
           },
           {
-            title: '证件类型',
+            title: '申请时间',
             width:150,
-            render:(text,record) =>(<div>{record.type=='PERSON'?'身份证号':'社会信用代码'}</div>)
-          },
-          {
-            title: '证件号',
-            dataIndex: 'certNumber',
-            key: 'certNumber',
-            width:180,
-          },
-          {
-            title: '客户类型',
-            dataIndex: 'type',
-            width:120,
-            key: 'type',
-            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
-          },
-          {
-            title: '联系人姓名',
-            dataIndex: 'relatedName',
-            key: 'relatedName',
-            width:120
-          },
-          {
-            title: '联系人电话',
-            dataIndex: 'relatedNumber',
-            key: 'relatedNumber',
-            width:150
+            dataIndex: 'createTime',
+            key: 'createTime',
           },
           {
             title: '操作',
@@ -163,8 +115,7 @@ class CrmVerify extends Component {
           {label:'全部',value:''},
           {label:'草稿',value:0},
           {label:'审批中',value:1},
-          {label:'启用',value:2},
-          {label:'失败',value:3},
+          {label:'已审批',value:2},
         ],
         flag:false
       }
@@ -179,7 +130,7 @@ class CrmVerify extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -197,11 +148,10 @@ class CrmVerify extends Component {
 	}
 
   getList1 = async(obj) => {
-    let fieldsValue;
     this.setState({
       loading1:true,
     })
-    API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -236,7 +186,7 @@ class CrmVerify extends Component {
       columns:{}
     })
     this.$WorkFlowRd2.getList(obj.processId);
-    this.getDetail(obj.customerNo,obj.type);
+    this.getDetail(obj.customerNo);
   }
 
   verify=(obj)=>{
@@ -249,21 +199,24 @@ class CrmVerify extends Component {
     })
     this.$WorkflowVerify.getWorkflowData(obj);
     this.$WorkFlowRd1.getList(obj.processId);
-    this.getDetail(obj.customerNo,obj.type);
+    this.getDetail(obj.customerNo);
   }
 
-  getDetail= async(customerNo,type)=>{
+  getDetail= async(customerNo)=>{
     API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({
           columns:datas
         })
-      }else{
+    }else{
         message.error(res.msg);
-      }
-    })
-  }
+        this.setState({
+        loading:false,
+        })
+    }
+})
+}
 
 
   pageChange =  (pagination, filters, sorter) =>{
@@ -385,7 +338,7 @@ class CrmVerify extends Component {
   submitVerify = async () =>{
       const verifyData = await this.$WorkflowVerify.submitForm();
       verifyData.applyId = this.state.rowData.id;
-  API.POST(`/${API.ApiPath}/v1/customer/approval/handle`,verifyData).then(res=>{
+  API.POST(`/znd/v1/customer/batch/approval/handle`,verifyData).then(res=>{
           if(res.code=='000000'){
               this.getList();
               this.setState({
@@ -536,7 +489,7 @@ class CrmVerify extends Component {
 
        <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
-         <CrmShow column={this.state.columns}/>
+         <CrmTrans column={this.state.columns}/>
          <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
          <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
          <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/></Col>
@@ -547,7 +500,7 @@ class CrmVerify extends Component {
 
       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
-        <CrmShow column={this.state.columns}/>
+        <CrmTrans column={this.state.columns}/>
         <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
         <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div>
         <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
@@ -574,4 +527,4 @@ class CrmVerify extends Component {
   }
 }
 
-export default withRouter(CrmVerify)
+export default withRouter(TransferCrmVerify)

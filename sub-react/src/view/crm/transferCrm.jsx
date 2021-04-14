@@ -287,7 +287,6 @@ class transferCrm extends Component {
           message.error(res.msg);
         }
       })
-
   }
 
   pageChange =  (pagination, filters, sorter) =>{
@@ -577,6 +576,7 @@ class transferCrm extends Component {
                     </Modal>
 
                     <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
+                    <div className={styles.titles}>{this.state.title}</div>
                         <CrmTrans key={123} column={this.state.column}/>
                         <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
                     </div>  

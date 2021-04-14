@@ -84,7 +84,6 @@ class CrmTrans extends Component {
 
 		return (
 			<div className={`${styles.applyList}`}>
-				<div className={styles.titles}>查看移交客户</div>
                     <Form
                         className="common_formStyle accountForm"
                     >
