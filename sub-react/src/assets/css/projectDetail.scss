@@ -19,8 +19,15 @@
         margin-top: 0;
         margin-bottom: 0;
     }
+    .longTable{
+        min-width: 1200px;
+        tr.noBorder td{
+            border-top:none;
+        }
+    }
     .commonTable{
         width: 100%;
+        min-width: 1200px;
         border-radius: 4px;
         tr td{
             height: 40px;

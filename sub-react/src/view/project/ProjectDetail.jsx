@@ -164,11 +164,11 @@ export default class ProjectDetail extends Component {
                                             <tbody>
                                                 <tr className="noBorder">
                                                     <td>发起人</td>
-                                                    <td>{rowData.typeName}werwersdfsdfsdfs</td>
+                                                    <td>{rowData.typeName}</td>
                                                     <td>发起部门</td>
-                                                    <td>{rowData.customerName}werewrsdfsdfsdfsdfsdfsdf</td>
+                                                    <td>{rowData.customerName}</td>
                                                     <td>发起单位</td>
-                                                    <td>{rowData.customerName}werwe</td>
+                                                    <td>{rowData.customerName}</td>
                                                     <td>关联信息</td>
                                                     <td>{rowData.customerName}</td>
                                                 </tr>
@@ -240,7 +240,7 @@ export default class ProjectDetail extends Component {
                                         </table>
                                         <table className="longTable" style={{marginTop:0}}>
                                             <tbody>
-                                                <tr className="tabTitle">
+                                                <tr className="tabTitle noBorder">
                                                     <td colSpan={(this.props.keyStatus==1||this.props.keyStatus==2)?7:6} style={{fontSize:'16px'}}>收款账户信息</td>
                                                 </tr>
                                                 <tr>
