@@ -84,7 +84,7 @@ class ProjectVerify extends Component {
         searchFormValue:{
             name:'',
         },
-        showToggle:2,
+        showToggle:1,
         rowData:'',
         tabKey:0,
     }
