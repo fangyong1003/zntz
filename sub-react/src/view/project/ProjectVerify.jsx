@@ -242,7 +242,9 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.rowData}/>
+                    <ProjectDetail rowData={this.state.rowData}/>               
+                    <RepayDetail rowData={this.state.rowData}/>
+                    <FinishDetail rowData={this.state.rowData}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
@@ -252,8 +254,8 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     <ProjectDetail rowData={this.state.rowData}/>
-                    {/* <RepayDetail rowData={this.state.rowData}/>
-                    <FinishDetail rowData={this.state.rowData}/> */}
+                    <RepayDetail rowData={this.state.rowData}/>
+                    <FinishDetail rowData={this.state.rowData}/>
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
