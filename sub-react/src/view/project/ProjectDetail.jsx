@@ -7,6 +7,24 @@ const { Panel } = Collapse;
 export default class ProjectDetail extends Component {
     render(){
         const rowData = this.props.rowData || {};
+        const HeaderContent = props => {
+            return (  
+                <table className="commonTable" style={{marginTop:0}}>
+                    <tbody>
+                        <tr className="tabTitle">
+                            <td>申请时间</td>
+                            <td>{props.content.applyTime}</td>
+                            <td>审批时间</td>
+                            <td>{props.content.overTime}</td>
+                            <td>审批记录</td>
+                            <td>
+                                <Button type="link" onClick={this.props.openVerifyDetail} className="goldLink">查看</Button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            )
+        }
         return(
             <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
                 <TabPane tab="项目信息" key="0">
