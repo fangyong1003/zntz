@@ -84,7 +84,7 @@ class ProjectVerify extends Component {
         searchFormValue:{
             name:'',
         },
-        showToggle:3,
+        showToggle:2,
         rowData:'',
         tabKey:0,
     }
@@ -242,7 +242,7 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.rowData}/>               
+                    <ProjectDetail rowData={this.state.rowData}/>
                     <RepayDetail rowData={this.state.rowData}/>
                     <FinishDetail rowData={this.state.rowData}/>
                     <div className="FuscreenFooter">
