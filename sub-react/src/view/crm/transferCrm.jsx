@@ -4,11 +4,12 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
+import CrmTrans from '../../components/crm/crmShowTrans'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun } from '@public/'
 const { TextArea } = Input;
-class CrmList extends Component {
+class transferCrm extends Component {
   formRef = React.createRef();
       state={
         list: [
@@ -22,7 +23,7 @@ class CrmList extends Component {
             title: '新增时间',
             dataIndex: 'createTime',
             key: 'createTime',
-            width:200,
+            width:180,
           },
           {
             title: '状态',
@@ -40,16 +41,16 @@ class CrmList extends Component {
               return (
                 <>
                   {
-                    ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:<a className="goldLink" onClick={()=>this.show(record)}>查看</a>
+                   <a className="goldLink" onClick={()=>this.shows(record)}>查看</a>
                   }
                    {
-                    ishasBtn(this.props.location.state,'编辑')?<Col><a className="goldLink" onClick={()=>this.edit(record)}>编辑</a></Col>:<a className="goldLink" onClick={()=>this.edit(record)}>编辑</a>
+                     record.status=='0'?<a className="goldLink" onClick={()=>this.edit(record)}>编辑</a>:''
                   }
                    {
-                    ishasBtn(this.props.location.state,'删除')?<Col><a className="goldLink" onClick={()=>this.del(record)}>删除</a></Col>:<a className="goldLink" onClick={()=>this.del(record)}>删除</a>
+                   record.status=='0'? <a className="goldLink" onClick={()=>this.del(record)}>删除</a>:''
                   }
                    {
-                    ishasBtn(this.props.location.state,'申请')?<Col><a className="goldLink" onClick={()=>this.apply(record)}>申请</a></Col>:<a className="goldLink" onClick={()=>this.apply(record)}>申请</a>
+                    (record.status=='0'&&record.processId!='')? <a className="goldLink" onClick={()=>this.edit(record)}>申请</a>:''
                   }
                 </>
               )
@@ -61,13 +62,14 @@ class CrmList extends Component {
               title: '客户编号',
               dataIndex: 'customerNo',
               key: 'customerNo',
-              width:190
+              width:120,
+              render:(text,record) =>(<div className="goldLink" onClick={()=>this.show(record)}>{record.customerNo}</div>)
             },
             {
               title: '客户名称',
               dataIndex: 'name',
               key: 'name',
-              width:200,
+              width:150,
             },
             {
               title: '证件号',
@@ -75,11 +77,17 @@ class CrmList extends Component {
               key: 'certNumber',
               width:150,
             },
+            {
+				title: '经办人',
+				dataIndex: 'managementName',
+				key: 'managementName',
+				width:150,
+			  },
                 {
                 title: '状态',
                 dataIndex: 'status',
                 key: 'status',
-                width:150,
+                width:100,
                 render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
             },  
           ],
@@ -99,13 +107,23 @@ class CrmList extends Component {
         page1:1,
         total1:1,
         columns:{},
+        column:{},
         isShow:1,
         selectedRowKeys: [],
         nameList:[],
+        customerNames:'',
+        forms:{
+            customerIds:[],
+            acceptId:'',
+            acceptName:'',
+            processRemark:'',
+            batchId:''
+        },
+        confirm:false
       }
-  	componentWillMount(){
-  		this.getList();
-  	}
+        componentWillMount(){
+            this.getList();
+        }
 
       onSelectChange = selectedRowKeys => {
         console.log('selectedRowKeys changed: ', selectedRowKeys);
@@ -126,21 +144,21 @@ class CrmList extends Component {
       }
 
 	getList = async(obj) => {
-    this.setState({
-      loading:true,
-    })
-    API.POST('/znd/v1/customer/batch/list',{searchName:this.state.searchName,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
-      if(res.code === '000000'){
         this.setState({
-          data:res.data.listSearchDTOList||[],
-          loading:false,
-          total:res.data.totalCount
+        loading:true,
         })
-      }else{
-        message.error(res.msg);
-      }
-    })
+        API.POST('/znd/v1/customer/batch/list',{searchName:this.state.searchName,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+            this.setState({
+            data:res.data.listSearchDTOList||[],
+            loading:false,
+            total:res.data.totalCount
+            })
+        }else{
+            message.error(res.msg);
+        }
+        })
 	}
 
     
@@ -148,7 +166,7 @@ class CrmList extends Component {
         this.setState({
           loading1:true,
         })
-        API.POST('/znd/v1/customer/batch/handle/list',{searchName:this.state.searchName,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+        API.POST('/znd/v1/customer/batch/handle/list',{searchName:this.state.forms.searchName,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
           console.log(res);
           if(res.code === '000000'){
             this.setState({
@@ -162,52 +180,114 @@ class CrmList extends Component {
         })
         }
 
-  getDetail= async(batchId)=>{
-    API.GET('/znd/v1/customer/batch/view',{batchId:batchId}).then((res)=>{
-      if(res.code === '000000'){
-        let datas =res.data;
-        this.setState({
-          columns:datas
-        })
-      }else{
-        message.error(res.msg);
-        this.setState({
-          loading:false,
-        })
-      }
+    getDetail= async(customerNo)=>{
+        API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
+          if(res.code === '000000'){
+            let datas =res.data;
+            this.setState({
+              columns:datas
+            })
+        }else{
+            message.error(res.msg);
+            this.setState({
+            loading:false,
+            })
+        }
     })
   }
 
   add=()=>{
+    this.formRef.current.resetFields();
     this.setState({
         isShow:0,
         title:'新增',
+        forms:{
+            customerIds:[],
+            acceptId:'',
+            acceptName:'',
+            processRemark:'',
+            batchId:''
+        },
       }) 
+      this.getList1();
+      this.handleSearch();
   }
 
-  edit=()=>{
+  edit=(obj)=>{
+    this.handleSearch();
+    API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId}).then((res)=>{
+        if(res.code === '000000'){
+          let item = res.data;
+          item.customerIds =[];
+          for(var i in item.pageWrapper.batchList){
+              if(item.pageWrapper.batchList[i].result){
+                item.customerIds.push(item.pageWrapper.batchList[i].customerId)
+              }
+          }
+          this.setState({
+            forms:item,
+            data1:item.pageWrapper.batchList,
+            isShow:0,
+            title:'编辑',
+            total1:item.pageWrapper.totalCount,
+            selectedRowKeys:item.customerIds
+          })
+          this.formRef.current.setFieldsValue({
+            processRemark:item.processRemark,
+            acceptName:item.targetOperatorName
+          })
 
-    //数据回显
-    this.setState({
-        isShow:0,
-        title:'编辑',
-      }) 
+          for(var i in this.state.nameList){
+            for(var j in this.state.nameList[i].operatorWrappers){
+                if(item.targetOperatorName ==this.state.nameList[i].operatorWrappers[j].name){
+                    this.formRef.current.setFieldsValue({
+                        acceptId:this.state.nameList[i].operatorWrappers[j].id,
+                    })
+                    this.setState({
+                        acceptId:this.state.nameList[i].operatorWrappers[j].id,
+                    })
+                }
+            }
+        }
+         
+        }else{
+          message.error(res.msg);
+        }
+      })
   }
 
   del=(obj)=>{
-    
-  }
-
-  apply=(obj)=>{
-
+    API.GET('/znd/v1/customer/batch/handle/execute/delete',{batchId:obj.batchId}).then((res)=>{
+        if(res.code === '000000'){
+            this.getList();
+        }else{
+          message.error(res.msg);
+        }
+      })
   }
 
   show=(obj)=>{
-    this.getDetail(obj.batchId);
+    this.getDetail(obj.customerNo);
     this.setState({
       isShow:2,
       title:'查看客户',
     })
+  }
+
+  shows=(obj)=>{
+    API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId}).then((res)=>{
+        if(res.code === '000000'){
+          let item = res.data;
+            this.setState({
+                isShow:3,
+                title:'查看客户',
+                column:item
+            })
+        }else{
+          message.error(res.msg);
+        }
+      })
+
   }
 
   pageChange =  (pagination, filters, sorter) =>{
@@ -225,9 +305,16 @@ class CrmList extends Component {
       searchName:e.target.value
     })
   }
-  handleSearch = value => {
-    if (value) {
-      API.GET('/znd/v1/customer/get',{name:value}).then((res)=>{
+
+  
+  handleChange1 =(e,value)=>{
+    this.state.forms.searchName = e.target.value;
+    this.setState({
+        forms:this.state.forms
+    })
+  }
+  handleSearch = () => {
+    API.GET('/znd/v1/customer/batch/handle/syslist').then((res)=>{
         if(res.code === '000000'){
           let item = res.data;
           this.setState({
@@ -237,19 +324,24 @@ class CrmList extends Component {
           message.error(res.msg);
         }
       })
-    } else {
-      this.setState({ nameList: [] });
-    }
   };
 
   handleIn =value=>{
-    for(var i in this.state.nameList){
-        if(value ==this.state.nameList[i].customerNo){
-            this.setState({
-              legal:pp
-            })
+        for(var i in this.state.nameList){
+            for(var j in this.state.nameList[i].operatorWrappers){
+                if(value ==this.state.nameList[i].operatorWrappers[j].id){
+                    let tt ={
+                        acceptName:this.state.nameList[i].operatorWrappers[j].name,
+                        acceptId:this.state.nameList[i].operatorWrappers[j].id   
+                    }
+                    let pp = Object.assign(this.state.forms,tt)
+                    this.setState({
+                        forms:pp
+                    })
+                    console.log(this.state.forms);
+                }
+            }
         }
-    }
   }
 
   clearLegal=()=>{
@@ -258,6 +350,81 @@ class CrmList extends Component {
     })
   }
 
+  onFinish=(index)=>{
+    if(index==1){
+        //校验提交
+       this.submits(index)
+    }else{
+      //不校验提交或者保存
+      this.submits(index)
+    }
+  }
+
+  submits=(index)=>{
+        if(index==1){
+            const fieldsValue =  this.formRef.current.validateFields();
+            let pp = this.state.forms;
+            if(this.state.selectedRowKeys.length>0){
+                pp.customerIds = this.state.selectedRowKeys.join(',');
+            }
+            API.GET('/znd/v1/customer/batch/handle/check',{customerIds:this.state.selectedRowKeys.join(',')}).then((res)=>{
+                if(res.code === '000000'){
+                  let datas =res.data;
+                  let pp = this.state.forms;
+                  pp.customerIds = datas.customerIds;
+                  if(datas.customerNames!=''){
+                    //未通过
+                    this.setState({
+                        confirm:true,
+                        forms:pp,
+                        customerNames:datas.customerNames
+                    }) 
+                  }else{
+                    
+                  }
+                }else{
+                  message.error(res.msg);
+                  this.setState({
+                    loading:false,
+                  })
+                }
+              })
+        }else{
+            let pp = this.state.forms;
+            if(this.state.selectedRowKeys.length>0){
+                pp.customerIds = this.state.selectedRowKeys.join(',');
+            }
+            pp.processRemark =this.formRef.current.getFieldsValue().processRemark;
+            API.POST('/znd/v1/customer/batch/handle/execute/save',{...pp}).then((res)=>{
+                console.log(res);
+                if(res.code === '000000'){
+                  this.setState({
+                    isShow:1
+                  })
+                  this.getList();
+                }else{
+                  message.error(res.msg);
+                }
+            })
+        }
+  }
+
+  forceSub=()=>{
+    let pp = this.state.forms;
+    pp.processRemark =this.formRef.current.getFieldsValue().processRemark;
+    API.POST('/znd/v1/customer/batch/handle/execute/submit',{...pp}).then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+            this.setState({
+                isShow:1,
+                confirm:false
+              })
+              this.getList();
+        }else{
+          message.error(res.msg);
+        }
+    })
+  }
 
   resets =()=>{
     this.setState({
@@ -266,6 +433,12 @@ class CrmList extends Component {
     setTimeout(()=>{
             this.getList();
         },0);
+  }
+
+  cancels=()=>{
+      this.setState({
+          confirm:false
+      })
   }
 
 	render(){
@@ -301,7 +474,14 @@ class CrmList extends Component {
             let options =[];
             if(this.state.nameList.length>0){
               this.state.nameList.map((d,i) => options.push(
-                <Select.Option key={d.customerNo}>{d.name}</Select.Option>
+                <Select.OptGroup key={i} label={d.deptName}>
+                    {
+                        d.operatorWrappers.map((secondItem,y) =>(
+                            <Select.Option key={`${y}${secondItem.id}`} value={secondItem.id}>{secondItem.name}</Select.Option>
+                          )
+                        )
+                    }
+                </Select.OptGroup>
               ));
             }
 
@@ -310,20 +490,16 @@ class CrmList extends Component {
                 <Row gutter={24} key={2}>
                     <Form.Item  label="batchId"  name="batchId"  style={{display:'none'}}><Input /></Form.Item>
                     <Col span={12} >
-                        <Form.Item  label="客户名称"  className="labelWidth" name="name" rules={[{required: true,message: '请填写客户名称',},]}>
-                            <Input size="large"  placeholder="请输入客户名称/证件号查询" value={this.state.searchName} />
+                        <Form.Item  label="客户名称"  className="labelWidth" >
+                            <Input size="large"  placeholder="请输入客户名称/证件号/经办人查询" value={this.state.forms.searchName}  onChange={this.handleChange1} />
                             <Button  shape="round" className={`goldBtn`} style={{margin:'0 0 0 10px'}}  onClick={() =>this.getList1()}>查询</Button>
                         </Form.Item>
                     </Col>
                     <Col span={12} >
-                        <Form.Item  label="接收人"  className="labelWidth" name="name" rules={[{required: true,message: '请填写客户名称',},]}>
+                        <Form.Item  label="接收人"  className="labelWidth" name="acceptName" rules={[{required: true,message: '请选择接收人',},]}>
                         <Select
-                            showSearch
                             allowClear
                             placeholder={this.state.placeholder}
-                            defaultActiveFirstOption={false}
-                            filterOption={false}
-                            onSearch={this.handleSearch}
                             onChange={this.handleIn}
                             onClear={this.clearLegal}
                             >
@@ -332,8 +508,8 @@ class CrmList extends Component {
                         </Form.Item>
                     </Col>
                     <Col span={24}>
-                          <Form.Item className="remarks"  label="变更原因"  name="remark" rules={[{ required: true, message: '变更原因为必填项' }]}>
-                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} className='remarks' placeholder="请输入变更原因" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
+                          <Form.Item className="remarks"  label="申请说明"  name="processRemark" rules={[{ required: true, message: '申请说明为必填项' }]}>
+                              <TextArea  autoSize={{ minRows: 2, maxRows: 6 }} className='remarks' placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount/>
                           </Form.Item>
                       </Col>
                 </Row>
@@ -371,32 +547,42 @@ class CrmList extends Component {
                     <Form
                         ref={this.formRef}
                         className="common_formStyle accountForm"
-                        onFinish={this.onFinish}
+                        onFinish={()=>this.onFinish(1)}
                     >
                     {addDom}
                     <Row className="DeptList" style={{margin:20}}>
                         <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
-                            <Table  rowKey={e => e.customerId} className="common_table" rowSelection={rowSelection}  rowClassName={(record, index) => tableStyleFun(index)}  scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
+                            <Table  rowKey={e => e.customerId} className="common_table" rowSelection={rowSelection}  rowClassName={(record, index) => tableStyleFun(index)}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
                         </Spin>
                     </Row>
                     </Form>
                     <Col span={24} className={styles.btns} >
                         <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
-                        <Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>保存</Button>
-                        <Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>提交</Button>
+                        <Button className="goldBtn" onClick={()=>{this.onFinish(0)}}>保存</Button>
+                        <Button className="goldBtn" onClick={()=>{this.onFinish(1)}}>提交</Button>
                     </Col>
                 </div>
                 <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
                     <div className={styles.titles}>{this.state.title}</div>
                     <CrmShow column={this.state.columns}/>
-                    <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
+                    <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:0})}}>关闭</Button></Col>
                 </div>
-                <Modal title="审批记录" forceRender  width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
-                    <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>]}>
-                </Modal>
+                <Modal title="温馨提示" visible={this.state.confirm} onCancel={this.cancels}  footer={null} width={960}>
+                    <div style={{textAlign:'center',marginBottom:20}}>
+                        {this.state.customerNames}正在审批中，无法发起移交申请
+                        <div>*点击确认继续提交其他客户</div>
+                    </div>
+                    <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={this.cancels}>取消</Button>
+                    <Button className="goldBtn"  onClick={this.forceSub}>确定</Button></Col>
+                    </Modal>
+
+                    <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
+                        <CrmTrans key={123} column={this.state.column}/>
+                        <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
+                    </div>  
 			</div>
 		)
   }
 }
 
-export default withRouter(CrmList)
+export default withRouter(transferCrm)
