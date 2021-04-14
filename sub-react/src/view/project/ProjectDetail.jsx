@@ -117,7 +117,7 @@ export default class ProjectDetail extends Component {
                 <TabPane tab="合同信息" key="1">
                     <Collapse defaultActiveKey={['0']} ghost>
                         {
-                            (rowData||[]).map((element,index)=>
+                            (rowData.aa||[1,2,3,5,7,8]).map((element,index)=>
                                 <Panel header={<HeaderContent content={element}/>} showArrow={false}>
                                     <table className="longTable" style={{marginTop:0}}>
                                         <tbody>
@@ -180,7 +180,7 @@ export default class ProjectDetail extends Component {
                 <TabPane tab="放款信息" key="2">
                     <Collapse defaultActiveKey={['0']} ghost>
                         {
-                            (rowData||[]).map((element,index)=>
+                            (rowData.aa||[1,2,3,5,7,8]).map((element,index)=>
                                 <Panel header={<HeaderContent content={element}/>} showArrow={false}>
                                     <table className="longTable" style={{marginTop:0}}>
                                         <tbody>
