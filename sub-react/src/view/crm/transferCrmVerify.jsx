@@ -12,25 +12,56 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun } from '@public/'
 const { TabPane } = Tabs;
-class TransferCrmVerify extends Component {
+class ApplyContract extends Component {
   formRef = React.createRef();
       state={
         visibles:false,
         list: [
           {
-            title: '移交人',
-            dataIndex: 'operatorName',
-            key: 'operatorName',
-            width:190
+            title: '编号',
+            dataIndex: 'contractNo',
+            key: 'contractNo',
+            width:50
           },
           {
-            title: '接收人',
-            dataIndex: 'targetOperatorName',
-            key: 'targetOperatorName',
-            width:200,
+            title: '项目范围',
+            dataIndex: 'range',
+            key: 'range',
+            width:100,
           },
           {
-            title: '申请时间',
+            title: '对方单位',
+            width:150,
+            dataIndex: 'otherCustomer',
+            key: 'otherCustomer',
+          },
+          {
+            title: '合同类别',
+            width:150,
+            dataIndex: 'typeName',
+            key: 'typeName',
+          },
+          {
+            title: '金额（元）',
+            width:150,
+            dataIndex: 'amount',
+            key: 'amount',
+          },
+          {
+            title: '合同期限',
+            width:150,
+            dataIndex: 'createTime',
+            key: 'createTime',
+            render:(text,record) =>(<div>{record.termNum}{record.termUnit}</div>)
+          },
+          {
+            title: '是否会签风空部',
+            width:150,
+            dataIndex: 'createTime',
+            key: 'createTime',
+          },
+          {
+            title: '状态',
             width:150,
             dataIndex: 'createTime',
             key: 'createTime',
@@ -527,4 +558,4 @@ class TransferCrmVerify extends Component {
   }
 }
 
-export default withRouter(TransferCrmVerify)
+export default withRouter(ApplyContract)

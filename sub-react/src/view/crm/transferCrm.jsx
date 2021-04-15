@@ -119,7 +119,8 @@ class transferCrm extends Component {
             processRemark:'',
             batchId:''
         },
-        confirm:false
+        confirm:false,
+        keybox:[]
       }
         componentWillMount(){
             this.getList();
@@ -127,7 +128,13 @@ class transferCrm extends Component {
 
       onSelectChange = selectedRowKeys => {
         console.log('selectedRowKeys changed: ', selectedRowKeys);
-        this.setState({ selectedRowKeys });
+        let pp =this.state.keybox;
+        console.log(this.state.page1-1);
+        pp[this.state.page1-1] = selectedRowKeys;
+        this.setState({
+          selectedRowKeys:selectedRowKeys,
+          keybox:pp
+         });
       };
       statusStr =(status)=>{
         switch (status) {
@@ -172,7 +179,8 @@ class transferCrm extends Component {
             this.setState({
               data1:res.data.batchList||[],
               loading1:false,
-              total1:res.data.totalCount
+              total1:res.data.totalCount,
+              selectedRowKeys:this.state.keybox[this.state.page1-1]
             })
           }else{
             message.error(res.msg);
@@ -208,6 +216,9 @@ class transferCrm extends Component {
             processRemark:'',
             batchId:''
         },
+        keybox:[],
+        selectedRowKeys:[],
+        page1:1
       }) 
       this.getList1();
       this.handleSearch();
@@ -215,7 +226,7 @@ class transferCrm extends Component {
 
   edit=(obj)=>{
     this.handleSearch();
-    API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId}).then((res)=>{
+    API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId,type:1}).then((res)=>{
         if(res.code === '000000'){
           let item = res.data;
           item.customerIds =[];
@@ -230,7 +241,9 @@ class transferCrm extends Component {
             isShow:0,
             title:'编辑',
             total1:item.pageWrapper.totalCount,
-            selectedRowKeys:item.customerIds
+            selectedRowKeys:item.customerIds,
+            keybox:[],
+            page1:1
           })
           this.formRef.current.setFieldsValue({
             processRemark:item.processRemark,
@@ -275,7 +288,7 @@ class transferCrm extends Component {
   }
 
   shows=(obj)=>{
-    API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId}).then((res)=>{
+    API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId,type:0}).then((res)=>{
         if(res.code === '000000'){
           let item = res.data;
             this.setState({
@@ -295,6 +308,20 @@ class transferCrm extends Component {
     });
     setTimeout(()=>{
             this.getList();
+        },0);
+  }
+
+  pageChange1 =  (pagination, filters, sorter) =>{
+    let pp =this.state.keybox;
+    console.log(this.state.page1-1);
+    pp[this.state.page1-1] = this.state.selectedRowKeys;
+    this.setState({
+      page1:pagination,
+      keybox:pp
+    });
+    console.log(pp);
+    setTimeout(()=>{
+            this.getList1();
         },0);
   }
 
@@ -359,12 +386,26 @@ class transferCrm extends Component {
     }
   }
 
+   flattern=(arr)=>{
+    let result = [];
+    for(let i = 0; i < arr.length; i++) {
+        if(Array.isArray(arr[i])) {
+            this.flattern(arr[i])
+        } else {
+            result.push(arr[i])
+        }
+    }
+    return result;
+  }
+
+
   submits=(index)=>{
         if(index==1){
             const fieldsValue =  this.formRef.current.validateFields();
             let pp = this.state.forms;
-            if(this.state.selectedRowKeys.length>0){
-                pp.customerIds = this.state.selectedRowKeys.join(',');
+            if(this.state.keybox.length>0){
+                let tt = this.flattern(this.state.keybox);
+                pp.customerIds = tt.join(',');
             }
             API.GET('/znd/v1/customer/batch/handle/check',{customerIds:this.state.selectedRowKeys.join(',')}).then((res)=>{
                 if(res.code === '000000'){
@@ -390,9 +431,11 @@ class transferCrm extends Component {
               })
         }else{
             let pp = this.state.forms;
-            if(this.state.selectedRowKeys.length>0){
-                pp.customerIds = this.state.selectedRowKeys.join(',');
-            }
+            if(this.state.keybox.length>0){
+              let tt = [].concat.apply([],this.state.keybox);
+              console.log(tt);
+              pp.customerIds = tt.join(',');
+          }
             pp.processRemark =this.formRef.current.getFieldsValue().processRemark;
             API.POST('/znd/v1/customer/batch/handle/execute/save',{...pp}).then((res)=>{
                 console.log(res);
@@ -456,7 +499,7 @@ class transferCrm extends Component {
                 showTotal: () => `共${this.state.total1}条`,
                 pageSize: this.state.pageSize,
                 total: this.state.total1,  //数据的总的条数
-                onChange: (current) => this.pageChange(current), //点击当前页码
+                onChange: (current) => this.pageChange1(current), //点击当前页码
             }
 
             const { selectedRowKeys } = this.state;

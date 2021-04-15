@@ -1,7 +1,9 @@
 import React, {Component} from 'react'
-import {Row, Col,Table, Spin,Form, } from 'antd';
+import {Row, Col,Table, Button,Form, } from 'antd';
 import styles from '@assets/css/apply.module.scss';
+import CrmShow from './components/crm/crmShow.jsx'
 import {tableStyleFun } from '@public/'
+import * as API from '../../api/index'
 import '@assets/css/public.scss'
 class CrmTrans extends Component {
 	state={
@@ -25,12 +27,12 @@ class CrmTrans extends Component {
               key: 'certNumber',
               width:150,
             },
-			{
-				title: '经办人',
-				dataIndex: 'managementName',
-				key: 'managementName',
-				width:150,
-			  },
+            {
+              title: '经办人',
+              dataIndex: 'managementName',
+              key: 'managementName',
+              width:150,
+              },
                 {
                 title: '状态',
                 dataIndex: 'status',
@@ -39,6 +41,10 @@ class CrmTrans extends Component {
                 render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
             },  
           ],
+
+          isShow:1,
+          columns:{},
+          title:''
 	}
 	statusStr =(status)=>{
         switch (status) {
@@ -53,6 +59,28 @@ class CrmTrans extends Component {
             break;
         }
       }
+
+      show=(obj)=>{
+        this.getDetail(obj.customerNo);
+        this.setState({
+          isShow:2,
+          title:'查看客户',
+        })
+      } 
+
+      getDetail= async(customerNo)=>{
+        API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
+          if(res.code === '000000'){
+            let datas =res.data;
+            this.setState({
+              columns:datas
+            })
+        }else{
+            message.error(res.msg);
+        }
+    })
+  }
+
 	render(){
 		const ot =this.props.column;
 		let addDom =[];
@@ -83,7 +111,7 @@ class CrmTrans extends Component {
 		
 
 		return (
-			<div className={`${styles.applyList}`}>
+			<div className={`${styles.applyList} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
                     <Form
                         className="common_formStyle accountForm"
                     >
@@ -92,6 +120,11 @@ class CrmTrans extends Component {
                           {tables}
                     </Row>
                     </Form>
+                 <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
+                    <div className={styles.titles}>{this.state.title}</div>
+                    <CrmShow column={this.state.columns}/>
+                    <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:0})}}>关闭</Button></Col>
+                </div>
 			</div>
 		)
   }
