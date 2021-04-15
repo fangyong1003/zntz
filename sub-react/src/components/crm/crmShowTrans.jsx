@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
-import {Row, Col,Table, Button,Form, } from 'antd';
+import {Row, Col,Table, Button,Form,message } from 'antd';
 import styles from '@assets/css/apply.module.scss';
-import CrmShow from './components/crm/crmShow.jsx'
+import CrmShow from './crmShow.jsx'
 import {tableStyleFun } from '@public/'
 import * as API from '../../api/index'
 import '@assets/css/public.scss'
