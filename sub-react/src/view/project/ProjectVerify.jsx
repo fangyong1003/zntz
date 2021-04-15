@@ -3,6 +3,7 @@ import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, mess
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
+import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -253,7 +254,7 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
-                    <ProjectDetail rowData={this.state.rowData}/>
+                    <VerifyDetail rowData={this.state.rowData}/>
                     <RepayDetail rowData={this.state.rowData}/>
                     <FinishDetail rowData={this.state.rowData}/>
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>

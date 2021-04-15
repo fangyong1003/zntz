@@ -85,6 +85,7 @@ class ProjectApply extends Component {
         showToggle:1,
         rowData:'',
         tabKey:0,
+        detailMsg:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -141,6 +142,20 @@ class ProjectApply extends Component {
     }
     lookDetail = record =>{
         this.$Recordss.getList(record.processId);
+		API.GET(`/${API.ApiPath}/v1/project/view`,{
+			projectNo:record.projectNo,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detailMsg:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
         this.setState({
             showToggle:2,
             rowData:record,
@@ -232,7 +247,7 @@ class ProjectApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.rowData} type={1}/>
+                    <ProjectDetail rowData={this.state.detailMsg}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>

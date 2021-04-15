@@ -104,7 +104,7 @@ class ProjectApply extends Component {
             type:'',
             name:'',
         },
-        showToggle:5,
+        showToggle:1,
         rowData:'',
         dialogTitle:'项目申请',
         typeOption:[
