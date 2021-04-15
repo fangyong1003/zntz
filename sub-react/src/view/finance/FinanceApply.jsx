@@ -612,7 +612,7 @@ class FinanceApply extends Component {
         })
     }
 	render(){
-        const fileChange = (info) => {
+        const fileChange = info => {
             if(info.file.status != 'uploading'){
                 this.setState({
                     fileList:info.fileList,
