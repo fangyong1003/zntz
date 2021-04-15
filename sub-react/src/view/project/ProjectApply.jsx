@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload } from 'antd';
 import moment from 'moment';
-import { UploadOutlined } from '@ant-design/icons';
+import { UploadOutlined,PlusOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -215,6 +215,9 @@ class ProjectApply extends Component {
         typeShow:true,
         dueDiligenceFileList:[],
         materialFileList:[],
+        yyzzFileList:[],
+        frsfzFileList:[],
+        skrsfzFileList:[],
         isEqual:false,
         curTypeShow:'COMPANY',
     }
@@ -277,6 +280,9 @@ class ProjectApply extends Component {
             typeShow:typeIsShow,
             dueDiligenceFileList:[],
             materialFileList:[],
+            yyzzFileList:[],
+            frsfzFileList:[],
+            skrsfzFileList:[],
             isEqual:false,
             curTypeShow:'COMPANY',
             curOption:[],
@@ -421,6 +427,9 @@ class ProjectApply extends Component {
             showToggle:3,
             dueDiligenceFileList:[],
             materialFileList:[],
+            yyzzFileList:[],
+            frsfzFileList:[],
+            skrsfzFileList:[],
             isEqual:false,
             curTypeShow:'COMPANY',
             curOption:[],
@@ -493,20 +502,56 @@ class ProjectApply extends Component {
         })
     }
 	render(){
-        const dueDiligenceChange = (info) => {
+        const dueDiligenceChange = info => {
             if(info.file.status != 'uploading'){
                 this.setState({
                     dueDiligenceFileList:info.fileList,
                 })
             }
         }
-        const materialChange = (info) => {
+        const materialChange = info => {
             if(info.file.status != 'uploading'){
                 this.setState({
                     materialFileList:info.fileList,
                 })
             }
         }
+        const yyzzChange = info => {
+            if(info.file.status != 'uploading'){
+                this.setState({
+                    dueDiligenceFileList:info.fileList,
+                })
+            }
+        }
+        const frsfzChange = info => {
+            if(info.file.status != 'uploading'){
+                this.setState({
+                    frsfzFileList:info.fileList,
+                })
+            }
+        }
+        const skrsfzChange = info => {
+            if(info.file.status != 'uploading'){
+                this.setState({
+                    skrsfzFileList:info.fileList,
+                })
+            }
+        }
+
+        const handlePreview = async file => {
+            let src = file.url;
+            if (!src) {
+              src = await new Promise(resolve => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file.originFileObj);
+                reader.onload = () => resolve(reader.result);
+              });
+            }
+            const image = new Image();
+            image.src = src;
+            const imgWindow = window.open(src);
+            imgWindow.document.write(image.outerHTML);
+          };
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -577,12 +622,12 @@ class ProjectApply extends Component {
                     <p className="fullScreenTitle">{this.state.dialogTitle}</p>
                     <Form ref={this.submitformRef} name="submitform" onFinish={this.submitForm} className="common_formStyle accountForm">
                         <Row>
-                            <Col span={8}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="项目名称：" name="name" rules={[{ required: true, message: '项目名称不能为空' }]}>
                                     <Input placeholder="请输入"/>
                                 </Form.Item>
                             </Col>
-                            <Col span={8}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="业务类型：" name="type" rules={[{ required: true, message: '业务类型不能为空' }]}>
                                     <Select onChange={this.typeChange}>
                                         {
@@ -591,13 +636,13 @@ class ProjectApply extends Component {
                                     </Select>
                                 </Form.Item>
                             </Col>
-                            <Col span={8}></Col>
+                            <Col xl={{span:8}} lg={{span:12}}></Col>
                         </Row>
                         {
                             this.state.typeShow?
                                 <>
                                     <Row>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="融资方名称：" name="customerNo" rules={[{ required: true, message: '融资方名称不能为空' }]}>
                                                 <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={(value,option)=>this.curChange(value,option)}>
                                                     {
@@ -606,12 +651,12 @@ class ProjectApply extends Component {
                                                 </Select>                               
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="融资方证件号：" name="certNumber" rules={[{ required: true, message: '融资方证件号不能为空' }]}>
                                                 <Input disabled/>
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}></Col>
+                                        <Col xl={{span:8}} lg={{span:12}}></Col>
                                         {
                                             this.state.curTypeShow=='COMPANY'?
                                             <>
@@ -719,8 +764,53 @@ class ProjectApply extends Component {
                                     </Row>
                                     <Row>
                                         <Col span={24}>
-                                            <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
+                                            <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]}>
                                                 <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="营业执照：" name="yyzz" rules={[{ required: true, message: '营业执照不能为空' }]}>
+                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.yyzzFileList} onChange={yyzzChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                    {this.state.yyzzFileList.length >= 1 ? null : <PlusOutlined/>}
+                                                </Upload>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="法人身份证：" name="frsfz" rules={[{ required: true, message: '法人身份证不能为空' }]}>
+                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.frsfzFileList} onChange={frsfzChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                    {this.state.frsfzFileList.length >= 1 ? null : <PlusOutlined/>}
+                                                </Upload>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="实控人身份证：" name="skrsfz" rules={[{ required: true, message: '实控人身份证不能为空' }]}>
+                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.skrsfzFileList} onChange={skrsfzChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                    {this.state.skrsfzFileList.length >= 1 ? null : <PlusOutlined/>}
+                                                </Upload>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
+                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                    {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
+                                                </Upload>
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="项目材料：" name="projectMaterialReport">
+                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                    {this.state.materialFileList.length >= 10 ? null : <PlusOutlined/>}
+                                                </Upload>
                                             </Form.Item>
                                         </Col>
                                     </Row>
@@ -740,7 +830,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col span={12}>
-                                        <Form.Item label="投资周期：" name="amount" rules={[{ required: true, message: '投资周期不能为空' }]}>
+                                        <Form.Item label="投资周期：" name="termNum" rules={[{ required: true, message: '投资周期不能为空' }]}>
                                             <Input placeholder="请输入" suffix="月"/>
                                         </Form.Item>
                                     </Col>
