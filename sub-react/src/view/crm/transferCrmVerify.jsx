@@ -161,7 +161,7 @@ class ApplyContract extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/customer/batch/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -182,7 +182,7 @@ class ApplyContract extends Component {
     this.setState({
       loading1:true,
     })
-    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/customer/batch/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
