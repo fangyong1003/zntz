@@ -477,14 +477,11 @@ class ContractApply extends Component {
                 </Form.Item>
             </div>
             <div className="bbt">
-                <Form.Item  label="客户名称"className="labelWidth"   name="name" rules={[{required: true,message: '请填写客户名称',},]}>
-                  <Input onChange={this.changeName}/>
+                <Form.Item  label="发起部门"className="labelWidth"   >
+                    <div className="contents"></div>
                 </Form.Item>
-                <Form.Item  label="客户类型"   className="labelWidth" name="type" rules={[{required: true,message: '请选择客户类型',},]}>
-                    <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
-                      <Select.Option  value="COMPANY">企业</Select.Option>
-                      <Select.Option  value="PERSON">个人</Select.Option>
-                    </Select>
+                <Form.Item  label="发起单位"   className="labelWidth" >
+                   <div className="contents"></div>
                 </Form.Item>
             </div>
             <div className="bbt">

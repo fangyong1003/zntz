@@ -398,27 +398,17 @@ class transferCrm extends Component {
     }
   }
 
-   flattern=(arr)=>{
-    let result = [];
-    for(let i = 0; i < arr.length; i++) {
-        if(Array.isArray(arr[i])) {
-            this.flattern(arr[i])
-        } else {
-            result.push(arr[i])
-        }
-    }
-    return result;
-  }
-
 
   submits=(index)=>{
         if(index==1){
             const fieldsValue =  this.formRef.current.validateFields();
             let pp = this.state.forms;
+            let tt =[];
             if(this.state.keybox.length>0){
-                let tt = this.flattern(this.state.keybox);
+                tt = [].concat.apply([],this.state.keybox);
                 pp.customerIds = tt.join(',');
             }
+            console.log('13123'+tt);
             API.GET('/znd/v1/customer/batch/handle/check',{customerIds:pp.customerIds}).then((res)=>{
                 if(res.code === '000000'){
                   let datas =res.data;
