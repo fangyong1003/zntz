@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
-import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
+import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined } from '@ant-design/icons';
 import { tableStyleFun, formatDate, filterQueryString, chineseStr } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -612,9 +612,8 @@ class FinanceApply extends Component {
         })
     }
 	render(){
-        const fileChange = (info) => {
+        const fileChange = info => {
             if(info.file.status != 'uploading'){
-                console.log(info.fileList)
                 this.setState({
                     fileList:info.fileList,
                 })
