@@ -50,7 +50,7 @@ class transferCrm extends Component {
                    record.status=='0'? <a className="goldLink" onClick={()=>this.del(record)}>删除</a>:''
                   }
                    {
-                    (record.status=='0'&&record.processId!='')? <a className="goldLink" onClick={()=>this.edit(record)}>申请</a>:''
+                    (record.status=='0'&&record.processId!=null)? <a className="goldLink" onClick={()=>this.edit(record)}>申请</a>:''
                   }
                 </>
               )
@@ -389,13 +389,7 @@ class transferCrm extends Component {
   }
 
   onFinish=(index)=>{
-    if(index==1){
-        //校验提交
-       this.submits(index)
-    }else{
-      //不校验提交或者保存
-      this.submits(index)
-    }
+    this.submits(index)
   }
 
 
@@ -414,6 +408,9 @@ class transferCrm extends Component {
                   let datas =res.data;
                   let pp = this.state.forms;
                   pp.customerIds = datas.customerIds;
+                  this.setState({
+                    forms:pp
+                  })
                   if(datas.customerNames!=''){
                     //未通过
                     this.setState({
@@ -422,7 +419,7 @@ class transferCrm extends Component {
                         customerNames:datas.customerNames
                     }) 
                   }else{
-                    
+                    this.forceSub();
                   }
                 }else{
                   message.error(res.msg);
@@ -535,7 +532,7 @@ class transferCrm extends Component {
                     <Form.Item  label="batchId"  name="batchId"  style={{display:'none'}}><Input /></Form.Item>
                     <Col span={12} >
                         <Form.Item  label="客户名称"  className="labelWidth" >
-                            <Input size="large"  placeholder="请输入接收人查询" value={this.state.forms.searchName}  onChange={this.handleChange1} />
+                            <Input size="large"  placeholder="请输入客户名称/证件号/经办人查询" value={this.state.forms.searchName}  onChange={this.handleChange1} />
                             <Button  shape="round" className={`goldBtn`} style={{margin:'0 0 0 10px'}}  onClick={() =>this.getList1(1)}>查询</Button>
                         </Form.Item>
                     </Col>
@@ -568,7 +565,7 @@ class transferCrm extends Component {
                         <Form layout="inline" className={styles.filterForm}>
                             <Col>
                                 <Form.Item   >
-                                    <Input size="large"  placeholder="请输入客户名称/证件号查询" value={this.state.searchName} onChange={this.handleChange}  />
+                                    <Input size="large"  placeholder="请输入接收人查询" value={this.state.searchName} onChange={this.handleChange}  />
                                 </Form.Item>
                             </Col>
                             <Col>

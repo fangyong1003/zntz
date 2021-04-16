@@ -1,5 +1,5 @@
   import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select} from 'antd';
+import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,Tag} from 'antd';
 import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
@@ -473,7 +473,7 @@ class ContractApply extends Component {
                   <Input onChange={this.changeName}/>
                 </Form.Item>
                 <Form.Item  label="发起人"   className="labelWidth" >
-                    
+                <div className="contents"></div>
                 </Form.Item>
             </div>
             <div className="bbt">
@@ -496,13 +496,13 @@ class ContractApply extends Component {
                 </Form.Item>
             </div>
             <div className="bbt">
-                <Form.Item  label="项目范围"className="labelWidth"  rules={[{required: true,message: '请选择项目范围',},]}>
+                <Form.Item  label="项目范围"className="labelWidth" name="name"  rules={[{required: true,message: '请选择项目范围',},]}>
                      <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
                         <Select.Option  value="COMPANY">企业</Select.Option>
                         <Select.Option  value="PERSON">个人</Select.Option>
                   </Select>
                 </Form.Item>
-                <Form.Item  label="合同类别"   className="labelWidth" rules={[{required: true,message: '请选择合同类别',},]}>
+                <Form.Item  label="合同类别"   className="labelWidth" name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
                    <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
                         <Select.Option  value="COMPANY">企业</Select.Option>
                         <Select.Option  value="PERSON">个人</Select.Option>
@@ -518,20 +518,22 @@ class ContractApply extends Component {
                 <Form.Item  label="对方单位"className="labelWidth"  >
                   <Input onChange={this.changeName}/> 
                 </Form.Item>
+                <div className=""> <Tag>Tag 1</Tag></div>
             </div>
             <div className="bbt">
-                <Form.Item  label="金额"className="labelWidth"  >
+                <Form.Item  label="金额"className="labelWidth"  name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
                    <Input onChange={this.changeName}/> 
                 </Form.Item>
-                <Form.Item  label="合同期限"   className="labelWidth" >
+                <Form.Item  label="合同期限"   className="labelWidth" name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
                    <Input onChange={this.changeName}/> 
                 </Form.Item>
             </div>
             <div className="bbt">
                 <Form.Item  label="合同签订日期"className="labelWidth"  >
+                    
                 </Form.Item>
-                <Form.Item  label="合同附件"   className="labelWidth" >
-              
+                <Form.Item  label="合同附件"   className="labelWidth" name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
+                <Input onChange={this.changeName}/> 
                 </Form.Item>
             </div>
             <div className="bbt">

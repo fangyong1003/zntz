@@ -44,10 +44,10 @@ class ApplyContract extends Component {
               return (
                 <>
                     {
-                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>:''
+                      <Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>
                     }
                     {
-                      ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
+                     <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                     }
                 </>
               )
