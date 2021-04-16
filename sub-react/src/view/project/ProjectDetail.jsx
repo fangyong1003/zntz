@@ -178,7 +178,7 @@ export default class ProjectDetail extends Component {
                                                     <td>项目范围</td>
                                                     <td>{rowData.customerName}</td>
                                                     <td>合同类型</td>
-                                                    <td>{rowData.customerName}werwsdfsdfsdfer</td>
+                                                    <td>{rowData.customerName}</td>
                                                     <td>我方单位</td>
                                                     <td>{rowData.customerName}</td>
                                                 </tr>
@@ -299,7 +299,8 @@ export default class ProjectDetail extends Component {
                                 </tbody>
                             </table>
                     </TabPane>
-                    <TabPane tab="补充信息" key="4">
+                    {/* 暂时隐藏 */}
+                    {/* <TabPane tab="补充信息" key="4">
                         <p style={{marginTop:'20px',fontSize:'14px',color:'#7B7D86'}}>项目名称：<span style={{color:'#36393F'}}>事件到项目</span></p>
                         <table className="longTable">
                             <tbody>
@@ -321,7 +322,7 @@ export default class ProjectDetail extends Component {
                                 }
                             </tbody>
                         </table>
-                    </TabPane>
+                    </TabPane> */}
                     <TabPane tab="其他" key="5">
                         <table className="commonTable" style={{marginTop:'20px'}}>
                             <tbody>
