@@ -10,3 +10,21 @@
     margin:0 !important;
   }
 }
+.rootBox{
+  .ant-modal-body{
+    background: #f9f9f9;
+  }
+  .boxs{
+    background: #fff;
+    padding:20px;
+    .bbt{
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      .contents{
+        width: 250px;
+      }
+    }
+  }
+  
+}

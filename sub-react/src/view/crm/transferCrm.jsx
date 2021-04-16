@@ -173,14 +173,25 @@ class transferCrm extends Component {
         this.setState({
           loading1:true,
         })
-        API.POST('/znd/v1/customer/batch/handle/list',{searchName:this.state.forms.searchName,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+        API.POST('/znd/v1/customer/batch/handle/list',{searchName:this.state.forms.searchName,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize,batchId:this.state.forms.batchId}).then((res)=>{
           console.log(res);
           if(res.code === '000000'){
+            let tt=[];
+            for(var i in res.data.batchList){
+                if(res.data.batchList[i].result){
+                  tt.push(res.data.batchList[i].customerId)
+                }
+            }//后台数据回显示
+            //合并后台数据和页面数据勾选
+            tt.push(...(this.state.keybox[this.state.page1-1]||[]))
+            //去重
+            let arr3 = Array.from(new Set(tt))
+
             this.setState({
               data1:res.data.batchList||[],
               loading1:false,
               total1:res.data.totalCount,
-              selectedRowKeys:this.state.keybox[this.state.page1-1]
+              selectedRowKeys:arr3
             })
           }else{
             message.error(res.msg);
@@ -235,6 +246,7 @@ class transferCrm extends Component {
                 item.customerIds.push(item.pageWrapper.batchList[i].customerId)
               }
           }
+          item.batchId = obj.batchId;
           this.setState({
             forms:item,
             data1:item.pageWrapper.batchList,
@@ -386,28 +398,18 @@ class transferCrm extends Component {
     }
   }
 
-   flattern=(arr)=>{
-    let result = [];
-    for(let i = 0; i < arr.length; i++) {
-        if(Array.isArray(arr[i])) {
-            this.flattern(arr[i])
-        } else {
-            result.push(arr[i])
-        }
-    }
-    return result;
-  }
-
 
   submits=(index)=>{
         if(index==1){
             const fieldsValue =  this.formRef.current.validateFields();
             let pp = this.state.forms;
+            let tt =[];
             if(this.state.keybox.length>0){
-                let tt = this.flattern(this.state.keybox);
+                tt = [].concat.apply([],this.state.keybox);
                 pp.customerIds = tt.join(',');
             }
-            API.GET('/znd/v1/customer/batch/handle/check',{customerIds:this.state.selectedRowKeys.join(',')}).then((res)=>{
+            console.log('13123'+tt);
+            API.GET('/znd/v1/customer/batch/handle/check',{customerIds:pp.customerIds}).then((res)=>{
                 if(res.code === '000000'){
                   let datas =res.data;
                   let pp = this.state.forms;
@@ -533,8 +535,8 @@ class transferCrm extends Component {
                     <Form.Item  label="batchId"  name="batchId"  style={{display:'none'}}><Input /></Form.Item>
                     <Col span={12} >
                         <Form.Item  label="客户名称"  className="labelWidth" >
-                            <Input size="large"  placeholder="请输入客户名称/证件号/经办人查询" value={this.state.forms.searchName}  onChange={this.handleChange1} />
-                            <Button  shape="round" className={`goldBtn`} style={{margin:'0 0 0 10px'}}  onClick={() =>this.getList1()}>查询</Button>
+                            <Input size="large"  placeholder="请输入接收人查询" value={this.state.forms.searchName}  onChange={this.handleChange1} />
+                            <Button  shape="round" className={`goldBtn`} style={{margin:'0 0 0 10px'}}  onClick={() =>this.getList1(1)}>查询</Button>
                         </Form.Item>
                     </Col>
                     <Col span={12} >
@@ -599,7 +601,7 @@ class transferCrm extends Component {
                     </Row>
                     </Form>
                     <Col span={24} className={styles.btns} >
-                        <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
+                        <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1,page1:1})}}>取消</Button>
                         <Button className="goldBtn" onClick={()=>{this.onFinish(0)}}>保存</Button>
                         <Button className="goldBtn" onClick={()=>{this.onFinish(1)}}>提交</Button>
                     </Col>

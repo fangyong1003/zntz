@@ -1,4 +1,4 @@
-  import React, {Component} from 'react'
+import React, {Component} from 'react'
 import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select} from 'antd';
 import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
@@ -12,28 +12,52 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun } from '@public/'
 const { TabPane } = Tabs;
-class TransferCrmVerify extends Component {
+class ContractVerify extends Component {
   formRef = React.createRef();
       state={
         visibles:false,
         list: [
           {
-            title: '移交人',
-            dataIndex: 'operatorName',
-            key: 'operatorName',
-            width:190
+            title: '编号',
+            dataIndex: 'contractNo',
+            key: 'contractNo',
+            width:150
           },
           {
-            title: '接收人',
-            dataIndex: 'targetOperatorName',
-            key: 'targetOperatorName',
+            title: '项目范围',
+            dataIndex: 'rangeName',
+            key: 'rangeName',
             width:200,
           },
           {
-            title: '申请时间',
+            title: '对方单位',
             width:150,
-            dataIndex: 'createTime',
-            key: 'createTime',
+            dataIndex: 'otherCustomer',
+            key: 'otherCustomer',
+          },
+          {
+            title: '合同类别',
+            width:200,
+            dataIndex: 'type',
+            key: 'type',
+            render:(text,record) =>(<div>{record.typeName}</div>)
+          },
+          {
+            title: '金额（元）',
+            width:150,
+            dataIndex: 'amount',
+            key: 'amount',
+          },
+          {
+            title: '合同期限',
+            width:150,
+            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
+          },
+          {
+            title: '状态',
+            width:100,
+            dataIndex: 'contractStatusName',
+            key: 'contractStatusName',
           },
           {
             title: '操作',
@@ -44,10 +68,13 @@ class TransferCrmVerify extends Component {
               return (
                 <>
                     {
-                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>:''
+                      ishasBtn(this.props.location.state,'编辑')?<Col> <a className="goldLink" onClick={()=>this.verify(record)}>编辑</a></Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
+                    }
+                    {
+                      ishasBtn(this.props.location.state,'移交原件')?<Col><a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a></Col>:''
                     }
                 </>
               )
@@ -56,34 +83,61 @@ class TransferCrmVerify extends Component {
         ],
         list1: [
           {
-            title: '移交人',
-            dataIndex: 'operatorName',
-            key: 'operatorName',
-            width:190
+            title: '编号',
+            dataIndex: 'contractNo',
+            key: 'contractNo',
+            width:150
           },
           {
-            title: '接收人',
-            dataIndex: 'targetOperatorName',
-            key: 'targetOperatorName',
+            title: '项目范围',
+            dataIndex: 'rangeName',
+            key: 'rangeName',
             width:200,
           },
           {
-            title: '申请时间',
+            title: '对方单位',
             width:150,
-            dataIndex: 'createTime',
-            key: 'createTime',
+            dataIndex: 'otherCustomer',
+            key: 'otherCustomer',
+          },
+          {
+            title: '合同类别',
+            width:200,
+            dataIndex: 'type',
+            key: 'type',
+            render:(text,record) =>(<div>{record.typeName}</div>)
+          },
+          {
+            title: '金额（元）',
+            width:150,
+            dataIndex: 'amount',
+            key: 'amount',
+          },
+          {
+            title: '合同期限',
+            width:150,
+            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
+          },
+          {
+            title: '状态',
+            width:100,
+            dataIndex: 'contractStatusName',
+            key: 'contractStatusName',
           },
           {
             title: '操作',
             key: 'action',
             width:120,
-              fixed: 'right',
+            fixed: 'right',
             render: (text, record) => {
               return (
                 <>
-                      {
-                        ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>:''
-                      }
+                    {
+                      ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
+                    }
+                    {
+                      ishasBtn(this.props.location.state,'移交原件')?<Col><a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a></Col>:''
+                    }
                 </>
               )
             },
@@ -100,6 +154,9 @@ class TransferCrmVerify extends Component {
         data1:[],
         type:'',
         type1:'',
+        range:'',
+        range1:'',
+        rangeOption:[],
         page:1,
         pageSize:10,
         total:1,
@@ -111,26 +168,60 @@ class TransferCrmVerify extends Component {
         workFlow:{},
         isShow:1,
         isModalVisible:false,
-        typeOption:[
-          {label:'全部',value:''},
-          {label:'草稿',value:0},
-          {label:'审批中',value:1},
-          {label:'已审批',value:2},
-        ],
+        typeOption:[],
         flag:false
       }
   	componentWillMount(){
   		this.getList();
       this.getList1();
+      this.getType();
+      this.getRange();
   	}
 
+    getType=()=>{
+      API.GET('/znd/v1/contract/customerType').then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
 
+          let tt =[];
+          for (var key in res.data) {
+            tt.push({'key':key,'value': res.data[key]});
+          }
+          tt.push({'key':'','value': '全部'})
+
+          this.setState({
+            typeOption:tt
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    }
+
+
+    getRange=()=>{
+      API.GET('/znd/v1/contract/projectRangeType').then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+          let tt =[];
+          for (var key in res.data) {
+              tt.push({'key':key,'value': res.data[key]});
+          }
+          tt.push({'key':'','value': '全部'})
+          this.setState({
+            rangeOption:tt
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    }
 
 	getList = async(obj) => {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/contract/apply/doing',{key:this.state.searchName,enablePaging:true,type:this.state.type,range:this.state.range,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -151,7 +242,7 @@ class TransferCrmVerify extends Component {
     this.setState({
       loading1:true,
     })
-    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/contract/apply/done',{searchName:this.state.searchName1,enablePaging:true,type:this.state.type1,range:this.state.range1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -177,6 +268,12 @@ class TransferCrmVerify extends Component {
     })
     this.getDetail(obj.customerNo,obj.type);
     this.$WorkFlowRd2.getList(obj.processId);
+  }
+
+  tranfer=(obj)=>{
+    //移交原件
+
+
   }
 
   show1=(obj)=>{
@@ -263,6 +360,18 @@ class TransferCrmVerify extends Component {
   handleselect1 =(e)=>{
     this.setState({
       type1:e
+    })
+  }
+
+  handleselectr =(e)=>{
+    console.log(e);
+    this.setState({
+      range:e
+    })
+  }
+  handleselect1r =(e)=>{
+    this.setState({
+      range1:e
     })
   }
 
@@ -419,26 +528,45 @@ class TransferCrmVerify extends Component {
           onChange: (current) => this.pageChange1(current), //点击当前页码
       }
 
+      const types=[];
+      if(this.state.typeOption.length>0){
+        this.state.typeOption.map((items,j) =>types.push(
+          <Select.Option key={j} value={items.key}>{items.value}</Select.Option>
+        ))
+      }
+
+
+      const ranges=[];
+      if( this.state.rangeOption.length>0){
+        this.state.rangeOption.map((items,j) =>ranges.push(
+          <Select.Option key={j} value={items.key}>{items.value}</Select.Option>
+        ))
+      }
 
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card">
-           <TabPane tab="未审批" key="1">
+           <TabPane tab="审批中" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline" className={styles.filterForm}>
                  <Col>
                      <Form.Item   >
-                         <Input placeholder="请输入客户名称/证件号查询" value={this.state.searchName} onChange={this.handleChange}  />
+                         <Input placeholder="请输入编号/对方单位查询" value={this.state.searchName} onChange={this.handleChange}  />
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Form.Item label="客户类型" >
-                         <Select  value={this.state.type} onChange={this.handleselect} >
-                           <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
-                           <Select.Option  value="PERSON">个人</Select.Option>
+                     <Form.Item label="项目范围" >
+                         <Select  value={this.state.type} onChange={this.handleselect} placeholder="请选择">
+                            {ranges}
+                         </Select>
+                     </Form.Item>
+                 </Col>
+                 <Col>
+                     <Form.Item label="合同类别" >
+                         <Select  value={this.state.range} onChange={this.handleselectr} placeholder="请选择">
+                            {types}
                          </Select>
                      </Form.Item>
                  </Col>
@@ -454,8 +582,7 @@ class TransferCrmVerify extends Component {
      						</Spin>
      				</Row>
            </TabPane>
-           <TabPane tab="已审批" key="2">
-
+           <TabPane tab="已结束" key="2">
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline"  className={styles.filterForm}>
                  <Col>
@@ -464,11 +591,16 @@ class TransferCrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Form.Item label="客户类型："  >
-                         <Select value={this.state.type1} onChange={this.handleselect1}>
-                           <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
-                           <Select.Option  value="PERSON">个人</Select.Option>
+                     <Form.Item label="项目范围" >
+                         <Select  value={this.state.type1} onChange={this.handleselect1} placeholder="请选择">
+                            {ranges}
+                         </Select>
+                     </Form.Item>
+                 </Col>
+                 <Col>
+                     <Form.Item label="合同类别" >
+                         <Select  value={this.state.range1} onChange={this.handleselect1r} placeholder="请选择">
+                            {types}
                          </Select>
                      </Form.Item>
                  </Col>
@@ -527,4 +659,4 @@ class TransferCrmVerify extends Component {
   }
 }
 
-export default withRouter(TransferCrmVerify)
+export default withRouter(ContractVerify)

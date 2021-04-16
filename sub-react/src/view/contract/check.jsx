@@ -18,22 +18,57 @@ class TransferCrmVerify extends Component {
         visibles:false,
         list: [
           {
-            title: '移交人',
-            dataIndex: 'operatorName',
-            key: 'operatorName',
+            title: '序号',
+            dataIndex: 'id',
+            key: 'id',
             width:190
           },
           {
-            title: '接收人',
-            dataIndex: 'targetOperatorName',
-            key: 'targetOperatorName',
+            title: '归档编号',
+            dataIndex: 'contractNo',
+            key: 'contractNo',
             width:200,
           },
           {
-            title: '申请时间',
+            title: '签订日期',
             width:150,
-            dataIndex: 'createTime',
-            key: 'createTime',
+            dataIndex: 'signTime',
+            key: 'signTime',
+          },
+          {
+            title: '发起人',
+            width:150,
+            dataIndex: 'contractApplyOperatorName',
+            key: 'contractApplyOperatorName',
+          },
+          {
+            title: '我方单位',
+            width:150,
+            dataIndex: 'weCustomer',
+            key: 'weCustomer',
+          },
+          {
+            title: '对方单位',
+            width:150,
+            dataIndex: 'otherCustomer',
+            key: 'otherCustomer',
+          },
+          {
+            title: '合同金额（元）',
+            width:150,
+            dataIndex: 'amount',
+            key: 'amount',
+          },
+          {
+            title: '合同履行情况',
+            width:150,
+            dataIndex: 'statusName',
+            key: 'statusName',
+          },
+          {
+            title: '合同期限',
+            width:150,
+            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
           },
           {
             title: '操作',
@@ -130,7 +165,7 @@ class TransferCrmVerify extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/contract/book/running',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -151,7 +186,7 @@ class TransferCrmVerify extends Component {
     this.setState({
       loading1:true,
     })
-    API.POST('/znd/v1/customer/batch/approval',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/contract/book/completed',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -424,7 +459,7 @@ class TransferCrmVerify extends Component {
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card">
-           <TabPane tab="未审批" key="1">
+           <TabPane tab="履行过程中" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline" className={styles.filterForm}>
@@ -434,7 +469,7 @@ class TransferCrmVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Form.Item label="客户类型" >
+                     <Form.Item label="履行情况" >
                          <Select  value={this.state.type} onChange={this.handleselect} >
                            <Select.Option  value="">全部</Select.Option>
                            <Select.Option  value="COMPANY">企业</Select.Option>
@@ -454,7 +489,7 @@ class TransferCrmVerify extends Component {
      						</Spin>
      				</Row>
            </TabPane>
-           <TabPane tab="已审批" key="2">
+           <TabPane tab="已履行" key="2">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline"  className={styles.filterForm}>
