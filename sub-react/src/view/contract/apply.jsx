@@ -218,6 +218,24 @@ class ContractApply extends Component {
       })
     }
 
+    getQuery=()=>{
+      API.GET('znd/v1/contract/queryByRelatedInfo').then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+          let tt =[];
+          for (var key in res.data) {
+              tt.push({'key':key,'value': res.data[key]});
+          }
+          tt.push({'key':'','value': '全部'})
+          this.setState({
+            rangeOption:tt
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    }
+
 	getList = async(obj) => {
     this.setState({
       loading:true,
@@ -498,14 +516,12 @@ class ContractApply extends Component {
             <div className="bbt">
                 <Form.Item  label="项目范围"className="labelWidth" name="name"  rules={[{required: true,message: '请选择项目范围',},]}>
                      <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
-                        <Select.Option  value="COMPANY">企业</Select.Option>
-                        <Select.Option  value="PERSON">个人</Select.Option>
+                        {ranges}
                   </Select>
                 </Form.Item>
                 <Form.Item  label="合同类别"   className="labelWidth" name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
                    <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
-                        <Select.Option  value="COMPANY">企业</Select.Option>
-                        <Select.Option  value="PERSON">个人</Select.Option>
+                        {types}
                   </Select>           
                 </Form.Item>
             </div>

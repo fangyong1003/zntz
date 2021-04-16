@@ -327,7 +327,7 @@ class ApplyContract extends Component {
   }
   submitVerify = async () =>{
       const verifyData = await this.$WorkflowVerify.submitForm();
-      verifyData.applyId = this.state.rowData.id;
+      verifyData.applyId = this.state.rowData.batchId;
   API.POST(`/znd/v1/customer/batch/approval/handle`,verifyData).then(res=>{
           if(res.code=='000000'){
               this.getList();

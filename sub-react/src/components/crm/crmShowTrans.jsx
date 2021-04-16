@@ -60,13 +60,13 @@ class CrmTrans extends Component {
         }
       }
 
-      show=(obj)=>{
-        this.getDetail(obj.customerNo);
-        this.setState({
-          isShow:2,
-          title:'查看客户',
-        })
-      } 
+      // show=(obj)=>{
+      //   this.getDetail(obj.customerNo);
+      //   this.setState({
+      //     isShow:2,
+      //     title:'查看客户',
+      //   })
+      // } 
 
       getDetail= async(customerNo)=>{
         API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
