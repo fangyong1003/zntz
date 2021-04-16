@@ -240,12 +240,13 @@ class transferCrm extends Component {
     API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId,type:1}).then((res)=>{
         if(res.code === '000000'){
           let item = res.data;
-          item.customerIds =[];
+          item.customerIds1 =[];//一页的
           for(var i in item.pageWrapper.batchList){
               if(item.pageWrapper.batchList[i].result){
-                item.customerIds.push(item.pageWrapper.batchList[i].customerId)
+                item.customerIds1.push(item.pageWrapper.batchList[i].customerId)
               }
           }
+          let pp = item.customerIds.split(",")||[];
           item.batchId = obj.batchId;
           this.setState({
             forms:item,
@@ -253,8 +254,8 @@ class transferCrm extends Component {
             isShow:0,
             title:'编辑',
             total1:item.pageWrapper.totalCount,
-            selectedRowKeys:item.customerIds,
-            keybox:[],
+            selectedRowKeys:item.customerIds1,
+            keybox:pp,
             page1:1
           })
           this.formRef.current.setFieldsValue({

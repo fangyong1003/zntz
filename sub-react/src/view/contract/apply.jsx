@@ -513,12 +513,13 @@ class ContractApply extends Component {
                 <Form.Item  label="我方单位"className="labelWidth"  >
                     <Input onChange={this.changeName}/> 
                 </Form.Item>
+                <div className="tagbox"> <Tag>Tag 1</Tag></div>
             </div>
             <div className="ppt">
                 <Form.Item  label="对方单位"className="labelWidth"  >
                   <Input onChange={this.changeName}/> 
                 </Form.Item>
-                <div className=""> <Tag>Tag 1</Tag></div>
+                <div className="tagbox"> <Tag>Tag 1</Tag></div>
             </div>
             <div className="bbt">
                 <Form.Item  label="金额"className="labelWidth"  name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
