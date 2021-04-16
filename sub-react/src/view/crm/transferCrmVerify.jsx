@@ -46,9 +46,6 @@ class ApplyContract extends Component {
                     {
                       <Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>
                     }
-                    {
-                     <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
-                    }
                 </>
               )
             },
@@ -82,7 +79,7 @@ class ApplyContract extends Component {
               return (
                 <>
                       {
-                        ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>:''
+                        <Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>
                       }
                 </>
               )
@@ -175,7 +172,7 @@ class ApplyContract extends Component {
       columns:{},
       processId:obj.processId
     })
-    this.getDetail(obj.customerNo,obj.type);
+    this.getDetail(obj.batchId);
     this.$WorkFlowRd2.getList(obj.processId);
   }
 
@@ -186,7 +183,7 @@ class ApplyContract extends Component {
       columns:{}
     })
     this.$WorkFlowRd2.getList(obj.processId);
-    this.getDetail(obj.customerNo);
+    this.getDetail(obj.batchId);
   }
 
   verify=(obj)=>{
@@ -199,11 +196,11 @@ class ApplyContract extends Component {
     })
     this.$WorkflowVerify.getWorkflowData(obj);
     this.$WorkFlowRd1.getList(obj.processId);
-    this.getDetail(obj.customerNo);
+    this.getDetail(obj.batchId);
   }
 
-  getDetail= async(customerNo)=>{
-    API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
+  getDetail= async(batchId)=>{
+    API.GET('/znd/v1/customer/batch/view',{batchId:batchId,type:0}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({
@@ -286,13 +283,6 @@ class ApplyContract extends Component {
         },0);
   }
 
-  showRecord=(flag)=>{
-    this.setState({
-      title:'修订记录',
-      isShow:4,
-      flag:flag
-    })
-  }
 
   showDetail=(processId)=>{
     this.setState({
@@ -425,60 +415,14 @@ class ApplyContract extends Component {
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card">
            <TabPane tab="未审批" key="1">
-
-             <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
-             <Form layout="inline" className={styles.filterForm}>
-                 <Col>
-                     <Form.Item   >
-                         <Input placeholder="请输入客户名称/证件号查询" value={this.state.searchName} onChange={this.handleChange}  />
-                     </Form.Item>
-                 </Col>
-                 <Col>
-                     <Form.Item label="客户类型" >
-                         <Select  value={this.state.type} onChange={this.handleselect} >
-                           <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
-                           <Select.Option  value="PERSON">个人</Select.Option>
-                         </Select>
-                     </Form.Item>
-                 </Col>
-                 <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
-                 </Col>
-             </Form>
-           </Card>
-              <Row className="DeptList" style={{margin:'0 20px 20px'}}>
+              <Row className="DeptList" style={{margin:'20px 20px 20px'}}>
      						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
                    <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
      						</Spin>
      				</Row>
            </TabPane>
            <TabPane tab="已审批" key="2">
-
-             <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
-             <Form layout="inline"  className={styles.filterForm}>
-                 <Col>
-                     <Form.Item >
-                         <Input placeholder="请输入客户名称/证件号查询" value={this.state.searchName1} onChange={this.handleChange1}   />
-                     </Form.Item>
-                 </Col>
-                 <Col>
-                     <Form.Item label="客户类型："  >
-                         <Select value={this.state.type1} onChange={this.handleselect1}>
-                           <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
-                           <Select.Option  value="PERSON">个人</Select.Option>
-                         </Select>
-                     </Form.Item>
-                 </Col>
-                 <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
-                 </Col>
-             </Form>
-           </Card>
-             <Row className="DeptList" style={{margin:'0 20px 20px'}}>
+             <Row className="DeptList" style={{margin:'20px 20px 20px'}}>
                 <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
                    <Table className="common_table" rowKey={e => e.id} rowClassName={(record, index) => tableStyleFun(index)} scroll={{ x: 1500,}}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
                 </Spin>
@@ -490,7 +434,6 @@ class ApplyContract extends Component {
        <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
          <CrmTrans column={this.state.columns}/>
-         <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
          <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
          <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/></Col>
          <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
@@ -501,8 +444,7 @@ class ApplyContract extends Component {
       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
         <CrmTrans column={this.state.columns}/>
-        <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
-        <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div>
+        {/* <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div> */}
         <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
           <div style={{textAlign:'center'}}>
               <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>

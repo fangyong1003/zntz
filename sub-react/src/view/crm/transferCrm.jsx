@@ -127,13 +127,33 @@ class transferCrm extends Component {
         }
 
       onSelectChange = selectedRowKeys => {
+        //当前页选中id
         console.log('selectedRowKeys changed: ', selectedRowKeys);
-        let pp =this.state.keybox;
-        console.log(this.state.page1-1);
-        pp[this.state.page1-1] = selectedRowKeys;
+        let pp =this.state.keybox;//未处理之前的选中
+
+
+        //获取当前分页下所有id
+        let tt = this.state.data1.map(item=>{
+          return item.customerId
+        })
+
+
+        //移除当前页所有id
+        for(var i = 0;i < tt.length; i++) {
+          for(var j = 0; j < pp.length; j++) {
+              if(pp[j] === tt[i]) {
+                pp.splice(j,1);
+                  j--;
+              }
+          }
+        }
+
+
+        //当前页已选中push进去
+        let c = pp.concat(selectedRowKeys);
         this.setState({
           selectedRowKeys:selectedRowKeys,
-          keybox:pp
+          keybox:c
          });
       };
       statusStr =(status)=>{
@@ -155,7 +175,6 @@ class transferCrm extends Component {
         loading:true,
         })
         API.POST('/znd/v1/customer/batch/list',{searchName:this.state.searchName,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
-        console.log(res);
         if(res.code === '000000'){
             this.setState({
             data:res.data.listSearchDTOList||[],
@@ -174,24 +193,12 @@ class transferCrm extends Component {
           loading1:true,
         })
         API.POST('/znd/v1/customer/batch/handle/list',{searchName:this.state.forms.searchName,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize,batchId:this.state.forms.batchId}).then((res)=>{
-          console.log(res);
           if(res.code === '000000'){
-            let tt=[];
-            for(var i in res.data.batchList){
-                if(res.data.batchList[i].result){
-                  tt.push(res.data.batchList[i].customerId)
-                }
-            }//后台数据回显示
-            //合并后台数据和页面数据勾选
-            tt.push(...(this.state.keybox[this.state.page1-1]||[]))
-            //去重
-            let arr3 = Array.from(new Set(tt))
-
             this.setState({
               data1:res.data.batchList||[],
               loading1:false,
               total1:res.data.totalCount,
-              selectedRowKeys:arr3
+              selectedRowKeys:this.state.keybox
             })
           }else{
             message.error(res.msg);
@@ -240,12 +247,6 @@ class transferCrm extends Component {
     API.GET('/znd/v1/customer/batch/view',{batchId:obj.batchId,type:1}).then((res)=>{
         if(res.code === '000000'){
           let item = res.data;
-          item.customerIds1 =[];//一页的
-          for(var i in item.pageWrapper.batchList){
-              if(item.pageWrapper.batchList[i].result){
-                item.customerIds1.push(item.pageWrapper.batchList[i].customerId)
-              }
-          }
           let pp = item.customerIds.split(",")||[];
           item.batchId = obj.batchId;
           this.setState({
@@ -254,7 +255,7 @@ class transferCrm extends Component {
             isShow:0,
             title:'编辑',
             total1:item.pageWrapper.totalCount,
-            selectedRowKeys:item.customerIds1,
+            selectedRowKeys:pp,
             keybox:pp,
             page1:1
           })
@@ -325,17 +326,14 @@ class transferCrm extends Component {
   }
 
   pageChange1 =  (pagination, filters, sorter) =>{
-    let pp =this.state.keybox;
-    console.log(this.state.page1-1);
-    pp[this.state.page1-1] = this.state.selectedRowKeys;
     this.setState({
       page1:pagination,
-      keybox:pp
     });
-    console.log(pp);
     setTimeout(()=>{
             this.getList1();
         },0);
+
+      console.log(this.state.selectedRowKeys,this.state.keybox);  
   }
 
 
@@ -377,7 +375,6 @@ class transferCrm extends Component {
                     this.setState({
                         forms:pp
                     })
-                    console.log(this.state.forms);
                 }
             }
         }
@@ -400,10 +397,8 @@ class transferCrm extends Component {
             let pp = this.state.forms;
             let tt =[];
             if(this.state.keybox.length>0){
-                tt = [].concat.apply([],this.state.keybox);
-                pp.customerIds = tt.join(',');
+                pp.customerIds = this.state.keybox.join(',');
             }
-            console.log('13123'+tt);
             API.GET('/znd/v1/customer/batch/handle/check',{customerIds:pp.customerIds}).then((res)=>{
                 if(res.code === '000000'){
                   let datas =res.data;
@@ -432,13 +427,10 @@ class transferCrm extends Component {
         }else{
             let pp = this.state.forms;
             if(this.state.keybox.length>0){
-              let tt = [].concat.apply([],this.state.keybox);
-              console.log(tt);
-              pp.customerIds = tt.join(',');
+              pp.customerIds = this.state.keybox.join(',');
           }
             pp.processRemark =this.formRef.current.getFieldsValue().processRemark;
             API.POST('/znd/v1/customer/batch/handle/execute/save',{...pp}).then((res)=>{
-                console.log(res);
                 if(res.code === '000000'){
                   this.setState({
                     isShow:1
@@ -455,7 +447,6 @@ class transferCrm extends Component {
     let pp = this.state.forms;
     pp.processRemark =this.formRef.current.getFieldsValue().processRemark;
     API.POST('/znd/v1/customer/batch/handle/execute/submit',{...pp}).then((res)=>{
-        console.log(res);
         if(res.code === '000000'){
             this.setState({
                 isShow:1,
@@ -609,10 +600,10 @@ class transferCrm extends Component {
                     <CrmShow column={this.state.columns}/>
                     <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:0})}}>关闭</Button></Col>
                 </div>
-                <Modal title="温馨提示" visible={this.state.confirm} onCancel={this.cancels}  footer={null} width={960}>
+                <Modal title="温馨提示" visible={this.state.confirm} onCancel={this.cancels}  footer={null} width={500}>
                     <div style={{textAlign:'center',marginBottom:20}}>
                         {this.state.customerNames}正在审批中，无法发起移交申请
-                        <div>*点击确认继续提交其他客户</div>
+                        <div style={{color:'#BA9152'}}>*点击确认继续提交其他客户</div>
                     </div>
                     <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={this.cancels}>取消</Button>
                     <Button className="goldBtn"  onClick={this.forceSub}>确定</Button></Col>
