@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload } from 'antd';
 import moment from 'moment';
-import { UploadOutlined,PlusOutlined } from '@ant-design/icons';
+import { UploadOutlined,PlusOutlined, InfoCircleFilled } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -224,13 +224,82 @@ class ProjectApply extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
     }
+    formmatterData = values => {
+        let dueDiligenceReport=[];
+        let projectMaterialReport=[];
+        let frsfz=[];
+        let skrsfz=[];
+        let yyzz=[];
+        console.log(values);
+        if(values.dueDiligenceReport&&values.dueDiligenceReport.fileList){
+            for(let i=0; i<values.dueDiligenceReport.fileList.length; i++){
+                if(values.dueDiligenceReport.fileList[i].response.data.url){
+                    dueDiligenceReport.push(values.dueDiligenceReport.fileList[i].response.data.url)
+                }
+            }
+        }
+        if(values.projectMaterialReport&&values.projectMaterialReport.fileList){
+            for(let i=0; i<values.projectMaterialReport.fileList.length; i++){
+                if(values.projectMaterialReport.fileList[i].response.data.url){
+                    projectMaterialReport.push(values.projectMaterialReport.fileList[i].response.data.url)
+                }
+            }
+        }
+        if(values.yyzz&&values.yyzz.fileList){
+            for(let i=0; i<values.yyzz.fileList.length; i++){
+                if(values.yyzz.fileList[i].response.data.url){
+                    yyzz.push(values.yyzz.fileList[i].response.data.url)
+                }
+            }
+        }
+        if(values.frsfz&&values.frsfz.fileList){
+            for(let i=0; i<values.frsfz.fileList.length; i++){
+                if(values.frsfz.fileList[i].response.data.url){
+                    frsfz.push(values.frsfz.fileList[i].response.data.url)
+                }
+            }
+        }
+        if(values.skrsfz&&values.skrsfz.fileList){
+            for(let i=0; i<values.skrsfz.fileList.length; i++){
+                if(values.skrsfz.fileList[i].response.data.url){
+                    skrsfz.push(values.skrsfz.fileList[i].response.data.url)
+                }
+            }
+        }
+        return {
+            id:this.state.rowData.id||'',
+            projectNo:this.state.rowData.projectNo||'',
+            name:values.name,
+            type:values.type,
+            amount:values.amount,
+            termNum:values.termNum,
+            termUnit:'YUAN',
+            processRemark:values.processRemark,
+            dueDiligenceReport:dueDiligenceReport.join(','),
+            projectMaterialReport:projectMaterialReport.join(','),
+            projectRemark:values.projectRemark,
+            specialRemark:values.specialRemark,
+            debtDetail:{
+                id:this.state.rowData.id,
+                projectApplyId:values.projectApplyId,
+                projectNo:values.projectNo,
+                customerNo:values.customerNo,
+                financingType:values.financingType,
+                repaymentMethod:values.repaymentMethod,
+                yearRate:values.yearRate,
+                financingPurpose:values.financingPurpose,
+                managementYearRate:values.managementYearRate,
+                managementAmount:values.managementAmount,
+                managementAmountUnit:'YUAN_MONTH',
+                repaymentSource:values.repaymentSource,
+                riskControlMethod:values.riskControlMethod,
+                licence:yyzz.concat(frsfz,skrsfz).join(','),
+            },
+        }
+    }
     saveForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-        console.log(values);
-        let submitData = {
-
-        }
-		API.POST(`/${API.ApiPath}/v1/project/add`,submitData).then(res=>{
+		API.POST(`/${API.ApiPath}/v1/project/save`,this.formmatterData(values)).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
@@ -245,10 +314,22 @@ class ProjectApply extends Component {
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-        console.log(values);
-        let submitData = {
-
-        }
+        console.log(values);        
+        let submitData = this.formmatterData(values);
+                // 退回
+                submitData.executeParamsForm = {
+                    processId:'',
+                    executeId:'',
+                    userId:'',
+                    operationType:'',
+                    params:'',
+                }
+                submitData.executeInfoParams = {
+                    id:'',
+                    dataName:'',
+                }
+                submitData.remark = '';
+                submitData.goBackTaskId = '';
 		API.POST(`/${API.ApiPath}/v1/project/submit`,submitData).then(res=>{
             if(res.code=='000000'){
                 // 退回情况需单独处理
@@ -293,6 +374,8 @@ class ProjectApply extends Component {
             if(res.code=='000000'){
                 if(option.type=="COMPANY"){//企业
                     await this.submitformRef.current.setFieldsValue({
+                        // 法人是否实控人
+                        legalActualConsistent:res.data.legalActualConsistent,
                         // 客户证件号
                         certNumber:res.data.certNumber,
                         // 法人
@@ -423,7 +506,7 @@ class ProjectApply extends Component {
         await this.submitformRef.current.resetFields();
         this.setState({
             dialogTitle:type==1?'项目申请':'编辑项目',
-            rowData:record,
+            rowData:record || {},
             showToggle:3,
             dueDiligenceFileList:[],
             materialFileList:[],
@@ -503,38 +586,73 @@ class ProjectApply extends Component {
     }
 	render(){
         const dueDiligenceChange = info => {
-            if(info.file.status != 'uploading'){
-                this.setState({
-                    dueDiligenceFileList:info.fileList,
-                })
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        dueDiligenceFileList:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        dueDiligenceFileList:info.fileList,
+                    })
+                }
             }
         }
         const materialChange = info => {
-            if(info.file.status != 'uploading'){
-                this.setState({
-                    materialFileList:info.fileList,
-                })
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        materialFileList:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        materialFileList:info.fileList,
+                    })
+                }
             }
         }
         const yyzzChange = info => {
-            if(info.file.status != 'uploading'){
-                this.setState({
-                    dueDiligenceFileList:info.fileList,
-                })
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        yyzzFileList:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        yyzzFileList:info.fileList,
+                    })
+                }
             }
         }
         const frsfzChange = info => {
-            if(info.file.status != 'uploading'){
-                this.setState({
-                    frsfzFileList:info.fileList,
-                })
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        frsfzFileList:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        frsfzFileList:info.fileList,
+                    })
+                }
             }
         }
         const skrsfzChange = info => {
-            if(info.file.status != 'uploading'){
-                this.setState({
-                    skrsfzFileList:info.fileList,
-                })
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        skrsfzFileList:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        skrsfzFileList:info.fileList,
+                    })
+                }
             }
         }
 
@@ -764,7 +882,7 @@ class ProjectApply extends Component {
                                     </Row>
                                     <Row>
                                         <Col span={24}>
-                                            <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]}>
+                                            <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
                                                 <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                             </Form.Item>
                                         </Col>
@@ -799,7 +917,7 @@ class ProjectApply extends Component {
                                     <Row>
                                         <Col span={24}>
                                             <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple listType="picture-card">
                                                     {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
                                                 </Upload>
                                             </Form.Item>
