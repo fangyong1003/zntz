@@ -35,6 +35,7 @@ class ProjectApply extends Component {
                 dataIndex: 'type',
                 key: 'type',
                 width:150,
+                render:(text,record,index)=>this.formatterType(text)
             },
             {
                 title: '融资金额/投资金额（元）',
@@ -48,7 +49,7 @@ class ProjectApply extends Component {
                 key: 'termUnit',
                 width:180,
                 render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit||''}`
+                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
                 }</>
             },
             {
@@ -61,7 +62,7 @@ class ProjectApply extends Component {
                 title: '添加时间',
                 dataIndex: 'createTime',
                 key: 'createTime',
-                width:100,
+                width:180,
             },
             {
                 title: '状态',
@@ -240,6 +241,22 @@ class ProjectApply extends Component {
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+    }
+    formatterType = str =>{
+        switch(str){
+            case 'EQUITY_KZZ':
+                return '权益类-可转债'
+            case 'EQUITY_KJZ':
+                return '权益类-可交债'
+            case 'EQUITY_GP':
+                return '权益类-股票'
+            case 'DEBT_HOUSE':
+                return '债项类-房产类'
+            case 'DEBT_NOT_HOUSE':
+                return '债项类-非房产类'
+            default:
+                return ''
+        }
     }
     formmatterData = values => {
         let dueDiligenceReport=[];
@@ -472,19 +489,21 @@ class ProjectApply extends Component {
         let val = e.target.value
         const values = await this.repayFormRef.current.getFieldsValue('searchform');
         let amount = 0;
-        switch(Number(type)){
-            case 1:
-                amount = Number(val)+Number(values.interest)+Number(values.managementAmount)+Number(values.penaltyAmount);
-                break;
-            case 2:
-                amount = Number(values.principal)+Number(val)+Number(values.managementAmount)+Number(values.penaltyAmount);
-                break;
-            case 3:
-                amount = Number(values.principal)+Number(values.interest)+Number(val)+Number(values.penaltyAmount);
-                break;
-            case 4:
-                amount = Number(values.principal)+Number(values.interest)+Number(val)+Number(values.penaltyAmount);
-                break;
+        if(val!=''&&val!=undefined&&val!=null&&Object.prototype.toString.call(Number(val)).includes('Number')){
+            switch(Number(type)){
+                case 1:
+                    amount = Number(val)+Number(values.interest||0)+Number(values.managementAmount||0)+Number(values.penaltyAmount||0);
+                    break;
+                case 2:
+                    amount = Number(values.principal||0)+Number(val)+Number(values.managementAmount||0)+Number(values.penaltyAmount||0);
+                    break;
+                case 3:
+                    amount = Number(values.principal||0)+Number(values.interest||0)+Number(val)+Number(values.penaltyAmount||0);
+                    break;
+                case 4:
+                    amount = Number(values.principal||0)+Number(values.interest||0)+Number(val)+Number(values.penaltyAmount||0);
+                    break;
+            }
         }
         this.setState({
             totalAmount:amount,
@@ -713,7 +732,7 @@ class ProjectApply extends Component {
             image.src = src;
             const imgWindow = window.open(src);
             imgWindow.document.write(image.outerHTML);
-          };
+        };
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>

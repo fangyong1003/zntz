@@ -33,6 +33,7 @@ class ProjectVerify extends Component {
                 dataIndex: 'type',
                 key: 'type',
                 width:150,
+                render:(text,record,index)=>this.formatterType(text)
             },
             {
                 title: '融资金额/投资金额（元）',
@@ -45,6 +46,9 @@ class ProjectVerify extends Component {
                 dataIndex: 'termUnit',
                 key: 'termUnit',
                 width:180,
+                render:(text,record,index)=><>{
+                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
+                }</>
             },
             {
                 title: '发起人',
@@ -56,7 +60,7 @@ class ProjectVerify extends Component {
                 title: '接收时间',
                 dataIndex: 'createTime',
                 key: 'createTime',
-                width:100,
+                width:180,
             },
             {
                 title: '状态',
@@ -95,6 +99,22 @@ class ProjectVerify extends Component {
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+    }
+    formatterType = str =>{
+        switch(str){
+            case 'EQUITY_KZZ':
+                return '权益类-可转债'
+            case 'EQUITY_KJZ':
+                return '权益类-可交债'
+            case 'EQUITY_GP':
+                return '权益类-股票'
+            case 'DEBT_HOUSE':
+                return '债项类-房产类'
+            case 'DEBT_NOT_HOUSE':
+                return '债项类-非房产类'
+            default:
+                return ''
+        }
     }
     toVerify = record =>{
         this.$Recordss.getList(record.processId);
