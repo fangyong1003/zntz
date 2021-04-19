@@ -695,7 +695,8 @@ class ProjectApply extends Component {
     }
 	render(){
         const dueDiligenceChange = info => {
-            if(info.file.status==='done'){
+            console.log(111,info.file)
+            if(info.file.status!='uploading'){
                 if(info.file.response.code=='000000'){
                     this.setState({
                         dueDiligenceFileList:info.fileList,
@@ -709,7 +710,8 @@ class ProjectApply extends Component {
             }
         }
         const materialChange = info => {
-            if(info.file.status==='done'){
+            console.log(222,info.file)
+            if(info.file.status!='uploading'){
                 if(info.file.response.code=='000000'){
                     this.setState({
                         materialFileList:info.fileList,
@@ -725,7 +727,7 @@ class ProjectApply extends Component {
         const handlePreview = async file => {
             let src = file.url;
             if(!src){
-              src = await new Promise(resolve => {
+              src = await new Promise(resolve =>{
                 const reader = new FileReader();
                 reader.readAsDataURL(file.originFileObj);
                 reader.onload = () => resolve(reader.result);
