@@ -1,6 +1,6 @@
   import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select} from 'antd';
-import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
+import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,DatePicker,Upload} from 'antd';
+import { UploadOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
@@ -12,10 +12,11 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun } from '@public/'
 const { TabPane } = Tabs;
+const { TextArea } = Input;
 class TransferCrmVerify extends Component {
   formRef = React.createRef();
       state={
-        visibles:false,
+        visibles:false, 
         list: [
           {
             title: '序号',
@@ -28,6 +29,12 @@ class TransferCrmVerify extends Component {
             dataIndex: 'contractNo',
             key: 'contractNo',
             width:200,
+          },
+          {
+            title: '标题名称',
+            width:150,
+            dataIndex: 'signTime',
+            key: 'signTime',
           },
           {
             title: '签订日期',
@@ -350,6 +357,14 @@ class TransferCrmVerify extends Component {
     })
   }
 
+    //新增
+    addNew=()=>{
+      this.setState({
+        isModalVisible:true,
+        title:'新增合同台账'
+      })
+    }
+
 
   closes =()=>{
     if(this.state.flag){
@@ -388,55 +403,67 @@ class TransferCrmVerify extends Component {
 
 	render(){
 
-    //记录
-    let recordList =[];
-    if(this.state.columns.recordViewWrappers){
-      this.state.columns.recordViewWrappers.map((items,j) =>recordList.push(
-        <table className={styles.tableStyle} key={j}>
-          <tbody>
-           <tr>
-               <td className={styles.oddNum} onClick={()=>this.changeBlock(j)}>修订人
-                 <span className={`${items.flag?styles.is_showInline:styles.is_hide}`}>
-                   <CaretUpOutlined   style={{color: '#ba9152'}}/>
-                 </span>
-                 <span className={`${!items.flag?styles.is_showInline:styles.is_hide}`} >
-                 <CaretDownOutlined style={{color:'#ba9152'}}/>
-               </span>
-               </td>
-               <td>{items.applyOperatorName}</td>
-               <td className={styles.oddNum}>修订时间</td>
-               <td>{items.updateTime}</td>
-               <td className={styles.oddNum}>审批记录</td>
-               <td><a className={styles.shows}  onClick={()=>this.showDetail(items.processId)}>查看</a></td>
-           </tr>
-          </tbody>
-          <tfoot className={`${items.flag?'':styles.is_hide}`}>
-            <tr>
-                <td className={styles.tdtitle} colSpan={2}>修订字段</td>
-                <td className={styles.tdtitle} colSpan={2}>更新前</td>
-                <td className={styles.tdtitle} colSpan={2}>更新后</td>
-            </tr>
-            {
-                 items.modifyRecordViewWrappers.map((secondItem,y) =>(
-                   <tr key={y}>
-                       <td colSpan={2}>{secondItem.fieldTitle}</td>
-                         <td colSpan={2}>
-                           {secondItem.fieldBefore=='INTERNAL'?'内部客户':secondItem.fieldBefore=='EXTERNAL'?'外部客户':secondItem.fieldBefore}
-                         </td>
-                         <td colSpan={2}>
-                           {secondItem.fieldAfter=='INTERNAL'?'内部客户':secondItem.fieldAfter=='EXTERNAL'?'外部客户':secondItem.fieldAfter}
-                         </td>
-                   </tr>
-                 )
-               )
-             }
-          </tfoot>
-        </table>
-      ))
-    }else{
-      recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
-    }
-
+   
+    const qq =[]
+    qq.push(
+      <Row >
+        <div className="bbt">
+              <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
+              <Form.Item  label="标题"className="labelWidth"   name="title">
+                <Input onChange={this.changeName} placeholder="发起人/项目名称-发起日年月日"/>
+              </Form.Item>
+              <Form.Item  label="发起人"   className="labelWidth" >
+              <div className="contents">{JSON.parse(window.localStorage.getItem('user')).name}</div>
+              </Form.Item>
+          </div>
+          <div className="bbt">
+              <Form.Item  label="发起部门"className="labelWidth"   >
+                  <div className="contents">{JSON.parse(window.localStorage.getItem('user')).deptName}</div>
+              </Form.Item>
+              <Form.Item  label="发起单位"   className="labelWidth" >
+                 <div className="contents">{JSON.parse(window.localStorage.getItem('user')).companyName}</div>
+              </Form.Item>
+          </div>
+          <div className="bbt">
+              <Form.Item  label="项目名称" name="title"  className="labelWidth" >
+                 <Input onChange={this.changeName} placeholder="请输入"/> 
+              </Form.Item>
+          </div>
+          <div className="ppt">
+              <Form.Item  label="我方单位"className="labelWidth"  >
+                  <Input onChange={this.changeName}/> 
+              </Form.Item>
+          </div>
+          <div className="ppt">
+              <Form.Item  label="对方单位"className="labelWidth"  >
+                <Input onChange={this.changeName}/> <span className="tip">未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
+              </Form.Item>
+          </div>
+          <div className="bbt">
+              <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
+                 <Input onChange={this.changeName}/> 
+              </Form.Item>
+              <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
+                 <Input onChange={this.changeName}/> 
+              </Form.Item>
+          </div>
+          <div className="bbt">
+              <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
+                   <DatePicker placeholder="签订日期" format="YYYY-MM-DD"/>
+              </Form.Item>
+              <Form.Item  label="合同附件"   className="labelWidth pp" name="contractFile"  rules={[{required: true,message: '请选择合同类别',},]}>
+                   <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                      <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                  </Upload>
+              </Form.Item>
+          </div>
+          <div className="bbts">
+              <Form.Item  label="申请说明"   name="processRemark">
+                  <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入申请说明',},]}/>
+              </Form.Item>
+          </div>
+      </Row>
+    )
     const paginationProps = {
          showSizeChanger: false,//设置每页显示数据条数
          showQuickJumper: false,
@@ -480,6 +507,9 @@ class TransferCrmVerify extends Component {
                  <Col>
                      <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
                      <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                 </Col>
+                 <Col style={{marginLeft:'auto'}}>
+                     <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
                  </Col>
              </Form>
            </Card>
@@ -547,15 +577,15 @@ class TransferCrmVerify extends Component {
           <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
       </div>
 
-      <div className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide}`}>
-        <div className={styles.titles}>{this.state.title}</div>
-        {recordList}
-        <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={this.closes}>关闭</Button></Col>
-      </div>
-      <Modal title="审批记录" forceRender width={960} visible={this.state.isModalVisible}  onCancel={this.hdCancel} footer={[
-          <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
-      ]}>
-        <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>
+
+      <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible} className="rootBox" onCancel={this.hdCancel} footer={null}>
+          <Form   ref={this.formRef} className="common_formStyle accountForm boxs" onFinish={this.onFinish} >
+              {qq}
+              <Col span={24} className={styles.btns} >
+                    <Button className="defaultBtn" onClick={()=>{this.setState({isModalVisible:false})}}>取消</Button>
+                    <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
+              </Col>  
+          </Form>
       </Modal>
      </div>
 		)

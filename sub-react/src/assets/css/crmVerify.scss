@@ -24,11 +24,27 @@
       .contents{
         width: 250px;
       }
+      .pp{
+        .ant-form-item-control{
+          width: 250px;
+        }
+      }
+    }
+    .bbts{
+      width: 100%;
+      .ant-form-item{
+        width: 100%;
+      }
     }
     .ppt{
       width: 100%;
       .ant-form-item{
         margin-bottom: 15px;
+      }
+      .tip{
+        font-size: 12px;
+        font-weight: 400;
+        color: #7b7d86;
       }
       .tagbox{
         margin-left: 100px;
