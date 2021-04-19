@@ -13,56 +13,52 @@ class WarrantList extends Component {
     state = {
         list: [
             {
-                title: '项目编号',
-                dataIndex: 'projectNo',
-                key: 'projectNo',
+                title: '担保品编号',
+                dataIndex: 'warrantNo',
+                key: 'warrantNo',
                 width:150,
             },
             {
                 title: '项目名称',
-                dataIndex: 'name',
-                key: 'name',
+                dataIndex: 'projectName',
+                key: 'projectName',
                 width:150,
             },
             {
-                title: '类型',
-                dataIndex: 'type',
-                key: 'type',
+                title: '担保类型',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
-                render:(text,record,index)=>this.formatterType(text)
             },
             {
-                title: '融资金额/投资金额（元）',
+                title: '担保人',
+                dataIndex: 'customerName',
+                key: 'customerName',
+                width:180,
+            },
+            {
+                title: '债权人',
+                dataIndex: 'creditorCustomerName',
+                key: 'creditorCustomerName',
+                width:180,
+            },
+            {
+                title: '被担保人',
+                dataIndex: 'debtorCustomerName',
+                key: 'debtorCustomerName',
+                width:100,
+            },
+            {
+                title: '担保金额（元）',
                 dataIndex: 'amount',
                 key: 'amount',
                 width:180,
             },
             {
-                title: '融资期限/投资周期',
-                dataIndex: 'termUnit',
-                key: 'termUnit',
+                title: '担保到期日',
+                dataIndex: 'endTime',
+                key: 'endTime',
                 width:180,
-                render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
-                }</>
-            },
-            {
-                title: '发起人',
-                dataIndex: 'applyOperatorName',
-                key: 'applyOperatorName',
-                width:100,
-            },
-            {
-                title: '接收时间',
-                dataIndex: 'createTime',
-                key: 'createTime',
-                width:180,
-            },
-            {
-                title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr',
-                width:100,
             },
             {
                 title: '操作',
