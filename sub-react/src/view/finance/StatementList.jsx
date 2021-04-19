@@ -119,7 +119,7 @@ export default class StatementList extends Component {
 		})
     }
     search = async () => {
-        const values = await this.formRef.current.getFieldsValue('formValue');
+        const values = await this.formRef.current.getFieldsValue();
         this.state.formValue.accountId = values.accountId;
         this.state.formValue.type = values.type;
         this.setState({

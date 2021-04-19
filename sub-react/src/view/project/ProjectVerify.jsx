@@ -33,6 +33,7 @@ class ProjectVerify extends Component {
                 dataIndex: 'type',
                 key: 'type',
                 width:150,
+                render:(text,record,index)=>this.formatterType(text)
             },
             {
                 title: '融资金额/投资金额（元）',
@@ -45,6 +46,9 @@ class ProjectVerify extends Component {
                 dataIndex: 'termUnit',
                 key: 'termUnit',
                 width:180,
+                render:(text,record,index)=><>{
+                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
+                }</>
             },
             {
                 title: '发起人',
@@ -56,7 +60,7 @@ class ProjectVerify extends Component {
                 title: '接收时间',
                 dataIndex: 'createTime',
                 key: 'createTime',
-                width:100,
+                width:180,
             },
             {
                 title: '状态',
@@ -72,7 +76,11 @@ class ProjectVerify extends Component {
                     <div>
                             {/* ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null */}
                             <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
+                            {
+                                this.state.tabKey=='0'?
+                                <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
+                                :null
+                            }
                         
                     </div>
             },
@@ -92,13 +100,44 @@ class ProjectVerify extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
     }
+    formatterType = str =>{
+        switch(str){
+            case 'EQUITY_KZZ':
+                return '权益类-可转债'
+            case 'EQUITY_KJZ':
+                return '权益类-可交债'
+            case 'EQUITY_GP':
+                return '权益类-股票'
+            case 'DEBT_HOUSE':
+                return '债项类-房产类'
+            case 'DEBT_NOT_HOUSE':
+                return '债项类-非房产类'
+            default:
+                return ''
+        }
+    }
     toVerify = record =>{
-        this.$Records.getList(record.processId);
+        this.$Recordss.getList(record.processId);
         this.$WorkflowVerify.getWorkflowData(record);
         this.setState({
             rowData:record,
             showToggle:3,
         })
+    }
+    submitVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.projectApplyId = this.state.rowData.id;
+		API.POST(`/${API.ApiPath}/v1/project/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+				message.success(res.msg)
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
 	getList = ()=>{
         this.setState({
@@ -108,7 +147,7 @@ class ProjectVerify extends Component {
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             name:this.state.searchFormValue.name,
-            projectTabTag:this.state.tabKey,
+            projectApprovalTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -129,7 +168,7 @@ class ProjectVerify extends Component {
 		})
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform');
+        const values = await this.searchFormRef.current.getFieldsValue();
         this.setState({
             searchFormValue:values,
             pageNum:1,
@@ -151,7 +190,7 @@ class ProjectVerify extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
-        this.$Recordss.getList(record.processId);
+        this.$Records.getList(record.processId);
         this.setState({
             showToggle:2,
             rowData:record,
@@ -250,7 +289,7 @@ class ProjectVerify extends Component {
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
@@ -259,7 +298,8 @@ class ProjectVerify extends Component {
                     <FinishDetail rowData={this.state.rowData}/>
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>
