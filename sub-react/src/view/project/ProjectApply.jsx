@@ -266,7 +266,7 @@ class ProjectApply extends Component {
                 dueDiligenceReport.push(element.response.data.url);
             }
         });
-        (values.dueDiligenceReport?values.dueDiligenceReport.fileList:[]).forEach(element => {
+        (values.projectMaterialReport?values.projectMaterialReport.fileList:[]).forEach(element => {
             if(element&&element.response&&element.response.data&&element.response.data.url){
                 projectMaterialReport.push(element.response.data.url);
             }
@@ -593,10 +593,6 @@ class ProjectApply extends Component {
                             })
                         })
                     }
-                    this.setState({
-                        dueDiligenceFileList:fileNewArr,
-                        materialFileList:fileNewArrs,
-                    })
                     await this.typeChange(res.data.type);
                     await this.submitformRef.current.setFieldsValue({
                         name:res.data.name,
@@ -617,6 +613,10 @@ class ProjectApply extends Component {
                         dueDiligenceReport:{fileList:fileNewArr},
                         projectMaterialReport:{fileList:fileNewArrs},
                         projectRemark:res.data.projectRemark,
+                    })
+                    this.setState({
+                        dueDiligenceFileList:fileNewArr,
+                        materialFileList:fileNewArrs,
                     })
                     if(res.data.projectDebtDetailApply&&res.data.projectDebtDetailApply.customerName){
                         await this.getCurOption(res.data.projectDebtDetailApply.customerName);
@@ -695,7 +695,6 @@ class ProjectApply extends Component {
     }
 	render(){
         const dueDiligenceChange = info => {
-            console.log(111,info.file)
             if(info.file.status!='uploading'){
                 if(info.file.response.code=='000000'){
                     this.setState({
@@ -710,7 +709,6 @@ class ProjectApply extends Component {
             }
         }
         const materialChange = info => {
-            console.log(222,info.file)
             if(info.file.status!='uploading'){
                 if(info.file.response.code=='000000'){
                     this.setState({
@@ -727,7 +725,7 @@ class ProjectApply extends Component {
         const handlePreview = async file => {
             let src = file.url;
             if(!src){
-              src = await new Promise(resolve =>{
+              src = await new Promise(resolve => {
                 const reader = new FileReader();
                 reader.readAsDataURL(file.originFileObj);
                 reader.onload = () => resolve(reader.result);
@@ -1046,14 +1044,14 @@ class ProjectApply extends Component {
                                 <Row>
                                     <Col span={12}>
                                         <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} multiple onRemove={removeFile}>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} multiple>
                                                 <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
                                     </Col>
                                     <Col span={12}>
                                         <Form.Item label="项目材料：" name="projectMaterialReport">
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} multiple onRemove={removeFile}>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} multiple>
                                                 <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
