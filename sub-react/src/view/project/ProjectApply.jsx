@@ -3,6 +3,8 @@ import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, S
 import moment from 'moment';
 import { UploadOutlined,PlusOutlined, InfoCircleFilled, SortAscendingOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import RepayDetail from '@view/project/RepayDetail.jsx'
+import FinishDetail from '@view/project/FinishDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'

@@ -1,9 +1,8 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
-import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
-import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -283,7 +282,7 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
                     {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<ProjectDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail rowData={this.state.rowData}/>:null
                     }
                     {
                         this.state.rowData.operationType=='OVER'?<RepayDetail rowData={this.state.rowData}/>:null
@@ -300,7 +299,7 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<ProjectDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail rowData={this.state.rowData}/>:null
                     }
                     {
                         this.state.rowData.operationType=='OVER'?<RepayDetail rowData={this.state.rowData}/>:null
