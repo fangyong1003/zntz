@@ -601,7 +601,6 @@ class ProjectApply extends Component {
                     })
                     await this.typeChange(res.data.type);
                     await this.submitformRef.current.setFieldsValue({
-                        // 法人是否实控人
                         name:res.data.name,
                         type:res.data.type,
                         customerNo:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.customerNo:'',
@@ -610,7 +609,7 @@ class ProjectApply extends Component {
                         financingType:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.financingType:'',
                         repaymentMethod:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.repaymentMethod:'',
                         yearRate:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.yearRate:'',
-                        financingPurpose:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.yearRate:'',
+                        financingPurpose:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.financingPurpose:'',
                         managementYearRate:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.managementYearRate:'',
                         managementAmount:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.managementAmount:'',
                         repaymentSource:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.repaymentSource:'',
