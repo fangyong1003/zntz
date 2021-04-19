@@ -184,7 +184,7 @@ class FinanceVerify extends Component {
         })
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform')
+        const values = await this.searchFormRef.current.getFieldsValue()
         this.setState({
             searchFormValue:values,
             pageNum:1,
