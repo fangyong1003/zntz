@@ -1,12 +1,12 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
 import moment from 'moment';
-import { UploadOutlined,PlusOutlined, InfoCircleFilled } from '@ant-design/icons';
+import { UploadOutlined,PlusOutlined, InfoCircleFilled, SortAscendingOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import { tableStyleFun } from '@public/'
+import { tableStyleFun, filterQueryString } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TextArea } = Input;
@@ -258,48 +258,19 @@ class ProjectApply extends Component {
                 return ''
         }
     }
-    formmatterData = values => {
+    formatterData = values => {
         let dueDiligenceReport=[];
         let projectMaterialReport=[];
-        let frsfz=[];
-        let skrsfz=[];
-        let yyzz=[];
-        console.log(values);
-        if(values.dueDiligenceReport&&values.dueDiligenceReport.fileList){
-            for(let i=0; i<values.dueDiligenceReport.fileList.length; i++){
-                if(values.dueDiligenceReport.fileList[i].response.data.url){
-                    dueDiligenceReport.push(values.dueDiligenceReport.fileList[i].response.data.url)
-                }
+        (values.dueDiligenceReport?values.dueDiligenceReport.fileList:[]).forEach(element => {
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                dueDiligenceReport.push(element.response.data.url);
             }
-        }
-        if(values.projectMaterialReport&&values.projectMaterialReport.fileList){
-            for(let i=0; i<values.projectMaterialReport.fileList.length; i++){
-                if(values.projectMaterialReport.fileList[i].response.data.url){
-                    projectMaterialReport.push(values.projectMaterialReport.fileList[i].response.data.url)
-                }
+        });
+        (values.dueDiligenceReport?values.dueDiligenceReport.fileList:[]).forEach(element => {
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                projectMaterialReport.push(element.response.data.url);
             }
-        }
-        if(values.yyzz&&values.yyzz.fileList){
-            for(let i=0; i<values.yyzz.fileList.length; i++){
-                if(values.yyzz.fileList[i].response.data.url){
-                    yyzz.push(values.yyzz.fileList[i].response.data.url)
-                }
-            }
-        }
-        if(values.frsfz&&values.frsfz.fileList){
-            for(let i=0; i<values.frsfz.fileList.length; i++){
-                if(values.frsfz.fileList[i].response.data.url){
-                    frsfz.push(values.frsfz.fileList[i].response.data.url)
-                }
-            }
-        }
-        if(values.skrsfz&&values.skrsfz.fileList){
-            for(let i=0; i<values.skrsfz.fileList.length; i++){
-                if(values.skrsfz.fileList[i].response.data.url){
-                    skrsfz.push(values.skrsfz.fileList[i].response.data.url)
-                }
-            }
-        }
+        });
         return {
             id:this.state.rowData.id||'',
             projectNo:this.state.rowData.projectNo||'',
@@ -331,7 +302,8 @@ class ProjectApply extends Component {
     }
     saveForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-		API.POST(`/${API.ApiPath}/v1/project/save`,this.formmatterData(values)).then(res=>{
+        console.log(22222222,values);
+		API.POST(`/${API.ApiPath}/v1/project/save`,this.formatterData(values)).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
@@ -346,8 +318,7 @@ class ProjectApply extends Component {
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-        console.log(values);        
-        let submitData = this.formmatterData(values);
+        let submitData = this.formatterData(values);
                 // 退回
                 // submitData.executeParamsForm = {
                 //     processId:'',
@@ -377,7 +348,7 @@ class ProjectApply extends Component {
 
     }
     typeChange = async value => {
-        const values = await this.submitformRef.current.getFieldsValue('submitform');
+        const values = await this.submitformRef.current.getFieldsValue();
         await this.submitformRef.current.resetFields();
         this.submitformRef.current.setFieldsValue({
             name:values.name,
@@ -487,7 +458,7 @@ class ProjectApply extends Component {
     moneyChange = async (e,type) => {
         e.persist();
         let val = e.target.value
-        const values = await this.repayFormRef.current.getFieldsValue('searchform');
+        const values = await this.repayFormRef.current.getFieldsValue();
         let amount = 0;
         if(val!=''&&val!=undefined&&val!=null&&Object.prototype.toString.call(Number(val)).includes('Number')){
             switch(Number(type)){
@@ -572,7 +543,6 @@ class ProjectApply extends Component {
 		})
     }
     addItem = async (type,record) => {
-        console.log(record,type)
         await this.submitformRef.current.resetFields();
         this.setState({
             dialogTitle:type==1?'项目申请':'编辑项目',
@@ -593,6 +563,42 @@ class ProjectApply extends Component {
         if(type==2){
             API.GET(`/${API.ApiPath}/v1/project/apply/view`,{projectApplyId:record.id}).then(async res=>{
                 if(res.code=='000000'){
+                    let fileNewArr = [];
+                    let fileNewArrs = [];
+                    let fileArr = res.data.dueDiligenceReport?res.data.dueDiligenceReport.split(','):[];
+                    let fileArrs = res.data.projectMaterialReport?res.data.projectMaterialReport.split(','):[];
+                    if(res.data.dueDiligenceReport){
+                        (fileArr||[]).forEach(element=>{
+                            fileNewArr.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    if(res.data.projectMaterialReport){
+                        (fileArrs||[]).forEach(element=>{
+                            fileNewArrs.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    this.setState({
+                        dueDiligenceFileList:fileNewArr,
+                        materialFileList:fileNewArrs,
+                    })
                     await this.typeChange(res.data.type);
                     await this.submitformRef.current.setFieldsValue({
                         // 法人是否实控人
@@ -611,8 +617,8 @@ class ProjectApply extends Component {
                         riskControlMethod:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.riskControlMethod:'',
                         specialRemark:res.data.specialRemark,
                         processRemark:res.data.processRemark,
-                        dueDiligenceReport:'',
-                        projectMaterialReport:'',
+                        dueDiligenceReport:{fileList:fileNewArr},
+                        projectMaterialReport:{fileList:fileNewArrs},
                         projectRemark:res.data.projectRemark,
                     })
                     if(res.data.projectDebtDetailApply&&res.data.projectDebtDetailApply.customerName){
@@ -655,7 +661,7 @@ class ProjectApply extends Component {
 		})
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform');
+        const values = await this.searchFormRef.current.getFieldsValue();
         this.setState({
             searchFormValue:values,
             pageNum:1,
@@ -692,7 +698,7 @@ class ProjectApply extends Component {
     }
 	render(){
         const dueDiligenceChange = info => {
-            if(info.file.status!='uploading'){
+            if(info.file.status==='done'){
                 if(info.file.response.code=='000000'){
                     this.setState({
                         dueDiligenceFileList:info.fileList,
@@ -706,7 +712,7 @@ class ProjectApply extends Component {
             }
         }
         const materialChange = info => {
-            if(info.file.status!='uploading'){
+            if(info.file.status==='done'){
                 if(info.file.response.code=='000000'){
                     this.setState({
                         materialFileList:info.fileList,
@@ -721,7 +727,7 @@ class ProjectApply extends Component {
         }
         const handlePreview = async file => {
             let src = file.url;
-            if (!src) {
+            if(!src){
               src = await new Promise(resolve => {
                 const reader = new FileReader();
                 reader.readAsDataURL(file.originFileObj);
@@ -1041,14 +1047,14 @@ class ProjectApply extends Component {
                                 <Row>
                                     <Col span={12}>
                                         <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} multiple>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} multiple onRemove={removeFile}>
                                                 <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
                                     </Col>
                                     <Col span={12}>
                                         <Form.Item label="项目材料：" name="projectMaterialReport">
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} multiple>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} multiple onRemove={removeFile}>
                                                 <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
