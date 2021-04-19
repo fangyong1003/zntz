@@ -302,7 +302,6 @@ class ProjectApply extends Component {
     }
     saveForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-        console.log(22222222,values);
 		API.POST(`/${API.ApiPath}/v1/project/save`,this.formatterData(values)).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -314,7 +313,6 @@ class ProjectApply extends Component {
                 message.error(res.msg);
 			}
 		})
-
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
