@@ -72,7 +72,11 @@ class ProjectVerify extends Component {
                     <div>
                             {/* ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null */}
                             <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
+                            {
+                                this.state.tabKey=='0'?
+                                <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
+                                :null
+                            }
                         
                     </div>
             },
@@ -93,12 +97,27 @@ class ProjectVerify extends Component {
         this.getList();
     }
     toVerify = record =>{
-        this.$Records.getList(record.processId);
+        this.$Recordss.getList(record.processId);
         this.$WorkflowVerify.getWorkflowData(record);
         this.setState({
             rowData:record,
             showToggle:3,
         })
+    }
+    submitVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.projectApplyId = this.state.rowData.id;
+		API.POST(`/${API.ApiPath}/v1/project/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+				message.success(res.msg)
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
 	getList = ()=>{
         this.setState({
@@ -108,7 +127,7 @@ class ProjectVerify extends Component {
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             name:this.state.searchFormValue.name,
-            projectTabTag:this.state.tabKey,
+            projectApprovalTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -151,7 +170,7 @@ class ProjectVerify extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
-        this.$Recordss.getList(record.processId);
+        this.$Records.getList(record.processId);
         this.setState({
             showToggle:2,
             rowData:record,
@@ -250,7 +269,7 @@ class ProjectVerify extends Component {
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
@@ -259,7 +278,8 @@ class ProjectVerify extends Component {
                     <FinishDetail rowData={this.state.rowData}/>
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>
