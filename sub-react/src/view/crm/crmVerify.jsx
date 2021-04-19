@@ -16,6 +16,7 @@ class CrmVerify extends Component {
   formRef = React.createRef();
       state={
         visibles:false,
+        workFlow:{},
         list: [
           {
             title: '客户编号',
@@ -196,6 +197,27 @@ class CrmVerify extends Component {
     })
 	}
 
+  getWorkFlow=(processId)=>{
+    API.GET('/znd/v1/approval/common/use/apply/process',{processId:processId}).then((res)=>{
+      if(res.code === '000000'){
+        let datas =res.data;
+        let tl;
+        if(datas.type=='CUSTOMER_NATURE_APPROVAL'){
+          tl ='客户变更审批';
+        }else{
+          tl='审批客户';
+        }
+        this.setState({
+          workFlow:datas,
+          title:tl
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+
+  }
+
   getList1 = async(obj) => {
     let fieldsValue;
     this.setState({
@@ -233,7 +255,7 @@ class CrmVerify extends Component {
     this.setState({
       isShow:2,
       title:'查看客户',
-      columns:{}
+      columns:{},
     })
     this.$WorkFlowRd2.getList(obj.processId);
     this.getDetail(obj.customerNo,obj.type);
@@ -244,12 +266,14 @@ class CrmVerify extends Component {
       isShow:3,
       title:'审批客户',
       columns:{},
+      workFlow:{},
       processId:obj.processId,
       rowData:obj
     })
     this.$WorkflowVerify.getWorkflowData(obj);
     this.$WorkFlowRd1.getList(obj.processId);
     this.getDetail(obj.customerNo,obj.type);
+    this.getWorkFlow(obj.processId);
   }
 
   getDetail= async(customerNo,type)=>{
@@ -536,7 +560,7 @@ class CrmVerify extends Component {
 
        <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
-         <CrmShow column={this.state.columns}/>
+         <CrmShow column={this.state.columns} />
          <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
          <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
          <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/></Col>
@@ -547,9 +571,9 @@ class CrmVerify extends Component {
 
       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
-        <CrmShow column={this.state.columns}/>
+        <CrmShow column={this.state.columns}  workFlow ={this.state.workFlow}/>
         <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
-        <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div>
+        {/* <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div> */}
         <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
           <div style={{textAlign:'center'}}>
               <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>

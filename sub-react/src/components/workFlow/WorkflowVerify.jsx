@@ -167,7 +167,8 @@ export default class WorkflowVerify extends Component {
         };
         return(
             <div>
-                <p className="fullScreenTitle" style={{marginTop:'20px'}}>{workflowData.taskName}</p>
+                {/* <p className="fullScreenTitle" style={{marginTop:'20px'}}>{workflowData.taskName}</p> */}
+                <div className="titlepp" style={{marginTop:'20px'}}> {workflowData.taskName}</div>
                 <Form {...layout} ref={this.formRef} name="searchform" onFinish={this.submitForm} className="common_formStyle">
                     <Row>
                         <Col span={24}>
@@ -216,7 +217,7 @@ export default class WorkflowVerify extends Component {
                     }
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="备注：" name="remark" rules={[{ required: true, message: '备注不能为空' }]} className="textareaForm">
+                            <Form.Item label="备注：" name="remark" className="textareaForm">
                                 <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" style={{width:'100%'}} maxLength={500} showCount/>
                             </Form.Item>
                         </Col>

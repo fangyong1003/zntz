@@ -216,6 +216,20 @@ $goldColor: #BA9152;//金色
     .ant-table-tbody > tr.ant-table-row:hover > td{
         background: transparent;
     }
+    th{
+        line-height: 30px;
+        font-size: 18px;
+        color: #000;
+    }
+    td{
+        line-height: 30px;
+        font-size: 14px;
+        color: #5D5D5D;
+    }
+    tr th:nth-child(2),
+    tr td:nth-child(2){
+        text-align: right;
+    }
 }
 .goldCheckBox{
     .ant-checkbox-checked .ant-checkbox-inner{
@@ -316,6 +330,16 @@ $goldColor: #BA9152;//金色
         padding: 0 20px;
         font-weight: bold;
     }
+    .titles{
+        height:54px;
+        line-height:54px;
+        padding-left:20px;
+        font-weight: 500;
+        margin-bottom:20px;
+        background: #f8f8f8;
+        font-size: 16px;
+        border-radius: 4px 4px 0px 0px;
+      }
     .FuscreenFooter{
         text-align: center;
         margin: 40px 0;
@@ -330,6 +354,16 @@ $goldColor: #BA9152;//金色
     border-radius: 4px;
     padding: 0 20px;
 }
+.titlepp{
+    height:54px;
+    line-height:54px;
+    padding-left:20px;
+    font-weight: 500;
+    margin-bottom:20px;
+    background: #f8f8f8;
+    font-size: 16px;
+    border-radius: 4px 4px 0px 0px;
+  }
 .commonTable{
     width: 100%;
     border-radius: 4px;
@@ -630,8 +664,8 @@ input:-webkit-autofill:focus {
         .ant-select-selection-item{
             padding: 0;
         }
-        .ant-select,.ant-input,.ant-picker,.ant-select-selector{
-            width: 100%;
+        .ant-select,.ant-input,.ant-select-selector{
+            width: 120px;
             height: 30px;
             box-sizing: border-box;
             font-size:14px;

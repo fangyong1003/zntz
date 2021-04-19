@@ -68,7 +68,7 @@ class Role extends Component {
 								{ishasBtn(this.props.location.state,'授权')?<a className="goldLink" onClick={()=>this.auth(record)}>授权</a>:''}
 								{record.status=='0'&&record.canAllow!=0?
 									<Popconfirm
-										title="请确认是否禁用该部门！"
+										title="请确认是否禁用该角色！"
 										onConfirm={() => this.sets(false,record.id)}
 										okText="确 定"
 										cancelText="取 消"
@@ -77,7 +77,7 @@ class Role extends Component {
 									</Popconfirm>
 									:
 									<Popconfirm
-											title="请确认是否启用该部门！"
+											title="请确认是否启用该角色！"
 											onConfirm={() => this.sets(true,record.id)}
 											okText="确 定"
 											cancelText="取 消"
@@ -616,7 +616,7 @@ class Role extends Component {
 									label="公司名称"
                     className="labelWidth"
 									>
-								浙江浙农网络小额贷款有限公司
+								浙江农资集团投资发展有限公司
 							</Form.Item>
 							<Form.Item
 									label="角色名称"

@@ -56,6 +56,12 @@ class CrmList extends Component {
             width:150
           },
           {
+            title: '经办人',
+            dataIndex: 'managementName',
+            key: 'managementName',
+            width:150
+          },
+          {
             title: '操作',
             key: 'action',
             width:120,

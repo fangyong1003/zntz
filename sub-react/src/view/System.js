@@ -287,6 +287,9 @@ class System extends Component {
 								<Col span={12}>
 									<Form.Item label="工号：">{userInfo.userNo}</Form.Item>
 								</Col>
+								<Col span={12}>
+									<Form.Item label="入职时间：">{userInfo.entryTime}</Form.Item>
+								</Col>
 							</Row>
 						</Form>
                     </Card>

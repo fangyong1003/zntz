@@ -50,12 +50,12 @@ class FinanceApply extends Component {
             },
             {
                 title: '账号',
-                dataIndex: 'bankAccountNo',
-                key: 'bankAccountNo',
+                dataIndex: 'incomeAccountNo',
+                key: 'incomeAccountNo',
                 width:180,
                 render:(text,record,index)=><div>
                     {
-                        (record.detailList||[]).map(item=><div>{item.incomeCustomerBankCardNo}</div>)
+                        (record.detailList||[]).map(item=><div>{item.incomeAccountNo}</div>)
                     }
                 </div>
             },
@@ -124,6 +124,8 @@ class FinanceApply extends Component {
         detail:'',
         amountArr:[],
         countNum:0,
+        saveLoading:false,
+        submitLoading:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -190,7 +192,10 @@ class FinanceApply extends Component {
     handleCurSearch = (value,index,type,options) => {
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOption))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingle))
-		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
+            customerName:value,
+            customerNature:'',
+        }).then(res=>{
             if(res.code=='000000'){
                 deepOptions[index] = res.data || [];
                 let singleArr = [];
@@ -224,7 +229,10 @@ class FinanceApply extends Component {
     handleCurSearchs = (value,index) => {
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
-		API.GET(`/${API.ApiPath}/v1/customer/bank//list/info`,{customerName:value}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
+            customerName:value,
+            customerNature:'INTERNAL',
+        }).then(res=>{
             if(res.code=='000000'){
                 deepOptions[index] = res.data || [];
                 let singleArr = [];
@@ -490,13 +498,20 @@ class FinanceApply extends Component {
                         detailList:arr
                     }
                     API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
+                        this.setState({
+                            submitLoading:true
+                        })
                         if(res.code=='000000'){
                             message.success(res.msg);
                             this.setState({
                                 showToggle:1,
                                 pageNum:1,
+                                submitLoading:false
                             },()=>this.getList())
                         }else{
+                            this.setState({
+                                submitLoading:false
+                            })
                             message.error(res.msg)
                         }
                     })
@@ -571,13 +586,20 @@ class FinanceApply extends Component {
             detailList:arr
         }
 		API.POST(`/${API.ApiPath}/v1/finance/expense/save`,formData).then(res=>{
+            this.setState({
+                saveLoading:true,
+            })
             if(res.code=='000000'){
                 message.success(res.msg);
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    saveLoading:false,
                 },()=>this.getList())
 			}else{
+                this.setState({
+                    saveLoading:false,
+                })
                 message.error(res.msg)
 			}
 		})
@@ -702,8 +724,6 @@ class FinanceApply extends Component {
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="发起部门：" style={{lineHeight:'40px'}}>{this.state.deptName}</Form.Item>
                             </Col>
-                        </Row>
-                        <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="关联信息：" name="relatedInfoId">
                                     <Select allowClear={true}></Select> 
@@ -718,24 +738,22 @@ class FinanceApply extends Component {
                                     </Select>
                                 </Form.Item>
                             </Col>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="用款日期：" name="paymentTime" rules={[{ required: true, message: '不能为空' }]}>                                        
                                     <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
                                 </Form.Item>
                             </Col>
-                        </Row>
-                        <Row>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="付款方式：" name="payType" rules={[{ required: true, message: '不能为空' }]}>
                                     <Input placeholder="请输入"/>
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col lg={{span:12}}>
                                 <Form.Item label="用款总金额（小写）：" className="longLabel" style={{lineHeight:'40px'}}>￥{this.state.countNum}元</Form.Item>
                             </Col>
-                            <Col xs={{span:8}} lg={{span:12}}>
+                            <Col lg={{span:12}}>
                                 <Form.Item label="用款总金额（大写）：" className="longLabel" style={{lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
                             </Col>
                         </Row>
@@ -831,7 +849,7 @@ class FinanceApply extends Component {
                         <Row>
                             <Col span={8}>
                                 <Form.Item label="用款凭证：" name="voucher">
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange}>
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} multiple>
                                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                     </Upload>
                                 </Form.Item>
@@ -847,8 +865,8 @@ class FinanceApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.saveForm}>保 存</Button>
-                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
+                        <Button className="goldBtn" onClick={this.saveForm} loading={this.state.saveLoading}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitForm} loading={this.state.submitLoading}>提 交</Button>
                     </div>
                 </div>
             </div>

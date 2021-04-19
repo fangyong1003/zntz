@@ -66,7 +66,7 @@ class AccountApply extends Component {
                             ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                         }
                         {
-                            (record.status==0||record.status==2||record.status==3||(record.processTaskType=='START_NODE'&&record.status==1))&&ishasBtn(this.props.location.state,'编辑')?
+                            ((record.status==0&&record.hasEditPrivilege==true)||(record.status==2&&record.hasEditPrivilege==true)||(record.status==3&&record.hasEditPrivilege==true)||(record.processTaskType=='START_NODE'&&record.status==1))&&ishasBtn(this.props.location.state,'编辑')?
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.add(2,record)}>编辑</Button>:null
                         }
                         {
@@ -150,6 +150,7 @@ class AccountApply extends Component {
         changeType:'',
         editBankNo:'',
         editCustomerNo:'',
+        bankNameStr:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -284,9 +285,10 @@ class AccountApply extends Component {
             editCustomerNo:value,
         })
     }
-    bankChange = objVal =>{
+    bankChange = (objVal,option) =>{
         this.setState({
             editBankNo:objVal.value,
+            bankNameStr:option.name,
         })
         this.submitformRef.current.setFieldsValue({
             bankNo:objVal.value,
@@ -306,7 +308,7 @@ class AccountApply extends Component {
                 bankName:record.bankName,
                 bankNo:record.bankNo,
                 bankNameAlias:{
-                    label:record.bankNameAlias,
+                    label:record.bankName,
                     value:record.bankNo,
                     key:record.bankNo,
                 },
@@ -317,6 +319,7 @@ class AccountApply extends Component {
             this.setState({
                 changeType:record.type,
                 editBankNo:record.bankNo,
+                bankNameStr:record.bankNameAlias,
                 editCustomerNo:record.customerNo,
             })
         }
@@ -349,10 +352,10 @@ class AccountApply extends Component {
         let bankNameAlias = '';
         if(values.type=='SA'){//证券户
             bankName = values.bankName;
-            bankNameAlias = values.bankNameAlias;
+            bankNameAlias = '';
         }else{
-            bankName = values.bankName?values.bankName:values.bankNameAlias.label;
-            bankNameAlias = values.bankNameAlias.label;
+            bankNameAlias = this.state.bankNameStr;
+            bankName = values.bankNameAlias.label;
         }
         let para = {
             id:id,
@@ -398,10 +401,10 @@ class AccountApply extends Component {
         let bankNameAlias = '';
         if(values.type=='SA'){//证券户
             bankName = values.bankName;
-            bankNameAlias = values.bankNameAlias;
+            bankNameAlias = '';
         }else{
-            bankName = values.bankName?values.bankName:values.bankNameAlias.label;
-            bankNameAlias = values.bankNameAlias.label;
+            bankNameAlias = this.state.bankNameStr;
+            bankName = values.bankNameAlias.label;
         }
         let para = {
             id:id,
@@ -510,11 +513,9 @@ class AccountApply extends Component {
                                     <Input placeholder="请输入"/>
                                 </Form.Item>
                             </Col>
-                        </Row>
-                        {
-                            this.state.changeType!='SA'?(
-                                <div>
-                                    <Row>
+                            {
+                                this.state.changeType!='SA'?(
+                                    <>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="银行账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input placeholder="请输入"/>
@@ -522,9 +523,9 @@ class AccountApply extends Component {
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
-                                                <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={this.bankChange}>
+                                                <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option)}>
                                                     {
-                                                        (this.state.bankOption || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                        (this.state.bankOption || []).map(item=><Option value={item.lineNumber} key={item.lineNumber} name={item.name}>{item.branchAlias}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -534,8 +535,6 @@ class AccountApply extends Component {
                                                 <Input disabled/>
                                             </Form.Item>
                                         </Col>
-                                    </Row>
-                                    <Row>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="银企支付：" name="direct" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Select>
@@ -545,10 +544,9 @@ class AccountApply extends Component {
                                                 </Select>
                                             </Form.Item>
                                         </Col>
-                                    </Row>
-                            </div>):(
-                                <div>
-                                    <Row>
+                                    </>
+                                ):(
+                                    <>
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="资金账号：" name="bankAccountNo" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Input placeholder="请输入"/>
@@ -559,10 +557,10 @@ class AccountApply extends Component {
                                                 <Input placeholder="请输入"/>
                                             </Form.Item>
                                         </Col>
-                                    </Row>
-                                </div>
-                            )
-                        }
+                                    </>
+                                )
+                            }
+                        </Row>
                         <Row>
                             <Col span={24}>
                                 <Form.Item label="申请说明：" name="applyRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">

@@ -1,9 +1,8 @@
 import React, {Component} from 'react'
-import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Radio, Form, Input,Select} from 'antd';
+import {Row,Upload,Col, Table, message,Card,Spin, Button, Popconfirm, Modal,Checkbox, Form, Input,Select} from 'antd';
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined,CaretDownOutlined,CaretUpOutlined,} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
-import '@assets/css/public.scss'
 import '@assets/css/crmapply.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
@@ -134,6 +133,8 @@ class Apply extends Component {
         checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
+        checkTag:0,
+        legalActualConsistent:0,
         isModalVisible:false,
         type:'PERSON',
         nature:'INTERNAL',
@@ -282,6 +283,18 @@ class Apply extends Component {
               customerBankFormList:datas.customerBankApplyWrappers||[],
             });
 
+            // if(datas.checkTag=='1'){
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:true
+            //   })
+            // }else{
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:false
+            //   })
+            // }
+
+            
+
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
@@ -291,6 +304,7 @@ class Apply extends Component {
                 },],
                 nature:datas.nature,
                 rdList:datas.recordViewWrappers||[],
+                checkTag:datas.checkTag||0,
                 columns:datas,
                 accountName:datas.name,
                 fileList:fileNewArr,
@@ -335,7 +349,6 @@ class Apply extends Component {
             actualPath:datas.actualPath,
             certPath:datas.certPath,
             customerBankFormList:datas.customerBankApplyWrappers||[],
-            legalActualConsistent:datas.legalActualConsistent,
             legalIdNo:datas.legalIdNo,
             legalName:datas.legalName,
             legalPath:datas.legalPath,
@@ -346,6 +359,27 @@ class Apply extends Component {
             seatNumber:datas.seatNumber,
             });
 
+
+            // if(datas.checkTag=='1'){
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:true
+            //   })
+            // }else{
+            //   this.formRef.current.setFieldsValue({
+            //     checktags:false
+            //   })
+            // }
+
+            // if(datas.legalActualConsistent=='1'){
+            //   this.formRef.current.setFieldsValue({
+            //     legalActualConsistents:true
+            //   })
+            // }else{
+            //   this.formRef.current.setFieldsValue({
+            //     legalActualConsistents:false
+            //   })
+            // }
+
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
                   bankNo:'',
@@ -354,7 +388,9 @@ class Apply extends Component {
                   bankAccountName:''
                 }],
                 nature:datas.nature,
-              isleagle:datas.legalActualConsistent==1?true:false,
+                checkTag:datas.checkTag||0,
+                legalActualConsistent:datas.legalActualConsistent||0,
+              isleagle:datas.legalActualConsistent=='1'?true:false,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
               accountName:datas.name,
@@ -379,6 +415,8 @@ class Apply extends Component {
               }
             })
         }
+
+      console.log( this.formRef.current.getFieldsValue().checktags) 
 
       }else{
         message.error(res.msg);
@@ -487,7 +525,7 @@ class Apply extends Component {
       type:value
     })
     this.formRef.current.setFieldsValue({
-      legalActualConsistent:'0'
+      legalActualConsistent:false
     })
   }
 
@@ -498,7 +536,14 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,companyName:this.formRef.current.getFieldsValue().name},index)
+       if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag==1){
+        this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checkTag:this.state.checkTag,companyName:this.formRef.current.getFieldsValue().name},index)
+       }else if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag==0){
+        this.submits(index)
+      }else{
+        //do nothing
+      }
+      
     }else{
       //不校验提交或者保存
       this.submits(index)
@@ -550,6 +595,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
+        checkTag:this.state.checkTag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -593,6 +639,7 @@ class Apply extends Component {
         nature:this.state.nature,
         operType:index,
         email:'',
+        checkTag:this.state.checkTag,
         checkFlag:this.state.checkFlag,
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
@@ -600,7 +647,7 @@ class Apply extends Component {
           actualCustomerNo:this.state.actual.actualCustomerNo?this.state.actual.actualCustomerNo:this.state.legal.legalCustomerNo,
           actualIdNo:this.state.actual.actualIdNo?this.state.actual.actualIdNo:this.state.legal.legalIdNo,
           actualName:this.state.actual.actualName?this.state.actual.actualName:this.state.legal.legalName,
-          legalActualConsistent:this.formRef.current.getFieldsValue().legalActualConsistent,
+          legalActualConsistent:this.state.legalActualConsistent,
           legalCustomerNo:this.state.legal.legalCustomerNo,
           legalIdNo:this.state.legal.legalIdNo,
           legalName:this.state.legal.legalName,
@@ -645,21 +692,48 @@ class Apply extends Component {
   }
 
   changeleagl=(e)=>{
-    if(e.target.value==1){
+    if(e.target.checked){
       //是
       this.setState({
         isleagle:true,
+        legalActualConsistent:1,
         actual:{}
       })
+      this.formRef.current.setFieldsValue({
+        legalActualConsistents:true
+        });
     }else{
       //否
       this.setState({
         isleagle:false,
+        legalActualConsistent:0,
         actual:{}
       })
       this.formRef.current.setFieldsValue({
-        actualName:null
+        actualName:null,
+        legalActualConsistents:false
       })
+    }
+  }
+
+  isvalidate=(e)=>{
+    console.log(12312);
+    if(e.target.checked){
+      //是
+      this.setState({
+        checkTag:1,
+      })
+      this.formRef.current.setFieldsValue({
+        checktags:true
+        });
+    }else{
+      //否
+      this.setState({
+        checkTag:0,
+      })
+      this.formRef.current.setFieldsValue({
+        checktags:false
+        });
     }
   }
 
@@ -842,6 +916,14 @@ class Apply extends Component {
     console.log(info);
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
+      for (var i in info.fileList){
+        if(this.state.type!='COMPANY'){
+          info.fileList[i].name = `身份证(${this.state.accountName})`
+        }else{
+          info.fileList[i].name = `营业执照(${this.state.accountName})`
+        }
+      }
+
       this.setState({
         fileList:info.fileList
       })
@@ -1163,23 +1245,24 @@ class Apply extends Component {
                   <Input />
                 </Form.Item>
               </div>
-              <div className="FromRow">
+              <div className="FromRows">
                   <Form.Item  label="座机号" className="labelWidth"  name="seatNumber" >
                     <Input />
                   </Form.Item>
-
-                  <Form.Item  label="身份证" className="labelWidth"   name="certPath"  >
-                      <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                  <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
+                    <Checkbox onChange={this.isvalidate} checked={this.state.checkTag=='1'}>是</Checkbox> 
+                  </Form.Item>
+                  <Form.Item  label="身份证(附件)" className="labelWidth"   name="certPath"  >
+                      <Upload action={`/${API.ApiPath}/v1/upload/file`} multiple="true" fileList={this.state.fileList} onChange={this.fileChange}>
                           <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                       </Upload>
                   </Form.Item>
-
-                <Form.Item  label="其他资料" className="labelWidth"   name="otherPath" >
-                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
+            </div>
+            <Form.Item  label="其他资料" className="labelWidth"   name="otherPath" >
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                 </Form.Item>
-            </div>
           </Row>
       )
   }else{
@@ -1196,7 +1279,7 @@ class Apply extends Component {
                 </Select>
             </Form.Item>
 
-            <Form.Item  label="客户性质"  className="labelWidth">{'外部客户'}</Form.Item>
+            <Form.Item  label="客户性质"  className="labelWidth">{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
             </div>
             <div className="FromRow">
             <Form.Item  label="证件类型"  className="labelWidth" >
@@ -1207,11 +1290,8 @@ class Apply extends Component {
               <Input />
             </Form.Item>
 
-            <Form.Item   label="法人是否实控人"  className="labelWidth" name="legalActualConsistent" >
-              <Radio.Group onChange={this.changeleagl} >
-                 <Radio value={'1'}>是</Radio>
-                 <Radio value={'0'}>否</Radio>
-               </Radio.Group>
+            <Form.Item   label="法人是否实控人"  className="labelWidth" name="legalActualConsistents" >
+               <Checkbox onChange={this.changeleagl} checked={this.state.legalActualConsistent=='1'}>是</Checkbox>
             </Form.Item>
           </div>
           <div className="FromRow">
@@ -1219,6 +1299,7 @@ class Apply extends Component {
               <Select
                   showSearch
                   allowClear
+                  className="martop"
                   placeholder={this.state.placeholder}
                   defaultActiveFirstOption={false}
                   filterOption={false}
@@ -1233,7 +1314,10 @@ class Apply extends Component {
             <Form.Item  label="法人身份证号"  className="labelWidth" >
               {this.state.legal?this.state.legal.legalIdNo:''}
             </Form.Item>
-            <div className="labelWidth"></div>
+            <Form.Item  label="法人身份证附件"  className="labelWidth">
+                {legalPath!=''?legalPath:'暂无附件'}
+              </Form.Item>
+
             </div>
             <div className="FromRow">
             { this.state.isleagle?'':
@@ -1241,6 +1325,7 @@ class Apply extends Component {
                       <Select
                           showSearch
                           allowClear
+                          className="martop"
                           placeholder={this.state.placeholder}
                           defaultActiveFirstOption={false}
                           filterOption={false}
@@ -1257,13 +1342,19 @@ class Apply extends Component {
                       {this.state.actual?this.state.actual.actualIdNo:''}
                   </Form.Item>
             }
-            { this.state.isleagle?'':  <div className="labelWidth"></div>}
+           
+           { this.state.isleagle?'':
+                  <Form.Item  label="实控人身份证附件"  className="labelWidth">
+                    {actualPath!=''?actualPath:'暂无附件'}
+                  </Form.Item>
+              }
           </div>
           <div className="FromRow">
               <Form.Item  label="联系人姓名"  className="labelWidth" name="relatedName">
                 <Select
                     showSearch
                     allowClear
+                    className="martop"
                     placeholder={this.state.placeholder}
                     defaultActiveFirstOption={false}
                     filterOption={false}
@@ -1278,28 +1369,23 @@ class Apply extends Component {
               <Form.Item  label="联系人电话"  className="labelWidth" >
                 {this.state.relate?this.state.relate.relatedNumber:''}
               </Form.Item>
-
-              <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
+              <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
+                 <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 
+              </Form.Item>
+ 
+            </div>
+            <div className="FromRows">
+            <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
                 <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
-            </div>
-            <div className="FromRow">
-              <Form.Item  label="法人身份证"  className="labelWidth">
-                {legalPath}
-              </Form.Item>
-
-              { this.state.isleagle?'':
-                  <Form.Item  label="实控人身份证"  className="labelWidth">
-                    {actualPath}
-                  </Form.Item>
-              }
               <Form.Item  label="其他资料" name="otherPath"  className="labelWidth">
-                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={this.fileChange1}>
+                <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
+              <div className="labelWidth"></div>
                 </div>
         </Row>)
   }
@@ -1316,7 +1402,7 @@ class Apply extends Component {
             <div className={styles.titles}>{this.state.title}</div>
             <Form
                  ref={this.formRef}
-                className="common_formStyle accountForm"
+                className="common_formStyle1 accountForm"
                 onFinish={this.onFinish}
               >
               {qq}
@@ -1348,8 +1434,7 @@ class Apply extends Component {
                    <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
-                    <Button className="goldBtn"onClick={()=>this.onFinish(2)}>提交（校验）</Button>
-                    <Button className="goldBtn" onClick={()=>this.onFinish(3)}>提交（不校验）</Button>
+                    <Button className="goldBtn"onClick={()=>this.onFinish(2)}>提交</Button>
                    </Col>
               </Form>
         </div>
@@ -1406,7 +1491,7 @@ class Apply extends Component {
         <div className={styles.titles}>{this.state.title}</div>
           <Form
                ref={this.formRef2}
-               className="common_formStyle accountForm"
+               className="common_formStyle1 accountForm"
             >
                 <Row gutter={24} key={2}>
                       <Col span={8} >
