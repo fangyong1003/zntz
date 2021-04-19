@@ -1,20 +1,18 @@
   import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,Tag} from 'antd';
-import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
+import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,Tag,Upload,DatePicker} from 'antd';
+import { UploadOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
-import CrmTrans from '@/components/crm/crmShowTrans.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
-import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun } from '@public/'
 const { TabPane } = Tabs;
+const { TextArea } = Input;
 class ContractApply extends Component {
   formRef = React.createRef();
-  
+  formRef1 =React.createRef();
       state={
         visibles:false,
         list: [
@@ -164,19 +162,47 @@ class ContractApply extends Component {
         page1:1,
         total1:1,
         processId:'',
+        applyId:'',
         disableds:false,
         columns:{},
         workFlow:{},
         isShow:1,
         isModalVisible:false,
         typeOption:[],
-        flag:false
+        flag:false,
+        form:{
+          id:'',
+          title:'',
+          processRemark:'',
+          applyOperatorId:'',
+          applyOperatorName:'',
+          applyOperatorDeptId:'',
+          applyOperatorDeptName:'',
+          applyOperatorCompanyId:'',
+          applyOperatorCompanyName:'',
+          relatedType:'',
+          relatedInfoId:'',
+          range:'',
+          type:'',
+          amount:'',
+          termNum:'',
+          termUnit:'',
+          signTime:'',
+          contractFile:'',
+          weCustomerList:[],
+          otherCustomerList:[],
+          relatedInfoNo:''
+        },
+        relateOption:[],
+        fileList:[],
+
       }
   	componentWillMount(){
   		this.getList();
       this.getList1();
-      this.getType();
-      this.getRange();
+      this.getType();//类型
+      this.getRange();//范围
+      this.getQuery();//关联信息
   	}
 
     getType=()=>{
@@ -198,6 +224,25 @@ class ContractApply extends Component {
         }
       })
     }
+
+
+    
+  fileChange =(info) =>{
+    console.log(info);
+    if (info.file.status === 'done'&&info.file.response.code=='000000') {
+      message.success(`${info.file.name}上传成功`);
+      this.setState({
+        fileList:info.fileList
+      })
+    } else if (info.file.status === 'error') {
+      message.error(`${info.file.name} 上传失败`);
+    }else if(info.file.status === "removed"){
+      message.warning(`${info.file.name}已删除`);
+      this.setState({
+        fileList:info.fileList
+      })
+    }
+  }
 
 
     getRange=()=>{
@@ -228,7 +273,7 @@ class ContractApply extends Component {
           }
           tt.push({'key':'','value': '全部'})
           this.setState({
-            rangeOption:tt
+            relateOption:tt
           })
         }else{
           message.error(res.msg);
@@ -291,8 +336,11 @@ class ContractApply extends Component {
 
   tranfer=(obj)=>{
     //移交原件
-
-
+    this.setState({
+      isShow:3,
+      title:'移交原件',
+      applyId:obj.id
+    })
   }
 
   show1=(obj)=>{
@@ -444,11 +492,56 @@ class ContractApply extends Component {
     })
   }
 
+  onFinish = () => {
+    const fieldsValue =  this.formRef.current.validateFields();
+   let params ={
+      ...this.formRef.current.getFieldsValue(),
+    
+    }
+    let contractFile =[]
+    if(this.state.fileList){
+      for(var i in this.state.fileList){
+        contractFile.push(this.state.fileList[i].response.data.url);
+      }
+      params.contractFile = contractFile.join(',');
+    }
+    console.log(params);
+    API.POST('/znd/v1/contract/apply/save',params).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+          message.success(res.msg);
+          this.setState({
+            isShow:1
+          })
+          this.getList(1);
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
+  onFinish1=()=>{
+    const fieldsValue =  this.formRef.current.validateFields();
+    let params ={
+       ...this.formRef1.current.getFieldsValue(),
+        applyId:this.state.applyId
+     }
+     API.POST('/znd/v1/contract/original/transfer/submit',params).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+          message.success(res.msg);
+          this.setState({
+            isShow:1
+          })
+          this.getList(1);
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
 
 	render(){
-
-    
-
     const paginationProps = {
          showSizeChanger: false,//设置每页显示数据条数
          showQuickJumper: false,
@@ -482,44 +575,56 @@ class ContractApply extends Component {
       }
 
 
+      const relation=[];
+      if( this.state.relateOption.length>0){
+        this.state.relateOption.map((items,j) =>relation.push(
+          <Select.Option key={j} value={items.key}>{items.value}</Select.Option>
+        ))
+      }
+
+
+   
+
+      
+
+
       const qq =[]
       qq.push(
         <Row >
           <div className="bbt">
                 <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
-                <Form.Item  label="标题"className="labelWidth"   name="name">
-                  <Input onChange={this.changeName}/>
+                <Form.Item  label="标题"className="labelWidth"   name="title">
+                  <Input onChange={this.changeName} placeholder="发起人/项目名称-发起日年月日"/>
                 </Form.Item>
                 <Form.Item  label="发起人"   className="labelWidth" >
-                <div className="contents"></div>
+                <div className="contents">{JSON.parse(window.localStorage.getItem('user')).name}</div>
                 </Form.Item>
             </div>
             <div className="bbt">
                 <Form.Item  label="发起部门"className="labelWidth"   >
-                    <div className="contents"></div>
+                    <div className="contents">{JSON.parse(window.localStorage.getItem('user')).deptName}</div>
                 </Form.Item>
                 <Form.Item  label="发起单位"   className="labelWidth" >
-                   <div className="contents"></div>
+                   <div className="contents">{JSON.parse(window.localStorage.getItem('user')).companyName}</div>
                 </Form.Item>
             </div>
             <div className="bbt">
-                <Form.Item  label="关联信息"className="labelWidth"  name="name" rules={[{required: true,message: '请选择关联信息',},]}>
+                <Form.Item  label="关联信息"className="labelWidth"  name="relatedInfoId" rules={[{required: true,message: '请选择关联信息',},]}>
                   <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
-                        <Select.Option  value="COMPANY">企业</Select.Option>
-                        <Select.Option  value="PERSON">个人</Select.Option>
+                          {relation}
                   </Select>
                 </Form.Item>
                 <Form.Item  label="项目名称"   className="labelWidth" >
-                   <Input onChange={this.changeName}/> 
+                   <Input onChange={this.changeName} placeholder="请输入"/> 
                 </Form.Item>
             </div>
             <div className="bbt">
-                <Form.Item  label="项目范围"className="labelWidth" name="name"  rules={[{required: true,message: '请选择项目范围',},]}>
+                <Form.Item  label="项目范围"className="labelWidth" name="range"  rules={[{required: true,message: '请选择项目范围',},]}>
                      <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
                         {ranges}
                   </Select>
                 </Form.Item>
-                <Form.Item  label="合同类别"   className="labelWidth" name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
+                <Form.Item  label="合同类别"   className="labelWidth" name="type"  rules={[{required: true,message: '请选择合同类别',},]}>
                    <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
                         {types}
                   </Select>           
@@ -533,28 +638,31 @@ class ContractApply extends Component {
             </div>
             <div className="ppt">
                 <Form.Item  label="对方单位"className="labelWidth"  >
-                  <Input onChange={this.changeName}/> 
+                  <Input onChange={this.changeName}/> <span className="tip">未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
                 </Form.Item>
                 <div className="tagbox"> <Tag>Tag 1</Tag></div>
             </div>
             <div className="bbt">
-                <Form.Item  label="金额"className="labelWidth"  name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
+                <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
                    <Input onChange={this.changeName}/> 
                 </Form.Item>
-                <Form.Item  label="合同期限"   className="labelWidth" name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
+                <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
                    <Input onChange={this.changeName}/> 
                 </Form.Item>
             </div>
             <div className="bbt">
-                <Form.Item  label="合同签订日期"className="labelWidth"  >
-                    
+                <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
+                     <DatePicker placeholder="签订日期" format="YYYY-MM-DD"/>
                 </Form.Item>
-                <Form.Item  label="合同附件"   className="labelWidth" name="name"  rules={[{required: true,message: '请选择合同类别',},]}>
-                <Input onChange={this.changeName}/> 
+                <Form.Item  label="合同附件"   className="labelWidth pp" name="contractFile"  rules={[{required: true,message: '请选择合同类别',},]}>
+                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                    </Upload>
                 </Form.Item>
             </div>
-            <div className="bbt">
-                <Form.Item  label="申请说明"className="labelWidth"  >
+            <div className="bbts">
+                <Form.Item  label="申请说明"   name="processRemark">
+                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入申请说明',},]}/>
                 </Form.Item>
             </div>
         </Row>
@@ -643,17 +751,39 @@ class ContractApply extends Component {
 
        <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
-
          <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
        </div>
 
+
+       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
+         <div className={styles.titles}>{this.state.title}</div>
+         <Form   ref={this.formRef1} className="common_formStyle accountForm boxs" onFinish={this.onFinish1} >
+             <div className="bbt">
+                <Form.Item  label="合同签订日期"className="labelWidth" name="signTime1"  rules={[{required: true,message: '请选择合同签订日期',},]}>
+                     <DatePicker placeholder="签订日期" format="YYYY-MM-DD"/>
+                </Form.Item>
+                <Form.Item  label="移交原件时间"   className="labelWidth" name="transferTime"  rules={[{required: true,message: '请选择移交原件时间',},]}>
+                    <DatePicker placeholder="签订日期" format="YYYY-MM-DD"/>     
+                </Form.Item>
+            </div>
+              <Col span={24} className={styles.btns} >
+                    <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
+                    <Button className="goldBtn" onClick={this.onFinish1}>确定</Button>
+              </Col>  
+          </Form>
+         <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
+       </div>
 
 
 
       <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible} className="rootBox" onCancel={this.hdCancel} footer={null}>
           <Form   ref={this.formRef} className="common_formStyle accountForm boxs" onFinish={this.onFinish} >
               {qq}
-            </Form>
+              <Col span={24} className={styles.btns} >
+                    <Button className="defaultBtn" onClick={()=>{this.setState({isModalVisible:false})}}>取消</Button>
+                    <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
+              </Col>  
+          </Form>
       </Modal>
      </div>
 		)
