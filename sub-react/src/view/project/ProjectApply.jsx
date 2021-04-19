@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
 import moment from 'moment';
-import { UploadOutlined,PlusOutlined, InfoCircleFilled, SortAscendingOutlined } from '@ant-design/icons';
+import { UploadOutlined,PlusOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
