@@ -13,56 +13,58 @@ class WarrantMine extends Component {
     state = {
         list: [
             {
-                title: '项目编号',
-                dataIndex: 'projectNo',
-                key: 'projectNo',
+                title: '担保品编号',
+                dataIndex: 'warrantNo',
+                key: 'warrantNo',
                 width:150,
             },
             {
                 title: '项目名称',
-                dataIndex: 'name',
-                key: 'name',
+                dataIndex: 'projectName',
+                key: 'projectName',
                 width:150,
             },
             {
-                title: '类型',
-                dataIndex: 'type',
-                key: 'type',
+                title: '担保类型',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
-                render:(text,record,index)=>this.formatterType(text)
             },
             {
-                title: '融资金额/投资金额（元）',
+                title: '担保人',
+                dataIndex: 'customerName',
+                key: 'customerName',
+                width:180,
+            },
+            {
+                title: '债权人',
+                dataIndex: 'creditorCustomerName',
+                key: 'creditorCustomerName',
+                width:180,
+            },
+            {
+                title: '被担保人',
+                dataIndex: 'debtorCustomerName',
+                key: 'debtorCustomerName',
+                width:100,
+            },
+            {
+                title: '担保金额（元）',
                 dataIndex: 'amount',
                 key: 'amount',
                 width:180,
             },
             {
-                title: '融资期限/投资周期',
-                dataIndex: 'termUnit',
-                key: 'termUnit',
-                width:180,
-                render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
-                }</>
-            },
-            {
-                title: '发起人',
-                dataIndex: 'applyOperatorName',
-                key: 'applyOperatorName',
-                width:100,
-            },
-            {
-                title: '接收时间',
-                dataIndex: 'createTime',
-                key: 'createTime',
+                title: '担保到期日',
+                dataIndex: 'endTime',
+                key: 'endTime',
                 width:180,
             },
             {
-                title: '状态',
+                title: '担保状态',
                 dataIndex: 'statusStr',
                 key: 'statusStr',
-                width:100,
+                width:180,
             },
             {
                 title: '操作',
@@ -88,7 +90,7 @@ class WarrantMine extends Component {
         },
         showToggle:1,
         rowData:'',
-        tabKey:0,
+        tabKey:1,
         detailMsg:'',
     }
 	UNSAFE_componentWillMount(){
@@ -114,11 +116,15 @@ class WarrantMine extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/warrant/my/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            name:this.state.searchFormValue.name,
-            projectTabTag:this.state.tabKey,
+            searchName:this.state.searchFormValue.name,
+            warrantType:'',
+            projectNo:'',
+            listType:'',
+            projectNo:'',
+            status:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -201,7 +207,7 @@ class WarrantMine extends Component {
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="生效中" key="0">
+                        <TabPane tab="生效中" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
@@ -232,13 +238,13 @@ class WarrantMine extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已过期" key="1">
+                        <TabPane tab="已过期" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="name">
-                                                <Input placeholder="请输入项目名称查询"/>
+                                                <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
                                             </Form.Item>
                                         </Col>
                                         <Col>

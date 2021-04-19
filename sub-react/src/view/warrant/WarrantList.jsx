@@ -13,7 +13,7 @@ class WarrantList extends Component {
     state = {
         list: [
             {
-                title: '担保品编号',
+                title: '项目编号',
                 dataIndex: 'projectNo',
                 key: 'projectNo',
                 width:150,
@@ -25,20 +25,20 @@ class WarrantList extends Component {
                 width:150,
             },
             {
-                title: '担保类型',
+                title: '类型',
                 dataIndex: 'type',
                 key: 'type',
                 width:150,
                 render:(text,record,index)=>this.formatterType(text)
             },
             {
-                title: '担保人',
+                title: '融资金额/投资金额（元）',
                 dataIndex: 'amount',
                 key: 'amount',
                 width:180,
             },
             {
-                title: '债权人',
+                title: '融资期限/投资周期',
                 dataIndex: 'termUnit',
                 key: 'termUnit',
                 width:180,
@@ -47,19 +47,19 @@ class WarrantList extends Component {
                 }</>
             },
             {
-                title: '被担保人',
+                title: '发起人',
+                dataIndex: 'applyOperatorName',
+                key: 'applyOperatorName',
+                width:100,
+            },
+            {
+                title: '接收时间',
                 dataIndex: 'createTime',
                 key: 'createTime',
                 width:180,
             },
             {
-                title: '担保金额（元）',
-                dataIndex: 'statusStr',
-                key: 'statusStr',
-                width:100,
-            },
-            {
-                title: '担保到期日',
+                title: '状态',
                 dataIndex: 'statusStr',
                 key: 'statusStr',
                 width:100,
@@ -114,11 +114,14 @@ class WarrantList extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            name:this.state.searchFormValue.name,
-            projectTabTag:this.state.tabKey,
+            searchName:this.state.searchFormValue.name,
+            warrantType:'',
+            projectNo:'',
+            listType:'',
+            status:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -201,7 +204,7 @@ class WarrantList extends Component {
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="存续项目" key="0">
+                        <TabPane tab="生效中" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
@@ -232,13 +235,13 @@ class WarrantList extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已结束项目" key="1">
+                        <TabPane tab="已过期" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="name">
-                                                <Input placeholder="请输入项目名称查询"/>
+                                                <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
                                             </Form.Item>
                                         </Col>
                                         <Col>

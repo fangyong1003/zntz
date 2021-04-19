@@ -8,73 +8,63 @@ import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
-class WarrantList extends Component {
+class WarrantVerify extends Component {
     searchFormRef = React.createRef()
     state = {
         list: [
             {
                 title: '担保品编号',
-                dataIndex: 'projectNo',
-                key: 'projectNo',
+                dataIndex: 'warrantNo',
+                key: 'warrantNo',
                 width:150,
             },
             {
                 title: '项目名称',
-                dataIndex: 'name',
-                key: 'name',
+                dataIndex: 'projectName',
+                key: 'projectName',
                 width:150,
             },
             {
                 title: '担保类型',
-                dataIndex: 'type',
-                key: 'type',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
-                render:(text,record,index)=>this.formatterType(text)
             },
             {
                 title: '担保人',
+                dataIndex: 'customerName',
+                key: 'customerName',
+                width:180,
+            },
+            {
+                title: '债权人',
+                dataIndex: 'creditorCustomerName',
+                key: 'creditorCustomerName',
+                width:180,
+            },
+            {
+                title: '被担保人',
+                dataIndex: 'debtorCustomerName',
+                key: 'debtorCustomerName',
+                width:100,
+            },
+            {
+                title: '担保金额（元）',
                 dataIndex: 'amount',
                 key: 'amount',
                 width:180,
             },
             {
-                title: '债权人',
-                dataIndex: 'termUnit',
-                key: 'termUnit',
-                width:180,
-                render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
-                }</>
-            },
-            {
-                title: '被担保人',
-                dataIndex: 'applyOperatorName',
-                key: 'applyOperatorName',
-                width:100,
-            },
-            {
-                title: '担保金额（元）',
-                dataIndex: 'createTime',
-                key: 'createTime',
-                width:180,
-            },
-            {
                 title: '担保到期日',
-                dataIndex: 'createTime',
-                key: 'createTime',
+                dataIndex: 'endTime',
+                key: 'endTime',
                 width:180,
             },
             {
                 title: '审批类型',
-                dataIndex: 'createTime',
-                key: 'createTime',
+                dataIndex: 'warrantApprovalType',
+                key: 'warrantApprovalType',
                 width:180,
-            },
-            {
-                title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr',
-                width:100,
             },
             {
                 title: '操作',
@@ -100,7 +90,7 @@ class WarrantList extends Component {
         },
         showToggle:1,
         rowData:'',
-        tabKey:0,
+        tabKey:1,
         detailMsg:'',
     }
 	UNSAFE_componentWillMount(){
@@ -126,11 +116,13 @@ class WarrantList extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/warrant/approval/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            name:this.state.searchFormValue.name,
-            projectTabTag:this.state.tabKey,
+            searchName:this.state.searchFormValue.searchName,
+            warrantType:this.state.searchFormValue.warrantType,
+            approvalType:this.state.tabKey,
+            projectName:'',
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -213,13 +205,13 @@ class WarrantList extends Component {
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="待审批" key="0">
+                        <TabPane tab="待审批" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
-                                            <Form.Item name="name">
-                                                <Input placeholder="请输入项目名称查询"/>
+                                            <Form.Item name="searchName">
+                                                <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -244,13 +236,13 @@ class WarrantList extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已审批" key="1">
+                        <TabPane tab="已审批" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="name">
-                                                <Input placeholder="请输入项目名称查询"/>
+                                                <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -290,4 +282,4 @@ class WarrantList extends Component {
 		)
     }
 }
-export default withRouter(WarrantList)
+export default withRouter(WarrantVerify)
