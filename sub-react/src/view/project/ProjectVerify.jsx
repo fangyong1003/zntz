@@ -282,9 +282,15 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.rowData}/>
-                    <RepayDetail rowData={this.state.rowData}/>
-                    <FinishDetail rowData={this.state.rowData}/>
+                    {
+                        this.state.rowData.operationType=='ADD_UPDATE'?<ProjectDetail rowData={this.state.rowData}/>:null
+                    }
+                    {
+                        this.state.rowData.operationType=='OVER'?<RepayDetail rowData={this.state.rowData}/>:null
+                    }
+                    {
+                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail rowData={this.state.rowData}/>:null
+                    }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
@@ -293,9 +299,15 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
-                    <VerifyDetail rowData={this.state.rowData}/>
-                    <RepayDetail rowData={this.state.rowData}/>
-                    <FinishDetail rowData={this.state.rowData}/>
+                    {
+                        this.state.rowData.operationType=='ADD_UPDATE'?<ProjectDetail rowData={this.state.rowData}/>:null
+                    }
+                    {
+                        this.state.rowData.operationType=='OVER'?<RepayDetail rowData={this.state.rowData}/>:null
+                    }
+                    {
+                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail rowData={this.state.rowData}/>:null
+                    }
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
