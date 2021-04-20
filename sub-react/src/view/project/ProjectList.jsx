@@ -204,7 +204,7 @@ class ProjectApply extends Component {
                         <TabPane tab="存续项目" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="name">
                                                 <Input placeholder="请输入项目名称查询"/>
@@ -235,7 +235,7 @@ class ProjectApply extends Component {
                         <TabPane tab="已结束项目" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="name">
                                                 <Input placeholder="请输入项目名称查询"/>
