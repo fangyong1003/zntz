@@ -1,7 +1,10 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Divider } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
+import PledgeEdit from '@/view/warrant/PledgeEdit.jsx'//质押
+import MortgageEdit from '@/view/warrant/MortgageEdit.jsx'//抵押
+import WarrantEdit from '@/view/warrant/WarrantEdit.jsx'//保证
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun } from '@public/'
@@ -9,8 +12,10 @@ import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
 const { Option } = Select;
+const { TextArea } = Input;
 class WarrantList extends Component {
     searchFormRef = React.createRef()
+    submitFormRef = React.createRef()
     state = {
         list: [
             {
@@ -111,6 +116,20 @@ class WarrantList extends Component {
                 value:'WARRANT',
             }
         ],
+        typeOptions:[
+            {
+                label:'抵押',
+                value:'MORTGAGE',
+            },
+            {
+                label:'质押',
+                value:'PLEDGE',
+            },
+            {
+                label:'担保',
+                value:'WARRANT',
+            }
+        ],
         statusOption:[
             {
                 label:'全部',
@@ -148,13 +167,41 @@ class WarrantList extends Component {
             },
         ],
         projectOption:[],
+        projectOptions:[],
+        titleStr:'',
+
     }
 	UNSAFE_componentWillMount(){
         this.getList();
         this.getProjectList();
     }
+
     addItem = (type,record) => {
-        console.log(type.record);
+        console.log(type,record);
+        this.setState({
+            showToggle:3,
+            titleStr:type==1?'新增':'编辑',
+        })
+    }
+    getProjectLists = value => {
+		API.POST(`/${API.ApiPath}/v1/project/list`,{
+            name:value,
+			pageNum:1,
+            pageSize:100,
+            projectTabTag:0,
+            enablePaging:false,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    projectOptions:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    projectOptions:[],
+                })
+			}
+		})
     }
     getProjectList = () => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
@@ -174,7 +221,7 @@ class WarrantList extends Component {
 			}else{
                 message.error(res.msg);
                 this.setState({
-                    projectOption:[]
+                    projectOption:[],
                 })
 			}
 		})
@@ -271,6 +318,10 @@ class WarrantList extends Component {
             pageNum:1,
         },()=>this.getList())
     }
+    submitForm = async () => {
+        const values = await this.submitFormRef.current.validateFields();
+        console.log(values);
+    }
 	render(){
 		return (
 			<div>
@@ -319,7 +370,7 @@ class WarrantList extends Component {
                                             <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                         </Col>
                                         <Col style={{position:'absolute',right:'20px'}}>
-                                            <Button onClick={this.addItem(2)} className="goldBorderBtn">新增</Button>
+                                            <Button onClick={()=>this.addItem(2)} className="goldBorderBtn">新增</Button>
                                         </Col>
                                     </Form>
                                 </Row>
@@ -405,6 +456,48 @@ class WarrantList extends Component {
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">{this.state.titleStr}担保品</p>                   
+                    <Form ref={this.submitFormRef} name="submitForm" onFinish={this.submitForm} className="common_formStyle accountForm" 
+                    initialValues={
+                        {
+                            'name':[{
+                                rangeValue:'',
+                            }]
+                        }}>
+                        <Row>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="项目名称：">
+                                    <Select showSearch filterOption={false} onSearch={value=>this.getProjectLists(value)}>
+                                        {
+                                            (this.state.projectOptions||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="担保类型：" name="overTime" rules={[{ required: true, message: '不能为空' }]} >
+                                    <Select>
+                                        {
+                                            (this.state.typeOptions||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                            {/* 质押 */}
+                            {/* <PledgeEdit/> */}
+                            {/* 抵押 */}
+                            {/* <MortgageEdit/> */}
+                            {/* 保证 */}
+                            <WarrantEdit/>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="defaultBtn" onClick={this.submitForm}>保 存</Button>
+                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
+                    </div>
                 </div>
 			</div>
 		)
