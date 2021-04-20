@@ -83,6 +83,7 @@ class WarrantList extends Component {
         searchFormValue:{
             searchName:'',
             warrantType:'',
+            projectNo:'',
             status:'',
         },
         showToggle:1,
@@ -139,17 +140,38 @@ class WarrantList extends Component {
                 value:'',
             },
             {
-                label:'失败',
-                value:'3',
-            },
-            {
-                label:'结束',
+                label:'已过期',
                 value:'4',
             },
-        ]
+        ],
+        projectOption:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+        this.getProjectList();
+    }
+    getProjectList = () => {
+		API.POST(`/${API.ApiPath}/v1/project/list`,{
+			pageNum:1,
+            pageSize:100,
+            projectTabTag:0,
+            enablePaging:false,
+		}).then(res=>{
+            if(res.code=='000000'){
+                res.data.list.unshift({
+                    name:'全部',
+                    projectNo:'',
+                })
+                this.setState({
+                    projectOption:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    projectOption:[]
+                })
+			}
+		})
     }
 	getList = ()=>{
         this.setState({
@@ -161,8 +183,8 @@ class WarrantList extends Component {
             searchName:this.state.searchFormValue.searchName,
             warrantType:this.state.searchFormValue.warrantType,
             status:this.state.searchFormValue.status,
+            projectNo:this.state.searchFormValue.projectNo,
             listType:this.state.tabKey,
-            projectNo:'',
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -198,6 +220,7 @@ class WarrantList extends Component {
         let clearForm = {
             searchName:'',
             warrantType:'',
+            projectNo:'',
             status:'',
         }
         this.searchFormRef.current.resetFields();
@@ -266,10 +289,10 @@ class WarrantList extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="projectName" label="项目名称：">
+                                            <Form.Item name="projectNo" label="项目名称：">
                                                 <Select>
                                                     {
-                                                        (this.state.statusOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -324,10 +347,10 @@ class WarrantList extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="projectName" label="项目名称：">
+                                            <Form.Item name="projectNo" label="项目名称：">
                                                 <Select>
                                                     {
-                                                        (this.state.statusOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>

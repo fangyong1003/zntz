@@ -89,7 +89,7 @@ class WarrantList extends Component {
         searchFormValue:{
             searchName:'',
             warrantType:'',
-            status:'',
+            projectNo:'',
         },
         showToggle:1,
         rowData:'',
@@ -113,29 +113,34 @@ class WarrantList extends Component {
                 value:'WARRANT',
             }
         ],
-        statusOption:[
-            {
-                label:'全部',
-                value:'',
-            },
-            {
-                label:'生效',
-                value:'1',
-            },
-        ],
-        statusOptions:[
-            {
-                label:'全部',
-                value:'',
-            },
-            {
-                label:'结束',
-                value:'2',
-            },
-        ]
+        projectOption:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+        this.getProjectList();
+    }
+    getProjectList = () => {
+		API.POST(`/${API.ApiPath}/v1/project/list`,{
+			pageNum:1,
+            pageSize:100,
+            projectTabTag:0,
+            enablePaging:false,
+		}).then(res=>{
+            if(res.code=='000000'){
+                res.data.list.unshift({
+                    name:'全部',
+                    projectNo:'',
+                })
+                this.setState({
+                    projectOption:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    projectOption:[]
+                })
+			}
+		})
     }
 	getList = ()=>{
         this.setState({
@@ -146,9 +151,8 @@ class WarrantList extends Component {
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
             warrantType:this.state.searchFormValue.warrantType,
-            status:this.state.searchFormValue.status,
+            projectNo:this.state.searchFormValue.projectNo,
             approvalType:this.state.tabKey,
-            projectNo:'',
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -184,7 +188,7 @@ class WarrantList extends Component {
         let clearForm = {
             searchName:'',
             warrantType:'',
-            status:'',
+            projectNo:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -252,10 +256,10 @@ class WarrantList extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="projectName" label="项目名称：">
+                                            <Form.Item name="projectNo" label="项目名称：">
                                                 <Select>
                                                     {
-                                                        (this.state.statusOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -301,10 +305,10 @@ class WarrantList extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Form.Item name="projectName" label="项目名称：">
+                                            <Form.Item name="projectNo" label="项目名称：">
                                                 <Select>
                                                     {
-                                                        (this.state.statusOptions||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
