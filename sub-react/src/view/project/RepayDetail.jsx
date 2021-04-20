@@ -2,31 +2,31 @@ import React, {Component} from 'react'
 import '@assets/css/public.scss'
 export default class repayDetail extends Component {
     render(){
-        const rowData = this.props.rowData || {};
+        const detailMsg = this.props.detailMsg || {};
         return(
             <table className="commonTable">
                 <tbody>
                     <tr>
                         <td>项目名称</td>
-                        <td></td>
+                        <td>{detailMsg.projectName}</td>
                         <td>还款日期</td>
-                        <td></td>
+                        <td>{detailMsg.payTime}</td>
                     </tr>
                     <tr>
                         <td>还款本金</td>
-                        <td></td>
+                        <td>{detailMsg.principal}元</td>
                         <td>还款利息</td>
-                        <td></td>
+                        <td>{detailMsg.interest}元</td>
                     </tr>
                     <tr>
                         <td>罚息</td>
-                        <td></td>
+                        <td>{detailMsg.penaltyAmount}元</td>
                         <td>还款总额</td>
-                        <td></td>
+                        <td>{Number(detailMsg.principal)+Number(detailMsg.interest)+Number(detailMsg.penaltyAmount)}元</td>
                     </tr>
                     <tr>
                         <td>申请说明</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{detailMsg.processRemark}</td>
                     </tr>
                 </tbody>
             </table>

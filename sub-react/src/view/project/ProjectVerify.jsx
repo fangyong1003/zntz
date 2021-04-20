@@ -95,6 +95,7 @@ class ProjectVerify extends Component {
         showToggle:1,
         rowData:'',
         tabKey:0,
+        detailMsg:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -118,6 +119,52 @@ class ProjectVerify extends Component {
     toVerify = record =>{
         this.$Recordss.getList(record.processId);
         this.$WorkflowVerify.getWorkflowData(record);
+        if(record.operationType=='ADD_UPDATE'){
+            API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='OVER'){
+            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='REPAYMENT'){
+            API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }
         this.setState({
             rowData:record,
             showToggle:3,
@@ -190,6 +237,52 @@ class ProjectVerify extends Component {
     }
     lookDetail = record =>{
         this.$Records.getList(record.processId);
+        if(record.operationType=='ADD_UPDATE'){
+            API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='OVER'){
+            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='REPAYMENT'){
+            API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }
         this.setState({
             showToggle:2,
             rowData:record,
@@ -282,13 +375,13 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
                     {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='OVER'?<RepayDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='OVER'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
@@ -299,13 +392,13 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='OVER'?<RepayDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='OVER'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">

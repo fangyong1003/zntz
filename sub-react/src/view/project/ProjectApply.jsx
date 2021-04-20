@@ -685,6 +685,52 @@ class ProjectApply extends Component {
     }
     lookDetail = record =>{
         this.$Recordss.getList(record.processId);
+        if(record.operationType=='ADD_UPDATE'){
+            API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='OVER'){
+            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='REPAYMENT'){
+            API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }
         this.setState({
             showToggle:2,
             rowData:record,
@@ -798,13 +844,13 @@ class ProjectApply extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
                     {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<ProjectDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='ADD_UPDATE'?<ProjectDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='OVER'?<RepayDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='OVER'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail rowData={this.state.rowData}/>:null
+                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
