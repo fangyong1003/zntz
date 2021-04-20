@@ -29,6 +29,12 @@
           width: 250px;
         }
       }
+
+      .ant-input-wrapper{
+        .ant-input{
+          width: 213px !important;
+        }
+      }
     }
     .bbts{
       width: 100%;
@@ -49,6 +55,9 @@
       .tagbox{
         margin-left: 100px;
         margin-bottom: 10px;
+        .ant-tag{
+          border-radius:10px;
+        }
       }
     }
   }
