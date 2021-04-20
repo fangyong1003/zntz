@@ -25,40 +25,28 @@ class TransferCrmVerify extends Component {
             width:190
           },
           {
-            title: '归档编号',
+            title: '合同类别',
             dataIndex: 'contractNo',
             key: 'contractNo',
             width:200,
           },
           {
-            title: '标题名称',
-            width:150,
-            dataIndex: 'signTime',
-            key: 'signTime',
-          },
-          {
-            title: '签订日期',
-            width:150,
-            dataIndex: 'signTime',
-            key: 'signTime',
-          },
-          {
-            title: '发起人',
-            width:150,
-            dataIndex: 'contractApplyOperatorName',
-            key: 'contractApplyOperatorName',
-          },
-          {
             title: '我方单位',
             width:150,
-            dataIndex: 'weCustomer',
-            key: 'weCustomer',
+            dataIndex: 'signTime',
+            key: 'signTime',
           },
           {
             title: '对方单位',
             width:150,
-            dataIndex: 'otherCustomer',
-            key: 'otherCustomer',
+            dataIndex: 'signTime',
+            key: 'signTime',
+          },
+          {
+            title: '合同期限',
+            width:150,
+            dataIndex: 'contractApplyOperatorName',
+            key: 'contractApplyOperatorName',
           },
           {
             title: '合同金额（元）',
@@ -86,10 +74,13 @@ class TransferCrmVerify extends Component {
               return (
                 <>
                     {
-                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>:''
+                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.edit(record)}>编辑</a></Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
+                    }
+                     {
+                      ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.awaits(record)}>提醒</a></Col>:''
                     }
                 </>
               )
@@ -98,22 +89,51 @@ class TransferCrmVerify extends Component {
         ],
         list1: [
           {
-            title: '移交人',
-            dataIndex: 'operatorName',
-            key: 'operatorName',
+            title: '序号',
+            dataIndex: 'id',
+            key: 'id',
             width:190
           },
           {
-            title: '接收人',
-            dataIndex: 'targetOperatorName',
-            key: 'targetOperatorName',
+            title: '合同类别',
+            dataIndex: 'contractNo',
+            key: 'contractNo',
             width:200,
           },
           {
-            title: '申请时间',
+            title: '我方单位',
             width:150,
-            dataIndex: 'createTime',
-            key: 'createTime',
+            dataIndex: 'signTime',
+            key: 'signTime',
+          },
+          {
+            title: '对方单位',
+            width:150,
+            dataIndex: 'signTime',
+            key: 'signTime',
+          },
+          {
+            title: '合同期限',
+            width:150,
+            dataIndex: 'contractApplyOperatorName',
+            key: 'contractApplyOperatorName',
+          },
+          {
+            title: '合同金额（元）',
+            width:150,
+            dataIndex: 'amount',
+            key: 'amount',
+          },
+          {
+            title: '合同履行情况',
+            width:150,
+            dataIndex: 'statusName',
+            key: 'statusName',
+          },
+          {
+            title: '合同期限',
+            width:150,
+            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
           },
           {
             title: '操作',
@@ -159,7 +179,8 @@ class TransferCrmVerify extends Component {
           {label:'审批中',value:1},
           {label:'已审批',value:2},
         ],
-        flag:false
+        flag:false,
+        rangeOption:[]
       }
   	componentWillMount(){
   		this.getList();
@@ -172,7 +193,7 @@ class TransferCrmVerify extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/contract/book/running',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/contract/book/running',{key:this.state.searchName,enablePaging:true,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize,range:this.state.range,}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -188,6 +209,24 @@ class TransferCrmVerify extends Component {
       }
     })
 	}
+
+  
+  getRange=()=>{
+    API.GET('/znd/v1/contract/projectRangeType').then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+        let tt =[];
+        for (var key in res.data) {
+            tt.push({'key':key,'value': res.data[key]});
+        }
+        this.setState({
+          rangeOption:tt
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
 
   getList1 = async(obj) => {
     this.setState({

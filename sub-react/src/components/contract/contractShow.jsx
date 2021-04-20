@@ -31,7 +31,7 @@ class ContractShow extends Component {
            <td className={styles.contentTd}>
            {
 						ot.weCustomerNoList?(ot.weCustomerNoList.map((it, i) =>
-						<span>{d.customerName}</span>)):''
+						<span>{it.customerName}</span>)):''
 	    			}
            </td>
            <td className={styles.oddNum}>对方单位</td>
