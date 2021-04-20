@@ -819,10 +819,10 @@ class ProjectApply extends Component {
                                 <Col>
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
-                                <Col>
-                                    <Button className="goldBorderBtn" onClick={() =>this.addItem(1)}>新 增</Button>
+                                <Col style={{position:'absolute',right:'125px'}}>
+                                    <Button className="goldBorderBtn" onClick={() =>this.addItem(1)}>新增</Button>
                                 </Col>
-                                <Col>
+                                <Col style={{position:'absolute',right:'20px'}}>
                                     <Button className="goldBorderBtn" style={{marginLeft:'10px'}}>导 出</Button>
                                 </Col>
                             </Form>

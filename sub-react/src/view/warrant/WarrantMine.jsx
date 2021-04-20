@@ -67,6 +67,9 @@ class WarrantList extends Component {
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(1,record)}>编辑</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>删除</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         {
                             // ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                             <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
@@ -149,6 +152,9 @@ class WarrantList extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
         this.getProjectList();
+    }
+    addItem = (type,record) => {
+        console.log(type.record);
     }
     getProjectList = () => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
@@ -311,6 +317,9 @@ class WarrantList extends Component {
                                         </Col>
                                         <Col>
                                             <Button onClick={this.reset} className="defaultBtn">重置</Button>
+                                        </Col>
+                                        <Col style={{position:'absolute',right:'20px'}}>
+                                            <Button onClick={this.addItem(2)} className="goldBorderBtn">新增</Button>
                                         </Col>
                                     </Form>
                                 </Row>
