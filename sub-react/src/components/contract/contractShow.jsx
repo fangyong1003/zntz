@@ -10,52 +10,57 @@ class ContractShow extends Component {
         <tbody>
 		 <tr>
             <td className={styles.oddNum}>标题</td>
-            <td className={styles.contentTd}>{ot.name}</td>
+            <td className={styles.contentTd}>{ot.title}</td>
             <td className={styles.oddNum}>发起人</td>
-            <td className={styles.contentTd}>{ot.type=='PERSON'?'个人':'企业'}</td>
+            <td className={styles.contentTd}>{ot.applyOperatorName}</td>
           </tr>
           <tr>
             <td className={styles.oddNum}>发起部门</td>
-            <td className={styles.contentTd}>{ot.nature=='INTERNAL'?'内部客户':'外部客户'}</td>
+            <td className={styles.contentTd}>{ot.applyOperatorDeptName}</td>
             <td className={styles.oddNum}>发起单位</td>
-            <td className={styles.contentTd}>{ot.type=='PERSON'?'身份证':'社会信用代码'}</td>
+            <td className={styles.contentTd}>{ot.applyOperatorCompanyName}</td>
           </tr>
          <tr>
            <td className={styles.oddNum}>项目范围</td>
-           <td className={styles.contentTd}>{ot.certNumber}</td>
+           <td className={styles.contentTd}>{ot.rangeName}</td>
            <td className={styles.oddNum}>合同类别</td>
-           <td className={styles.contentTd}>{ot.legalActualConsistent==1?'是':'否'}</td>
+           <td className={styles.contentTd}>{ot.typeName}</td>
          </tr>
          <tr>
            <td className={styles.oddNum}>我方单位</td>
-           <td className={styles.contentTd}>{ot.legalName}</td>
+           <td className={styles.contentTd}>
+           {
+						ot.weCustomerNoList?(ot.weCustomerNoList.map((it, i) =>
+						<span>{d.customerName}</span>)):''
+	    			}
+           </td>
            <td className={styles.oddNum}>对方单位</td>
-           <td className={styles.contentTd}>{ot.legalIdNo}</td>
+           <td className={styles.contentTd}>{ot.otherCustomerNoList}</td>
          </tr>
 		 <tr>
            <td className={styles.oddNum}>金额</td>
-           <td className={styles.contentTd}>{ot.legalName}</td>
+           <td className={styles.contentTd}>{ot.amount}</td>
            <td className={styles.oddNum}>合同期限</td>
-           <td className={styles.contentTd}>{ot.legalIdNo}</td>
+           <td className={styles.contentTd}>{ot.termNum}月</td>
          </tr>		
 		 <tr>
            <td className={styles.oddNum}>合同预签订日期</td>
-           <td className={styles.contentTd}>{ot.legalName}</td>
+           <td className={styles.contentTd}>{ot.signTime}</td>
            <td className={styles.oddNum}>合同附件</td>
            <td className={styles.contentTd}>
 			   {
-						ot.otherPath?(ot.otherPath.split(',').map((it, i) =>
-						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>其他资料</a>)):''
+						ot.contractFile?(ot.contractFile.split(',').map((it, i) =>
+						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>合同附件</a>)):''
 				}</td>
          </tr>	
-		<tr>
-			<td className={styles.oddNum}>相关流程</td>
-			<td className={styles.contentTd} ></td>
-		</tr>
-		<tr>
-			<td className={styles.oddNum}>相关流程</td>
-			<td className={styles.contentTd} ></td>
-		</tr>	
+        <tr>
+          <td className={styles.oddNum}>相关流程</td>
+          <td className={styles.contentTd} colSpan="3">{ot.processName}</td>
+        </tr>
+        <tr>
+          <td className={styles.oddNum}>申请说明</td>
+          <td className={styles.contentTd} colSpan="3">{ot.processRemark}</td>
+        </tr>	
         </tbody>
       </table>)
 		return (
