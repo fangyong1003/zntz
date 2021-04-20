@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -8,7 +8,8 @@ import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
-class WarrantVerify extends Component {
+const { Option } = Select;
+class WarrantList extends Component {
     searchFormRef = React.createRef()
     state = {
         list: [
@@ -16,7 +17,7 @@ class WarrantVerify extends Component {
                 title: '担保品编号',
                 dataIndex: 'warrantNo',
                 key: 'warrantNo',
-                width:150,
+                width:180,
             },
             {
                 title: '项目名称',
@@ -28,19 +29,19 @@ class WarrantVerify extends Component {
                 title: '担保类型',
                 dataIndex: 'typeStr',
                 key: 'typeStr',
-                width:150,
+                width:120,
             },
             {
                 title: '担保人',
                 dataIndex: 'customerName',
                 key: 'customerName',
-                width:180,
+                width:100,
             },
             {
                 title: '债权人',
                 dataIndex: 'creditorCustomerName',
                 key: 'creditorCustomerName',
-                width:180,
+                width:100,
             },
             {
                 title: '被担保人',
@@ -52,7 +53,7 @@ class WarrantVerify extends Component {
                 title: '担保金额（元）',
                 dataIndex: 'amount',
                 key: 'amount',
-                width:180,
+                width:150,
             },
             {
                 title: '担保到期日',
@@ -64,7 +65,7 @@ class WarrantVerify extends Component {
                 title: '审批类型',
                 dataIndex: 'warrantApprovalType',
                 key: 'warrantApprovalType',
-                width:180,
+                width:120,
             },
             {
                 title: '操作',
@@ -86,31 +87,55 @@ class WarrantVerify extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
-            name:'',
+            searchName:'',
+            warrantType:'',
+            status:'',
         },
         showToggle:1,
         rowData:'',
         tabKey:1,
         detailMsg:'',
+        typeOption:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'抵押',
+                value:'MORTGAGE',
+            },
+            {
+                label:'质押',
+                value:'PLEDGE',
+            },
+            {
+                label:'担保',
+                value:'WARRANT',
+            }
+        ],
+        statusOption:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'生效',
+                value:'1',
+            },
+        ],
+        statusOptions:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'结束',
+                value:'2',
+            },
+        ]
     }
 	UNSAFE_componentWillMount(){
         this.getList();
-    }
-    formatterType = str =>{
-        switch(str){
-            case 'EQUITY_KZZ':
-                return '权益类-可转债'
-            case 'EQUITY_KJZ':
-                return '权益类-可交债'
-            case 'EQUITY_GP':
-                return '权益类-股票'
-            case 'DEBT_HOUSE':
-                return '债项类-房产类'
-            case 'DEBT_NOT_HOUSE':
-                return '债项类-非房产类'
-            default:
-                return ''
-        }
     }
 	getList = ()=>{
         this.setState({
@@ -121,8 +146,9 @@ class WarrantVerify extends Component {
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
             warrantType:this.state.searchFormValue.warrantType,
+            status:this.state.searchFormValue.status,
             approvalType:this.state.tabKey,
-            projectName:'',
+            projectNo:'',
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -156,7 +182,9 @@ class WarrantVerify extends Component {
     }
     reset = () => {
         let clearForm = {
-            name:'',
+            searchName:'',
+            warrantType:'',
+            status:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -204,14 +232,32 @@ class WarrantVerify extends Component {
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
+                    <Tabs defaultActiveKey="1" onChange={this.tabCallBack} className="common_tab_card">
                         <TabPane tab="待审批" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="warrantType" label="担保类型：">
+                                                <Select>
+                                                    {
+                                                        (this.state.typeOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select> 
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="projectName" label="项目名称：">
+                                                <Select>
+                                                    {
+                                                        (this.state.statusOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -239,10 +285,28 @@ class WarrantVerify extends Component {
                         <TabPane tab="已审批" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
-                                            <Form.Item name="name">
+                                            <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="warrantType" label="担保类型：">
+                                                <Select>
+                                                    {
+                                                        (this.state.typeOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select> 
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="projectName" label="项目名称：">
+                                                <Select>
+                                                    {
+                                                        (this.state.statusOptions||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -282,4 +346,4 @@ class WarrantVerify extends Component {
 		)
     }
 }
-export default withRouter(WarrantVerify)
+export default withRouter(WarrantList)

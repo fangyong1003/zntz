@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
+const { Option } = Select;
 class WarrantList extends Component {
     searchFormRef = React.createRef()
     state = {
@@ -16,7 +17,7 @@ class WarrantList extends Component {
                 title: '担保品编号',
                 dataIndex: 'warrantNo',
                 key: 'warrantNo',
-                width:150,
+                width:180,
             },
             {
                 title: '项目名称',
@@ -28,19 +29,19 @@ class WarrantList extends Component {
                 title: '担保类型',
                 dataIndex: 'typeStr',
                 key: 'typeStr',
-                width:150,
+                width:120,
             },
             {
                 title: '担保人',
                 dataIndex: 'customerName',
                 key: 'customerName',
-                width:180,
+                width:100,
             },
             {
                 title: '债权人',
                 dataIndex: 'creditorCustomerName',
                 key: 'creditorCustomerName',
-                width:180,
+                width:100,
             },
             {
                 title: '被担保人',
@@ -52,7 +53,7 @@ class WarrantList extends Component {
                 title: '担保金额（元）',
                 dataIndex: 'amount',
                 key: 'amount',
-                width:180,
+                width:150,
             },
             {
                 title: '担保到期日',
@@ -80,31 +81,55 @@ class WarrantList extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
-            name:'',
+            searchName:'',
+            warrantType:'',
+            status:'',
         },
         showToggle:1,
         rowData:'',
-        tabKey:0,
+        tabKey:1,
         detailMsg:'',
+        typeOption:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'抵押',
+                value:'MORTGAGE',
+            },
+            {
+                label:'质押',
+                value:'PLEDGE',
+            },
+            {
+                label:'担保',
+                value:'WARRANT',
+            }
+        ],
+        statusOption:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'生效',
+                value:'1',
+            },
+        ],
+        statusOptions:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'结束',
+                value:'2',
+            },
+        ]
     }
 	UNSAFE_componentWillMount(){
         this.getList();
-    }
-    formatterType = str =>{
-        switch(str){
-            case 'EQUITY_KZZ':
-                return '权益类-可转债'
-            case 'EQUITY_KJZ':
-                return '权益类-可交债'
-            case 'EQUITY_GP':
-                return '权益类-股票'
-            case 'DEBT_HOUSE':
-                return '债项类-房产类'
-            case 'DEBT_NOT_HOUSE':
-                return '债项类-非房产类'
-            default:
-                return ''
-        }
     }
 	getList = ()=>{
         this.setState({
@@ -113,11 +138,11 @@ class WarrantList extends Component {
 		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            searchName:this.state.searchFormValue.name,
-            warrantType:'',
+            searchName:this.state.searchFormValue.searchName,
+            warrantType:this.state.searchFormValue.warrantType,
+            status:this.state.searchFormValue.status,
+            listType:this.state.tabKey,
             projectNo:'',
-            listType:'',
-            status:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -151,7 +176,9 @@ class WarrantList extends Component {
     }
     reset = () => {
         let clearForm = {
-            name:'',
+            searchName:'',
+            warrantType:'',
+            status:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -199,14 +226,32 @@ class WarrantList extends Component {
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="生效中" key="0">
+                    <Tabs defaultActiveKey="1" onChange={this.tabCallBack} className="common_tab_card">
+                        <TabPane tab="生效中" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
-                                            <Form.Item name="name">
-                                                <Input placeholder="请输入项目名称查询"/>
+                                            <Form.Item name="searchName">
+                                                <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="warrantType" label="担保类型：">
+                                                <Select>
+                                                    {
+                                                        (this.state.typeOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select> 
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="status" label="状态：">
+                                                <Select>
+                                                    {
+                                                        (this.state.statusOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -231,13 +276,31 @@ class WarrantList extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已过期" key="1">
+                        <TabPane tab="已结束" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
-                                            <Form.Item name="name">
+                                            <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="warrantType" label="担保类型：">
+                                                <Select>
+                                                    {
+                                                        (this.state.typeOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select> 
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="status" label="状态：">
+                                                <Select>
+                                                    {
+                                                        (this.state.statusOptions||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>
