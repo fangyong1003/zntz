@@ -1146,7 +1146,7 @@ class ProjectApply extends Component {
                                 </Form.Item>
                             </Col>
                             <Col span={12}>
-                                <Form.Item label="结束日期：" name="overTime" rules={[{ required: true, message: '不能为空' }]} >
+                                <Form.Item label="结束日期：" name="overTime" rules={[{ required: true, message: '不能为空' }]}>
                                     <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
                                 </Form.Item>
                             </Col>
