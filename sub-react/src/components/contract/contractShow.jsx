@@ -1,7 +1,26 @@
 import React, {Component} from 'react'
+import {Button, Modal} from 'antd';
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
+import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 class ContractShow extends Component {
+  state={
+    model:false
+  }
+
+  showCheck=()=>{
+    this.$WorkFlowRd.getList(this.props.column.contractTransferApply.processId);
+    this.setState({
+      model:true,
+    })
+  }
+
+  hdCancel=()=>{
+    this.setState({
+      model:false
+    })
+  }
+
 	render(){
 	const ot =this.props.column;
     let tt =[];
@@ -66,9 +85,42 @@ class ContractShow extends Component {
         </tr>	
         </tbody>
       </table>)
+
+
+
+      const qq =[];
+      if(ot.contractTransferApply){
+        qq.push(
+          <div>
+          <div className={styles.titles} style={{marginTop:20}}>移交原件</div>
+          <table key={3} className={styles.tableStyle} >
+          <tbody>
+                <tr>
+                    <td className={styles.oddNum}>合同签订日期：</td>
+                    <td className={styles.contentTd}>{ot.contractTransferApply.signTime}</td>
+                    <td className={styles.oddNum}>移交原件时间：</td>
+                    <td className={styles.contentTd}>{ot.contractTransferApply.transferTime}</td>
+                  </tr>
+                  <tr>
+                    <td className={styles.oddNum}>审批记录：</td>
+                    <td className={styles.contentTd} colSpan="3"><a onClick={this.showCheck}>查看</a></td>
+                  </tr>
+            </tbody>
+            </table>
+          </div>
+  
+        )
+      }
+     
 		return (
 			<div className={`${styles.applyList}`}>
 				{tt}
+        {qq}
+        <Modal title="审批记录" forceRender width={960} visible={this.state.model}  onCancel={this.hdCancel} footer={[
+          <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
+      ]}>
+        <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>
+      </Modal>  
 			</div>
 		)
   }

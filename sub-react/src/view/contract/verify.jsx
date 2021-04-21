@@ -267,7 +267,7 @@ class ContractVerify extends Component {
       columns:{},
       processId:obj.processId
     })
-    this.getDetail(obj.id);
+    this.getDetail(obj.contractNo);
     this.$WorkFlowRd2.getList(obj.processId);
   }
 
@@ -282,11 +282,11 @@ class ContractVerify extends Component {
     })
     this.$WorkflowVerify.getWorkflowData(obj);
     this.$WorkFlowRd1.getList(obj.processId);
-    this.getDetail(obj.id);
+    this.getDetail(obj.contractNo);
   }
 
   getDetail= async(customerNo)=>{
-    API.GET('/znd/v1/contract/apply/detail',{applyId:customerNo}).then((res)=>{
+    API.GET('/znd/v1/contract/apply/detail',{contractNo:customerNo}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({

@@ -329,7 +329,7 @@ class ContractApply extends Component {
     })
     console.log(0);
     this.$WorkFlowRd2.getList(obj.processId);
-    this.getDetail(obj.id);
+    this.getDetail(obj.contractNo);
   }
 
   tranfer=(obj)=>{
@@ -344,7 +344,7 @@ class ContractApply extends Component {
 
 
   getDetail= async(applyId)=>{
-    API.GET('/znd/v1/contract/apply/detail',{applyId:applyId}).then((res)=>{
+    API.GET('/znd/v1/contract/apply/detail',{contractNo:applyId}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({

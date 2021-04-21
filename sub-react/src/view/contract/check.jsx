@@ -169,8 +169,12 @@ class TransferCrmVerify extends Component {
         visible:false,
         data:[],
         data1:[],
-        type:'',
-        type1:'',
+        status:'',
+        status1:'',
+        startTime:'',
+        stopTime:'',
+        startTime1:'',
+        stopTime1:'',
         page:1,
         pageSize:10,
         total:1,
@@ -235,7 +239,7 @@ class TransferCrmVerify extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/znd/v1/contract/book/running',{key:this.state.searchName,enablePaging:true,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize,range:this.state.range,}).then((res)=>{
+    API.POST('/znd/v1/contract/book/running',{key:this.state.searchName,enablePaging:true,status:this.state.status,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize,startTime:this.state.startTime,stopTime:this.state.stopTime}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -258,7 +262,7 @@ class TransferCrmVerify extends Component {
     this.setState({
       loading1:true,
     })
-    API.POST('/znd/v1/contract/book/completed',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
+    API.POST('/znd/v1/contract/book/completed',{key:this.state.searchName1,enablePaging:true,status:'2',pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize,startTime:this.state.startTime1,stopTime:this.state.stopTime1}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
         this.setState({
@@ -396,21 +400,46 @@ class TransferCrmVerify extends Component {
     })
   }
 
+  handstart =(e,value)=>{
+    this.setState({
+      startTime:value
+    })
+  }
+
+  handstart1 =(e,value)=>{
+    this.setState({
+      startTime1:value
+    })
+  }
+
+  handend =(e,value)=>{
+    this.setState({
+      stopTime:value
+    })
+  }
+  handend1 =(e,value)=>{
+    this.setState({
+      stopTime1:value
+    })
+  }
+
   handleselect =(e)=>{
     console.log(e);
     this.setState({
-      type:e
+      status:e
     })
   }
   handleselect1 =(e)=>{
     this.setState({
-      type1:e
+      status1:e
     })
   }
 
   resets =()=>{
     this.setState({
-      type:'',
+      status:'',
+      startTime:'',
+      stopTime:'',
       searchName:''
     })
     setTimeout(()=>{
@@ -420,7 +449,9 @@ class TransferCrmVerify extends Component {
 
   resets1 =()=>{
     this.setState({
-      type1:'',
+      status1:'',
+      startTime1:'',
+      stopTime1:'',
       searchName1:''
     })
     setTimeout(()=>{
@@ -921,12 +952,18 @@ del=(id)=>{
                  </Col>
                  <Col>
                      <Form.Item label="履行情况" >
-                         <Select  value={this.state.type} onChange={this.handleselect} >
-                           <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
-                           <Select.Option  value="PERSON">个人</Select.Option>
+                         <Select  value={this.state.status} onChange={this.handleselect} >
+                             <Select.Option key={0}>未签约</Select.Option>
+                             <Select.Option key={1}>履行过程中</Select.Option>
                          </Select>
                      </Form.Item>
+                 </Col>
+                 <Col>
+                 <Form.Item label="添加时间" className="dateBox">
+                    <DatePicker placeholder="开始日期"  onChange={this.handstart}/>
+                    <DatePicker placeholder="结束日期" className="rights" onChange={this.handend}/>
+                 </Form.Item>
+                 
                  </Col>
                  <Col>
                      <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
@@ -953,13 +990,11 @@ del=(id)=>{
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Form.Item label="客户类型："  >
-                         <Select value={this.state.type1} onChange={this.handleselect1}>
-                           <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
-                           <Select.Option  value="PERSON">个人</Select.Option>
-                         </Select>
-                     </Form.Item>
+                 <Form.Item label="添加时间" className="dateBox">
+                    <DatePicker placeholder="开始日期"  onChange={this.handstart1}/>
+                    <DatePicker placeholder="结束日期" className="rights" onChange={this.handend1}/>
+                 </Form.Item>
+                 
                  </Col>
                  <Col>
                      <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
