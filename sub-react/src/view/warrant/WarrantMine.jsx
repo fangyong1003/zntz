@@ -277,11 +277,18 @@ class WarrantList extends Component {
                             })
                         })
                     }
+                    let checkVal = true;
+                    if(res.data.registerTag=='1'){
+                        checkVal = true;
+                    }else if(res.data.registerTag=='0'){
+                        checkVal = false;
+                    }
                     this.$PledgeEdit.setState({
                         fileList1:fileNewArr1,
                         fileList2:fileNewArr2,
                         fileList3:fileNewArr3,
                         fileList4:fileNewArr4,
+                        isRequired:checkVal
                     })
                     await this.$PledgeEdit.getCurOption(res.data.customerName,1)//出质人
                     await this.$PledgeEdit.getCurOption(res.data.creditorCustomerNo,2)//质权人

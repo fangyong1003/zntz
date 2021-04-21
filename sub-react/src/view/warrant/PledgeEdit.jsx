@@ -27,6 +27,7 @@ export default class PledgeEdit extends Component{
         fileList2:[],
         fileList3:[],
         fileList4:[],
+        isRequired:true,
     }
     componentDidMount(){
         this.props.onRef(this)
@@ -43,6 +44,21 @@ export default class PledgeEdit extends Component{
             fileList2:[],
             fileList3:[],
             fileList4:[],
+            isRequired:true,
+        })
+    }
+    registerTagChange = async value => {
+        const values = await this.props.setFormVal.current.getFieldsValue();
+        values.registerNo = '';
+        await this.props.setFormVal.current.setFieldsValue(values);
+        let checkVal = true;
+        if(value=='1'){
+            checkVal = true;
+        }else if(value=='0'){
+            checkVal = false;
+        }
+        this.setState({
+            isRequired:checkVal,
         })
     }
     getPledgeMethod = () => {//抵押方式
@@ -282,18 +298,29 @@ export default class PledgeEdit extends Component{
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="质押登记：" name="registerTag" rules={[{ required: true, message: '不能为空' }]}>
-                        <Select>
+                        <Select onChange={this.registerTagChange}>
                             {
                                 (this.state.registerOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                             }
                         </Select>
                     </Form.Item>
                 </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押登记号：" name="registerNo" rules={[{ required: true, message: '不能为空' }]}>
-                        <Input placeholder="请输入"/>
-                    </Form.Item>
-                </Col>
+                {
+                    this.state.isRequired==true?
+                    <Col xl={{span:8}} lg={{span:12}}>
+                        <Form.Item label="质押登记号：" name="registerNo" rules={[{ required: true, message: '不能为空' }]}>
+                            <Input placeholder="请输入"/>
+                        </Form.Item>
+                    </Col>:null
+                }
+                {
+                    this.state.isRequired==false?
+                    <Col xl={{span:8}} lg={{span:12}}>
+                        <Form.Item label="质押登记号：" name="registerNo">
+                            <Input disabled/>
+                        </Form.Item>
+                    </Col>:null
+                }
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="质押合同：" name="contractFile" rules={[{ required: true, message: '不能为空' }]}>
                         <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={fileChange1} onPreview={handlePreview} multiple maxCount={10}>
