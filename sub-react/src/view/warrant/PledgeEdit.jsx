@@ -13,22 +13,37 @@ export default class PledgeEdit extends Component{
         registerOption:[
             {
                 label:'是',
-                value:1
+                value:'1'
             },
             {
                 label:'否',
-                value:0
+                value:'0'
             },
         ],
         assessmentOption:[],
         pledgeTypeOption:[],
         pledgeOption:[],
-
+        fileList1:[],
+        fileList2:[],
+        fileList3:[],
+        fileList4:[],
     }
-    UNSAFE_componentWillMount(){
-        this.getAssessment();
-        this.getPledgeType();
-        this.getPledgeMethod();
+    componentDidMount(){
+        this.props.onRef(this)
+    }
+    resetVal = () => {
+        this.setState({
+            curOption:[],
+            curOptions:[],
+            curOptionss:[],
+            assessmentOption:[],
+            pledgeTypeOption:[],
+            pledgeOption:[],
+            fileList1:[],
+            fileList2:[],
+            fileList3:[],
+            fileList4:[],
+        })
     }
     getPledgeMethod = () => {//抵押方式
 		API.GET(`/${API.ApiPath}/v1/warrant/method/list`,{warrantType:'PLEDGE'}).then(res=>{
@@ -72,6 +87,16 @@ export default class PledgeEdit extends Component{
 			}
 		})
     }
+    curChange = async value => {//出质人改变
+        API.GET(`/${API.ApiPath}/v1/customer/view`,{customerNo:value}).then(async res=>{
+            if(res.code=='000000'){
+                // 客户证件号
+                await this.props.setFormVal.current.setFieldsValue({customerCardNo:res.data.certNumber})
+			}else{
+                message.error(res.msg);
+			}
+		})
+    }
     getCurOption = async (value,type) => {//融资方模糊搜索
         API.POST(`/${API.ApiPath}/v1/customer/list`,{
             searchName:value,
@@ -99,16 +124,58 @@ export default class PledgeEdit extends Component{
         })
     }
     render(){
-        const fileChange = info => {
+        const fileChange1 = info => {
             if(info.file.status!='uploading'){
                 if(info.file.response.code=='000000'){
                     this.setState({
-                        dueDiligenceFileList:info.fileList,
+                        fileList1:info.fileList,
                     })
                 }else{
                     info.fileList.pop();
                     this.setState({
-                        dueDiligenceFileList:info.fileList,
+                        fileList1:info.fileList,
+                    })
+                }
+            }
+        }
+        const fileChange2 = info => {
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        fileList2:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        fileList2:info.fileList,
+                    })
+                }
+            }
+        }
+        const fileChange3 = info => {
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        fileList3:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        fileList3:info.fileList,
+                    })
+                }
+            }
+        }
+        const fileChange4 = info => {
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        fileList4:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        fileList4:info.fileList,
                     })
                 }
             }
@@ -130,8 +197,8 @@ export default class PledgeEdit extends Component{
         return(
             <>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="出质人名称：">
-                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)}>
+                    <Form.Item label="出质人名称：" name="customerNo" rules={[{ required: true, message: '不能为空' }]}>
+                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)} onChange={this.curChange}>
                             {
                                 (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                             }
@@ -139,12 +206,12 @@ export default class PledgeEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="出质人证件号：">
+                    <Form.Item label="出质人证件号：" name="customerCardNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Input placeholder="请输入" disabled/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押方式：">
+                    <Form.Item label="质押方式：" name="warrantMethod" rules={[{ required: true, message: '不能为空' }]}>
                         <Select>
                             {
                                 (this.state.pledgeOption||[]).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
@@ -153,12 +220,12 @@ export default class PledgeEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押合同编号：">
+                    <Form.Item label="质押合同编号：" name="contractNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Input placeholder="请输入"/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质权人：">
+                    <Form.Item label="质权人：" name="creditorCustomerNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,2)}>
                             {
                                 (this.state.curOptions||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
@@ -167,7 +234,7 @@ export default class PledgeEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="债务人：">
+                    <Form.Item label="债务人：" name="debtorCustomerNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,3)}>
                             {
                                 (this.state.curOptionss||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
@@ -176,7 +243,7 @@ export default class PledgeEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质物类型：">
+                    <Form.Item label="质物类型：" name="pledgeType" rules={[{ required: true, message: '不能为空' }]}>
                         <Select>
                             {
                                 (this.state.pledgeTypeOption||[]).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
@@ -185,7 +252,7 @@ export default class PledgeEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="评估方式：">
+                    <Form.Item label="评估方式：" name="assessmentMethod" rules={[{ required: true, message: '不能为空' }]}>
                         <Select>
                             {
                                 (this.state.assessmentOption||[]).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
@@ -194,69 +261,69 @@ export default class PledgeEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="评估价值：">
+                    <Form.Item label="评估价值：" name="assessmentAmount" rules={[{ required: true, message: '不能为空' }]}>
                         <Input placeholder="请输入" suffix="元"/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="债权数额：">
+                    <Form.Item label="债权数额：" name="amount" rules={[{ required: true, message: '不能为空' }]}>
                         <Input placeholder="请输入" suffix="元"/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="债权起日：">
+                    <Form.Item label="债权起日：" name="startTime" rules={[{ required: true, message: '不能为空' }]}>
                         <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="债权止日：">
+                    <Form.Item label="债权止日：" name="endTime" rules={[{ required: true, message: '不能为空' }]}>
                         <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押登记：">
+                    <Form.Item label="质押登记：" name="registerTag" rules={[{ required: true, message: '不能为空' }]}>
                         <Select>
                             {
-                                (this.state.registerOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.label}</Option>)
+                                (this.state.registerOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                             }
                         </Select>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押登记号：">
+                    <Form.Item label="质押登记号：" name="registerNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Input placeholder="请输入"/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押合同：">
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                    <Form.Item label="质押合同：" name="contractFile" rules={[{ required: true, message: '不能为空' }]}>
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={fileChange1} onPreview={handlePreview} multiple maxCount={10}>
+                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                         </Upload>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="评估报告：">
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                    <Form.Item label="评估报告：" name="assessmentReport">
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList2} onChange={fileChange2} onPreview={handlePreview} multiple maxCount={10}>
+                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                         </Upload>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押登记证明：">
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                    <Form.Item label="质押登记证明：" name="registerReport">
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList3} onChange={fileChange3} onPreview={handlePreview} multiple maxCount={10}>
+                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                         </Upload>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="其他：">
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                    <Form.Item label="其他：" name="otherReport">
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4} onChange={fileChange4} onPreview={handlePreview} multiple maxCount={10}>
+                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                         </Upload>
                     </Form.Item>
                 </Col>
                 <Col span={24}>
-                    <Form.Item label="备注：" className="textareaForm">
+                    <Form.Item label="备注：" name="remark"  className="textareaForm">
                         <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" maxLength={200} showCount/>
                     </Form.Item>
                 </Col>

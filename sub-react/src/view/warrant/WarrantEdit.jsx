@@ -170,7 +170,7 @@ export default class WarrantEdit extends Component{
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="保证合同：" name="contractFile" rules={[{ required: true, message: '不能为空' }]}>
                         <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                         </Upload>
                     </Form.Item>
                 </Col>

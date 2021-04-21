@@ -190,77 +190,174 @@ class WarrantList extends Component {
         this.getProjectList();
     }
 
-    addItem = async (type,record) => {
+    addItem = (type,record) => {
         this.setState({
             rowData:record,
             typeCode:type==1?'MORTGAGE':record.type,
             showToggle:3,
             titleStr:type==1?'新增':'编辑',
-        })
-        if(type==1){//新增
-            await this.submitFormRef.current.resetFields();
-            //抵押
-
-
-            //质押
-            await this.$WarrantEdit.resetVal({// 保证
-                curOption:[],
-                curOptions:[],
-                curOptionss:[],
-                warranOption:[],
-                fileList:[],
-            })
-        }if(type==2){//编辑
-            if(record.type=='MORTGAGE'){//抵押
-            
-            }else if(record.type=='PLEDGE'){//质押
-    
-            }else if(record.type=='WARRANT'){//保证
-                API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
-                    if(res.code=='000000'){
-                        let fileArr = res.data.contractFile?res.data.contractFile.split(','):[];
-                        let fileNewArr = [];
-                        if(res.data.contractFile){
-                            (fileArr||[]).forEach(element=>{
-                                fileNewArr.push({
-                                    status:'done',
-                                    name:filterQueryString(element),
-                                    response:{
-                                        code:'000000',
-                                        data:{
-                                            url:element,
-                                        }
-                                    }
-                                })
-                            })
-                        }
-                        this.$WarrantEdit.setState({
-                            fileList:fileNewArr,
-                        })
-                        await this.$WarrantEdit.getCurOption(res.data.creditorCustomerName,1)//债权人
-                        await this.$WarrantEdit.getCurOption(res.data.debtorCustomerName,2)//债务人
-                        await this.$WarrantEdit.getCurOption(res.data.customerName,3)//保证人
-                        await this.$WarrantEdit.curChange(res.data.customerNo)//保证人改变
-                        await this.$WarrantEdit.getWarranType();//相关下拉
-                        await this.submitFormRef.current.setFieldsValue({
-                            projectNo:res.data.projectNo,
-                            type:res.data.type,
-                            creditorCustomerNo:res.data.creditorCustomerNo,
-                            debtorCustomerNo:res.data.debtorCustomerNo,
-                            customerNo:res.data.customerNo,
-                            warrantMethod:res.data.warrantMethod,
-                            contractNo:res.data.contractNo,
-                            amount:res.data.amount,
-                            startTime:moment(res.data.startTime),
-                            endTime:moment(res.data.endTime),
-                            contractFile:{fileList:fileNewArr},
-                        });
-                    }else{
-                        message.error(res.msg);
-                    }
-                })
+        },async ()=>{
+            if(type==1){//新增
+                await this.submitFormRef.current.resetFields();
+                //抵押
+                // this.$PledgeEdit.resetVal()// 质押
+                // this.$WarrantEdit.resetVal()// 保证
+            }if(type==2){//编辑
+                this.reverseVal(record);
             }
-        }
+        })
+    }
+    reverseVal = record => {//回显
+        API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
+            if(res.code=='000000'){
+                if(record.type=='MORTGAGE'){//抵押
+
+                }else if(record.type=='PLEDGE'){//质押
+                    let fileArr1 = res.data.contractFile?res.data.contractFile.split(','):[];
+                    let fileNewArr1 = [];
+                    let fileArr2 = res.data.assessmentReport?res.data.assessmentReport.split(','):[];
+                    let fileNewArr2 = [];
+                    let fileArr3 = res.data.registerReport?res.data.registerReport.split(','):[];
+                    let fileNewArr3 = [];
+                    let fileArr4 = res.data.otherReport?res.data.otherReport.split(','):[];
+                    let fileNewArr4 = [];
+                    if(res.data.contractFile){
+                        (fileArr1||[]).forEach(element=>{
+                            fileNewArr1.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    if(res.data.assessmentReport){
+                        (fileArr2||[]).forEach(element=>{
+                            fileNewArr2.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    if(res.data.registerReport){
+                        (fileArr3||[]).forEach(element=>{
+                            fileNewArr3.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    if(res.data.otherReport){
+                        (fileArr4||[]).forEach(element=>{
+                            fileNewArr4.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    this.$PledgeEdit.setState({
+                        fileList1:fileNewArr1,
+                        fileList2:fileNewArr2,
+                        fileList3:fileNewArr3,
+                        fileList4:fileNewArr4,
+                    })
+                    await this.$PledgeEdit.getCurOption(res.data.customerName,1)//出质人
+                    await this.$PledgeEdit.getCurOption(res.data.creditorCustomerNo,2)//质权人
+                    await this.$PledgeEdit.getCurOption(res.data.debtorCustomerName,3)//债务人
+                    // 质押相关下拉
+                    this.$PledgeEdit.getAssessment();
+                    this.$PledgeEdit.getPledgeType();
+                    this.$PledgeEdit.getPledgeMethod();
+                    await this.submitFormRef.current.setFieldsValue({
+                        projectNo:res.data.projectNo,
+                        type:res.data.type,
+                        customerNo:res.data.customerNo,
+                        customerCardNo:res.data.customerIdNo,
+                        warrantMethod:res.data.warrantMethod,
+                        contractNo:res.data.contractNo,
+                        creditorCustomerNo:res.data.creditorCustomerNo,
+                        debtorCustomerNo:res.data.debtorCustomerNo,
+                        pledgeType:res.data.pledgeType,
+                        assessmentMethod:res.data.assessmentMethod,
+                        assessmentAmount:res.data.assessmentAmount,
+                        amount:res.data.amount,
+                        startTime:moment(res.data.startTime),
+                        endTime:moment(res.data.endTime),
+                        registerTag:res.data.registerTag,
+                        registerNo:res.data.registerNo,
+                        assessmentAmount:res.data.assessmentAmount,
+                        contractFile:{fileList:fileNewArr1},
+                        assessmentReport:{fileList:fileNewArr2},
+                        registerReport:{fileList:fileNewArr3},
+                        otherReport:{fileList:fileNewArr4},
+                        remark:res.data.remark,
+
+                    });
+                }else if(record.type=='WARRANT'){//保证
+                    let fileArr = res.data.contractFile?res.data.contractFile.split(','):[];
+                    let fileNewArr = [];
+                    if(res.data.contractFile){
+                        (fileArr||[]).forEach(element=>{
+                            fileNewArr.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    this.$WarrantEdit.setState({
+                        fileList:fileNewArr,
+                    })
+                    await this.$WarrantEdit.getCurOption(res.data.creditorCustomerName,1)//债权人
+                    await this.$WarrantEdit.getCurOption(res.data.debtorCustomerName,2)//债务人
+                    await this.$WarrantEdit.getCurOption(res.data.customerName,3)//保证人
+                    await this.$WarrantEdit.getWarranType();//保证相关下拉
+                    await this.submitFormRef.current.setFieldsValue({
+                        projectNo:res.data.projectNo,
+                        type:res.data.type,
+                        creditorCustomerNo:res.data.creditorCustomerNo,
+                        debtorCustomerNo:res.data.debtorCustomerNo,
+                        customerNo:res.data.customerNo,
+                        customerCardNo:res.data.customerIdNo,
+                        warrantMethod:res.data.warrantMethod,
+                        contractNo:res.data.contractNo,
+                        amount:res.data.amount,
+                        startTime:moment(res.data.startTime),
+                        endTime:moment(res.data.endTime),
+                        contractFile:{fileList:fileNewArr},
+                    });
+                }
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     getProjectLists = value => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
@@ -402,34 +499,33 @@ class WarrantList extends Component {
         if(values.type=='MORTGAGE'){//抵押
                 
         }else if(values.type=='PLEDGE'){//质押
-
+            this.saveEditPledge(values,2);
         }else if(values.type=='WARRANT'){//保证
             this.saveEditWarrant(values,2);
         }
     }
     submitForm = async () => {
         const values = await this.submitFormRef.current.validateFields();
-        console.log(values);
         if(this.state.titleStr.includes('新增')){//新增
             if(values.type=='MORTGAGE'){//抵押
                 
             }else if(values.type=='PLEDGE'){//质押
+                this.saveAddPledge(values);
     
             }else if(values.type=='WARRANT'){//保证
                 this.saveAddWarrant(values);
             }
-        }{//编辑
+        }else{//编辑
             if(values.type=='MORTGAGE'){//抵押
                 
             }else if(values.type=='PLEDGE'){//质押
-    
+                this.saveEditPledge(values,1);
             }else if(values.type=='WARRANT'){//保证
                 this.saveEditWarrant(values,1);
             }
         }
     }
-    saveEditWarrant  = (values,type) => {//保证重签、编辑保存、提交
-        let urlPath = type==1?`/${API.ApiPath}/v1//warrant/update`:`/${API.ApiPath}/v1//warrant/apply`
+    warrantDataFormat = values => {
         let fileArr = [];
         if(values.contractFile){
             values.contractFile.fileList.forEach(element => {
@@ -438,7 +534,7 @@ class WarrantList extends Component {
                 }
             });
         }
-        let submitData = {
+        return {
             warrantNo:this.state.rowData.warrantNo,
             creditorCustomerNo:values.creditorCustomerNo,
             debtorCustomerNo:values.debtorCustomerNo,
@@ -450,7 +546,10 @@ class WarrantList extends Component {
             endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
             contractFile:fileArr.join(','),
         }
-		API.POST(urlPath,submitData).then(res=>{
+    }
+    saveEditWarrant  = (values,type) => {//保证重签、编辑保存、提交
+        let urlPath = type==1?`/${API.ApiPath}/v1/warrant/update`:`/${API.ApiPath}/v1/warrant/apply`
+		API.POST(urlPath,this.warrantDataFormat(values)).then(res=>{
             if(res.code=='000000'){
                 message.success(res.msg);
                 this.getList();
@@ -466,28 +565,96 @@ class WarrantList extends Component {
 		})
     }
     saveAddWarrant = values => {//保证新增保存
-        let fileArr = [];
+		API.POST(`/${API.ApiPath}/v1/warrant/add`,this.warrantDataFormat(values)).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+    }
+    pledgeDataFormat = values => {
+        let fileArr1 = [];
+        let fileArr2 = [];
+        let fileArr3 = [];
+        let fileArr4 = [];
         if(values.contractFile){
             values.contractFile.fileList.forEach(element => {
                 if(element.response.code=='000000'){
-                    fileArr.push(element.response.data.url||'')
+                    fileArr1.push(element.response.data.url||'')
                 }
             });
         }
-        let submitData = {
-            projectNo:values.projectNo,
-            type:values.type,
-            creditorCustomerNo:values.creditorCustomerNo,
-            debtorCustomerNo:values.debtorCustomerNo,
+        if(values.assessmentReport){
+            values.assessmentReport.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr2.push(element.response.data.url||'')
+                }
+            });
+        }
+        if(values.registerReport){
+            values.registerReport.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr3.push(element.response.data.url||'')
+                }
+            });
+        }
+        if(values.otherReport){
+            values.otherReport.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr4.push(element.response.data.url||'')
+                }
+            });
+        }
+        return {
+            warrantNo:this.state.rowData.warrantNo,
             customerNo:values.customerNo,
             warrantMethod:values.warrantMethod,
             contractNo:values.contractNo,
+            creditorCustomerNo:values.creditorCustomerNo,
+            debtorCustomerNo:values.debtorCustomerNo,
+            pledgeType:values.pledgeType,
+            assessmentMethod:values.assessmentMethod,
+            assessmentAmount:values.assessmentAmount,
             amount:values.amount,
             startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
             endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
-            contractFile:fileArr.join(','),
+            registerTag:values.registerTag,
+            registerNo:values.registerNo,
+            assessmentAmount:values.assessmentAmount,
+            contractFile:fileArr1.join(','),
+            assessmentReport:fileArr2.join(','),
+            registerReport:fileArr3.join(','),
+            otherReport:fileArr4.join(','),
+            remark:values.remark,
         }
-		API.POST(`/${API.ApiPath}/v1//warrant/add`,submitData).then(res=>{
+    }
+    saveEditPledge = (values,type) => {//质押重签、编辑保存、提交
+        let urlPath = type==1?`/${API.ApiPath}/v1/warrant/pledge/update`:`/${API.ApiPath}/v1/warrant/pledge/apply`
+		API.POST(urlPath,this.pledgeDataFormat(values)).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+    }
+    saveAddPledge = values => {//质押新增保存
+		API.POST(`/${API.ApiPath}/v1/warrant/pledge/add`,this.pledgeDataFormat(values)).then(res=>{
             if(res.code=='000000'){
                 message.success(res.msg);
                 this.getList();
@@ -508,8 +675,10 @@ class WarrantList extends Component {
         },async ()=>{
             if(value=='MORTGAGE'){//抵押
             
-            }else if(value=='PLEDGE'){//质押
-
+            }else if(value=='PLEDGE'){//质押相关下拉
+                this.$PledgeEdit.getAssessment();
+                this.$PledgeEdit.getPledgeType();
+                this.$PledgeEdit.getPledgeMethod();
             }else if(value=='WARRANT'){//保证相关下拉
                 await this.$WarrantEdit.getWarranType();
             }
@@ -655,6 +824,7 @@ class WarrantList extends Component {
                     <Form ref={this.submitFormRef} name="submitForm" onFinish={this.submitForm} className="common_formStyle accountForm" 
                     initialValues={
                         {
+                            'type':'MORTGAGE',
                             'name':[{
                                 rangeValue:'',
                             }]
@@ -684,7 +854,7 @@ class WarrantList extends Component {
                             }
                             {/* 质押 */}
                             {
-                                this.state.typeCode=='PLEDGE'?<PledgeEdit/>:null
+                                this.state.typeCode=='PLEDGE'?<PledgeEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$PledgeEdit=ref}}/>:null
                             }
                             {/* 保证 */}
                             {

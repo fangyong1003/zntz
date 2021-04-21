@@ -1101,14 +1101,14 @@ class ProjectApply extends Component {
                                     <Col span={12}>
                                         <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
                                             <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} multiple>
-                                                <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                                <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
                                     </Col>
                                     <Col span={12}>
                                         <Form.Item label="项目材料：" name="projectMaterialReport">
                                             <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} multiple>
-                                                <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                                <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
                                     </Col>
