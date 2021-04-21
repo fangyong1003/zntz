@@ -6,13 +6,13 @@ import PledgeEdit from '@/view/warrant/PledgeEdit.jsx'//质押
 import MortgageEdit from '@/view/warrant/MortgageEdit.jsx'//抵押
 import WarrantEdit from '@/view/warrant/WarrantEdit.jsx'//保证
 import { withRouter } from 'react-router-dom'
+import moment from 'moment';
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
+import { tableStyleFun, filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
 const { Option } = Select;
-const { TextArea } = Input;
 class WarrantList extends Component {
     searchFormRef = React.createRef()
     submitFormRef = React.createRef()
@@ -67,17 +67,26 @@ class WarrantList extends Component {
                 width:180,
             },
             {
+                title: '担保状态',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:100,
+            },
+            {
                 title: '操作',
                 width:100,
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
-                        <Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(1,record)}>编辑</Button>
-                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>删除</Button>
+                        {
+                            (record.status=='0'||record.status=='2')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                        }
+                        {
+                            record.status=='0'?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>删除</Button>:null
+                        }
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         {
                             // ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         }
                         
                     </div>
@@ -112,7 +121,7 @@ class WarrantList extends Component {
                 value:'PLEDGE',
             },
             {
-                label:'担保',
+                label:'保证',
                 value:'WARRANT',
             }
         ],
@@ -126,7 +135,7 @@ class WarrantList extends Component {
                 value:'PLEDGE',
             },
             {
-                label:'担保',
+                label:'保证',
                 value:'WARRANT',
             }
         ],
@@ -155,6 +164,10 @@ class WarrantList extends Component {
                 label:'结束',
                 value:'4',
             },
+            {
+                label:'解除中',
+                value:'6',
+            },
         ],
         statusOptions:[
             {
@@ -168,7 +181,8 @@ class WarrantList extends Component {
         ],
         projectOption:[],
         projectOptions:[],
-        titleStr:'',
+        titleStr:'新增',
+        typeCode:'MORTGAGE',
 
     }
 	UNSAFE_componentWillMount(){
@@ -176,12 +190,77 @@ class WarrantList extends Component {
         this.getProjectList();
     }
 
-    addItem = (type,record) => {
-        console.log(type,record);
+    addItem = async (type,record) => {
         this.setState({
+            rowData:record,
+            typeCode:type==1?'MORTGAGE':record.type,
             showToggle:3,
             titleStr:type==1?'新增':'编辑',
         })
+        if(type==1){//新增
+            await this.submitFormRef.current.resetFields();
+            //抵押
+
+
+            //质押
+            await this.$WarrantEdit.resetVal({// 保证
+                curOption:[],
+                curOptions:[],
+                curOptionss:[],
+                warranOption:[],
+                fileList:[],
+            })
+        }if(type==2){//编辑
+            if(record.type=='MORTGAGE'){//抵押
+            
+            }else if(record.type=='PLEDGE'){//质押
+    
+            }else if(record.type=='WARRANT'){//保证
+                API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
+                    if(res.code=='000000'){
+                        let fileArr = res.data.contractFile?res.data.contractFile.split(','):[];
+                        let fileNewArr = [];
+                        if(res.data.contractFile){
+                            (fileArr||[]).forEach(element=>{
+                                fileNewArr.push({
+                                    status:'done',
+                                    name:filterQueryString(element),
+                                    response:{
+                                        code:'000000',
+                                        data:{
+                                            url:element,
+                                        }
+                                    }
+                                })
+                            })
+                        }
+                        this.$WarrantEdit.setState({
+                            fileList:fileNewArr,
+                        })
+                        await this.$WarrantEdit.getCurOption(res.data.creditorCustomerName,1)//债权人
+                        await this.$WarrantEdit.getCurOption(res.data.debtorCustomerName,2)//债务人
+                        await this.$WarrantEdit.getCurOption(res.data.customerName,3)//保证人
+                        await this.$WarrantEdit.curChange(res.data.customerNo)//保证人改变
+                        await this.$WarrantEdit.getWarranType();//相关下拉
+                        await this.submitFormRef.current.setFieldsValue({
+                            projectNo:res.data.projectNo,
+                            type:res.data.type,
+                            creditorCustomerNo:res.data.creditorCustomerNo,
+                            debtorCustomerNo:res.data.debtorCustomerNo,
+                            customerNo:res.data.customerNo,
+                            warrantMethod:res.data.warrantMethod,
+                            contractNo:res.data.contractNo,
+                            amount:res.data.amount,
+                            startTime:moment(res.data.startTime),
+                            endTime:moment(res.data.endTime),
+                            contractFile:{fileList:fileNewArr},
+                        });
+                    }else{
+                        message.error(res.msg);
+                    }
+                })
+            }
+        }
     }
     getProjectLists = value => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
@@ -318,9 +397,123 @@ class WarrantList extends Component {
             pageNum:1,
         },()=>this.getList())
     }
+    submitToProcess = async () => {//提交
+        const values = await this.submitFormRef.current.validateFields();
+        if(values.type=='MORTGAGE'){//抵押
+                
+        }else if(values.type=='PLEDGE'){//质押
+
+        }else if(values.type=='WARRANT'){//保证
+            this.saveEditWarrant(values,2);
+        }
+    }
     submitForm = async () => {
         const values = await this.submitFormRef.current.validateFields();
         console.log(values);
+        if(this.state.titleStr.includes('新增')){//新增
+            if(values.type=='MORTGAGE'){//抵押
+                
+            }else if(values.type=='PLEDGE'){//质押
+    
+            }else if(values.type=='WARRANT'){//保证
+                this.saveAddWarrant(values);
+            }
+        }{//编辑
+            if(values.type=='MORTGAGE'){//抵押
+                
+            }else if(values.type=='PLEDGE'){//质押
+    
+            }else if(values.type=='WARRANT'){//保证
+                this.saveEditWarrant(values,1);
+            }
+        }
+    }
+    saveEditWarrant  = (values,type) => {//保证重签、编辑保存、提交
+        let urlPath = type==1?`/${API.ApiPath}/v1//warrant/update`:`/${API.ApiPath}/v1//warrant/apply`
+        let fileArr = [];
+        if(values.contractFile){
+            values.contractFile.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr.push(element.response.data.url||'')
+                }
+            });
+        }
+        let submitData = {
+            warrantNo:this.state.rowData.warrantNo,
+            creditorCustomerNo:values.creditorCustomerNo,
+            debtorCustomerNo:values.debtorCustomerNo,
+            customerNo:values.customerNo,
+            warrantMethod:values.warrantMethod,
+            contractNo:values.contractNo,
+            amount:values.amount,
+            startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
+            endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
+            contractFile:fileArr.join(','),
+        }
+		API.POST(urlPath,submitData).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+    }
+    saveAddWarrant = values => {//保证新增保存
+        let fileArr = [];
+        if(values.contractFile){
+            values.contractFile.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr.push(element.response.data.url||'')
+                }
+            });
+        }
+        let submitData = {
+            projectNo:values.projectNo,
+            type:values.type,
+            creditorCustomerNo:values.creditorCustomerNo,
+            debtorCustomerNo:values.debtorCustomerNo,
+            customerNo:values.customerNo,
+            warrantMethod:values.warrantMethod,
+            contractNo:values.contractNo,
+            amount:values.amount,
+            startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
+            endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
+            contractFile:fileArr.join(','),
+        }
+		API.POST(`/${API.ApiPath}/v1//warrant/add`,submitData).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+    }
+    typeChange = value => {
+        this.setState({
+            typeCode:value,
+        },async ()=>{
+            if(value=='MORTGAGE'){//抵押
+            
+            }else if(value=='PLEDGE'){//质押
+
+            }else if(value=='WARRANT'){//保证相关下拉
+                await this.$WarrantEdit.getWarranType();
+            }
+        })
     }
 	render(){
 		return (
@@ -370,7 +563,7 @@ class WarrantList extends Component {
                                             <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                         </Col>
                                         <Col style={{position:'absolute',right:'20px'}}>
-                                            <Button onClick={()=>this.addItem(2)} className="goldBorderBtn">新增</Button>
+                                            <Button onClick={()=>this.addItem(1)} className="goldBorderBtn">新增</Button>
                                         </Col>
                                     </Form>
                                 </Row>
@@ -468,8 +661,8 @@ class WarrantList extends Component {
                         }}>
                         <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
-                                <Form.Item label="项目名称：">
-                                    <Select showSearch filterOption={false} onSearch={value=>this.getProjectLists(value)}>
+                                <Form.Item label="项目名称：" name="projectNo" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select showSearch filterOption={false} onSearch={value=>this.getProjectLists(value)} disabled={this.state.titleStr.includes('编辑')?true:false}>
                                         {
                                             (this.state.projectOptions||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
                                         }
@@ -477,26 +670,32 @@ class WarrantList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col xl={{span:8}} lg={{span:12}}>
-                                <Form.Item label="担保类型：" name="overTime" rules={[{ required: true, message: '不能为空' }]} >
-                                    <Select>
+                                <Form.Item label="担保类型：" name="type" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select onChange={this.typeChange} disabled={this.state.titleStr.includes('编辑')?true:false}>
                                         {
                                             (this.state.typeOptions||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
                             </Col>
-                            {/* 质押 */}
-                            {/* <PledgeEdit/> */}
                             {/* 抵押 */}
-                            {/* <MortgageEdit/> */}
+                            {
+                                this.state.typeCode=='MORTGAGE'?<MortgageEdit/>:null
+                            }
+                            {/* 质押 */}
+                            {
+                                this.state.typeCode=='PLEDGE'?<PledgeEdit/>:null
+                            }
                             {/* 保证 */}
-                            <WarrantEdit/>
+                            {
+                                this.state.typeCode=='WARRANT'?<WarrantEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$WarrantEdit=ref}}/>:null
+                            }
                         </Row>
                     </Form>
                     <div className="FuscreenFooter">
-                        <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
                         <Button className="defaultBtn" onClick={this.submitForm}>保 存</Button>
-                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
+                        <Button className="goldBtn" onClick={this.submitToProcess}>提 交</Button>
                     </div>
                 </div>
 			</div>
