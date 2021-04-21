@@ -552,6 +552,7 @@ class ContractApply extends Component {
       }
       params.contractFile = contractFile.join(',');
     }
+    params.termUnit= 'MONTH';
     console.log(params);
     API.POST('/znd/v1/contract/apply/save',params).then((res)=>{
       console.log(res);

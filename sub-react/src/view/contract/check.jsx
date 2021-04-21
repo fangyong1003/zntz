@@ -1,58 +1,62 @@
   import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,DatePicker,Upload} from 'antd';
+import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,DatePicker,Upload,Tag} from 'antd';
 import { UploadOutlined} from '@ant-design/icons';
+import moment from 'moment';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
-import CrmTrans from '@/components/crm/crmShowTrans.jsx'
+import ContractShowcheck from '@/components/contract/contractShowcheck.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
-import {tableStyleFun } from '@public/'
+import {tableStyleFun,filterQueryString } from '@public/'
 const { TabPane } = Tabs;
 const { TextArea } = Input;
 class TransferCrmVerify extends Component {
   formRef = React.createRef();
+  formRef1 = React.createRef();
       state={
         visibles:false, 
         list: [
           {
-            title: '序号',
-            dataIndex: 'id',
-            key: 'id',
+            title: '编号',
+            dataIndex: 'contractNo',
+            key: 'contractNo',
             width:190
           },
           {
             title: '合同类别',
-            dataIndex: 'contractNo',
-            key: 'contractNo',
+            dataIndex: 'typeName',
+            key: 'typeName',
             width:200,
           },
           {
             title: '我方单位',
             width:150,
-            dataIndex: 'signTime',
-            key: 'signTime',
+            dataIndex: 'weCustomer',
+            key: 'weCustomer',
           },
           {
             title: '对方单位',
             width:150,
-            dataIndex: 'signTime',
-            key: 'signTime',
+            dataIndex: 'otherCustomer',
+            key: 'otherCustomer',
           },
           {
             title: '合同期限',
             width:150,
-            dataIndex: 'contractApplyOperatorName',
-            key: 'contractApplyOperatorName',
+            dataIndex: 'termNum',
+            key: 'termNum',
+            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
           },
           {
             title: '合同金额（元）',
             width:150,
             dataIndex: 'amount',
             key: 'amount',
+            render:(text,record) =>(<div>{record.amount}元</div>)
           },
           {
             title: '合同履行情况',
@@ -61,9 +65,10 @@ class TransferCrmVerify extends Component {
             key: 'statusName',
           },
           {
-            title: '合同期限',
+            title: '添加时间',
             width:150,
-            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
+            dataIndex: 'signTime',
+            key: 'signTime',
           },
           {
             title: '操作',
@@ -74,13 +79,13 @@ class TransferCrmVerify extends Component {
               return (
                 <>
                     {
-                      ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.edit(record)}>编辑</a></Col>:''
+                      <Col> <a className="goldLink" onClick={()=>this.edit(record)}>编辑</a></Col>
                     }
                     {
-                      ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
+                      <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                     }
                      {
-                      ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.awaits(record)}>提醒</a></Col>:''
+                     <Col><a className="goldLink" onClick={()=>this.awaits(record)}>提醒</a></Col>
                     }
                 </>
               )
@@ -89,40 +94,42 @@ class TransferCrmVerify extends Component {
         ],
         list1: [
           {
-            title: '序号',
-            dataIndex: 'id',
-            key: 'id',
+            title: '编号',
+            dataIndex: 'contractNo',
+            key: 'contractNo',
             width:190
           },
           {
             title: '合同类别',
-            dataIndex: 'contractNo',
-            key: 'contractNo',
+            dataIndex: 'typeName',
+            key: 'typeName',
             width:200,
           },
           {
             title: '我方单位',
             width:150,
-            dataIndex: 'signTime',
-            key: 'signTime',
+            dataIndex: 'weCustomer',
+            key: 'weCustomer',
           },
           {
             title: '对方单位',
             width:150,
-            dataIndex: 'signTime',
-            key: 'signTime',
+            dataIndex: 'otherCustomer',
+            key: 'otherCustomer',
           },
           {
             title: '合同期限',
             width:150,
-            dataIndex: 'contractApplyOperatorName',
-            key: 'contractApplyOperatorName',
+            dataIndex: 'termNum',
+            key: 'termNum',
+            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
           },
           {
             title: '合同金额（元）',
             width:150,
             dataIndex: 'amount',
             key: 'amount',
+            render:(text,record) =>(<div>{record.amount}元</div>)
           },
           {
             title: '合同履行情况',
@@ -131,9 +138,10 @@ class TransferCrmVerify extends Component {
             key: 'statusName',
           },
           {
-            title: '合同期限',
+            title: '添加时间',
             width:150,
-            render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
+            dataIndex: 'signTime',
+            key: 'signTime',
           },
           {
             title: '操作',
@@ -144,13 +152,14 @@ class TransferCrmVerify extends Component {
               return (
                 <>
                       {
-                        ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show1(record)}>查看</a></Col>:''
+                        ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                       }
                 </>
               )
             },
           },
         ],
+        contractNo:'',
         title:'新增',
         searchName1:'',
         searchName:'',
@@ -173,20 +182,53 @@ class TransferCrmVerify extends Component {
         workFlow:{},
         isShow:1,
         isModalVisible:false,
-        typeOption:[
-          {label:'全部',value:''},
-          {label:'草稿',value:0},
-          {label:'审批中',value:1},
-          {label:'已审批',value:2},
-        ],
+        typeOption:[],
         flag:false,
-        rangeOption:[]
+        rangeOption:[],
+        fileList:[],
+        forms:{
+          id:'',
+          contractNo:'',
+          contractTitle:'',
+          status:'',
+          amount:'',
+          type:'',
+          termNum:'',
+          contractFile:'',
+          weCustomerNoList:[],
+          otherCustomerNoList:[],
+          contractContent:'',
+          creditMethod:'',
+          remark:'',
+          termUnit:'MONTH',
+          selt:'',
+          selt1:''
+        },
+        nameList:[],
+        selectList:[],
+        selectList1:[],
+        customList:[],
+        typeOption:[],
+        remindList:[]
       }
   	componentWillMount(){
   		this.getList();
       this.getList1();
+      this.getType();//类型
   	}
 
+    getType=()=>{
+      API.GET('/znd/v1/contract/type').then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+          this.setState({
+            typeOption:res.data
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    }
 
 
 	getList = async(obj) => {
@@ -211,22 +253,6 @@ class TransferCrmVerify extends Component {
 	}
 
   
-  getRange=()=>{
-    API.GET('/znd/v1/contract/projectRangeType').then((res)=>{
-      console.log(res);
-      if(res.code === '000000'){
-        let tt =[];
-        for (var key in res.data) {
-            tt.push({'key':key,'value': res.data[key]});
-        }
-        this.setState({
-          rangeOption:tt
-        })
-      }else{
-        message.error(res.msg);
-      }
-    })
-  }
 
   getList1 = async(obj) => {
     this.setState({
@@ -249,6 +275,36 @@ class TransferCrmVerify extends Component {
     })
   }
 
+  fileChange =(info) =>{
+    console.log(info);
+    if (info.file.status === 'done'&&info.file.response.code=='000000') {
+      message.success(`${info.file.name}上传成功`);
+      this.setState({
+        fileList:info.fileList
+      })
+    } else if (info.file.status === 'error') {
+      message.error(`${info.file.name} 上传失败`);
+    }else if(info.file.status === "removed"){
+      message.warning(`${info.file.name}已删除`);
+      this.setState({
+        fileList:info.fileList
+      })
+    }
+  }
+
+  handleSearch = () => {
+    API.GET('/znd/v1/customer/batch/handle/syslist').then((res)=>{
+        if(res.code === '000000'){
+          let item = res.data;
+          this.setState({
+            nameList:item
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+  };
+
   show=(obj)=>{
     this.setState({
       isShow:2,
@@ -256,19 +312,28 @@ class TransferCrmVerify extends Component {
       columns:{},
       processId:obj.processId
     })
-    this.getDetail(obj.customerNo,obj.type);
+    this.getDetail(obj.id);
     this.$WorkFlowRd2.getList(obj.processId);
   }
 
-  show1=(obj)=>{
+
+  awaits=(obj)=>{
     this.setState({
-      isShow:2,
-      title:'查看客户',
-      columns:{}
+      isModalVisible1:true,
+      title:'提醒时间设置',
+      contractNo:obj.contractNo
     })
-    this.$WorkFlowRd2.getList(obj.processId);
-    this.getDetail(obj.customerNo);
-  }
+
+    API.GET('/znd/v1/contract/book/detail',{bookId:obj.id}).then((res)=>{
+      if(res.code === '000000'){
+          this.setState({
+            remindList:res.data.remindList||[]
+          })
+      }else{
+        message.error(res.msg);
+      }
+  })
+}
 
   verify=(obj)=>{
     this.setState({
@@ -278,13 +343,12 @@ class TransferCrmVerify extends Component {
       processId:obj.processId,
       rowData:obj
     })
-    this.$WorkflowVerify.getWorkflowData(obj);
     this.$WorkFlowRd1.getList(obj.processId);
-    this.getDetail(obj.customerNo);
+    this.getDetail(obj.id);
   }
 
   getDetail= async(customerNo)=>{
-    API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
+    API.GET('/znd/v1/contract/book/detail',{bookId:customerNo}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({
@@ -292,9 +356,6 @@ class TransferCrmVerify extends Component {
         })
     }else{
         message.error(res.msg);
-        this.setState({
-        loading:false,
-        })
     }
 })
 }
@@ -367,37 +428,33 @@ class TransferCrmVerify extends Component {
         },0);
   }
 
-  showRecord=(flag)=>{
-    this.setState({
-      title:'修订记录',
-      isShow:4,
-      flag:flag
-    })
-  }
 
-  showDetail=(processId)=>{
-    this.setState({
-      isModalVisible:true,
-      processId:processId
-    })
-      this.$WorkFlowRd.getList(processId);
-  }
   hdCancel =()=>{
     this.setState({
       isModalVisible:false
     })
   }
 
-  changeBlock =(j)=>{
-    let pp =this.state.columns.recordViewWrappers;
-    pp[j].flag =!pp[j].flag;
+  hdCancel1 =()=>{
     this.setState({
-      rdList:pp
+      isModalVisible1:false
+    })
+  }
+
+  resets2 =()=>{
+
+    this.setState({
+      selectList1:[],
+      selectList:[],
+      fileList:[],
     })
   }
 
     //新增
     addNew=()=>{
+      this.formRef.current.resetFields();
+      this.resets2();
+      this.handleSearch();
       this.setState({
         isModalVisible:true,
         title:'新增合同台账'
@@ -405,101 +462,429 @@ class TransferCrmVerify extends Component {
     }
 
 
-  closes =()=>{
-    if(this.state.flag){
-      this.setState({
-          isShow:2,
-          title:'查看'
-      })
-    }else{
-      this.setState({
-          isShow:3,
+    edit=(obj)=>{
+      this.formRef.current.resetFields();
+      this.resets2();
+      API.GET('/znd/v1/contract/book/detail',{bookId:obj.id}).then((res)=>{
+            if(res.code === '000000'){
+             let forms =  Object.assign(this.state.forms,res.data)
+             let fileNewArr = [];
+             if(forms.contractFile){
+              (forms.contractFile.split(',')||[]).forEach(element=>{
+                  fileNewArr.push({
+                      name:filterQueryString(element),
+                      response:{
+                          data:{
+                              url:element,
+                          }
+                      }
+                  })
+              })
+            }
 
-          title:'审批客户'
+            console.log(forms);
+            this.setState({
+              forms:forms,
+              fileList:fileNewArr,
+              selectList1:forms.otherCustomerNoList,
+              selectList:forms.weCustomerNoList,
+            })
+  
+             this.formRef.current.setFieldsValue({
+              amount:forms.amount,
+              termNum:forms.termNum,
+              signTime:moment(forms.signTime),
+              contractContent:forms.contractContent,
+              type:forms.type,
+              id:forms.id,
+              contractFile:forms.contractFile,
+              remark:forms.remark,
+              creditMethod:forms.creditMethod,
+              status:forms.status
+            })
+          }else{
+              message.error(res.msg);
+          }
+      })
+      this.setState({
+        isModalVisible:true,
+        title:'编辑合同台账'
       })
     }
+
+
+//选择发起人
+  handleIn =value=>{
+    for(var i in this.state.nameList){
+        for(var j in this.state.nameList[i].operatorWrappers){
+            if(value ==this.state.nameList[i].operatorWrappers[j].id){
+                let tt ={
+                    acceptName:this.state.nameList[i].operatorWrappers[j].name,
+                    acceptId:this.state.nameList[i].operatorWrappers[j].id   
+                }
+                let pp = Object.assign(this.state.forms,tt)
+                this.setState({
+                    forms:pp
+                })
+            }
+        }
+    }
+}
+
+handleSearchCust = value=> {
+  if (value) {
+    API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value}).then((res)=>{
+      if(res.code === '000000'){
+        let item = res.data.listSearchDTOList;
+        this.setState({
+          customList:item
+        })
+      }else{
+        message.error(res.msg);
+      }
+    })
+  } else {
+    this.setState({ customList: [] });
   }
-  cancelModal = record =>{
-      this.setState({
-          isShow:1,
-      })
+};
+
+handleCust =(value) =>{
+  for(var i in this.state.customList){
+    if(value ==this.state.customList[i].customerNo){
+        let pp = this.state.selectList;  
+        pp.push({'customerNo':this.state.customList[i].customerNo,name:this.state.customList[i].name})
+        this.setState({
+          selectList:pp
+        })
+    }
   }
-  submitVerify = async () =>{
-      const verifyData = await this.$WorkflowVerify.submitForm();
-      verifyData.applyId = this.state.rowData.id;
-  API.POST(`/znd/v1/customer/batch/approval/handle`,verifyData).then(res=>{
-          if(res.code=='000000'){
-              this.getList();
-              this.setState({
-                  isShow:1,
-                  page:1,
-              })
+}
+
+handleCust1 =(value) =>{
+  for(var i in this.state.customList){
+    if(value ==this.state.customList[i].customerNo){
+        let pps = this.state.selectList1;  
+        pps.push({'customerNo':this.state.customList[i].customerNo,name:this.state.customList[i].name})
+        this.setState({
+          selectList1:pps
+        })
+    }
+  }
+}
+
+handleClose=(i)=>{
+  let pp = this.state.selectList;  
+  pp.splice(i,1);
+  this.setState({
+    selectList:pp
+  })
+
+  if(i==0){
+    let tt =this.state.forms
+    tt.selt ='';
+    this.setState({
+      forms:tt
+    })
+  }
+}
+
+handleClose1=(i)=>{
+  let pp = this.state.selectList1;  
+  pp.splice(i,1);
+  this.setState({
+    selectList1:pp
+  })
+  if(i==0){
+    let tt =this.state.forms
+    tt.selt1 ='';
+    this.setState({
+      forms:tt
+    })
+  }
+  console.log(this.state.selectList1)
+}
+
+
+onFinish = () => {
+  const fieldsValue =  this.formRef.current.validateFields();
+  let my =[];
+  let dui =[];
+
+  for(var i in this.state.selectList){
+    my.push(this.state.selectList[i].customerNo)
+  }
+  
+  for(var i in this.state.selectList1){
+    dui.push(this.state.selectList1[i].customerNo)
+  }
+
+  console.log(dui);
+  let params ={
+    ...this.formRef.current.getFieldsValue(),
+    weCustomerNoList:my,
+    otherCustomerNoList:dui,
+
+  }
+  let contractFile =[]
+  if(this.state.fileList){
+    for(var i in this.state.fileList){
+      contractFile.push(this.state.fileList[i].response.data.url);
+    }
+    params.contractFile = contractFile.join(',');
+  }
+  params.termUnit= 'MONTH';
+  console.log(params);
+  API.POST('/znd/v1/contract/book/save',params).then((res)=>{
+    console.log(res);
+    if(res.code === '000000'){
+        message.success(res.msg);
+        this.setState({
+          isModalVisible:false
+        })
+        this.getList(1);
     }else{
-      message.error(res.msg)
+      message.error(res.msg);
     }
   })
+}
+
+
+onFinish1 = () => {
+  const fieldsValue =  this.formRef1.current.validateFields();
+  let params ={
+    ...this.formRef1.current.getFieldsValue(),
+    contractNo:this.state.contractNo
   }
+  API.POST('/znd/v1/contract/book/remind/add',params).then((res)=>{
+    console.log(res);
+    if(res.code === '000000'){
+        message.success(res.msg);
+        this.setState({
+          isModalVisible1:false
+        })
+        this.getList(1);
+    }else{
+      message.error(res.msg);
+    }
+  })
+}
+
+del=(id)=>{
+  API.POST('/znd/v1/contract/book/remind/delete',{id:id}).then((res)=>{
+    if(res.code === '000000'){
+        message.success(res.msg);
+    }else{
+      message.error(res.msg);
+    }
+  })
+}
 
 	render(){
+    let options =[];
+    if(this.state.nameList.length>0){
+      this.state.nameList.map((d,i) => options.push(
+        <Select.OptGroup key={i} label={d.deptName}>
+            {
+                d.operatorWrappers.map((secondItem,y) =>(
+                    <Select.Option key={`${y}${secondItem.id}`} value={secondItem.id}>{secondItem.name}</Select.Option>
+                  )
+                )
+            }
+        </Select.OptGroup>
+      ));
+    }
 
-   
+
+    let selt=[]
+    if(this.state.selectList){
+      this.state.selectList.map((d,i) => selt.push(
+        <Tag closable   onClose={() => this.handleClose(i)}>{d.name}</Tag>
+      ));
+    }
+    
+
+    let selt1=[]
+    if(this.state.selectList1){
+      this.state.selectList1.map((d,i) => selt1.push(
+        <Tag closable onClose={() => this.handleClose1(i)}>{d.name}</Tag>
+      ));
+    }
+
+    let Custom =[];
+    if(this.state.customList){
+      this.state.customList.map((d,i) => Custom.push(
+        <Select.Option key={d.customerNo}>{d.name}</Select.Option>
+      ));
+    }
+
+    const types=[];
+    if(this.state.typeOption.length>0){
+      this.state.typeOption.map((d,j) =>{
+        if(d.subType.length>0){
+          types.push(
+                <Select.OptGroup key={j} label={d.name}>
+                  {
+                      d.subType.map((secondItem,y) =>(
+                          <Select.Option key={`${j}${secondItem.code}`} value={secondItem.code}>{secondItem.name}</Select.Option>
+                        )
+                      )
+                  }
+              </Select.OptGroup>
+            )
+        }else{
+          types.push(
+              <Select.Option key={j} value={d.code}>{d.name}</Select.Option>
+          )
+        }
+      })
+    }
+
+
+    const bb =[];
+    bb.push(
+      <Row >
+              <div className="bbt">
+                <Form.Item  label="提醒时间" name="remindTime"  className="labelWidth"  rules={[{required: true,message: '请选择提醒时间',},]}>
+                      <DatePicker placeholder="提醒时间" />
+                </Form.Item>
+                <Form.Item  label="提醒方式"className="labelWidth"  name="remindType"  rules={[{required: true,message: '请选择提醒方式',},]}>
+                      <Select>
+                        <Select.Option key={0}>未签约</Select.Option>
+                        <Select.Option key={1}>履行过程中</Select.Option>
+                        <Select.Option key={2}>已签约</Select.Option>
+                    </Select>
+                  </Form.Item>
+          </div>
+          <div className="bbts">
+              <Form.Item  label="提醒内容"   name="remindRemark"  rules={[{required: true,message: '请输入提醒内容',},]}>
+                  <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入提醒内容" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入提醒内容',},]}/>
+              </Form.Item>
+          </div>
+      </Row>
+    )
+
+
+    const tt =[];
+    if(this.state.remindList.length>0){
+      this.state.remindList.map((d,j) =>{
+      tt.push(<tr key={j}>
+        <td className={styles.contentTd}>{d.remindTime}</td>
+        <td className={styles.contentTd}>{d.remindRemark}</td>
+        <td className={styles.contentTd}><a onClick={(d.id)=this.del(d.id)}>删除</a></td>
+    </tr>)  
+      })
+    }else{
+     tt.push( <tr key={123} >
+      <td style={{textAlign:'center'}} colSpan="3">暂无数据</td>
+  </tr>)
+    }
+
     const qq =[]
     qq.push(
       <Row >
         <div className="bbt">
-              <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
-              <Form.Item  label="标题"className="labelWidth"   name="title">
-                <Input onChange={this.changeName} placeholder="发起人/项目名称-发起日年月日"/>
+              <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
+              <Form.Item  label="归档编号"className="labelWidth"  >
               </Form.Item>
-              <Form.Item  label="发起人"   className="labelWidth" >
-              <div className="contents">{JSON.parse(window.localStorage.getItem('user')).name}</div>
+              <Form.Item  label="合同申请标题"   className="labelWidth" >
               </Form.Item>
           </div>
           <div className="bbt">
-              <Form.Item  label="发起部门"className="labelWidth"   >
-                  <div className="contents">{JSON.parse(window.localStorage.getItem('user')).deptName}</div>
+              <Form.Item  label="合同发起人"className="labelWidth"   >
+                   {/* <Select
+                      allowClear
+                      onChange={this.handleIn}
+                      onClear={this.clearLegal}
+                      >
+                      {options}
+                  </Select> */}
               </Form.Item>
-              <Form.Item  label="发起单位"   className="labelWidth" >
-                 <div className="contents">{JSON.parse(window.localStorage.getItem('user')).companyName}</div>
-              </Form.Item>
+              <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
+                   <Input  addonAfter="元"/> 
+                </Form.Item>
+               
           </div>
           <div className="bbt">
-              <Form.Item  label="项目名称" name="title"  className="labelWidth" >
-                 <Input onChange={this.changeName} placeholder="请输入"/> 
+              <Form.Item  label="合同履行情况" name="status"  className="labelWidth" >
+                    <Select>
+                       <Select.Option key={0}>未签约</Select.Option>
+                       <Select.Option key={1}>履行过程中</Select.Option>
+                       <Select.Option key={2}>已签约</Select.Option>
+                  </Select>
               </Form.Item>
+              <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
+                     <DatePicker placeholder="签订日期" />
+                </Form.Item>
+          </div>
+          <div className="bbt">
+                <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
+                   <Input addonAfter="月"/> 
+                </Form.Item>
+                <Form.Item  label="合同类别"   className="labelWidth" name="type"  rules={[{required: true,message: '请选择合同类别',},]}>
+                   <Select >
+                        {types}
+                  </Select>           
+                </Form.Item>
           </div>
           <div className="ppt">
               <Form.Item  label="我方单位"className="labelWidth"  >
-                  <Input onChange={this.changeName}/> 
+                    <Select
+                          showSearch
+                          defaultActiveFirstOption={false}
+                          showArrow={false}
+                          value={this.state.forms.selt}
+                          filterOption={false}
+                          style={{marginTop:'3px'}}
+                          className={styles.noneBorder}
+                          className="bankIndos"
+                          onSearch={this.handleSearchCust}
+                          onChange={(...arg) =>this.handleCust(...arg)}
+                          >
+                          {Custom}
+                      </Select>
               </Form.Item>
+              <div className="tagbox"> {selt}</div>
           </div>
           <div className="ppt">
               <Form.Item  label="对方单位"className="labelWidth"  >
-                <Input onChange={this.changeName}/> <span className="tip">未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
+                <Select
+                        showSearch
+                        defaultActiveFirstOption={false}
+                        showArrow={false}
+                        value={this.state.forms.selt1}
+                        filterOption={false}
+                        style={{marginTop:'3px'}}
+                        className={styles.noneBorder}
+                        className="bankIndos"
+                        onSearch={this.handleSearchCust}
+                        onChange={(...arg) =>this.handleCust1(...arg)}
+                        >
+                        {Custom}
+                    </Select><span className="tip">未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
               </Form.Item>
+              <div className="tagbox"> {selt1}</div>
           </div>
-          <div className="bbt">
-              <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
-                 <Input onChange={this.changeName}/> 
-              </Form.Item>
-              <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
-                 <Input onChange={this.changeName}/> 
-              </Form.Item>
-          </div>
-          <div className="bbt">
-              <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
-                   <DatePicker placeholder="签订日期" format="YYYY-MM-DD"/>
-              </Form.Item>
-              <Form.Item  label="合同附件"   className="labelWidth pp" name="contractFile"  rules={[{required: true,message: '请选择合同类别',},]}>
-                   <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
-                      <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                  </Upload>
+          <div className="bbts">
+              <Form.Item  label="合同主要内容"className="labelWidth" name="contractContent" rules={[{required: true,message: '请输入合同主要内容',},]}>
+              <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入合同主要内容（合同履行地、合同履行期限、合同金额）" style={{width:'100%',borderRadius:'4px'}}   rules={[{required: true,message: '请输入合同主要内容',},]}/>
               </Form.Item>
           </div>
           <div className="bbts">
-              <Form.Item  label="申请说明"   name="processRemark">
+              <Form.Item  label="增信措施"className="labelWidth"  name="creditMethod">
+              <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入增信措施" style={{width:'100%',borderRadius:'4px'}}    rules={[{required: true,message: '请输入增信措施',},]}/>
+              </Form.Item>
+          </div>
+          <div className="bbts">
+              <Form.Item  label="备注"   name="remark">
                   <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入申请说明',},]}/>
               </Form.Item>
+          </div>
+          <div className="bbt">
+                <Form.Item  label="合同附件"   className="labelWidth pp" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
+                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
+                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                    </Upload>
+                </Form.Item>
           </div>
       </Row>
     )
@@ -593,28 +978,13 @@ class TransferCrmVerify extends Component {
 
        <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
-         <CrmTrans column={this.state.columns}/>
-         <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(true)}>修订记录</Button></Col>
+         <ContractShowcheck column={this.state.columns}/>
          <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
          <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/></Col>
          <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
-
        </div>
 
 
-      <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
-        <div className={styles.titles}>{this.state.title}</div>
-        <CrmTrans column={this.state.columns}/>
-        <Col span={24} ><Button className="goldBorderBtn"  onClick={()=>this.showRecord(false)}>修订记录</Button></Col>
-        <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div>
-        <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
-          <div style={{textAlign:'center'}}>
-              <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
-              <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
-          </div>
-          <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
-          <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
-      </div>
 
 
       <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible} className="rootBox" onCancel={this.hdCancel} footer={null}>
@@ -624,6 +994,26 @@ class TransferCrmVerify extends Component {
                     <Button className="defaultBtn" onClick={()=>{this.setState({isModalVisible:false})}}>取消</Button>
                     <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
               </Col>  
+          </Form>
+      </Modal>
+
+      <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible1} className="rootBox" onCancel={this.hdCancel1} footer={null}>
+          <Form   ref={this.formRef1} className="common_formStyle accountForm boxs" onFinish={this.onFinish1} >
+              {bb}
+              <Col span={24} className={styles.btns} >
+                    <Button className="defaultBtn" onClick={()=>{this.setState({isModalVisible1:false})}}>取消</Button>
+                    <Button className="goldBtn" onClick={this.onFinish1}>保存</Button>
+              </Col>  
+              <table key={2} className={styles.tableStyle} >
+                <tbody>
+                  <tr>
+                    <td className={styles.oddNum}>提醒时间</td>
+                    <td className={styles.oddNum}>提醒内容</td>
+                    <td className={styles.oddNum}>操作</td>
+                  </tr>
+                  {tt}
+                </tbody>
+              </table>
           </Form>
       </Modal>
      </div>
