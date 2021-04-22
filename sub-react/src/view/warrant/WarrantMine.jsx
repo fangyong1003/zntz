@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Divider } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Popconfirm } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import PledgeEdit from '@/view/warrant/PledgeEdit.jsx'//质押
@@ -74,15 +74,30 @@ class WarrantList extends Component {
             },
             {
                 title: '操作',
-                width:100,
+                width:150,
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
                         {
                             (record.status=='0'||record.status=='2')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
                         }
+                        
                         {
-                            record.status=='0'?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>删除</Button>:null
+                            record.status=='0'?
+                                <>
+                                    <Popconfirm
+                                        title={`请确认是否删除该数据`}
+                                        onConfirm={()=>this.deleteData(record)}
+                                        okText="确 定"
+                                        cancelText="取 消"
+                                    >
+                                        <Button type="link" className="goldLink" size="small">删除</Button>
+                                    </Popconfirm>
+                                </>
+                            :null
+                        }
+                        {
+                            record.status=='2'?<Button type="link" className="goldLink" size="small">解除</Button>:null
                         }
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         {
@@ -189,7 +204,18 @@ class WarrantList extends Component {
         this.getList();
         this.getProjectList();
     }
-
+    deleteData = record => {//删除
+		API.POST(`/${API.ApiPath}/v1/warrant/delete`,{
+			warrantNo:record.warrantNo,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.getList();
+                message.success(res.msg);
+			}else{
+                message.error(res.msg);
+			}
+		})
+    }
     addItem = (type,record) => {
         this.setState({
             rowData:record,
