@@ -24,6 +24,23 @@ class ContractShow extends Component {
 	render(){
 	const ot =this.props.column;
     let tt =[];
+
+
+    let we=[];
+    if(ot.weCustomerList){
+      ot.weCustomerList.map((it, i) =>we.push(
+        <span>{it.customerName}</span>
+      )
+    )
+    }
+
+    let other=[];
+    if(ot.otherCustomerList){
+      ot.otherCustomerList.map((it, i) =>other.push(
+        <span>{it.customerName}</span>
+      )
+    )
+    }
   
 	tt.push(<table key={2} className={styles.tableStyle} >
         <tbody>
@@ -49,14 +66,12 @@ class ContractShow extends Component {
            <td className={styles.oddNum}>我方单位</td>
            <td className={styles.contentTd}>
            {
-						ot.weCustomerNoList?(ot.weCustomerNoList.map((it, i) =>
-						<span>{it.customerName}</span>)):''
+						we
 	    			}
            </td>
            <td className={styles.oddNum}>对方单位</td>
            <td className={styles.contentTd}>{
-						ot.otherCustomerNoList?(ot.otherCustomerNoList.map((it, i) =>
-						<span>{it.customerName}</span>)):''
+             other
 	    			}</td>
          </tr>
 		 <tr>

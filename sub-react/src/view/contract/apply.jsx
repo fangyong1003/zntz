@@ -58,8 +58,9 @@ class ContractApply extends Component {
           {
             title: '状态',
             width:100,
-            dataIndex: 'contractStatusName',
-            key: 'contractStatusName',
+            dataIndex: 'applyStatusName',
+            key: 'applyStatusName',
+            render:(text,record) =>(<div>{record.applyStatus=='1'?record.processTaskName:record.applyStatusName}</div>)
           },
           {
             title: '操作',
@@ -68,14 +69,14 @@ class ContractApply extends Component {
             fixed: 'right',
             render: (text, record) => {
               return (
-                <>
+                <Row>
                     {
-                     ishasBtn(this.props.location.state,'编辑')?<Col> <a className="goldLink" onClick={()=>this.edit(record)}>编辑</a></Col>:''
+                     ishasBtn(this.props.location.state,'编辑')?<Col> {(record.applyStatus=='0')?<a className="goldLink" onClick={()=>this.edit(record)}>编辑</a>:''}</Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                     }
-                </>
+                </Row>
               )
             },
           },
@@ -120,8 +121,9 @@ class ContractApply extends Component {
           {
             title: '状态',
             width:100,
-            dataIndex: 'contractStatusName',
-            key: 'contractStatusName',
+            dataIndex: 'applyStatusName',
+            key: 'applyStatusName',
+            render:(text,record) =>(<div>{record.applyStatus=='1'?record.processTaskName:record.applyStatusName}</div>)
           },
           {
             title: '操作',
@@ -130,14 +132,14 @@ class ContractApply extends Component {
             fixed: 'right',
             render: (text, record) => {
               return (
-                <>
+                <Row>
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'移交原件')?<Col>{record.originalTransfer=='0'?<a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a>:''}</Col>:''
                     }
-                </>
+                </Row>
               )
             },
           },
@@ -201,6 +203,7 @@ class ContractApply extends Component {
         customList:[],
         selectList:[],
         selectList1:[],
+        flag:false
       }
   	componentWillMount(){
   		this.getList();
@@ -416,10 +419,23 @@ class ContractApply extends Component {
     })
   }
 
+  changeRelation=(e)=>{
+    if(e=='none'){
+      this.setState({
+        flag:false
+      })
+    }else{
+      this.setState({
+        flag:true
+      })
+    }
+  }
+
   resets =()=>{
     this.setState({
       type:'',
-      searchName:''
+      searchName:'',
+      range:''
     })
     setTimeout(()=>{
             this.getList();
@@ -429,7 +445,8 @@ class ContractApply extends Component {
   resets1 =()=>{
     this.setState({
       type1:'',
-      searchName1:''
+      searchName1:'',
+      range1:''
     })
     setTimeout(()=>{
             this.getList1();
@@ -446,8 +463,32 @@ class ContractApply extends Component {
 
 
   resets2 =()=>{
-    let ss =this.state.form;
-    ss.relatedInfoId = '';
+    let ss ={
+      id:'',
+      title:'',
+      processRemark:'',
+      applyOperatorId:'',
+      applyOperatorName:'',
+      applyOperatorDeptId:'',
+      applyOperatorDeptName:'',
+      applyOperatorCompanyId:'',
+      applyOperatorCompanyName:'',
+      relatedType:'',
+      relatedInfoId:'',
+      relatedInfoName:'',
+      range:'',
+      type:'',
+      amount:'',
+      termNum:'',
+      termUnit:'',
+      signTime:'',
+      contractFile:'',
+      weCustomerNoList:[],
+      otherCustomerNoList:[],
+      relatedInfoNo:'',
+      selt:'',
+      selt1:''
+    };
     this.setState({
       selectList1:[],
       selectList:[],
@@ -471,7 +512,7 @@ class ContractApply extends Component {
   edit=(obj)=>{
     this.formRef.current.resetFields();
     this.resets2();
-    API.GET('/znd/v1/contract/apply/detail',{applyId:obj.id}).then((res)=>{
+    API.GET('/znd/v1/contract/apply/detail',{contractNo:obj.contractNo}).then((res)=>{
           if(res.code === '000000'){
            let forms =  Object.assign(this.state.form,res.data)
            let fileNewArr = [];
@@ -487,11 +528,23 @@ class ContractApply extends Component {
                 })
             })
           }
+
+          for(var i in forms.otherCustomerList){
+            forms.otherCustomerList[i].name = forms.otherCustomerList[i].customerName;
+          }
+
+          
+          for(var i in forms.weCustomerList){
+            forms.weCustomerList[i].name = forms.weCustomerList[i].customerName;
+          }
+
+
           this.setState({
             form:forms,
             fileList:fileNewArr,
-            selectList1:forms.otherCustomerNoList,
-            selectList:forms.weCustomerNoList,
+            selectList1:forms.otherCustomerList||[],
+            selectList:forms.weCustomerList||[],
+            flag:forms.relatedType!='none',
             projectList:[{'relatedInfoName':forms.relatedInfoName,'relatedInfoNo':forms.relatedInfoNo,'relatedInfoId':forms.relatedInfoId}]
           })
 
@@ -505,9 +558,12 @@ class ContractApply extends Component {
             type:forms.type,
             id:forms.id,
             relatedType:forms.relatedType,
-            contractFile:forms.contractFile
+            contractFile:forms.contractFile,
+            relatedInfoId:forms.relatedInfoId,
+            relatedInfoNo:forms.relatedInfoNo,
+            relatedInfoName:forms.relatedInfoName
           })
-
+          console.log(this.state.selectList1);
 
         }else{
             message.error(res.msg);
@@ -520,7 +576,7 @@ class ContractApply extends Component {
   }
 
   onFinish = () => {
-    const fieldsValue =  this.formRef.current.validateFields();
+    
     let my =[];
     let dui =[];
 
@@ -555,6 +611,57 @@ class ContractApply extends Component {
     params.termUnit= 'MONTH';
     console.log(params);
     API.POST('/znd/v1/contract/apply/save',params).then((res)=>{
+      console.log(res);
+      if(res.code === '000000'){
+          message.success(res.msg);
+          this.setState({
+            isModalVisible:false
+          })
+          this.getList(1);
+      }else{
+        message.error(res.msg);
+      }
+    })
+  }
+
+
+  onFinishs=()=>{
+    const fieldsValue =  this.formRef.current.validateFields();
+ 
+    let my =[];
+    let dui =[];
+
+    for(var i in this.state.selectList){
+      my.push(this.state.selectList[i].customerNo)
+    }
+    
+    for(var i in this.state.selectList1){
+      dui.push(this.state.selectList1[i].customerNo)
+    }
+
+    console.log(dui);
+    let params ={
+      ...this.formRef.current.getFieldsValue(),
+      applyOperatorName:JSON.parse(window.localStorage.getItem('user')).name,
+      applyOperatorDeptId:JSON.parse(window.localStorage.getItem('user')).deptId,
+      applyOperatorDeptName:JSON.parse(window.localStorage.getItem('user')).deptName,
+      applyOperatorCompanyId:JSON.parse(window.localStorage.getItem('user')).companyId,
+      applyOperatorCompanyName:JSON.parse(window.localStorage.getItem('user')).companyName,
+      weCustomerNoList:my,
+      otherCustomerNoList:dui,
+      relatedInfoId:this.state.form.relatedInfoId,
+      relatedInfoNo:this.state.form.relatedInfoNo
+    }
+    let contractFile =[]
+    if(this.state.fileList){
+      for(var i in this.state.fileList){
+        contractFile.push(this.state.fileList[i].response.data.url);
+      }
+      params.contractFile = contractFile.join(',');
+    }
+    params.termUnit= 'MONTH';
+    console.log(params);
+    API.POST('/znd/v1/contract/apply/submit',params).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
           message.success(res.msg);
@@ -640,9 +747,12 @@ class ContractApply extends Component {
         this.setState({
           form:pp
         })
+        let today = new Date();
+        let date = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
         this.formRef.current.setFieldsValue({
           amount:this.state.projectList[i].amount,
           termNum:this.state.projectList[i].termNum,
+          title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ this.state.projectList[i].relatedInfoName+date
         })
       }
     }
@@ -653,7 +763,7 @@ class ContractApply extends Component {
     for(var i in this.state.customList){
       if(value ==this.state.customList[i].customerNo){
           let pp = this.state.selectList;  
-          pp.push({'customerNo':this.state.customList[i].customerNo,name:this.state.customList[i].name})
+          pp.push({'customerNo':this.state.customList[i].customerNo,'name':this.state.customList[i].name})
           this.setState({
             selectList:pp
           })
@@ -681,7 +791,7 @@ class ContractApply extends Component {
     for(var i in this.state.customList){
       if(value ==this.state.customList[i].customerNo){
           let pps = this.state.selectList1;  
-          pps.push({'customerNo':this.state.customList[i].customerNo,name:this.state.customList[i].name})
+          pps.push({'customerNo':this.state.customList[i].customerNo,'name':this.state.customList[i].name})
           this.setState({
             selectList1:pps
           })
@@ -794,14 +904,35 @@ class ContractApply extends Component {
         ));
       }
 
+      let pps =[]
+      if(this.state.flag){
+        pps.push( <Form.Item  label="项目名称"   className="labelWidth" name="relatedInfoName" rules={[{required: true,message: '请选择项目名称',},]}>
+                      <Select
+                        showSearch
+                        value={this.state.form.relatedInfoId}
+                        defaultActiveFirstOption={false}
+                        showArrow={false}
+                        filterOption={false}
+                        style={{marginTop:'3px'}}
+                        className={styles.noneBorder}
+                        className="bankIndos"
+                        onSearch={this.handleSearchPro}
+                        onChange={(...arg) =>this.handleProject(...arg)}
+                        >
+                        {Project}
+                    </Select>
+        </Form.Item>);
+      }
 
+      let today = new Date();
+      let date = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
       const qq =[]
       qq.push(
         <Row >
           <div className="bbt">
                 <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
                 <Form.Item  label="标题"className="labelWidth"   name="title">
-                  <Input  placeholder="发起人/项目名称-发起日年月日"/>
+                  <Input  placeholder="发起人/项目名称-发起日年月日"  />
                 </Form.Item>
                 <Form.Item  label="发起人"   className="labelWidth" >
                 <div className="contents">{JSON.parse(window.localStorage.getItem('user')).name}</div>
@@ -817,26 +948,11 @@ class ContractApply extends Component {
             </div>
             <div className="bbt">
                 <Form.Item  label="关联信息"className="labelWidth"  name="relatedType" rules={[{required: true,message: '请选择关联信息',},]}>
-                  <Select >
+                  <Select onChange={this.changeRelation}>
                           {relation}
                   </Select>
                 </Form.Item>
-                <Form.Item  label="项目名称"   className="labelWidth" >
-                    <Select
-                        showSearch
-                        value={this.state.form.relatedInfoId}
-                        defaultActiveFirstOption={false}
-                        showArrow={false}
-                        filterOption={false}
-                        style={{marginTop:'3px'}}
-                        className={styles.noneBorder}
-                        className="bankIndos"
-                        onSearch={this.handleSearchPro}
-                        onChange={(...arg) =>this.handleProject(...arg)}
-                        >
-                        {Project}
-                    </Select>
-                </Form.Item>
+                {pps}
             </div>
             <div className="bbt">
                 <Form.Item  label="项目范围"className="labelWidth" name="range"  rules={[{required: true,message: '请选择项目范围',},]}>
@@ -932,14 +1048,14 @@ class ContractApply extends Component {
                  </Col>
                  <Col>
                      <Form.Item label="项目范围" >
-                         <Select  value={this.state.type} style={{width:'150px'}} onChange={this.handleselect} placeholder="请选择">
+                         <Select  value={this.state.range} style={{width:'150px'}} onChange={this.handleselectr} placeholder="请选择">
                             {ranges}
                          </Select>
                      </Form.Item>
                  </Col>
                  <Col>
                      <Form.Item label="合同类别" >
-                         <Select  value={this.state.range} style={{width:'250px'}} onChange={this.handleselectr} placeholder="请选择">
+                         <Select  value={this.state.type} style={{width:'250px'}} onChange={this.handleselect} placeholder="请选择">
                             {types}
                          </Select>
                      </Form.Item>
@@ -969,14 +1085,14 @@ class ContractApply extends Component {
                  </Col>
                  <Col>
                      <Form.Item label="项目范围" >
-                         <Select  value={this.state.type1} style={{width:'150px'}} onChange={this.handleselect1} placeholder="请选择">
+                         <Select  value={this.state.range1} style={{width:'150px'}} onChange={this.handleselect1r} >
                             {ranges}
                          </Select>
                      </Form.Item>
                  </Col>
                  <Col>
                      <Form.Item label="合同类别" >
-                         <Select  value={this.state.range1} style={{width:'250px'}} onChange={this.handleselect1r} placeholder="请选择">
+                         <Select  value={this.state.tyep1} style={{width:'250px'}} onChange={this.handleselect1} >
                             {types}
                          </Select>
                      </Form.Item>
@@ -1027,11 +1143,12 @@ class ContractApply extends Component {
 
 
       <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible} className="rootBox" onCancel={this.hdCancel} footer={null}>
-          <Form   ref={this.formRef} className="common_formStyle accountForm boxs" onFinish={this.onFinish} >
+          <Form   ref={this.formRef} className="common_formStyle accountForm boxs" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}/${date}`}} >
               {qq}
               <Col span={24} className={styles.btns} >
                     <Button className="defaultBtn" onClick={()=>{this.setState({isModalVisible:false})}}>取消</Button>
                     <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
+                    <Button className="goldBtn" onClick={this.onFinishs}>提交</Button>
               </Col>  
           </Form>
       </Modal>

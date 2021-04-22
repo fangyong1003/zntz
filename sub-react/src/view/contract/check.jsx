@@ -73,21 +73,21 @@ class TransferCrmVerify extends Component {
           {
             title: '操作',
             key: 'action',
-            width:120,
+            width:150,
             fixed: 'right',
             render: (text, record) => {
               return (
-                <>
+                <Row>
                     {
                       <Col> <a className="goldLink" onClick={()=>this.edit(record)}>编辑</a></Col>
                     }
                     {
                       <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                     }
-                     {
+                    {
                      <Col><a className="goldLink" onClick={()=>this.awaits(record)}>提醒</a></Col>
                     }
-                </>
+                </Row>
               )
             },
           },

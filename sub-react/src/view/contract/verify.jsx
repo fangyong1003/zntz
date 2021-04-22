@@ -73,7 +73,7 @@ class ContractVerify extends Component {
             fixed: 'right',
             render: (text, record) => {
               return (
-                <>
+                <Row>
                     {
                       <Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>
                     }
@@ -81,7 +81,7 @@ class ContractVerify extends Component {
                       <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
                     }
                     
-                </>
+                </Row>
               )
             },
           },
