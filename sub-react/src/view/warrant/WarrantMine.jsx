@@ -225,9 +225,16 @@ class WarrantList extends Component {
         },async ()=>{
             if(type==1){//新增
                 await this.submitFormRef.current.resetFields();
-                //抵押
-                // this.$PledgeEdit.resetVal()// 质押
-                // this.$WarrantEdit.resetVal()// 保证
+                //抵押重置变量
+                // this.$PledgeEdit.resetVal()// 质押重置变量
+                // this.$WarrantEdit.resetVal()// 保证重置变量
+
+
+                //抵押相关下拉
+                this.$MortgageEdit.getCertificateList();
+                this.$MortgageEdit.getMortgageType();
+                this.$MortgageEdit.getAssessment();
+                this.$MortgageEdit.getUseUfructOption();
             }if(type==2){//编辑
                 this.reverseVal(record);
             }
@@ -537,7 +544,7 @@ class WarrantList extends Component {
     submitToProcess = async () => {//提交
         const values = await this.submitFormRef.current.validateFields();
         if(values.type=='MORTGAGE'){//抵押
-                
+            this.saveEditMortgage(values,2);
         }else if(values.type=='PLEDGE'){//质押
             this.saveEditPledge(values,2);
         }else if(values.type=='WARRANT'){//保证
@@ -545,10 +552,11 @@ class WarrantList extends Component {
         }
     }
     submitForm = async () => {
+        console.log(222,this.submitFormRef.current.getFieldsValue());
         const values = await this.submitFormRef.current.validateFields();
         if(this.state.titleStr.includes('新增')){//新增
             if(values.type=='MORTGAGE'){//抵押
-                
+                this.saveAddMortgage(values);
             }else if(values.type=='PLEDGE'){//质押
                 this.saveAddPledge(values);
     
@@ -557,7 +565,7 @@ class WarrantList extends Component {
             }
         }else{//编辑
             if(values.type=='MORTGAGE'){//抵押
-                
+                this.saveEditMortgage(values,1);
             }else if(values.type=='PLEDGE'){//质押
                 this.saveEditPledge(values,1);
             }else if(values.type=='WARRANT'){//保证
@@ -709,18 +717,110 @@ class WarrantList extends Component {
 			}
 		})
     }
+    mortgageDataFormat = values => {
+        let fileArr1 = [];
+        let fileArr2 = [];
+        let fileArr3 = [];
+        let fileArr4 = [];
+        if(values.contractFile){
+            values.contractFile.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr1.push(element.response.data.url||'')
+                }
+            });
+        }
+        if(values.assessmentReport){
+            values.assessmentReport.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr2.push(element.response.data.url||'')
+                }
+            });
+        }
+        if(values.registerReport){
+            values.registerReport.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr3.push(element.response.data.url||'')
+                }
+            });
+        }
+        if(values.otherReport){
+            values.otherReport.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr4.push(element.response.data.url||'')
+                }
+            });
+        }
+        return {
+            warrantNo:this.state.rowData.warrantNo,
+            customerNo:values.customerNo,
+            warrantMethod:values.warrantMethod,
+            contractNo:values.contractNo,
+            creditorCustomerNo:values.creditorCustomerNo,
+            debtorCustomerNo:values.debtorCustomerNo,
+            pledgeType:values.pledgeType,
+            assessmentMethod:values.assessmentMethod,
+            assessmentAmount:values.assessmentAmount,
+            amount:values.amount,
+            startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
+            endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
+            registerTag:values.registerTag,
+            registerNo:values.registerNo,
+            assessmentAmount:values.assessmentAmount,
+            contractFile:fileArr1.join(','),
+            assessmentReport:fileArr2.join(','),
+            registerReport:fileArr3.join(','),
+            otherReport:fileArr4.join(','),
+            remark:values.remark,
+        }
+    }
+    saveEditMortgage = (values,type) => {//抵押重签、编辑保存、提交
+        // let urlPath = type==1?`/${API.ApiPath}/v1/warrant/pledge/update`:`/${API.ApiPath}/v1/warrant/pledge/apply`
+		// API.POST(urlPath,this.mortgageDataFormat(values)).then(res=>{
+        //     if(res.code=='000000'){
+        //         message.success(res.msg);
+        //         this.getList();
+        //         this.setState({
+        //             showToggle:1,
+        //         })
+		// 	}else{
+        //         message.error(res.msg);
+        //         this.setState({
+        //             detailMsg:'',
+        //         })
+		// 	}
+		// })
+    }
+    saveAddMortgage = values => {//抵押新增保存
+		// API.POST(`/${API.ApiPath}/v1/warrant/pledge/add`,this.mortgageDataFormat(values)).then(res=>{
+        //     if(res.code=='000000'){
+        //         message.success(res.msg);
+        //         this.getList();
+        //         this.setState({
+        //             showToggle:1,
+        //         })
+		// 	}else{
+        //         message.error(res.msg);
+        //         this.setState({
+        //             detailMsg:'',
+        //         })
+		// 	}
+		// })
+    }
     typeChange = value => {
         this.setState({
             typeCode:value,
-        },async ()=>{
-            if(value=='MORTGAGE'){//抵押
-            
+        },()=>{
+            if(value=='MORTGAGE'){//抵押相关下拉
+                this.$MortgageEdit.getCertificateList();
+                this.$MortgageEdit.getMortgageType();
+                this.$MortgageEdit.getAssessment();
+                this.$MortgageEdit.getUseUfructOption();
             }else if(value=='PLEDGE'){//质押相关下拉
                 this.$PledgeEdit.getAssessment();
                 this.$PledgeEdit.getPledgeType();
                 this.$PledgeEdit.getPledgeMethod();
             }else if(value=='WARRANT'){//保证相关下拉
-                await this.$WarrantEdit.getWarranType();
+                this.$WarrantEdit.getWarranType();
             }
         })
     }
@@ -865,8 +965,18 @@ class WarrantList extends Component {
                     initialValues={
                         {
                             'type':'MORTGAGE',
-                            'name':[{
-                                rangeValue:'',
+                            'houses':[{
+                                houseCertificateNo:'',
+                                certificateLandTag:[false],
+                                ownerCustomerNo:'',
+                                coOwnerTag:[true],
+                                coOwner:[],
+                                housePurpose:'',
+                                houseArea:'',
+                                houserAddress:[],
+                                houseAddressDetail:'',
+                                houseRemark:'',
+                                houseCertificateReport:[],
                             }]
                         }}>
                         <Row>
@@ -890,7 +1000,7 @@ class WarrantList extends Component {
                             </Col>
                             {/* 抵押 */}
                             {
-                                this.state.typeCode=='MORTGAGE'?<MortgageEdit/>:null
+                                this.state.typeCode=='MORTGAGE'?<MortgageEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$MortgageEdit=ref}}/>:null
                             }
                             {/* 质押 */}
                             {

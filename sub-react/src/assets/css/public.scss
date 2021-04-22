@@ -12,7 +12,7 @@ $goldColor: #BA9152;//金色
 .goldBorderBtn{
     padding: 10px 30px;
     line-height: 6px;
-    color:  $goldColor;
+    color: $goldColor;
     background:#faf9f7;
     height:40px;
     border-radius:20px;
@@ -22,6 +22,22 @@ $goldColor: #BA9152;//金色
     &:focus{
         color:$goldColor;
         border:1px solid $goldColor;
+        background:#fff ;
+    }
+}
+.deleteBorderBtn{
+    padding: 10px 30px;
+    line-height: 6px;
+    color: #FE4C46;
+    background:#faf9f7;
+    height:40px;
+    border-radius:20px;
+    border:1px solid #FFCDCB;
+    &:hover,
+    &:active,
+    &:focus{
+        color:#FFCDCB;
+        border:1px solid #FFCDCB;
         background:#fff ;
     }
 }
