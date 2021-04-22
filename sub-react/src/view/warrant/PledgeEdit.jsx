@@ -135,11 +135,11 @@ export default class PledgeEdit extends Component{
         }).then(res=>{
             if(res.code=='000000'){
                 let arr,arrs,landArr;
-                if(type==1){//抵押权人
+                if(type==1){//出质人
                     arr = res.data.listSearchDTOList||[];
-                }else if(type==2){//抵押人
+                }else if(type==2){//质权人
                     arrs = res.data.listSearchDTOList||[];
-                } else if(type==3){//土地使用权人
+                } else if(type==3){//债务人
                     landArr = res.data.listSearchDTOList || [];
                 }
                 this.setState({

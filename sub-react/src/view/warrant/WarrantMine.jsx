@@ -324,7 +324,7 @@ class WarrantList extends Component {
                         assRequired:booleanVal,
                     })
                     await this.$PledgeEdit.getCurOption(res.data.customerName,1)//出质人
-                    await this.$PledgeEdit.getCurOption(res.data.creditorCustomerNo,2)//质权人
+                    await this.$PledgeEdit.getCurOption(res.data.creditorCustomerName,2)//质权人
                     await this.$PledgeEdit.getCurOption(res.data.debtorCustomerName,3)//债务人
                     // 质押相关下拉
                     this.$PledgeEdit.getAssessment();
