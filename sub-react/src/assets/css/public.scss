@@ -169,6 +169,12 @@ $goldColor: #BA9152;//金色
             box-shadow: 0 0 0 3px rgba(186,145,82,.2);
         }
     }
+    .ant-cascader-picker{
+        width: 250px!important;
+        .ant-cascader-picker-label:hover + .ant-input{
+            border-color:$goldColor!important;
+        }
+    }
     .ant-input-affix-wrapper-focused{
         border-color: $goldColor;
         box-shadow: 0 0 0 3px rgba(186,145,82,.2);
@@ -185,6 +191,17 @@ $goldColor: #BA9152;//金色
     }
     .ant-select-selection-item{
         line-height: 40px!important;
+    }
+    .multipleSelect{
+        .ant-select-multiple{
+            width: 100%!important;
+            .ant-select-selector{
+                width: 100%!important;
+            }
+            .ant-select-selection-item{
+                line-height: 22px!important;
+            }
+        }
     }
     .labelWidth{
       .ant-form-item-control-input-content{
@@ -592,7 +609,7 @@ $goldColor: #BA9152;//金色
   cursor: pointer;
 }
 
-// 谷歌Input自动填充样式清楚
+// 谷歌Input自动填充样式清除
 input:-internal-autofill-selected {
     background-color: rgba(255,255,255,.1) !important;
     background-image: none !important;
