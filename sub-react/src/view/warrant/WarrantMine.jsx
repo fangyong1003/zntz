@@ -217,6 +217,7 @@ class WarrantList extends Component {
 		})
     }
     addItem = (type,record) => {
+        this.getProjectLists();
         this.setState({
             rowData:record,
             typeCode:type==1?'MORTGAGE':record.type,
@@ -228,6 +229,7 @@ class WarrantList extends Component {
                 //抵押重置变量
                 // this.$PledgeEdit.resetVal()// 质押重置变量
                 // this.$WarrantEdit.resetVal()// 保证重置变量
+                // this.$MortgageEdit.resetVal()// 抵押重置变量
 
 
                 //抵押相关下拉
@@ -250,7 +252,6 @@ class WarrantList extends Component {
                     let fileNewArr2 = [];
                     let fileArr3 = res.data.assessmentReport?res.data.assessmentReport.split(','):[];
                     let fileNewArr3 = [];
-                    console.log(333,res.data.assessmentReport);
                     if(res.data.certificateReport){
                         (fileArr1||[]).forEach(element=>{
                             fileNewArr1.push({
@@ -293,7 +294,6 @@ class WarrantList extends Component {
                             })
                         })
                     }
-                console.log(444,fileNewArr3);
                 let landDetail = res.data.lands?res.data.lands[0]:[]            
                 let formatHouse = [];
                 let fileNewArr4 = [];
@@ -330,7 +330,7 @@ class WarrantList extends Component {
                             houseRemark:element.houseRemark,
                             houseCertificateReport:{fileList:fileNewArr4[outerIndex]},
                         })
-                        ownerTagArr[outerIndex] = element.certificateLandTag=='0'?false:true;
+                        ownerTagArr[outerIndex] = element.coOwnerTag=='0'?false:true;
                         sameLandArr[outerIndex] = element.certificateLandTag=='0'?false:true;
                         this.$MortgageEdit.getCurOptions(element.ownerCustomerName,outerIndex,1);
                         this.$MortgageEdit.getCurOptions('',outerIndex,2);
@@ -916,7 +916,7 @@ class WarrantList extends Component {
                     houseCertificateNo:element.houseCertificateNo,
                     certificateLandTag:element.certificateLandTag[0]==true?1:0,
                     ownerCustomerNo:element.ownerCustomerNo,
-                    coOwnerTag:element.certificateLandTag[0]==true?1:0,
+                    coOwnerTag:element.coOwnerTag[0]==true?1:0,
                     coOwner:element.coOwner.join(','),
                     housePurpose:element.housePurpose,
                     houseArea:element.houseArea,
