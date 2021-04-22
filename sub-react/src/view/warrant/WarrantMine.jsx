@@ -309,12 +309,19 @@ class WarrantList extends Component {
                     }else if(res.data.registerTag=='0'){
                         checkVal = false;
                     }
+                    let booleanVal = false;
+                    if(res.data.assessmentMethod=='INTERNAL_REVIEW'){
+                        booleanVal = false;
+                    }else if(res.data.assessmentMethod=='EXTERNAL_REVIEW'){
+                        booleanVal = true;
+                    }
                     this.$PledgeEdit.setState({
                         fileList1:fileNewArr1,
                         fileList2:fileNewArr2,
                         fileList3:fileNewArr3,
                         fileList4:fileNewArr4,
-                        isRequired:checkVal
+                        isRequired:checkVal,
+                        assRequired:booleanVal,
                     })
                     await this.$PledgeEdit.getCurOption(res.data.customerName,1)//出质人
                     await this.$PledgeEdit.getCurOption(res.data.creditorCustomerNo,2)//质权人

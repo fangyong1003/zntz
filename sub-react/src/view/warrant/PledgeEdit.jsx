@@ -28,6 +28,7 @@ export default class PledgeEdit extends Component{
         fileList3:[],
         fileList4:[],
         isRequired:true,
+        assRequired:false,
     }
     componentDidMount(){
         this.props.onRef(this)
@@ -45,6 +46,18 @@ export default class PledgeEdit extends Component{
             fileList3:[],
             fileList4:[],
             isRequired:true,
+            assRequired:false,
+        })
+    }
+    assMethodChange = value => {
+        let booleanVal = false;
+        if(value=='INTERNAL_REVIEW'){
+            booleanVal = false;
+        }else if(value=='EXTERNAL_REVIEW'){
+            booleanVal = true;
+        }
+        this.setState({
+            assRequired:booleanVal
         })
     }
     registerTagChange = async value => {
@@ -269,7 +282,7 @@ export default class PledgeEdit extends Component{
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="评估方式：" name="assessmentMethod" rules={[{ required: true, message: '不能为空' }]}>
-                        <Select>
+                        <Select onChange={this.assMethodChange}>
                             {
                                 (this.state.assessmentOption||[]).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                             }
@@ -329,7 +342,7 @@ export default class PledgeEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="评估报告：" name="assessmentReport">
+                    <Form.Item label="评估报告：" name="assessmentReport" rules={this.state.assRequired==true?[{ required: true, message: '不能为空' }]:null}>
                         <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList2} onChange={fileChange2} onPreview={handlePreview} multiple maxCount={10}>
                             <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                         </Upload>
