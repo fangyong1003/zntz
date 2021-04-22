@@ -41,15 +41,19 @@ export default class MortgageEdit extends Component{
         this.props.onRef(this)
     }
     sameLandChange = async (value,index) => {
+        const values = await this.props.setFormVal.current.getFieldsValue()
         if(value[0]){
-            const values = await this.props.setFormVal.current.getFieldsValue()
             values.houses[index].houseCertificateReport = [];
-            await this.props.setFormVal.current.setFieldsValue(values);
+            values.houses[index].houseCertificateNo = values.landCertificateNo;
+        }else{
+            values.houses[index].houseCertificateNo = '';
         }
+        await this.props.setFormVal.current.setFieldsValue(values);
+
         this.state.isSamelandArr[index] = value[0] || false;
         this.state.fileList[index] = [];
         this.setState({
-            isOwnerArr:this.state.isSamelandArr,
+            isSamelandArr:this.state.isSamelandArr,
             fileList:this.state.fileList,
         })
     }
@@ -163,6 +167,16 @@ export default class MortgageEdit extends Component{
                     curOptions:arrs,
                     landCustomerOption:landArr,
                 })
+			}else{
+                message.error(res.msg);
+			}
+		})
+    }
+    curChange = async value => {//抵押人改变
+        API.GET(`/${API.ApiPath}/v1/customer/view`,{customerNo:value}).then(async res=>{
+            if(res.code=='000000'){
+                // 客户证件号
+                await this.props.setFormVal.current.setFieldsValue({customerCardNo:res.data.certNumber})
 			}else{
                 message.error(res.msg);
 			}
@@ -328,7 +342,7 @@ export default class MortgageEdit extends Component{
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="抵押人：" name="customerNo" rules={[{ required: true, message: '不能为空' }]}>
-                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,2)}>
+                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,2)} onChange={this.curChange}>
                             {
                                 (this.state.curOptions||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                             }
