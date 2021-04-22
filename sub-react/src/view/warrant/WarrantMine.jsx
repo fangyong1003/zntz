@@ -244,7 +244,161 @@ class WarrantList extends Component {
         API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
             if(res.code=='000000'){
                 if(record.type=='MORTGAGE'){//抵押
+                    let fileArr1 = res.data.certificateReport?res.data.certificateReport.split(','):[];
+                    let fileNewArr1 = [];
+                    let fileArr2 = res.data.contractFile?res.data.contractFile.split(','):[];
+                    let fileNewArr2 = [];
+                    let fileArr3 = res.data.assessmentReport?res.data.assessmentReport.split(','):[];
+                    let fileNewArr3 = [];
+                    console.log(333,res.data.assessmentReport);
+                    if(res.data.certificateReport){
+                        (fileArr1||[]).forEach(element=>{
+                            fileNewArr1.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    if(res.data.contractFile){
+                        (fileArr2||[]).forEach(element=>{
+                            fileNewArr2.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                    if(res.data.assessmentReport){
+                        (fileArr3||[]).forEach(element=>{
+                            fileNewArr3.push({
+                                status:'done',
+                                name:filterQueryString(element),
+                                response:{
+                                    code:'000000',
+                                    data:{
+                                        url:element,
+                                    }
+                                }
+                            })
+                        })
+                    }
+                console.log(444,fileNewArr3);
+                let landDetail = res.data.lands?res.data.lands[0]:[]            
+                let formatHouse = [];
+                let fileNewArr4 = [];
+                let ownerTagArr = [];
+                let sameLandArr = [];
+                if(res.data.houses){
+                    (res.data.houses||[]).forEach((element,outerIndex)=>{
+                        if(element.houseCertificateReport){
+                            (element.houseCertificateReport.split(',')|| []).forEach((elements,innerIndex)=>{
+                                if(fileNewArr4[innerIndex]==null||fileNewArr4[innerIndex]==undefined || !Object.prototype.toString.call(fileNewArr4[innerIndex]).includes('Array')){
+                                    fileNewArr4[outerIndex] = [];
+                                }
+                                fileNewArr4[outerIndex].push({
+                                    status:'done',
+                                    name:filterQueryString(elements),
+                                    response:{
+                                        code:'000000',
+                                        data:{
+                                            url:elements,
+                                        }
+                                    }
+                                })
+                            })
+                        }
+                        formatHouse.push({
+                            houseCertificateNo:element.houseCertificateNo,
+                            certificateLandTag:element.certificateLandTag=='0'?[false]:[true],
+                            coOwnerTag:element.coOwnerTag=='0'?[false]:[true],
+                            coOwner:element.coOwner?element.coOwner.split(','):[],
+                            housePurpose:element.housePurpose,
+                            houseArea:element.houseArea,
+                            houserAddress:[element.houseProvince,element.houseCity,element.houseCounty],
+                            houseAddressDetail:element.houseAddressDetail,
+                            houseRemark:element.houseRemark,
+                            houseCertificateReport:{fileList:fileNewArr4[outerIndex]},
+                        })
+                        ownerTagArr[outerIndex] = element.certificateLandTag=='0'?false:true;
+                        sameLandArr[outerIndex] = element.certificateLandTag=='0'?false:true;
+                        this.$MortgageEdit.getCurOptions(element.ownerCustomerName,outerIndex,1);
+                        this.$MortgageEdit.getCurOptions('',outerIndex,2);
+                    })
+                }
+                
+                let booleanVal = false;
+                if(res.data.assessmentMethod=='INTERNAL_REVIEW'){
+                    booleanVal = false;
+                }else if(res.data.assessmentMethod=='EXTERNAL_REVIEW'){
+                    booleanVal = true;
+                }
 
+                let booleanVals = true;
+                if(res.data.constructionTag=='0'){
+                    booleanVals = true;
+                }else if(res.data.constructionTag=='1'){
+                    booleanVals = false;
+                }
+                this.$MortgageEdit.setState({
+                    fileList1:fileNewArr1,
+                    fileList2:fileNewArr2,
+                    fileList3:fileNewArr3,
+                    fileList4:fileNewArr4,
+                    assRequired:booleanVal,
+                    houseRequired:booleanVals,
+                    isOwnerArr:ownerTagArr,
+                    isSamelandArr:sameLandArr,
+                })
+                await this.$MortgageEdit.getCurOption(res.data.creditorCustomerName,1)//抵押权人
+                await this.$MortgageEdit.getCurOption(res.data.customerName,2)//抵押人
+                await this.$MortgageEdit.getCurOption(res.data.landCustomerName,3)//土地使用权人
+                // 抵押相关下拉
+                this.$MortgageEdit.getCertificateList();
+                this.$MortgageEdit.getMortgageType();
+                this.$MortgageEdit.getAssessment();
+                this.$MortgageEdit.getUseUfructOption();
+                await this.submitFormRef.current.setFieldsValue({
+                    projectNo:res.data.projectNo,
+                    type:res.data.type,
+                    certificateNo:res.data.certificateNo,
+                    certificateType:res.data.certificateType,
+                    constructionTag:res.data.constructionTag,
+                    creditorCustomerNo:res.data.creditorCustomerNo,
+                    customerNo:res.data.customerNo,
+                    customerCardNo:res.data.customerIdNo,
+                    warrantMethod:res.data.warrantMethod,
+                    contractNo:res.data.contractNo,
+                    assessmentMethod:res.data.assessmentMethod,
+                    assessmentAmount:res.data.assessmentAmount,
+                    amount:res.data.amount,
+                    startTime:moment(res.data.startTime),
+                    endTime:moment(res.data.endTime),
+                    certificateReport:{fileList:fileNewArr1},
+                    contractFile:{fileList:fileNewArr2},
+                    assessmentReport:{fileList:fileNewArr3},
+                    remark:res.data.remark,
+                    landCertificateNo:landDetail.landCertificateNo,
+                    landCustomerNo:landDetail.landCustomerNo,
+                    landPurpose:landDetail.landPurpose,
+                    landArea:landDetail.landArea,
+                    usufructType:landDetail.usufructType,
+                    usufructOverTime:moment(landDetail.usufructOverTime),
+                    landAddress:[landDetail.landProvince,landDetail.landCity,landDetail.landCounty],
+                    landAddressDetail:landDetail.landAddressDetail,
+                    landRemark:landDetail.landRemark,
+                    houses:formatHouse,
+                });
                 }else if(record.type=='PLEDGE'){//质押
                     let fileArr1 = res.data.contractFile?res.data.contractFile.split(','):[];
                     let fileNewArr1 = [];
@@ -360,7 +514,6 @@ class WarrantList extends Component {
                         registerReport:{fileList:fileNewArr3},
                         otherReport:{fileList:fileNewArr4},
                         remark:res.data.remark,
-
                     });
                 }else if(record.type=='WARRANT'){//保证
                     let fileArr = res.data.contractFile?res.data.contractFile.split(','):[];
@@ -552,7 +705,6 @@ class WarrantList extends Component {
         }
     }
     submitForm = async () => {
-        console.log(222,this.submitFormRef.current.getFieldsValue());
         const values = await this.submitFormRef.current.validateFields();
         if(this.state.titleStr.includes('新增')){//新增
             if(values.type=='MORTGAGE'){//抵押
@@ -583,7 +735,9 @@ class WarrantList extends Component {
             });
         }
         return {
-            warrantNo:this.state.rowData.warrantNo,
+            warrantNo:this.state.rowData?this.state.rowData.warrantNo:'',
+            projectNo:values.projectNo,
+            type:values.type,
             creditorCustomerNo:values.creditorCustomerNo,
             debtorCustomerNo:values.debtorCustomerNo,
             customerNo:values.customerNo,
@@ -662,7 +816,9 @@ class WarrantList extends Component {
             });
         }
         return {
-            warrantNo:this.state.rowData.warrantNo,
+            warrantNo:this.state.rowData?this.state.rowData.warrantNo:'',
+            projectNo:values.projectNo,
+            type:values.type,
             customerNo:values.customerNo,
             warrantMethod:values.warrantMethod,
             contractNo:values.contractNo,
@@ -721,90 +877,126 @@ class WarrantList extends Component {
         let fileArr1 = [];
         let fileArr2 = [];
         let fileArr3 = [];
-        let fileArr4 = [];
+        if(values.certificateReport){
+            values.certificateReport.fileList.forEach(element => {
+                if(element.response.code=='000000'){
+                    fileArr1.push(element.response.data.url||'')
+                }
+            });
+        }
         if(values.contractFile){
             values.contractFile.fileList.forEach(element => {
                 if(element.response.code=='000000'){
-                    fileArr1.push(element.response.data.url||'')
+                    fileArr2.push(element.response.data.url||'')
                 }
             });
         }
         if(values.assessmentReport){
             values.assessmentReport.fileList.forEach(element => {
                 if(element.response.code=='000000'){
-                    fileArr2.push(element.response.data.url||'')
-                }
-            });
-        }
-        if(values.registerReport){
-            values.registerReport.fileList.forEach(element => {
-                if(element.response.code=='000000'){
                     fileArr3.push(element.response.data.url||'')
                 }
             });
         }
-        if(values.otherReport){
-            values.otherReport.fileList.forEach(element => {
-                if(element.response.code=='000000'){
-                    fileArr4.push(element.response.data.url||'')
+        let formatHouse = [];
+        if(values.houses){
+            let fileArr4 = [];
+            values.houses.forEach((element,outerIndex)=>{
+                if(element.houseCertificateReport){
+                    (element.houseCertificateReport.fileList||[]).forEach((elements,innerIndex) => {
+                        if(elements.response.code=='000000'){
+                            if(fileArr4[innerIndex]==null||fileArr4[innerIndex]==undefined || !Object.prototype.toString.call(fileArr4[innerIndex]).includes('Array')){
+                                fileArr4[innerIndex] = [];
+                            }
+                            fileArr4[innerIndex].push(elements.response.data.url||'')
+                        }
+                    });
                 }
-            });
+                formatHouse.push({
+                    houseCertificateNo:element.houseCertificateNo,
+                    certificateLandTag:element.certificateLandTag[0]==true?1:0,
+                    ownerCustomerNo:element.ownerCustomerNo,
+                    coOwnerTag:element.certificateLandTag[0]==true?1:0,
+                    coOwner:element.coOwner.join(','),
+                    housePurpose:element.housePurpose,
+                    houseArea:element.houseArea,
+                    houseProvince:element.houserAddress?element.houserAddress[0]:'',
+                    houseCity:element.houserAddress?element.houserAddress[1]:'',
+                    houseCounty:element.houserAddress?element.houserAddress[2]:'',
+                    houseAddressDetail:element.houseAddressDetail,
+                    houseRemark:element.houseRemark,
+                    houseCertificateReport:fileArr4[outerIndex]?fileArr4[outerIndex].join(','):'',
+                })
+            })
         }
         return {
-            warrantNo:this.state.rowData.warrantNo,
+            warrantNo:this.state.rowData?this.state.rowData.warrantNo:'',
+            projectNo:values.projectNo,
+            type:values.type,
+            certificateNo:values.abc,
+            certificateType:values.certificateType,
+            constructionTag:values.constructionTag,
+            creditorCustomerNo:values.creditorCustomerNo,
             customerNo:values.customerNo,
             warrantMethod:values.warrantMethod,
             contractNo:values.contractNo,
-            creditorCustomerNo:values.creditorCustomerNo,
-            debtorCustomerNo:values.debtorCustomerNo,
-            pledgeType:values.pledgeType,
             assessmentMethod:values.assessmentMethod,
             assessmentAmount:values.assessmentAmount,
             amount:values.amount,
             startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
             endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
-            registerTag:values.registerTag,
-            registerNo:values.registerNo,
-            assessmentAmount:values.assessmentAmount,
-            contractFile:fileArr1.join(','),
-            assessmentReport:fileArr2.join(','),
-            registerReport:fileArr3.join(','),
-            otherReport:fileArr4.join(','),
+            certificateReport:fileArr1.join(','),
+            contractFile:fileArr2.join(','),
+            assessmentReport:fileArr3.join(','),
             remark:values.remark,
+            lands:[{
+                landCertificateNo:values.landCertificateNo,
+                landCustomerNo:values.landCustomerNo,
+                landPurpose:values.landPurpose,
+                landArea:values.landArea,
+                usufructType:values.usufructType,
+                usufructOverTime:moment(values.usufructOverTime||'').format('YYYY-MM-DD'),
+                landProvince:values.landAddress?values.landAddress[0]:'',
+                landCity:values.landAddress?values.landAddress[1]:'',
+                landCounty:values.landAddress?values.landAddress[2]:'',
+                landAddressDetail:values.landAddressDetail,
+                landRemark:values.landRemark,
+            }],
+            houses:formatHouse,
         }
     }
     saveEditMortgage = (values,type) => {//抵押重签、编辑保存、提交
-        // let urlPath = type==1?`/${API.ApiPath}/v1/warrant/pledge/update`:`/${API.ApiPath}/v1/warrant/pledge/apply`
-		// API.POST(urlPath,this.mortgageDataFormat(values)).then(res=>{
-        //     if(res.code=='000000'){
-        //         message.success(res.msg);
-        //         this.getList();
-        //         this.setState({
-        //             showToggle:1,
-        //         })
-		// 	}else{
-        //         message.error(res.msg);
-        //         this.setState({
-        //             detailMsg:'',
-        //         })
-		// 	}
-		// })
+        let urlPath = type==1?`/${API.ApiPath}/v1/warrant/mortgage/update`:`/${API.ApiPath}/v1/warrant/mortgage/apply`
+		API.POST(urlPath,this.mortgageDataFormat(values)).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
     }
     saveAddMortgage = values => {//抵押新增保存
-		// API.POST(`/${API.ApiPath}/v1/warrant/pledge/add`,this.mortgageDataFormat(values)).then(res=>{
-        //     if(res.code=='000000'){
-        //         message.success(res.msg);
-        //         this.getList();
-        //         this.setState({
-        //             showToggle:1,
-        //         })
-		// 	}else{
-        //         message.error(res.msg);
-        //         this.setState({
-        //             detailMsg:'',
-        //         })
-		// 	}
-		// })
+		API.POST(`/${API.ApiPath}/v1/warrant/mortgage/add`,this.mortgageDataFormat(values)).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
     }
     typeChange = value => {
         this.setState({

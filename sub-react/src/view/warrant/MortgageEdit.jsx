@@ -25,10 +25,10 @@ export default class MortgageEdit extends Component{
         landCustomerOption:[],
         mortgageOption:[],
         assessmentOption:[],
-        fileList:[[]],
         fileList1:[],
         fileList2:[],
         fileList3:[],
+        fileList4:[[]],
         usufructOption:[],
         houseCurOption:[],
         houseCustomerOption:[],
@@ -39,6 +39,22 @@ export default class MortgageEdit extends Component{
     }
     componentDidMount(){
         this.props.onRef(this)
+    }
+    resetVal = () => {
+        this.setState({
+            curOption:[],
+            curOptions:[],
+            fileList1:[],
+            fileList2:[],
+            fileList3:[],
+            fileList4:[],
+            houseCurOption:[],
+            houseCustomerOption:[],
+            assRequired:false,
+            houseRequired:true,
+            isOwnerArr:[true],
+            isSamelandArr:[false],
+        })
     }
     sameLandChange = async (value,index) => {
         const values = await this.props.setFormVal.current.getFieldsValue()
@@ -51,10 +67,10 @@ export default class MortgageEdit extends Component{
         await this.props.setFormVal.current.setFieldsValue(values);
 
         this.state.isSamelandArr[index] = value[0] || false;
-        this.state.fileList[index] = [];
+        this.state.fileList4[index] = [];
         this.setState({
             isSamelandArr:this.state.isSamelandArr,
-            fileList:this.state.fileList,
+            fileList:this.state.fileList4,
         })
     }
     ownerChange = async (value,index) => {
@@ -207,13 +223,13 @@ export default class MortgageEdit extends Component{
     updateOption = index => {
         this.state.houseCurOption.push([]);
         this.state.houseCustomerOption.push([]);
-        this.state.fileList.push([]);
+        this.state.fileList4.push([]);
         this.state.isOwnerArr.push(true);
         this.state.isSamelandArr.push(false);
         this.setState({
             houseCurOption:this.state.houseCurOption,
             houseCustomerOption:this.state.houseCustomerOption,
-            fileList:this.state.fileList,
+            fileList:this.state.fileList4,
             isOwnerArr:this.state.isOwnerArr,
             isSamelandArr:this.state.isSamelandArr,
         })
@@ -221,34 +237,18 @@ export default class MortgageEdit extends Component{
     removeOption = index => {
         this.state.houseCurOption.splice(index,1);
         this.state.houseCustomerOption.splice(index,1);
-        this.state.fileList.splice(index,1);
+        this.state.fileList4.splice(index,1);
         this.state.isOwnerArr.splice(index,1);
         this.state.isSamelandArr.splice(index,1);
         this.setState({
             houseCurOption:this.state.houseCurOption,
             houseCustomerOption:this.state.houseCustomerOption,
-            fileList:this.state.fileList,
+            fileList:this.state.fileList4,
             isOwnerArr:this.state.isOwnerArr,
             isSamelandArr:this.state.isSamelandArr,
         })
     }
     render(){
-        const fileChange = (info,index) => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.state.fileList[index] = info.fileList
-                    this.setState({
-                        fileList:this.state.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.state.fileList[index] = info.fileList
-                    this.setState({
-                        fileList:this.state.fileList,
-                    })
-                }
-            }
-        }
         const fileChange1 = info => {
             if(info.file.status!='uploading'){
                 if(info.file.response.code=='000000'){
@@ -287,6 +287,22 @@ export default class MortgageEdit extends Component{
                     info.fileList.pop();
                     this.setState({
                         fileList3:info.fileList,
+                    })
+                }
+            }
+        }
+        const fileChange4 = (info,index) => {
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.state.fileList4[index] = info.fileList
+                    this.setState({
+                        fileList:this.state.fileList4,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.state.fileList4[index] = info.fileList
+                    this.setState({
+                        fileList:this.state.fileList4,
                     })
                 }
             }
@@ -556,7 +572,7 @@ export default class MortgageEdit extends Component{
                                         !this.state.isSamelandArr[index]?
                                             <Col span={24}>
                                                 <Form.Item label="权证：" name={[field.name, 'houseCertificateReport']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
-                                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList[index]} onChange={info=>fileChange(info,index)} onPreview={handlePreview} multiple>
+                                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4[index]} onChange={info=>fileChange4(info,index)} onPreview={handlePreview} multiple>
                                                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                                     </Upload>
                                                 </Form.Item>

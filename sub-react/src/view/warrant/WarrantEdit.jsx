@@ -21,7 +21,6 @@ export default class WarrantEdit extends Component{
             curOption:[],
             curOptions:[],
             curOptionss:[],
-            warranOption:[],
             fileList:[],
         })
     }
