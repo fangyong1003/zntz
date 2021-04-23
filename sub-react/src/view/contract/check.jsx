@@ -213,12 +213,14 @@ class TransferCrmVerify extends Component {
         selectList1:[],
         customList:[],
         typeOption:[],
-        remindList:[]
+        remindList:[],
+        remindOption:[]
       }
   	componentWillMount(){
   		this.getList();
       this.getList1();
       this.getType();//类型
+      this.remind();
   	}
 
     getType=()=>{
@@ -227,6 +229,25 @@ class TransferCrmVerify extends Component {
         if(res.code === '000000'){
           this.setState({
             typeOption:res.data
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    }
+
+    remind=()=>{
+      API.GET('/znd/v1/contract/book/remindType').then((res)=>{
+        console.log(res);
+        if(res.code === '000000'){
+
+          let tt =[];
+          for (var key in res.data) {
+              tt.push({'key':key,'value': res.data[key]});
+          }
+          // tt.push({'key':'','value': '全部'})
+          this.setState({
+            remindOption:tt
           })
         }else{
           message.error(res.msg);
@@ -283,17 +304,14 @@ class TransferCrmVerify extends Component {
     console.log(info);
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
-      this.setState({
-        fileList:info.fileList
-      })
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
-      this.setState({
-        fileList:info.fileList
-      })
     }
+    this.setState({
+      fileList:info.fileList
+    })
   }
 
   handleSearch = () => {
@@ -312,26 +330,27 @@ class TransferCrmVerify extends Component {
   show=(obj)=>{
     this.setState({
       isShow:2,
-      title:'查看客户',
+      title:'查看合同台账',
       columns:{},
       processId:obj.processId
     })
     this.getDetail(obj.id);
-    this.$WorkFlowRd2.getList(obj.processId);
   }
 
 
   awaits=(obj)=>{
+    this.formRef1.current.resetFields();
     this.setState({
       isModalVisible1:true,
       title:'提醒时间设置',
-      contractNo:obj.contractNo
+      contractNo:obj.contractNo,
+      remindList:[]
     })
 
-    API.GET('/znd/v1/contract/book/detail',{bookId:obj.id}).then((res)=>{
+    API.GET('/znd/v1/contract/book/remind/list',{contractNo:obj.contractNo}).then((res)=>{
       if(res.code === '000000'){
           this.setState({
-            remindList:res.data.remindList||[]
+            remindList:res.data||[]
           })
       }else{
         message.error(res.msg);
@@ -473,11 +492,29 @@ class TransferCrmVerify extends Component {
   }
 
   resets2 =()=>{
-
+   let ss = {
+      id:'',
+      contractNo:'',
+      contractTitle:'',
+      status:'',
+      amount:'',
+      type:'',
+      termNum:'',
+      contractFile:'',
+      weCustomerNoList:[],
+      otherCustomerNoList:[],
+      contractContent:'',
+      creditMethod:'',
+      remark:'',
+      termUnit:'MONTH',
+      selt:'',
+      selt1:''
+    }
     this.setState({
       selectList1:[],
       selectList:[],
       fileList:[],
+      forms:ss
     })
   }
 
@@ -513,12 +550,22 @@ class TransferCrmVerify extends Component {
               })
             }
 
+            for(var i in forms.otherCustomerList){
+              forms.otherCustomerList[i].name = forms.otherCustomerList[i].customerName;
+            }
+  
+            
+            for(var i in forms.weCustomerList){
+              forms.weCustomerList[i].name = forms.weCustomerList[i].customerName;
+            }
+  
+
             console.log(forms);
             this.setState({
               forms:forms,
               fileList:fileNewArr,
-              selectList1:forms.otherCustomerNoList,
-              selectList:forms.weCustomerNoList,
+              selectList1:forms.otherCustomerList,
+              selectList:forms.weCustomerList,
             })
   
              this.formRef.current.setFieldsValue({
@@ -704,11 +751,38 @@ del=(id)=>{
   API.POST('/znd/v1/contract/book/remind/delete',{id:id}).then((res)=>{
     if(res.code === '000000'){
         message.success(res.msg);
+        API.GET('/znd/v1/contract/book/remind/list',{contractNo:this.state.contractNo}).then((res)=>{
+          if(res.code === '000000'){
+              this.setState({
+                remindList:res.data||[]
+              })
+          }else{
+            message.error(res.msg);
+          }
+      })
     }else{
       message.error(res.msg);
     }
   })
 }
+
+  download=()=>{
+    let params = new URLSearchParams();
+    params.append("key",this.state.searchName);
+    params.append("status",this.state.status);
+    params.append("startTime",this.state.startTime);
+    params.append("stopTime",this.state.stopTime);
+    API.downLoad(`/${API.ApiPath}/v1/contract/book/list/export`,params)
+  }
+
+  download1=()=>{
+    let params = new URLSearchParams();
+    params.append("key",this.state.searchName1);
+    params.append("status",'2');
+    params.append("startTime",this.state.startTime1);
+    params.append("stopTime",this.state.stopTime1);
+    API.downLoad(`/${API.ApiPath}/v1/contract/book/list/export`,params)
+  }
 
 	render(){
     let options =[];
@@ -770,6 +844,13 @@ del=(id)=>{
       })
     }
 
+    const remind=[]
+    if(this.state.remindOption){
+      this.state.remindOption.map((d,i) => remind.push(
+        <Select.Option key={d.key}>{d.value}</Select.Option>
+      ));
+    }
+    
 
     const bb =[];
     bb.push(
@@ -780,9 +861,7 @@ del=(id)=>{
                 </Form.Item>
                 <Form.Item  label="提醒方式"className="labelWidth"  name="remindType"  rules={[{required: true,message: '请选择提醒方式',},]}>
                       <Select>
-                        <Select.Option key={0}>未签约</Select.Option>
-                        <Select.Option key={1}>履行过程中</Select.Option>
-                        <Select.Option key={2}>已签约</Select.Option>
+                       {remind}
                     </Select>
                   </Form.Item>
           </div>
@@ -801,7 +880,7 @@ del=(id)=>{
       tt.push(<tr key={j}>
         <td className={styles.contentTd}>{d.remindTime}</td>
         <td className={styles.contentTd}>{d.remindRemark}</td>
-        <td className={styles.contentTd}><a onClick={(d.id)=this.del(d.id)}>删除</a></td>
+        <td className={styles.contentTd}><a onClick={() =>this.del(d.id)}>删除</a></td>
     </tr>)  
       })
     }else{
@@ -815,21 +894,21 @@ del=(id)=>{
       <Row >
         <div className="bbt">
               <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
-              <Form.Item  label="归档编号"className="labelWidth"  >
+              {/* <Form.Item  label="归档编号"className="labelWidth"  >
               </Form.Item>
               <Form.Item  label="合同申请标题"   className="labelWidth" >
-              </Form.Item>
+              </Form.Item> */}
           </div>
           <div className="bbt">
-              <Form.Item  label="合同发起人"className="labelWidth"   >
-                   {/* <Select
+              {/* <Form.Item  label="合同发起人"className="labelWidth"   >
+                   <Select
                       allowClear
                       onChange={this.handleIn}
                       onClear={this.clearLegal}
                       >
                       {options}
-                  </Select> */}
-              </Form.Item>
+                  </Select>
+              </Form.Item> */}
               <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
                    <Input  addonAfter="元"/> 
                 </Form.Item>
@@ -971,6 +1050,7 @@ del=(id)=>{
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
                      <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
+                     <Button type="primary" className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
                  </Col>
              </Form>
            </Card>
@@ -1000,6 +1080,9 @@ del=(id)=>{
                      <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
                      <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
+                 <Col style={{marginLeft:'auto'}}>
+                     <Button type="primary" className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
+                 </Col>
              </Form>
            </Card>
              <Row className="DeptList" style={{margin:'0 20px 20px'}}>
@@ -1014,8 +1097,6 @@ del=(id)=>{
        <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
          <ContractShowcheck column={this.state.columns}/>
-         <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
-         <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/></Col>
          <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
        </div>
 

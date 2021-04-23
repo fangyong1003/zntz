@@ -71,7 +71,7 @@ class ContractApply extends Component {
               return (
                 <Row>
                     {
-                     ishasBtn(this.props.location.state,'编辑')?<Col> {(record.applyStatus=='0')?<a className="goldLink" onClick={()=>this.edit(record)}>编辑</a>:''}</Col>:''
+                     ishasBtn(this.props.location.state,'编辑')?<Col> {(record.applyStatus=='0'&&record.type!='TRANSFER')?<a className="goldLink" onClick={()=>this.edit(record)}>编辑</a>:''}</Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
@@ -232,17 +232,14 @@ class ContractApply extends Component {
     console.log(info);
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
-      this.setState({
-        fileList:info.fileList
-      })
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
-      this.setState({
-        fileList:info.fileList
-      })
     }
+    this.setState({
+      fileList:info.fileList
+    })
   }
 
 

@@ -57,8 +57,8 @@ class ContractVerify extends Component {
           {
             title: '接收时间',
             width:180,
-            dataIndex: 'contractStatusName',
-            key: 'contractStatusName',
+            dataIndex: 'arriveTime',
+            key: 'arriveTime',
           },
           {
             title: '状态',
@@ -126,8 +126,8 @@ class ContractVerify extends Component {
           {
             title: '接收时间',
             width:180,
-            dataIndex: 'contractStatusName',
-            key: 'contractStatusName',
+            dataIndex: 'arriveTime',
+            key: 'arriveTime',
           },
           {
             title: '状态',
