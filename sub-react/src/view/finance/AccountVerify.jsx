@@ -188,6 +188,7 @@ class AccountVerify extends Component {
                     showToggle:1,
                     pageNum:1,
                 },()=>this.getList())
+				message.success(res.msg)
 			}else{
 				message.error(res.msg)
 			}

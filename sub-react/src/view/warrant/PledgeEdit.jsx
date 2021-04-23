@@ -318,16 +318,8 @@ export default class PledgeEdit extends Component{
                 {
                     this.state.isRequired==true?
                     <Col xl={{span:8}} lg={{span:12}}>
-                        <Form.Item label="质押登记号：" name="registerNo" rules={[{ required: true, message: '不能为空' }]}>
+                        <Form.Item label="质押登记号：" name="registerNo" rules={this.state.isRequired==true?[{ required: true, message: '不能为空' }]:null}>
                             <Input placeholder="请输入"/>
-                        </Form.Item>
-                    </Col>:null
-                }
-                {
-                    this.state.isRequired==false?
-                    <Col xl={{span:8}} lg={{span:12}}>
-                        <Form.Item label="质押登记号：" name="registerNo">
-                            <Input disabled/>
                         </Form.Item>
                     </Col>:null
                 }
