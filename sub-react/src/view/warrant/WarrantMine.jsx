@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Popconfirm } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Popconfirm, DatePicker } from 'antd';
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
@@ -15,9 +15,11 @@ import { tableStyleFun, filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
 const { Option } = Select;
-class WarrantList extends Component {
+const { TextArea } = Input;
+class WarrantMine extends Component {
     searchFormRef = React.createRef()
     submitFormRef = React.createRef()
+    reliveFormRef = React.createRef()
     state = {
         list: [
             {
@@ -81,7 +83,7 @@ class WarrantList extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
-                            (record.status=='0'||record.status=='2')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                            (record.status=='0'||record.status=='3')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
                         }
                         
                         {
@@ -99,7 +101,7 @@ class WarrantList extends Component {
                             :null
                         }
                         {
-                            record.status=='2'?<Button type="link" className="goldLink" size="small">解除</Button>:null
+                            (record.status=='3'&&record.type!='WARRANT')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toRelieve(record)}>解除</Button>:null
                         }
                         <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                         {
@@ -999,6 +1001,31 @@ class WarrantList extends Component {
             }
         })
     }
+    toRelieve = async record => {//解除
+        await this.reliveFormRef.current.resetFields();
+        this.setState({
+            showToggle:4,
+            rowData:record,
+        })
+    }
+    submitRelive = async () => {
+        const values = await this.reliveFormRef.current.validateFields();
+		API.POST(`/${API.ApiPath}/v1/warrant/relieve/apply`,{
+			warrantNo:this.state.rowData.warrantNo,
+			overTime:moment(values.overTime).format('YYYY-MM-DD'),
+			processRemark:values.processRemark,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                })
+                this.getList();
+                message.success(res.msg);
+			}else{
+                message.error(res.msg);
+			}
+		})
+    }
 	render(){
 		return (
 			<div>
@@ -1148,23 +1175,23 @@ class WarrantList extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.titleStr}担保品</p>                   
                     <Form ref={this.submitFormRef} name="submitForm" onFinish={this.submitForm} className="common_formStyle accountForm" 
-                    initialValues={
-                        {
-                            'type':'MORTGAGE',
-                            'houses':[{
-                                houseCertificateNo:'',
-                                certificateLandTag:[false],
-                                ownerCustomerNo:'',
-                                coOwnerTag:[true],
-                                coOwner:[],
-                                housePurpose:'',
-                                houseArea:'',
-                                houserAddress:[],
-                                houseAddressDetail:'',
-                                houseRemark:'',
-                                houseCertificateReport:[],
-                            }]
-                        }}>
+                        initialValues={
+                            {
+                                'type':'MORTGAGE',
+                                'houses':[{
+                                    houseCertificateNo:'',
+                                    certificateLandTag:[false],
+                                    ownerCustomerNo:'',
+                                    coOwnerTag:[true],
+                                    coOwner:[],
+                                    housePurpose:'',
+                                    houseArea:'',
+                                    houserAddress:[],
+                                    houseAddressDetail:'',
+                                    houseRemark:'',
+                                    houseCertificateReport:[],
+                                }]
+                    }}>
                         <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="项目名称：" name="projectNo" rules={[{ required: true, message: '不能为空' }]}>
@@ -1204,8 +1231,34 @@ class WarrantList extends Component {
                         <Button className="goldBtn" onClick={this.submitToProcess}>提 交</Button>
                     </div>
                 </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
+                    <p className="fullScreenTitle">解除{this.state.rowData.typeStr}</p>
+                    <Form ref={this.reliveFormRef} name="reliveForm" onFinish={this.submitRelive} className="common_formStyle accountForm" initialValues={{overTime:moment(moment().valueOf()-86400000)}}>
+                        <Row>
+                            <Col span={12}>
+                                <Form.Item label="项目名称：">
+                                    <span style={{lineHeight:'40px'}}>{this.state.rowData.projectName}</span>
+                                </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                                <Form.Item label="解除日期：" name="overTime" rules={[{ required: true, message: '不能为空' }]}>
+                                    <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
+                                </Form.Item>
+                            </Col>
+                            <Col span={24}>
+                                <Form.Item label="解除原因：" name="processRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入解除原因" maxLength={200} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitRelive}>提 交</Button>
+                    </div>
+                </div>
 			</div>
 		)
     }
 }
-export default withRouter(WarrantList)
+export default withRouter(WarrantMine)

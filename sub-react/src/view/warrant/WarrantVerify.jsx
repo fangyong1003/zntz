@@ -12,7 +12,7 @@ import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
 const { Option } = Select;
-class WarrantList extends Component {
+class WarrantVerify extends Component {
     searchFormRef = React.createRef()
     state = {
         list: [
@@ -415,4 +415,4 @@ class WarrantList extends Component {
 		)
     }
 }
-export default withRouter(WarrantList)
+export default withRouter(WarrantVerify)

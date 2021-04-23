@@ -447,8 +447,8 @@ class ProjectApply extends Component {
 			}
 		})
     }
-    repay = record => {
-        this.repayFormRef.current.resetFields();
+    repay = async record => {
+        await this.repayFormRef.current.resetFields();
         this.setState({
             rowData:record,
             showToggle:5,
@@ -504,8 +504,8 @@ class ProjectApply extends Component {
 			}
 		})
     }
-    finish = record => {
-        this.finishFormRef.current.resetFields();
+    finish = async record => {
+        await this.finishFormRef.current.resetFields();
         this.setState({
             rowData:record,
             showToggle:4,
