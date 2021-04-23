@@ -666,7 +666,6 @@ class WarrantList extends Component {
 		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    rowData:record,
                     detailMsg:res.data,
                 })
 			}else{

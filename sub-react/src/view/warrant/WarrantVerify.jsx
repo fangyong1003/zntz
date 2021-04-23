@@ -1,6 +1,9 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select } from 'antd';
-import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -74,8 +77,12 @@ class WarrantList extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
+                            this.state.tabKey=='1'?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>:null
+                        }
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+                        {
                             // ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
+
                         }
                         
                     </div>
@@ -197,10 +204,39 @@ class WarrantList extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
+        this.$Records.getList(record.processId);
+        this.getDetail(record);
+        this.setState({
+            showToggle:2,
+            rowData:record,
+        })
+    }
+    toVerify = record =>{
         this.$Recordss.getList(record.processId);
-		API.GET(`/${API.ApiPath}/v1/project/view`,{
-			projectNo:record.projectNo,
-		}).then(res=>{
+        this.$WorkflowVerify.getWorkflowData(record);
+        this.getDetail(record);
+        this.setState({
+            showToggle:3,
+            rowData:record,
+        })
+    }
+    submitVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.warrantNo = this.state.rowData.warrantNo;
+		API.POST(`/${API.ApiPath}/v1/warrant/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    getDetail = record => {
+		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     detailMsg:res.data,
@@ -212,10 +248,6 @@ class WarrantList extends Component {
                 })
 			}
 		})
-        this.setState({
-            showToggle:2,
-            rowData:record,
-        })
     }
     cancelModal = () =>{
         this.setState({
@@ -339,9 +371,42 @@ class WarrantList extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.detailMsg}/>
+                    {/* 抵押 */}
+                    {
+                        this.state.rowData.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.rowData.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
+                    </div>
+                    <p className="fullScreenTitle">审批记录</p>
+                    <Records onRef={ref => this.$Records=ref}/>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">审批</p>
+                    {/* 抵押 */}
+                    {
+                        this.state.rowData.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.rowData.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>

@@ -1,6 +1,8 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select } from 'antd';
-import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -188,9 +190,7 @@ class WarrantList extends Component {
     }
     lookDetail = record =>{
         this.$Recordss.getList(record.processId);
-		API.GET(`/${API.ApiPath}/v1/project/view`,{
-			projectNo:record.projectNo,
-		}).then(res=>{
+		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     detailMsg:res.data,
@@ -329,7 +329,18 @@ class WarrantList extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.detailMsg}/>
+                    {/* 抵押 */}
+                    {
+                        this.state.rowData.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.rowData.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
