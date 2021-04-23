@@ -3,6 +3,7 @@ import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, mess
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -66,8 +67,8 @@ class WarrantVerify extends Component {
             },
             {
                 title: '审批类型',
-                dataIndex: 'warrantApprovalType',
-                key: 'warrantApprovalType',
+                dataIndex: 'warrantApprovalTypeStr',
+                key: 'warrantApprovalTypeStr',
                 width:120,
             },
             {
@@ -383,6 +384,10 @@ class WarrantVerify extends Component {
                     {
                         this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
                     }
+                    {/* 解除查看 */}
+                    {
+                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
+                    }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
@@ -391,17 +396,26 @@ class WarrantVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
-                    {/* 抵押 */}
                     {
-                        this.state.rowData.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                        this.state.rowData.warrantApprovalType!='RELIEVE'?<>
+                        
+                        {/* 抵押 */}
+                        {
+                            this.state.rowData.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                        }
+                        {/* 质押 */}
+                        {
+                            this.state.rowData.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                        }
+                        {/* 保证 */}
+                        {
+                            this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                        }
+                        </>:null
                     }
-                    {/* 质押 */}
                     {
-                        this.state.rowData.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
-                    }
-                    {/* 保证 */}
-                    {
-                        this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    //  解除   
+                        this.state.rowData.warrantApprovalType=='RELIEVE'?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">

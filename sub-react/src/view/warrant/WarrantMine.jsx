@@ -3,6 +3,7 @@ import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, mess
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import PledgeEdit from '@/view/warrant/PledgeEdit.jsx'//质押
 import MortgageEdit from '@/view/warrant/MortgageEdit.jsx'//抵押
@@ -223,7 +224,7 @@ class WarrantMine extends Component {
     addItem = (type,record) => {
         this.getProjectLists();
         this.setState({
-            rowData:record,
+            rowData:record||{type:''},
             typeCode:type==1?'MORTGAGE':record.type,
             showToggle:3,
             titleStr:type==1?'新增':'编辑',
@@ -1165,6 +1166,10 @@ class WarrantMine extends Component {
                     {/* 保证 */}
                     {
                         this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>

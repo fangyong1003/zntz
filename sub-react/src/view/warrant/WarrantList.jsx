@@ -3,6 +3,7 @@ import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, mess
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -340,6 +341,10 @@ class WarrantList extends Component {
                     {/* 保证 */}
                     {
                         this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
