@@ -40,27 +40,27 @@ class ContractShowcheck extends Component {
            <td className={styles.oddNum}>我方单位</td>
            <td className={styles.contentTd}>
            {
-						ot.weCustomerNoList?(ot.weCustomerNoList.map((it, i) =>
+						ot.weCustomerList?(ot.weCustomerList.map((it, i) =>
 						<span>{it.customerName}</span>)):''
 	    			}
            </td>
            <td className={styles.oddNum}>对方单位</td>
            <td className={styles.contentTd}>{
-						ot.otherCustomerNoList?(ot.otherCustomerNoList.map((it, i) =>
+						ot.otherCustomerList?(ot.otherCustomerList.map((it, i) =>
 						<span>{it.customerName}</span>)):''
 	    			}</td>
          </tr>
 		     <tr>
            <td className={styles.oddNum}>合同主要内容</td>
-           <td className={styles.contentTd}>{ot.contractContent}</td>
+           <td className={styles.contentTd} colSpan="3">{ot.contractContent}</td>
          </tr>		
          <tr>
            <td className={styles.oddNum}>增信措施</td>
-           <td className={styles.contentTd}>{ot.creditMethod}</td>
+           <td className={styles.contentTd} colSpan="3">{ot.creditMethod}</td>
          </tr>	
 		 <tr>
            <td className={styles.oddNum}>备注</td>
-           <td className={styles.contentTd}>{ot.remark}</td>
+           <td className={styles.contentTd} colSpan="3">{ot.remark}</td>
     
          </tr>	
         </tbody>

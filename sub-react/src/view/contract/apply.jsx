@@ -71,7 +71,7 @@ class ContractApply extends Component {
               return (
                 <Row>
                     {
-                     ishasBtn(this.props.location.state,'编辑')?<Col> {(record.applyStatus=='0')?<a className="goldLink" onClick={()=>this.edit(record)}>编辑</a>:''}</Col>:''
+                     ishasBtn(this.props.location.state,'编辑')?<Col> {(record.applyStatus=='0'&&record.type!='TRANSFER')?<a className="goldLink" onClick={()=>this.edit(record)}>编辑</a>:''}</Col>:''
                     }
                     {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''

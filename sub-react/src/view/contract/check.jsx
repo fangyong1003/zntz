@@ -330,12 +330,11 @@ class TransferCrmVerify extends Component {
   show=(obj)=>{
     this.setState({
       isShow:2,
-      title:'查看客户',
+      title:'查看合同台账',
       columns:{},
       processId:obj.processId
     })
     this.getDetail(obj.id);
-    this.$WorkFlowRd2.getList(obj.processId);
   }
 
 
@@ -348,10 +347,10 @@ class TransferCrmVerify extends Component {
       remindList:[]
     })
 
-    API.GET('/znd/v1/contract/book/detail',{bookId:obj.id}).then((res)=>{
+    API.GET('/znd/v1/contract/book/remind/list',{contractNo:obj.contractNo}).then((res)=>{
       if(res.code === '000000'){
           this.setState({
-            remindList:res.data.remindList||[]
+            remindList:res.data||[]
           })
       }else{
         message.error(res.msg);
@@ -551,6 +550,16 @@ class TransferCrmVerify extends Component {
               })
             }
 
+            for(var i in forms.otherCustomerList){
+              forms.otherCustomerList[i].name = forms.otherCustomerList[i].customerName;
+            }
+  
+            
+            for(var i in forms.weCustomerList){
+              forms.weCustomerList[i].name = forms.weCustomerList[i].customerName;
+            }
+  
+
             console.log(forms);
             this.setState({
               forms:forms,
@@ -742,6 +751,15 @@ del=(id)=>{
   API.POST('/znd/v1/contract/book/remind/delete',{id:id}).then((res)=>{
     if(res.code === '000000'){
         message.success(res.msg);
+        API.GET('/znd/v1/contract/book/remind/list',{contractNo:this.state.contractNo}).then((res)=>{
+          if(res.code === '000000'){
+              this.setState({
+                remindList:res.data||[]
+              })
+          }else{
+            message.error(res.msg);
+          }
+      })
     }else{
       message.error(res.msg);
     }
@@ -862,7 +880,7 @@ del=(id)=>{
       tt.push(<tr key={j}>
         <td className={styles.contentTd}>{d.remindTime}</td>
         <td className={styles.contentTd}>{d.remindRemark}</td>
-        <td className={styles.contentTd}><a onClick={(d.id)=this.del(d.id)}>删除</a></td>
+        <td className={styles.contentTd}><a onClick={() =>this.del(d.id)}>删除</a></td>
     </tr>)  
       })
     }else{
@@ -1079,8 +1097,6 @@ del=(id)=>{
        <div className={`${styles.addOredit} ${this.state.isShow==2?styles.is_show:styles.is_hide}`}>
          <div className={styles.titles}>{this.state.title}</div>
          <ContractShowcheck column={this.state.columns}/>
-         <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
-         <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/></Col>
          <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
        </div>
 
