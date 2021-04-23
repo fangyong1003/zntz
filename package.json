@@ -4,7 +4,6 @@
   "description": "qiankun demo",
   "main": "index.js",
   "dependencies": {
-    "element-china-area-data": "^5.0.2",
     "react": "^16.13.0"
   },
   "devDependencies": {

@@ -1,6 +1,8 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Popconfirm } from 'antd';
-import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import PledgeEdit from '@/view/warrant/PledgeEdit.jsx'//质押
 import MortgageEdit from '@/view/warrant/MortgageEdit.jsx'//抵押
@@ -294,7 +296,7 @@ class WarrantList extends Component {
                             })
                         })
                     }
-                let landDetail = res.data.lands?res.data.lands[0]:[]            
+                let landDetail = res.data.lands          
                 let formatHouse = [];
                 let fileNewArr4 = [];
                 let ownerTagArr = [];
@@ -661,11 +663,10 @@ class WarrantList extends Component {
     }
     lookDetail = record =>{
         this.$Recordss.getList(record.processId);
-		API.GET(`/${API.ApiPath}/v1/project/view`,{
-			projectNo:record.projectNo,
-		}).then(res=>{
+		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
+                    rowData:record,
                     detailMsg:res.data,
                 })
 			}else{
@@ -761,9 +762,6 @@ class WarrantList extends Component {
                 })
 			}else{
                 message.error(res.msg);
-                this.setState({
-                    detailMsg:'',
-                })
 			}
 		})
     }
@@ -777,9 +775,6 @@ class WarrantList extends Component {
                 })
 			}else{
                 message.error(res.msg);
-                this.setState({
-                    detailMsg:'',
-                })
 			}
 		})
     }
@@ -852,9 +847,6 @@ class WarrantList extends Component {
                 })
 			}else{
                 message.error(res.msg);
-                this.setState({
-                    detailMsg:'',
-                })
 			}
 		})
     }
@@ -868,9 +860,6 @@ class WarrantList extends Component {
                 })
 			}else{
                 message.error(res.msg);
-                this.setState({
-                    detailMsg:'',
-                })
 			}
 		})
     }
@@ -950,7 +939,7 @@ class WarrantList extends Component {
             contractFile:fileArr2.join(','),
             assessmentReport:fileArr3.join(','),
             remark:values.remark,
-            lands:[{
+            lands:{
                 landCertificateNo:values.landCertificateNo,
                 landCustomerNo:values.landCustomerNo,
                 landPurpose:values.landPurpose,
@@ -962,7 +951,7 @@ class WarrantList extends Component {
                 landCounty:values.landAddress?values.landAddress[2]:'',
                 landAddressDetail:values.landAddressDetail,
                 landRemark:values.landRemark,
-            }],
+            },
             houses:formatHouse,
         }
     }
@@ -977,9 +966,6 @@ class WarrantList extends Component {
                 })
 			}else{
                 message.error(res.msg);
-                this.setState({
-                    detailMsg:'',
-                })
 			}
 		})
     }
@@ -993,9 +979,6 @@ class WarrantList extends Component {
                 })
 			}else{
                 message.error(res.msg);
-                this.setState({
-                    detailMsg:'',
-                })
 			}
 		})
     }
@@ -1145,7 +1128,18 @@ class WarrantList extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.detailMsg}/>
+                    {/* 抵押 */}
+                    {
+                        this.state.rowData.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.rowData.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.rowData.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
