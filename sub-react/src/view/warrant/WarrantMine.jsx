@@ -233,11 +233,7 @@ class WarrantMine extends Component {
             if(type==1){//新增
                 await this.submitFormRef.current.resetFields();
                 //抵押重置变量
-                // this.$PledgeEdit.resetVal()// 质押重置变量
-                // this.$WarrantEdit.resetVal()// 保证重置变量
-                // this.$MortgageEdit.resetVal()// 抵押重置变量
-
-
+                this.$MortgageEdit.resetVal()// 抵押重置变量
                 //抵押相关下拉
                 this.$MortgageEdit.getCertificateList();
                 this.$MortgageEdit.getMortgageType();
@@ -1036,12 +1032,15 @@ class WarrantMine extends Component {
                 this.$MortgageEdit.getMortgageType();
                 this.$MortgageEdit.getAssessment();
                 this.$MortgageEdit.getUseUfructOption();
+                this.$MortgageEdit.resetVal()// 抵押重置变量
             }else if(value=='PLEDGE'){//质押相关下拉
                 this.$PledgeEdit.getAssessment();
                 this.$PledgeEdit.getPledgeType();
                 this.$PledgeEdit.getPledgeMethod();
+                this.$PledgeEdit.resetVal()// 质押重置变量
             }else if(value=='WARRANT'){//保证相关下拉
                 this.$WarrantEdit.getWarranType();
+                this.$WarrantEdit.resetVal()// 保证重置变量
             }
         })
     }
