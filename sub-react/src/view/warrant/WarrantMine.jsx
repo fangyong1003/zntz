@@ -779,6 +779,7 @@ class WarrantMine extends Component {
             });
         }
         return {
+            operationType:this.state.reSign?'READD':'ADD',
             warrantNo:this.state.rowData?this.state.rowData.warrantNo:'',
             projectNo:values.projectNo,
             type:values.type,
@@ -854,6 +855,7 @@ class WarrantMine extends Component {
             });
         }
         return {
+            operationType:this.state.reSign?'READD':'ADD',
             warrantNo:this.state.rowData?this.state.rowData.warrantNo:'',
             projectNo:values.projectNo,
             type:values.type,
@@ -962,6 +964,7 @@ class WarrantMine extends Component {
             })
         }
         return {
+            operationType:this.state.reSign?'READD':'ADD',
             warrantNo:this.state.rowData?this.state.rowData.warrantNo:'',
             projectNo:values.projectNo,
             type:values.type,

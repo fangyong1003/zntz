@@ -4,6 +4,7 @@ import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
+import ReliveVerifyDetail from '@view/warrant/ReliveVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -415,7 +416,7 @@ class WarrantVerify extends Component {
                     }
                     {
                     //  解除   
-                        this.state.rowData.warrantApprovalType=='RELIEVE'?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
+                        this.state.rowData.warrantApprovalType=='RELIEVE'?<ReliveVerifyDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">

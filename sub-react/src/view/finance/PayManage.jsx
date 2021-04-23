@@ -1640,7 +1640,7 @@ class PayManage extends Component {
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeVerifyDetail}>关 闭</Button>
                     </div>
-                </div>         
+                </div>
                 <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
                     footer={[
                         <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
