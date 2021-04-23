@@ -330,7 +330,7 @@ export default class MortgageEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="证明权利或事项：" name="certificateType" rules={[{ required: true, message: '不能为空' }]}>
+                    <Form.Item label="证明权利或事项：" name="certificateType" rules={[{ required: true, message: '不能为空' }]} disabled={this.props.fatherState.reSign}>
                         <Select>
                             {
                                 (this.state.certificateOption||[]).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)

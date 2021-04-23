@@ -107,7 +107,7 @@ export default class WarrantEdit extends Component{
             <>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="债权人：" name="creditorCustomerNo" rules={[{ required: true, message: '不能为空' }]}>
-                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)}>
+                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)} disabled={this.props.fatherState.reSign}>
                             {
                                 (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                             }
@@ -116,7 +116,7 @@ export default class WarrantEdit extends Component{
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="债务人：" name="debtorCustomerNo" rules={[{ required: true, message: '不能为空' }]}>
-                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,2)}>
+                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,2)} disabled={this.props.fatherState.reSign}>
                             {
                                 (this.state.curOptions||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                             }

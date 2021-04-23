@@ -203,6 +203,7 @@ class WarrantMine extends Component {
         projectOptions:[],
         titleStr:'新增',
         typeCode:'MORTGAGE',
+        reSign:false,
 
     }
 	UNSAFE_componentWillMount(){
@@ -242,12 +243,23 @@ class WarrantMine extends Component {
                 this.$MortgageEdit.getMortgageType();
                 this.$MortgageEdit.getAssessment();
                 this.$MortgageEdit.getUseUfructOption();
-            }if(type==2){//编辑
-                this.reverseVal(record);
+            }else if(type==2){//编辑
+                this.reverseVal(2,record);
+            }else if(type==3){//重签
+                this.reverseVal(3,record);
             }
         })
     }
-    reverseVal = record => {//回显
+    reverseVal = (type,record) => {//回显
+        if(type==2){//编辑
+            this.setState({
+                reSign:false,
+            })
+        }else if(type==3){//重签
+            this.setState({
+                reSign:true,
+            })
+        }
         API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
             if(res.code=='000000'){
                 if(record.type=='MORTGAGE'){//抵押
@@ -374,6 +386,13 @@ class WarrantMine extends Component {
                 this.$MortgageEdit.getMortgageType();
                 this.$MortgageEdit.getAssessment();
                 this.$MortgageEdit.getUseUfructOption();
+
+                let contractNoF;
+                if(type==2){//编辑
+                    contractNoF = res.data.contractNo;
+                }else if(type==3){//重签
+                    contractNoF = '';
+                }
                 await this.submitFormRef.current.setFieldsValue({
                     projectNo:res.data.projectNo,
                     type:res.data.type,
@@ -384,7 +403,7 @@ class WarrantMine extends Component {
                     customerNo:res.data.customerNo,
                     customerCardNo:res.data.customerIdNo,
                     warrantMethod:res.data.warrantMethod,
-                    contractNo:res.data.contractNo,
+                    contractNo:contractNoF,
                     assessmentMethod:res.data.assessmentMethod,
                     assessmentAmount:res.data.assessmentAmount,
                     amount:res.data.amount,
@@ -497,13 +516,20 @@ class WarrantMine extends Component {
                     this.$PledgeEdit.getAssessment();
                     this.$PledgeEdit.getPledgeType();
                     this.$PledgeEdit.getPledgeMethod();
+
+                    let contractNoF;
+                    if(type==2){//编辑
+                        contractNoF = res.data.contractNo;
+                    }else if(type==3){//重签
+                        contractNoF = '';
+                    }
                     await this.submitFormRef.current.setFieldsValue({
                         projectNo:res.data.projectNo,
                         type:res.data.type,
                         customerNo:res.data.customerNo,
                         customerCardNo:res.data.customerIdNo,
                         warrantMethod:res.data.warrantMethod,
-                        contractNo:res.data.contractNo,
+                        contractNo:contractNoF,
                         creditorCustomerNo:res.data.creditorCustomerNo,
                         debtorCustomerNo:res.data.debtorCustomerNo,
                         pledgeType:res.data.pledgeType,
@@ -538,8 +564,22 @@ class WarrantMine extends Component {
                             })
                         })
                     }
+                    let contractNoF,startTimeF,endTimeF,contractFileF,fileListF;
+                    if(type==2){//编辑
+                        contractNoF = res.data.contractNo;
+                        startTimeF = moment(res.data.startTime);
+                        endTimeF = moment(res.data.endTime);
+                        contractFileF = {fileList:fileNewArr};
+                        fileListF = fileNewArr;
+                    }else if(type==3){//重签
+                        contractNoF = '';
+                        startTimeF = '';
+                        endTimeF = '';
+                        contractFileF = '';
+                        fileListF = [];
+                    }
                     this.$WarrantEdit.setState({
-                        fileList:fileNewArr,
+                        fileList:fileListF,
                     })
                     await this.$WarrantEdit.getCurOption(res.data.creditorCustomerName,1)//债权人
                     await this.$WarrantEdit.getCurOption(res.data.debtorCustomerName,2)//债务人
@@ -553,11 +593,11 @@ class WarrantMine extends Component {
                         customerNo:res.data.customerNo,
                         customerCardNo:res.data.customerIdNo,
                         warrantMethod:res.data.warrantMethod,
-                        contractNo:res.data.contractNo,
+                        contractNo:contractNoF,
                         amount:res.data.amount,
-                        startTime:moment(res.data.startTime),
-                        endTime:moment(res.data.endTime),
-                        contractFile:{fileList:fileNewArr},
+                        startTime:startTimeF,
+                        endTime:endTimeF,
+                        contractFile:contractFileF,
                     });
                 }
             }else{
@@ -1027,6 +1067,9 @@ class WarrantMine extends Component {
 			}
 		})
     }
+    resignUpdate = () => {//重签
+        this.addItem(3,this.state.rowData);
+    }
 	render(){
 		return (
 			<div>
@@ -1171,6 +1214,14 @@ class WarrantMine extends Component {
                     {
                         this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
+                    {
+                        this.state.rowData.status=='3'?
+                        <Row style={{marginTop:'20px'}}>
+                            <Col span={24}>
+                                <Button onClick={()=>this.addItem(1)} className="goldBorderBtn" onClick={this.resignUpdate}>重签{this.state.rowData.typeStr}</Button>
+                            </Col>
+                        </Row>:null
+                    }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
@@ -1218,15 +1269,15 @@ class WarrantMine extends Component {
                             </Col>
                             {/* 抵押 */}
                             {
-                                this.state.typeCode=='MORTGAGE'?<MortgageEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$MortgageEdit=ref}}/>:null
+                                this.state.typeCode=='MORTGAGE'?<MortgageEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$MortgageEdit=ref}} fatherState={this.state}/>:null
                             }
                             {/* 质押 */}
                             {
-                                this.state.typeCode=='PLEDGE'?<PledgeEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$PledgeEdit=ref}}/>:null
+                                this.state.typeCode=='PLEDGE'?<PledgeEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$PledgeEdit=ref}} fatherState={this.state}/>:null
                             }
                             {/* 保证 */}
                             {
-                                this.state.typeCode=='WARRANT'?<WarrantEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$WarrantEdit=ref}}/>:null
+                                this.state.typeCode=='WARRANT'?<WarrantEdit setFormVal={this.submitFormRef} onRef={(ref)=> {this.$WarrantEdit=ref}} fatherState={this.state}/>:null
                             }
                         </Row>
                     </Form>
