@@ -175,11 +175,11 @@ class ProjectVerify extends Component {
         verifyData.projectApplyId = this.state.rowData.id;
 		API.POST(`/${API.ApiPath}/v1/project/approval`,verifyData).then(res=>{
             if(res.code=='000000'){
-				message.success(res.msg)
                 this.setState({
                     showToggle:1,
                     pageNum:1,
                 },()=>this.getList())
+				message.success(res.msg)
 			}else{
 				message.error(res.msg)
 			}
