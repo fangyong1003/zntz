@@ -321,6 +321,7 @@ class WarrantList extends Component {
                         formatHouse.push({
                             houseCertificateNo:element.houseCertificateNo,
                             certificateLandTag:element.certificateLandTag=='0'?[false]:[true],
+                            ownerCustomerNo:element.ownerCustomerNo,
                             coOwnerTag:element.coOwnerTag=='0'?[false]:[true],
                             coOwner:element.coOwner?element.coOwner.split(','):[],
                             housePurpose:element.housePurpose,
@@ -933,7 +934,7 @@ class WarrantList extends Component {
             warrantNo:this.state.rowData?this.state.rowData.warrantNo:'',
             projectNo:values.projectNo,
             type:values.type,
-            certificateNo:values.abc,
+            certificateNo:values.certificateNo,
             certificateType:values.certificateType,
             constructionTag:values.constructionTag,
             creditorCustomerNo:values.creditorCustomerNo,
