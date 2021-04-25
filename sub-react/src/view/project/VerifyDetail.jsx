@@ -112,7 +112,6 @@ export default class repayDetail extends Component {
                                     {
                                         detailMsg.dueDiligenceReport?
                                         (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
-
                                     }
                                 </Space>
                             </td>

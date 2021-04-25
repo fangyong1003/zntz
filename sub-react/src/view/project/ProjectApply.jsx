@@ -843,15 +843,7 @@ class ProjectApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<ProjectDetail detailMsg={this.state.detailMsg}/>:null
-                    }
-                    {
-                        this.state.rowData.operationType=='OVER'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
-                    }
-                    {
-                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
-                    }
+                        <ProjectDetail rowData={this.state.detailMsg}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>

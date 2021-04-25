@@ -374,15 +374,7 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
-                    }
-                    {
-                        this.state.rowData.operationType=='OVER'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
-                    }
-                    {
-                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
-                    }
+                    <ProjectDetail rowData={this.state.detailMsg}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
@@ -395,10 +387,10 @@ class ProjectVerify extends Component {
                         this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='OVER'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
+                        this.state.rowData.operationType=='OVER'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.operationType=='REPAYMENT'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
+                        this.state.rowData.operationType=='REPAYMENT'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
