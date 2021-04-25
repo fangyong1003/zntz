@@ -257,166 +257,178 @@ export default class ProjectDetail extends Component {
                             </table>
                         }
                     </TabPane>
-                    <TabPane tab="合同信息" key="1">
-                        <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
-                            {
-                                (contractMsg || []).map(element=>
-                                    <Panel header={<HeaderContract content={element}/>} showArrow={false}>
-                                        <table className="commonTable">
-                                            <tbody>
-                                                <tr className="noBorder">
-                                                    <td>发起人</td>
-                                                    <td>{element.applyOperatorName}</td>
-                                                    <td>发起部门</td>
-                                                    <td>{element.applyOperatorDeptName}</td>
-                                                    <td>发起单位</td>
-                                                    <td>{element.applyOperatorCompanyName}</td>
-                                                    <td>关联信息</td>
-                                                    <td>{element.relatedType}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>项目名称</td>
-                                                    <td>{element.typeName}</td>
-                                                    <td>项目范围</td>
-                                                    <td>{element.customerName}</td>
-                                                    <td>合同类型</td>
-                                                    <td>{element.type}</td>
-                                                    <td>我方单位</td>
-                                                    <td>{element.customerName}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>对方单位</td>
-                                                    <td>{element.typeName}</td>
-                                                    <td>合同预签订日期</td>
-                                                    <td>{element.customerName}</td>
-                                                    <td>合同附件</td>
-                                                    <td>{element.customerName}</td>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </Panel>
-                                )
-                            }
-                        </Collapse>
-                    </TabPane>
-                    <TabPane tab="放款信息" key="2">
-                        <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
-                            {
-                                (financeMsg || []).map(element=>
-                                    <Panel header={<HeaderLoan content={element}/>} showArrow={false}>
-                                        <table className="commonTable">
-                                            <tbody>
-                                                <tr className="noBorder">
-                                                    <td>发起人</td>
-                                                    <td>{element.applyOperatorName}</td>
-                                                    <td>发起部门</td>
-                                                    <td>{element.applyOperatorDeptName}</td>
-                                                    <td>发起单位</td>
-                                                    <td></td>
-                                                    <td>关联信息</td>
-                                                    <td>{element.relatedInfoName}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td>项目名称</td>
-                                                    <td>{element.typeName}</td>
-                                                    <td>担保品编号</td>
-                                                    <td></td>
-                                                    <td>用款类别</td>
-                                                    <td>{element.typeStr}</td>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <td>对方单位</td>
-                                                    <td></td>
-                                                    <td>合同预签订日期</td>
-                                                    <td></td>
-                                                    <td>合同附件</td>
-                                                    <td></td>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        <table className="longTable" style={{marginTop:0}}>
-                                            <tbody>
-                                                <tr className="tabTitle noBorder">
-                                                    <td colSpan={5} style={{fontSize:'16px'}}>收款账户信息</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{minWidth:'250px'}}>用款单位名称</td>
-                                                    <td style={{minWidth:'250px'}}>收款单位名称</td>
-                                                    <td style={{width:'150px'}}>开户银行</td>
-                                                    <td style={{width:'150px'}}>账号</td>
-                                                    <td style={{width:'150px'}}>用款金额（元）</td>
-                                                </tr>
-                                                {
-                                                    (element.detailList || []).map(item=>
+                    {
+                        contractMsg?
+                        <TabPane tab="合同信息" key="1">
+                            <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
+                                {
+                                    (contractMsg || []).map(element=>
+                                        <Panel header={<HeaderContract content={element}/>} showArrow={false}>
+                                            <table className="commonTable">
+                                                <tbody>
+                                                    <tr className="noBorder">
+                                                        <td>发起人</td>
+                                                        <td>{element.applyOperatorName}</td>
+                                                        <td>发起部门</td>
+                                                        <td>{element.applyOperatorDeptName}</td>
+                                                        <td>发起单位</td>
+                                                        <td>{element.applyOperatorCompanyName}</td>
+                                                        <td>关联信息</td>
+                                                        <td>{element.relatedType}</td>
+                                                    </tr>
                                                     <tr>
-                                                        <td>{item.expendCustomerName}</td>
-                                                        <td>{item.incomeCustomerName}</td>
-                                                        <td>{item.incomeCustomerBankName}</td>
-                                                        <td>{item.incomeCustomerBankCardNo}</td>
-                                                        <td>{item.amount}</td>
-                                                    </tr>)
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </Panel>
-                                )
-                            }
-                        </Collapse>
-                    </TabPane>
-                    <TabPane tab="还款信息" key="3">
-                        <table className="longTable" style={{marginTop:'20px'}}>
-                                <tbody>
-                                    <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
-                                        <td>还款日期</td>
-                                        <td>还款总额（元）</td>
-                                        <td>还款金额（元）</td>
-                                        <td>还款利息（元）</td>
-                                        <td>管理费（元）</td>
-                                        <td>罚息（元）</td>
-                                        <td>申请说明</td>
-                                        <td>审批记录</td>
-                                    </tr>
-                                    {
-                                        (repayMsg || []).map(item=>
-                                        <tr key={item.id}>
-                                            <td>{item.payTime}</td>
-                                            <td>{Number(item.principal||0)+Number(item.interest||0)+Number(item.penaltyAmount||0)}元</td>
-                                            <td>{item.principal}</td>
-                                            <td>{item.interest}</td>
-                                            <td>{item.managementAmount}</td>
-                                            <td>{item.penaltyAmount}</td>
-                                            <td>{item.processRemark}</td>
-                                            <td>
-                                                <Button type="link" className="goldLink" onClick={e=>this.looRecord(e,item)}>查看</Button>
-                                            </td>
+                                                        <td>项目名称</td>
+                                                        <td>{element.typeName}</td>
+                                                        <td>项目范围</td>
+                                                        <td>{element.customerName}</td>
+                                                        <td>合同类型</td>
+                                                        <td>{element.type}</td>
+                                                        <td>我方单位</td>
+                                                        <td>{element.customerName}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>对方单位</td>
+                                                        <td>{element.typeName}</td>
+                                                        <td>合同预签订日期</td>
+                                                        <td>{element.customerName}</td>
+                                                        <td>合同附件</td>
+                                                        <td>{element.customerName}</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </Panel>
+                                    )
+                                }
+                            </Collapse>
+                        </TabPane>:null
+                    }
+                    {
+                        financeMsg?
+                        <TabPane tab="放款信息" key="2">
+                            <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
+                                {
+                                    (financeMsg || []).map(element=>
+                                        <Panel header={<HeaderLoan content={element}/>} showArrow={false}>
+                                            <table className="commonTable">
+                                                <tbody>
+                                                    <tr className="noBorder">
+                                                        <td>发起人</td>
+                                                        <td>{element.applyOperatorName}</td>
+                                                        <td>发起部门</td>
+                                                        <td>{element.applyOperatorDeptName}</td>
+                                                        <td>发起单位</td>
+                                                        <td></td>
+                                                        <td>关联信息</td>
+                                                        <td>{element.relatedInfoName}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>项目名称</td>
+                                                        <td>{element.typeName}</td>
+                                                        <td>担保品编号</td>
+                                                        <td></td>
+                                                        <td>用款类别</td>
+                                                        <td>{element.typeStr}</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>对方单位</td>
+                                                        <td></td>
+                                                        <td>合同预签订日期</td>
+                                                        <td></td>
+                                                        <td>合同附件</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <table className="longTable" style={{marginTop:0}}>
+                                                <tbody>
+                                                    <tr className="tabTitle noBorder">
+                                                        <td colSpan={5} style={{fontSize:'16px'}}>收款账户信息</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style={{minWidth:'250px'}}>用款单位名称</td>
+                                                        <td style={{minWidth:'250px'}}>收款单位名称</td>
+                                                        <td style={{width:'150px'}}>开户银行</td>
+                                                        <td style={{width:'150px'}}>账号</td>
+                                                        <td style={{width:'150px'}}>用款金额（元）</td>
+                                                    </tr>
+                                                    {
+                                                        (element.detailList || []).map(item=>
+                                                        <tr>
+                                                            <td>{item.expendCustomerName}</td>
+                                                            <td>{item.incomeCustomerName}</td>
+                                                            <td>{item.incomeCustomerBankName}</td>
+                                                            <td>{item.incomeCustomerBankCardNo}</td>
+                                                            <td>{item.amount}</td>
+                                                        </tr>)
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </Panel>
+                                    )
+                                }
+                            </Collapse>
+                        </TabPane>:null
+                    }
+                    {
+                        repayMsg?
+                        <TabPane tab="还款信息" key="3">
+                            <table className="longTable" style={{marginTop:'20px'}}>
+                                    <tbody>
+                                        <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
+                                            <td>还款日期</td>
+                                            <td>还款总额（元）</td>
+                                            <td>还款金额（元）</td>
+                                            <td>还款利息（元）</td>
+                                            <td>管理费（元）</td>
+                                            <td>罚息（元）</td>
+                                            <td>申请说明</td>
+                                            <td>审批记录</td>
                                         </tr>
-                                        )
-                                    }
+                                        {
+                                            (repayMsg || []).map(item=>
+                                            <tr key={item.id}>
+                                                <td>{item.payTime}</td>
+                                                <td>{Number(item.principal||0)+Number(item.interest||0)+Number(item.penaltyAmount||0)}元</td>
+                                                <td>{item.principal}</td>
+                                                <td>{item.interest}</td>
+                                                <td>{item.managementAmount}</td>
+                                                <td>{item.penaltyAmount}</td>
+                                                <td>{item.processRemark}</td>
+                                                <td>
+                                                    <Button type="link" className="goldLink" onClick={e=>this.looRecord(e,item)}>查看</Button>
+                                                </td>
+                                            </tr>
+                                            )
+                                        }
+                                    </tbody>
+                                </table>
+                        </TabPane>:null
+                    }
+                    {
+                        overMsg?
+                        <TabPane tab="其他" key="5">
+                            <table className="commonTable" style={{marginTop:'20px'}}>
+                                <tbody>
+                                    <tr>
+                                        <td>项目名称</td>
+                                        <td>{detailMsg.name}</td>
+                                        <td>结束日期</td>
+                                        <td>{overMsg.overTime}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>结束原因</td>
+                                        <td colSpan="3">{overMsg.processRemark}</td>
+                                    </tr>
                                 </tbody>
                             </table>
-                    </TabPane>
-                    <TabPane tab="其他" key="5">
-                        <table className="commonTable" style={{marginTop:'20px'}}>
-                            <tbody>
-                                <tr>
-                                    <td>项目名称</td>
-                                    <td>{detailMsg.name}</td>
-                                    <td>结束日期</td>
-                                    <td>{overMsg.overTime}</td>
-                                </tr>
-                                <tr>
-                                    <td>结束原因</td>
-                                    <td colSpan="3">{overMsg.processRemark}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </TabPane>
+                        </TabPane>:null
+                    }
                 </Tabs>
                 <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
                     footer={[
