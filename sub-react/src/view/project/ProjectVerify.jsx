@@ -3,6 +3,7 @@ import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, mess
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
+import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -96,6 +97,10 @@ class ProjectVerify extends Component {
         rowData:'',
         tabKey:0,
         detailMsg:'',
+        repayMsg:'',
+        financeMsg:'',
+        contractMsg:'',
+        overMsg:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -236,57 +241,98 @@ class ProjectVerify extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
-        this.$Records.getList(record.processId);
-        if(record.operationType=='ADD_UPDATE'){
-            API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }else if(record.operationType=='OVER'){
-            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }else if(record.operationType=='REPAYMENT'){
-            API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }
+        this.getProjectDetail(record);
+        this.getRepayDetail(record);
+        this.getFinanceDetail(record);
+        this.getContractDetail(record);
         this.setState({
             showToggle:2,
             rowData:record,
         })
+    }  
+    getProjectDetail = record => {//项目信息
+		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+			projectApplyId:record.id,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$Recordss.getList(res.data.processId);
+                this.setState({
+                    detailMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+    }
+    getRepayDetail = record => {//还款信息
+		API.GET(`/${API.ApiPath}/v1/project/repayment/view`,{
+			projectNo:record.projectNo,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$Recordss.getList(res.data.processId);
+                this.setState({
+                    repayMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    repayMsg:[],
+                })
+			}
+		})
+    }
+    getFinanceDetail = record => {//财务信息
+		API.POST(`/${API.ApiPath}/v1/finance/expense/related/list`,{
+            relatedType:'PROJECT',
+			projectNo:record.projectNo,
+            enablePaging:false,
+            pageNum:0,
+            pageSize:100,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$Recordss.getList(res.data.processId);
+                this.setState({
+                    financeMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    financeMsg:[],
+                })
+			}
+		})
+    }
+    getContractDetail = record => {//合同信息
+		API.GET(`/${API.ApiPath}/v1/contract/apply/listByProjectNo`,{
+			projectNo:record.projectNo,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$Recordss.getList(res.data.processId);
+                this.setState({
+                    contractMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    contractMsg:[],
+                })
+			}
+		})
+    }
+    getOverDetail = record => {//结束信息
+		API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+			projectApplyId:record.id,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$Recordss.getList(res.data.processId);
+                this.setState({
+                    overMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    overMsg:[],
+                })
+			}
+		})
     }
     cancelModal = () =>{
         this.setState({
@@ -374,7 +420,7 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail rowData={this.state.detailMsg}/>
+                    <ProjectDetail detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>

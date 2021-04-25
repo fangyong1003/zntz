@@ -47,7 +47,7 @@ export default class repayDetail extends Component {
                         </tr>
                         <tr>
                             <td>融资金额</td>
-                            <td>{detailMsg.amount}</td>
+                            <td>{detailMsg.amount}元</td>
                             <td>融资期限</td>
                             <td>{detailMsg.termNum}{detailMsg.termUnit=='MONTH'?'月':null}</td>
                         </tr>
@@ -131,12 +131,12 @@ export default class repayDetail extends Component {
                             <td>申请说明</td>
                             <td colSpan="3">{detailMsg.processRemark}</td>
                         </tr>
-                        <tr>
+                        {/* <tr>
                             <td>补充信息</td>
                             <td colSpan="3">
                                 <span className="goldLink">查看</span>
                             </td>
-                        </tr>
+                        </tr> */}
                     </tbody>
                 </table>
                 :

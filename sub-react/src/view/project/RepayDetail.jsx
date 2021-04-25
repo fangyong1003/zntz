@@ -22,7 +22,7 @@ export default class repayDetail extends Component {
                         <td>罚息</td>
                         <td>{detailMsg.penaltyAmount}元</td>
                         <td>还款总额</td>
-                        <td>{Number(detailMsg.principal)+Number(detailMsg.interest)+Number(detailMsg.penaltyAmount)}元</td>
+                        <td>{Number(detailMsg.principal||0)+Number(detailMsg.interest||0)+Number(detailMsg.penaltyAmount||0)}元</td>
                     </tr>
                     <tr>
                         <td>申请说明</td>

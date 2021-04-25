@@ -236,7 +236,7 @@ class PayManage extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
     }
-    openRecords = e=> {
+    openRecords = e => {
         e.stopPropagation();
         if(this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined){
             this.$RecordDetail.getList(this.state.rowData.processId);
