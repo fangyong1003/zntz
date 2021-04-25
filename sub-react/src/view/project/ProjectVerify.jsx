@@ -255,7 +255,7 @@ class ProjectVerify extends Component {
 			projectApplyId:record.id,
 		}).then(res=>{
             if(res.code=='000000'){
-                this.$Recordss.getList(res.data.processId);
+                this.$Records.getList(res.data.processId);
                 this.setState({
                     detailMsg:res.data,
                 })
@@ -271,7 +271,6 @@ class ProjectVerify extends Component {
 			projectNo:record.projectNo,
 		}).then(res=>{
             if(res.code=='000000'){
-                this.$Recordss.getList(res.data.processId);
                 this.setState({
                     repayMsg:res.data,
                 })
@@ -291,7 +290,6 @@ class ProjectVerify extends Component {
             pageSize:100,
 		}).then(res=>{
             if(res.code=='000000'){
-                this.$Recordss.getList(res.data.processId);
                 this.setState({
                     financeMsg:res.data,
                 })
@@ -307,7 +305,6 @@ class ProjectVerify extends Component {
 			projectNo:record.projectNo,
 		}).then(res=>{
             if(res.code=='000000'){
-                this.$Recordss.getList(res.data.processId);
                 this.setState({
                     contractMsg:res.data,
                 })
@@ -323,7 +320,7 @@ class ProjectVerify extends Component {
 			projectApplyId:record.id,
 		}).then(res=>{
             if(res.code=='000000'){
-                this.$Recordss.getList(res.data.processId);
+                this.$Records.getList(res.data.processId);
                 this.setState({
                     overMsg:res.data,
                 })
@@ -420,12 +417,17 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg}/>
+                    <ProjectDetail detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg} onRef={ref=>this.$ProjectDetail=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
+                    {
+                        this.$ProjectDetail.state.tabsVal=='0'||this.$ProjectDetail.state.tabsVal=='5'?<>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$Records=ref}/>
+                        </>:null
+                    }
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>

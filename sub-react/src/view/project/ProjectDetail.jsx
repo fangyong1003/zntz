@@ -10,6 +10,9 @@ export default class ProjectDetail extends Component {
         tabsVal:'0',
         visibles:false,
     }
+    componentDidMount() {
+        this.props.onRef(this);
+    }
     looRecord = (e,item) => {
         e.stopPropagation();
         if(item){
