@@ -253,6 +253,24 @@ class ProjectApply extends Component {
             parentState:this.$ProjectDetail.state
         })
     }
+    downRecord = () => {
+        let params = new URLSearchParams();
+            params.append("projectNo",this.state.rowData.projectNo);
+            API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
+                projectNo: this.state.rowData.projectNo,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    window.location.href = res.data;
+                }else{
+                    message.error(res.msg);
+                }
+            })
+    }
+    downReport = () => {
+        let params = new URLSearchParams();
+        params.append("projectNo",this.state.rowData.projectNo);
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report/`,params)
+    }
     changeTabState = val => {
         this.setState({
             parentState:{
@@ -904,7 +922,16 @@ class ProjectApply extends Component {
                     </div>
                     {
                         this.state.parentState.tabsVal=='0'||this.state.parentState.tabsVal=='5'?<>
-                            <p className="fullScreenTitle">审批记录</p>
+                            <p className="fullScreenTitle">
+                                <span>审批记录</span>
+                                    {
+                                        this.state.rowData.applyStatus=='2'?
+                                        <span style={{float:'right'}}>
+                                            <a className="goldLink" onClick={this.downRecord}>下载</a>
+                                            <a className="goldLink" onClick={this.downReport}>批单</a>
+                                        </span>:null
+                                    }
+                            </p>
                             <Records onRef={ref => this.$Recordss=ref}/>
                         </>:null
                     }
