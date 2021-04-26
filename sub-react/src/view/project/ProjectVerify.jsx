@@ -440,7 +440,6 @@ class ProjectVerify extends Component {
                             <Records onRef={ref => this.$Records=ref}/>
                         </>:null
                     }
-                    <p className="fullScreenTitle">审批记录</p>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
