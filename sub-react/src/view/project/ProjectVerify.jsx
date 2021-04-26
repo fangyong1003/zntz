@@ -101,9 +101,22 @@ class ProjectVerify extends Component {
         financeMsg:'',
         contractMsg:'',
         overMsg:'',
+        parentState:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+    }
+    componentDidMount(){
+        this.setState({
+            parentState:this.$ProjectDetail.state
+        })
+    }
+    changeTabState = val => {
+        this.setState({
+            parentState:{
+                tabsVal:val
+            }
+        })
     }
     formatterType = str =>{
         switch(str){
@@ -417,12 +430,12 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg} onRef={ref=>this.$ProjectDetail=ref}/>
+                    <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     {
-                        this.$ProjectDetail.state.tabsVal=='0'||this.$ProjectDetail.state.tabsVal=='5'?<>
+                        this.state.parentState.tabsVal=='0'||this.state.parentState.tabsVal=='5'?<>
                             <p className="fullScreenTitle">审批记录</p>
                             <Records onRef={ref => this.$Records=ref}/>
                         </>:null

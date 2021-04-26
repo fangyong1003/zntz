@@ -10,8 +10,8 @@ export default class ProjectDetail extends Component {
         tabsVal:'0',
         visibles:false,
     }
-    componentDidMount() {
-        this.props.onRef(this);
+    componentDidMount(){
+        this.props.onRef(this)
     }
     looRecord = (e,item) => {
         e.stopPropagation();
@@ -44,9 +44,26 @@ export default class ProjectDetail extends Component {
         }
     }
     tabCallBack = val => {
+        this.props.parentFun(val);
         this.setState({
             tabsVal:val
         })
+    }
+    isEmpty = val => {
+        if(val==''||val==undefined||val==null)return false
+        if(Object.prototype.toString.call({}).includes('Object')){
+            if(JSON.stringify(val) == "{}"){
+                return false
+            }else{
+                return true
+            }
+        }else if(Object.prototype.toString.call({}).includes('Array')){
+            if(val.length<=0){
+                return false
+            }else{
+                return true
+            }
+        }
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
@@ -261,7 +278,7 @@ export default class ProjectDetail extends Component {
                         }
                     </TabPane>
                     {
-                        contractMsg?
+                        this.isEmpty(contractMsg)?
                         <TabPane tab="合同信息" key="1">
                             <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
                                 {
@@ -308,7 +325,7 @@ export default class ProjectDetail extends Component {
                         </TabPane>:null
                     }
                     {
-                        financeMsg?
+                        this.isEmpty(financeMsg)?
                         <TabPane tab="放款信息" key="2">
                             <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
                                 {
@@ -379,7 +396,7 @@ export default class ProjectDetail extends Component {
                         </TabPane>:null
                     }
                     {
-                        repayMsg?
+                        this.isEmpty(repayMsg)?
                         <TabPane tab="还款信息" key="3">
                             <table className="longTable" style={{marginTop:'20px'}}>
                                     <tbody>
@@ -414,7 +431,7 @@ export default class ProjectDetail extends Component {
                         </TabPane>:null
                     }
                     {
-                        overMsg?
+                        this.isEmpty(overMsg)?
                         <TabPane tab="其他" key="5">
                             <table className="commonTable" style={{marginTop:'20px'}}>
                                 <tbody>
