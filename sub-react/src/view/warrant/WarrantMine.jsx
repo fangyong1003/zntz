@@ -797,9 +797,9 @@ class WarrantMine extends Component {
                 processId:this.state.rowData.processId
             }).then(res=>{
                 if(res.code=='000000'){
-                    values.processId = this.state.rowData.processId,
-                    values.executeId = res.data.executeId,
-                    values.executeType = res.data.executeType,
+                    values.processId = this.state.rowData.processId;
+                    values.executeId = res.data.executeId;
+                    values.executeType = res.data.executeType;
                     API.POST(urlPath,this.warrantDataFormat(values)).then(res=>{
                         if(res.code=='000000'){
                             message.success(res.msg);
@@ -906,9 +906,9 @@ class WarrantMine extends Component {
                 processId:this.state.rowData.processId
             }).then(res=>{
                 if(res.code=='000000'){
-                    values.processId = this.state.rowData.processId,
-                    values.executeId = res.data.executeId,
-                    values.executeType = res.data.executeType,
+                    values.processId = this.state.rowData.processId;
+                    values.executeId = res.data.executeId;
+                    values.executeType = res.data.executeType;
                     API.POST(urlPath,this.pledgeDataFormat(values)).then(res=>{
                         if(res.code=='000000'){
                             message.success(res.msg);
@@ -1049,9 +1049,9 @@ class WarrantMine extends Component {
                 processId:this.state.rowData.processId
             }).then(res=>{
                 if(res.code=='000000'){
-                    values.processId = this.state.rowData.processId,
-                    values.executeId = res.data.executeId,
-                    values.executeType = res.data.executeType,
+                    values.processId = this.state.rowData.processId;
+                    values.executeId = res.data.executeId;
+                    values.executeType = res.data.executeType;
                     API.POST(urlPath,this.mortgageDataFormat(values)).then(res=>{
                         if(res.code=='000000'){
                             message.success(res.msg);
