@@ -121,21 +121,21 @@ class ProjectApply extends Component {
     }
     downRecord = () => {
         let params = new URLSearchParams();
-            params.append("projectNo",this.state.rowData.projectNo);
-            API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
-                projectNo: this.state.rowData.projectNo,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    window.location.href = res.data;
-                }else{
-                    message.error(res.msg);
-                }
-            })
+        params.append("projectNo",this.state.rowData.projectNo);
+        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
+            projectNo: this.state.rowData.projectNo,
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.location.href = res.data;
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     downReport = () => {
         let params = new URLSearchParams();
         params.append("projectNo",this.state.rowData.projectNo);
-        API.downLoad(`/${API.ApiPath}/v1/project/group/report/`,params)
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report`,params)
     }
     changeTabState = val => {
         this.setState({

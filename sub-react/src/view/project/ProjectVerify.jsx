@@ -1,19 +1,23 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Upload } from 'antd';
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
+import CountVerifyDetail from '@view/project/CountVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
+import { UploadOutlined } from '@ant-design/icons';
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
 class ProjectVerify extends Component {
     searchFormRef = React.createRef()
+    reportFormRef = React.createRef()
     state = {
         list: [
             {
@@ -77,11 +81,13 @@ class ProjectVerify extends Component {
                             {
                                 ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                             }
-                            {
+                            
+                            <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
+                            {/* {
                                 this.state.tabKey=='0'&&ishasBtn(this.props.location.state,'审批')?
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
                                 :null
-                            }
+                            } */}
                         
                     </div>
             },
@@ -103,6 +109,9 @@ class ProjectVerify extends Component {
         contractMsg:'',
         overMsg:'',
         parentState:'',
+        workflowData:'',
+        countMsg:'',
+        reportFileList:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -112,23 +121,28 @@ class ProjectVerify extends Component {
             parentState:this.$ProjectDetail.state
         })
     }
+    lookModel = () => {
+        let params = new URLSearchParams();
+        params.append("projectApplyId",this.state.rowData.id);
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
+    }
     downRecord = () => {
         let params = new URLSearchParams();
-            params.append("projectNo",this.state.rowData.projectNo);
-            API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
-                projectNo: this.state.rowData.projectNo,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    window.location.href = res.data;
-                }else{
-                    message.error(res.msg);
-                }
-            })
+        params.append("projectNo",this.state.rowData.projectNo);
+        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
+            projectNo: this.state.rowData.projectNo,
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.location.href = res.data;
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     downReport = () => {
         let params = new URLSearchParams();
         params.append("projectNo",this.state.rowData.projectNo);
-        API.downLoad(`/${API.ApiPath}/v1/project/group/report/`,params)
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report`,params)
     }
     changeTabState = val => {
         this.setState({
@@ -153,9 +167,40 @@ class ProjectVerify extends Component {
                 return ''
         }
     }
-    toVerify = record =>{
+    getWorkflow = record => {
+         API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
+             if(res.code=='000000'){
+                this.setState({
+                    workflowData:res.data,
+                },async ()=>{
+                    if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
+                        await this.reportFormRef.current.resetFields();
+                    }
+                })
+                API.GET(`/${API.ApiPath}v1//project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
+                    if(res.code=='000000'){
+                        this.setState({
+                            countMsg:res.data,
+                        })
+                    }else{
+                        this.setState({
+                            countMsg:'',
+                        })
+                        message.error(res.msg)
+                    }
+                })
+             }else{
+                 this.setState({
+                     workflowData:'',
+                 })
+                 message.error(res.msg)
+             }
+         })
+     }
+    toVerify = async record =>{
         this.$Recordss.getList(record.processId);
         this.$WorkflowVerify.getWorkflowData(record);
+        this.getWorkflow(record);
         if(record.operationType=='ADD_UPDATE'){
             API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
                 projectApplyId: record.id,
@@ -205,11 +250,24 @@ class ProjectVerify extends Component {
         this.setState({
             rowData:record,
             showToggle:3,
+            reportFileList:[],
         })
     }
     submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
         verifyData.projectApplyId = this.state.rowData.id;
+        if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
+            const values = await this.reportFormRef.current.validateFields();
+            let fileArr = [];
+            (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
+                if(element&&element.response&&element.response.data&&element.response.data.url){
+                    fileArr.push(element.response.data.url);
+                }
+            });
+            verifyData.approvalGroupReport = fileArr.join(',');
+        }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
+            verifyData.projectPermissionRange = this.state.countMsg.projectPermissionRangeStr;
+        }
 		API.POST(`/${API.ApiPath}/v1/project/approval`,verifyData).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -378,7 +436,36 @@ class ProjectVerify extends Component {
             pageNum:1,
         },()=>this.getList())
     }
+    
 	render(){
+        const reportChange = info => {
+            if(info.file.status!='uploading'){
+                if(info.file.response.code=='000000'){
+                    this.setState({
+                        reportFileList:info.fileList,
+                    })
+                }else{
+                    info.fileList.pop();
+                    this.setState({
+                        reportFileList:info.fileList,
+                    })
+                }
+            }
+        }
+        const handlePreview = async file => {
+            let src = file.url;
+            if(!src){
+              src = await new Promise(resolve => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file.originFileObj);
+                reader.onload = () => resolve(reader.result);
+              });
+            }
+            const image = new Image();
+            image.src = src;
+            const imgWindow = window.open(src);
+            imgWindow.document.write(image.outerHTML);
+        };
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -472,13 +559,48 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     {
-                        this.state.rowData.operationType=='ADD_UPDATE'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
+                        this.state.rowData.operationType=='ADD_UPDATE'?
+                        <>
+                            {/* 董事长审批 */}
+                            {
+                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
+                            }
+                            {/* 表决汇总 */}
+                            {
+                                this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
+                            }
+                            {
+                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
+                            }
+                        </>
+                        :null
                     }
                     {
                         this.state.rowData.operationType=='OVER'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
                         this.state.rowData.operationType=='REPAYMENT'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {
+                        this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
+                        <Form ref={this.reportFormRef} name="reportForm" onFinish={this.submitReportForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="批单模板：">
+                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="上传批单：" name="approvalGroupReport">
+                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
+                                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                        </Upload>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </Form>:null
                     }
                     <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
