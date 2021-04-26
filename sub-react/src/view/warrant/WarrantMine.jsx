@@ -792,17 +792,40 @@ class WarrantMine extends Component {
     }
     saveEditWarrant  = (values,type) => {//保证重签、编辑保存、提交
         let urlPath = type==1?`/${API.ApiPath}/v1/warrant/update`:`/${API.ApiPath}/v1/warrant/apply`
-		API.POST(urlPath,this.warrantDataFormat(values)).then(res=>{
-            if(res.code=='000000'){
-                message.success(res.msg);
-                this.getList();
-                this.setState({
-                    showToggle:1,
-                })
-			}else{
-                message.error(res.msg);
-			}
-		})
+        if(this.state.rowData.processTaskType=='START_NODE'){//退回申请
+            API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{
+                processId:this.state.rowData.processId
+            }).then(res=>{
+                if(res.code=='000000'){
+                    values.processId = this.state.rowData.processId,
+                    values.executeId = res.data.executeId,
+                    values.executeType = res.data.executeType,
+                    API.POST(urlPath,this.warrantDataFormat(values)).then(res=>{
+                        if(res.code=='000000'){
+                            message.success(res.msg);
+                            this.getList();
+                            this.setState({
+                                showToggle:1,
+                            })
+                        }else{
+                            message.error(res.msg);
+                        }
+                    })
+                }
+            })
+        }else{//正常流程
+            API.POST(urlPath,this.warrantDataFormat(values)).then(res=>{
+                if(res.code=='000000'){
+                    message.success(res.msg);
+                    this.getList();
+                    this.setState({
+                        showToggle:1,
+                    })
+                }else{
+                    message.error(res.msg);
+                }
+            })
+        }
     }
     saveAddWarrant = values => {//保证新增保存
 		API.POST(`/${API.ApiPath}/v1/warrant/add`,this.warrantDataFormat(values)).then(res=>{
@@ -878,17 +901,40 @@ class WarrantMine extends Component {
     }
     saveEditPledge = (values,type) => {//质押重签、编辑保存、提交
         let urlPath = type==1?`/${API.ApiPath}/v1/warrant/pledge/update`:`/${API.ApiPath}/v1/warrant/pledge/apply`
-		API.POST(urlPath,this.pledgeDataFormat(values)).then(res=>{
-            if(res.code=='000000'){
-                message.success(res.msg);
-                this.getList();
-                this.setState({
-                    showToggle:1,
-                })
-			}else{
-                message.error(res.msg);
-			}
-		})
+        if(this.state.rowData.processTaskType=='START_NODE'){//退回申请
+            API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{
+                processId:this.state.rowData.processId
+            }).then(res=>{
+                if(res.code=='000000'){
+                    values.processId = this.state.rowData.processId,
+                    values.executeId = res.data.executeId,
+                    values.executeType = res.data.executeType,
+                    API.POST(urlPath,this.pledgeDataFormat(values)).then(res=>{
+                        if(res.code=='000000'){
+                            message.success(res.msg);
+                            this.getList();
+                            this.setState({
+                                showToggle:1,
+                            })
+                        }else{
+                            message.error(res.msg);
+                        }
+                    })
+                }
+            })
+        }else{//正常流程
+            API.POST(urlPath,this.pledgeDataFormat(values)).then(res=>{
+                if(res.code=='000000'){
+                    message.success(res.msg);
+                    this.getList();
+                    this.setState({
+                        showToggle:1,
+                    })
+                }else{
+                    message.error(res.msg);
+                }
+            })
+        }
     }
     saveAddPledge = values => {//质押新增保存
 		API.POST(`/${API.ApiPath}/v1/warrant/pledge/add`,this.pledgeDataFormat(values)).then(res=>{
@@ -998,17 +1044,40 @@ class WarrantMine extends Component {
     }
     saveEditMortgage = (values,type) => {//抵押重签、编辑保存、提交
         let urlPath = type==1?`/${API.ApiPath}/v1/warrant/mortgage/update`:`/${API.ApiPath}/v1/warrant/mortgage/apply`
-		API.POST(urlPath,this.mortgageDataFormat(values)).then(res=>{
-            if(res.code=='000000'){
-                message.success(res.msg);
-                this.getList();
-                this.setState({
-                    showToggle:1,
-                })
-			}else{
-                message.error(res.msg);
-			}
-		})
+        if(this.state.rowData.processTaskType=='START_NODE'){//退回申请
+            API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{
+                processId:this.state.rowData.processId
+            }).then(res=>{
+                if(res.code=='000000'){
+                    values.processId = this.state.rowData.processId,
+                    values.executeId = res.data.executeId,
+                    values.executeType = res.data.executeType,
+                    API.POST(urlPath,this.mortgageDataFormat(values)).then(res=>{
+                        if(res.code=='000000'){
+                            message.success(res.msg);
+                            this.getList();
+                            this.setState({
+                                showToggle:1,
+                            })
+                        }else{
+                            message.error(res.msg);
+                        }
+                    })
+                }
+            })
+        }else{//正常流程
+            API.POST(urlPath,this.mortgageDataFormat(values)).then(res=>{
+                if(res.code=='000000'){
+                    message.success(res.msg);
+                    this.getList();
+                    this.setState({
+                        showToggle:1,
+                    })
+                }else{
+                    message.error(res.msg);
+                }
+            })
+        }
     }
     saveAddMortgage = values => {//抵押新增保存
 		API.POST(`/${API.ApiPath}/v1/warrant/mortgage/add`,this.mortgageDataFormat(values)).then(res=>{
@@ -1285,7 +1354,10 @@ class WarrantMine extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
-                        <Button className="defaultBtn" onClick={this.submitForm}>保 存</Button>
+                        
+                        {
+                            this.state.rowData.processTaskType!='START_NODE'?<Button className="defaultBtn" onClick={this.submitForm}>保 存</Button>:null
+                        }
                         <Button className="goldBtn" onClick={this.submitToProcess}>提 交</Button>
                     </div>
                 </div>

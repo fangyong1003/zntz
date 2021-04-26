@@ -353,33 +353,44 @@ class ProjectApply extends Component {
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
         let submitData = this.formatterData(values);
-                // 退回
-                // submitData.executeParamsForm = {
-                //     processId:'',
-                //     executeId:'',
-                //     userId:'',
-                //     operationType:'',
-                //     params:'',
-                // }
-                // submitData.executeInfoParams = {
-                //     id:'',
-                //     dataName:'',
-                // }
-                // submitData.remark = '';
-                // submitData.goBackTaskId = '';
-		API.POST(`/${API.ApiPath}/v1/project/submit`,submitData).then(res=>{
-            if(res.code=='000000'){
-                // 退回情况需单独处理
-                this.setState({
-                    showToggle:1,
-                })
-                this.getList();
-                message.success(res.msg);
-			}else{
-                message.error(res.msg);
-			}
-		})
-
+        if(this.state.rowData.processTaskType=='START_NODE'){//退回申请
+            API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{
+                processId:this.state.rowData.processId
+            }).then(res=>{
+                if(res.code=='000000'){
+                    let executeParamsForm = {
+                        processId:this.state.rowData.processId,
+                        executeId:res.data.executeId,
+                        executeType:res.data.executeType,
+                    }
+                    submitData.executeParamsForm = executeParamsForm;
+                    API.POST(`/${API.ApiPath}/v1/project/submit`,submitData).then(res=>{
+                        if(res.code=='000000'){
+                            this.setState({
+                                showToggle:1,
+                            })
+                            this.getList();
+                            message.success(res.msg);
+                        }else{
+                            message.error(res.msg);
+                        }
+                    })
+                }
+            })
+        }else{//正常流程
+            API.POST(`/${API.ApiPath}/v1/project/submit`,submitData).then(res=>{
+                if(res.code=='000000'){
+                    // 退回情况需单独处理
+                    this.setState({
+                        showToggle:1,
+                    })
+                    this.getList();
+                    message.success(res.msg);
+                }else{
+                    message.error(res.msg);
+                }
+            })
+        }
     }
     typeChange = async value => {
         const values = await this.submitformRef.current.getFieldsValue();
@@ -1210,7 +1221,9 @@ class ProjectApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
-                        <Button className="defaultBtn" onClick={this.saveForm}>保 存</Button>
+                        {
+                            this.state.rowData.processTaskType!='START_NODE'?<Button className="defaultBtn" onClick={this.saveForm}>保 存</Button>:null
+                        }
                         <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
                     </div>
                 </div>
