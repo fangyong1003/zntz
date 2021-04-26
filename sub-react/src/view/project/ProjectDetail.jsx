@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import { Tabs, Image, Space, Modal, Collapse, Button } from 'antd';
 import Records from '@/components/workFlow/Records.jsx'
+import { dateTime } from '@public/'
 import '@assets/css/public.scss'
 import '@assets/css/projectDetail.scss'
 const { TabPane } = Tabs;
@@ -294,25 +295,30 @@ export default class ProjectDetail extends Component {
                                                         <td>发起单位</td>
                                                         <td>{element.applyOperatorCompanyName}</td>
                                                         <td>关联信息</td>
-                                                        <td>{element.relatedType}</td>
+                                                        <td>{element.relatedTypeName}</td>
                                                     </tr>
                                                     <tr>
                                                         <td>项目名称</td>
-                                                        <td>{element.typeName}</td>
+                                                        <td>{element.projectName}</td>
                                                         <td>项目范围</td>
-                                                        <td>{element.customerName}</td>
+                                                        <td>{element.rangeName}</td>
                                                         <td>合同类型</td>
-                                                        <td>{element.type}</td>
+                                                        <td>{element.typeName}</td>
                                                         <td>我方单位</td>
-                                                        <td>{element.customerName}</td>
+                                                        <td>{element.weCustomer}</td>
                                                     </tr>
                                                     <tr>
                                                         <td>对方单位</td>
-                                                        <td>{element.typeName}</td>
+                                                        <td>{element.otherCustomer}</td>
                                                         <td>合同预签订日期</td>
-                                                        <td>{element.customerName}</td>
+                                                        <td>{dateTime(element.signTime)}</td>
                                                         <td>合同附件</td>
-                                                        <td>{element.customerName}</td>
+                                                        <td>
+                                                            {
+                                                                element.contractFile?
+                                                                (element.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">合同附件</a>):null
+                                                            }
+                                                        </td>
                                                         <td></td>
                                                         <td></td>
                                                     </tr>
