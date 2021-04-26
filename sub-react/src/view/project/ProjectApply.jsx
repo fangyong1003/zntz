@@ -80,30 +80,41 @@ class ProjectApply extends Component {
                     <div>
                         {
                             record.applyStatus=='2'?<>
-                                <Button type="link" className="goldLink" size="small">发起合同</Button>
-                                <Button type="link" className="goldLink" size="small">发起用款</Button>
-                                <Button type="link" className="goldLink" size="small" onClick={()=>this.repay(record)}>还款</Button>
-                                <Button type="link" className="goldLink" size="small" onClick={()=>this.finish(record)}>结束</Button>
+                            {
+                                ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small">发起合同</Button>:null
+                            }
+                            {
+                                ishasBtn(this.props.location.state,'发起用款')?<Button type="link" className="goldLink" size="small">发起用款</Button>:null
+                            }
+                            {
+                                ishasBtn(this.props.location.state,'还款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.repay(record)}>还款</Button>:null
+                            }
+                            {
+                                ishasBtn(this.props.location.state,'结束')?<Button type="link" className="goldLink" size="small" onClick={()=>this.finish(record)}>结束</Button>:null
+                            }
                             </>:null
                         }
                         {
-                            record.applyStatus=='1'?<Button type="link" className="goldLink" size="small" onClick={()=>this.finish(record)}>结束</Button>:null
+                            record.applyStatus=='1'&&ishasBtn(this.props.location.state,'结束')?<Button type="link" className="goldLink" size="small" onClick={()=>this.finish(record)}>结束</Button>:null
                         }
                         {
-                            (record.applyStatus!='0')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                            (record.applyStatus!='0')&&ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                         }
                         {
                             record.applyStatus=='0'?
                                 <>
-
-                                    <Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>
+                                    {
+                                        ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                                    }
                                     <Popconfirm
                                         title={`请确认是否删除${record.name}项目！`}
                                         onConfirm={()=>this.deleteProject(record)}
                                         okText="确 定"
                                         cancelText="取 消"
                                     >
-                                        <Button type="link" className="goldLink" size="small">删除</Button>
+                                        {
+                                            ishasBtn(this.props.location.state,'删除')?<Button type="link" className="goldLink" size="small">删除</Button>:null
+                                        }
                                     </Popconfirm>
                                 </>
                             :null

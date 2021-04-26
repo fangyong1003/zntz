@@ -84,31 +84,24 @@ class WarrantMine extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
-                            (record.status=='0'||record.status=='3')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                            (record.status=='0'||record.status=='3')&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
                         }
-                        
+                        <Popconfirm
+                            title={`请确认是否删除该数据`}
+                            onConfirm={()=>this.deleteData(record)}
+                            okText="确 定"
+                            cancelText="取 消"
+                        >
+                            {
+                                record.status=='0'&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small">删除</Button>:null
+                            }
+                        </Popconfirm>
                         {
-                            record.status=='0'?
-                                <>
-                                    <Popconfirm
-                                        title={`请确认是否删除该数据`}
-                                        onConfirm={()=>this.deleteData(record)}
-                                        okText="确 定"
-                                        cancelText="取 消"
-                                    >
-                                        <Button type="link" className="goldLink" size="small">删除</Button>
-                                    </Popconfirm>
-                                </>
-                            :null
+                            (record.status=='3'&&record.type!='WARRANT'&&ishasBtn(this.props.location.state,'解除'))?<Button type="link" className="goldLink" size="small" onClick={()=>this.toRelieve(record)}>解除</Button>:null
                         }
                         {
-                            (record.status=='3'&&record.type!='WARRANT')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toRelieve(record)}>解除</Button>:null
+                            ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                         }
-                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
-                        {
-                            // ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
-                        }
-                        
                     </div>
             },
         ],
