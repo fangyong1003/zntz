@@ -81,13 +81,11 @@ class ProjectVerify extends Component {
                             {
                                 ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                             }
-                            
-                            <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
-                            {/* {
+                            {
                                 this.state.tabKey=='0'&&ishasBtn(this.props.location.state,'审批')?
                                 <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
                                 :null
-                            } */}
+                            }
                         
                     </div>
             },
