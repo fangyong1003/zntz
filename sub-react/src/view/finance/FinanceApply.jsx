@@ -272,8 +272,6 @@ class FinanceApply extends Component {
             curBankOption:this.state.curBankOption
         })
         const values = await this.submitformRef.current.getFieldsValue('detailList');
-        values.detailList[index].incomeCustomerBankId = '';
-        values.detailList[index].bankAccountName = '';
         this.submitformRef.current.setFieldsValue(values);
     }
     bankChange = async (value,option,index) => {
@@ -351,7 +349,7 @@ class FinanceApply extends Component {
                             expendCustomerNo:element.expendCustomerNo,
                             incomeCustomerNo:element.incomeCustomerNo,
                             bankAccountName:element.incomeCustomerBankId,
-                            incomeCustomerBankId:element.incomeCustomerBankCardNo,
+                            incomeCustomerBankId:element.incomeAccountNo,
                             amount:element.amount
                         })
                         countNum+=Number(element.amount);
@@ -359,16 +357,18 @@ class FinanceApply extends Component {
                     });
                     let fileArr = res.data.voucher?res.data.voucher:'';
                     let fileNewArr = [];
-                    (fileArr.split(',')||[]).forEach(element=>{
-                        fileNewArr.push({
-                            name:filterQueryString(element),
-                            response:{
-                                data:{
-                                    url:element,
+                    if(fileArr){
+                        (fileArr.split(',')||[]).forEach(element=>{
+                            fileNewArr.push({
+                                name:filterQueryString(element),
+                                response:{
+                                    data:{
+                                        url:element,
+                                    }
                                 }
-                            }
+                            })
                         })
-                    })
+                    }
 
                     this.setState({
                         rowData:record,
@@ -800,7 +800,7 @@ class FinanceApply extends Component {
                                                                 <Select onChange={(value,option)=>this.bankChange(value,option,index)}>
                                                                     {
                                                                         (this.state.curBankOption[index]||[]).map((item,index)=>
-                                                                            <Option className="doubleValSel" bankNo={item.bankNo} value={item.id} key={index} bankAccountNo={item.bankAccountNo}>
+                                                                            <Option className="doubleValSel" bankNo={item.bankNo} value={item.id} key={item.id} bankAccountNo={item.bankAccountNo}>
                                                                                 <p className="textColor">{item.bankName}</p>
                                                                                 <p className="textColor">{item.bankAccountNo}</p>
                                                                             </Option>)
