@@ -96,6 +96,9 @@ export default class WorkflowVerify extends Component {
     render(){
         const { workflowData, fileList } = this.state;
         const fileChange = (info,fatherIndex) => {
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+            }
             let newFileList = fileList;
             if(info.file.status != 'uploading'){
                 newFileList[fatherIndex] = info.fileList;
