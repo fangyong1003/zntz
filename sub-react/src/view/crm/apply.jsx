@@ -280,20 +280,10 @@ class Apply extends Component {
               otherPath:datas.otherPath,
               phoneNumber:datas.phoneNumber,
               seatNumber:datas.seatNumber,
+              remark:datas.remark,
               customerBankFormList:datas.customerBankApplyWrappers||[],
             });
 
-            // if(datas.checkTag=='1'){
-            //   this.formRef.current.setFieldsValue({
-            //     checktags:true
-            //   })
-            // }else{
-            //   this.formRef.current.setFieldsValue({
-            //     checktags:false
-            //   })
-            // }
-
-            
 
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
@@ -357,28 +347,8 @@ class Apply extends Component {
             otherPath:datas.otherPath,
             phoneNumber:datas.phoneNumber,
             seatNumber:datas.seatNumber,
+            remark:datas.remark
             });
-
-
-            // if(datas.checkTag=='1'){
-            //   this.formRef.current.setFieldsValue({
-            //     checktags:true
-            //   })
-            // }else{
-            //   this.formRef.current.setFieldsValue({
-            //     checktags:false
-            //   })
-            // }
-
-            // if(datas.legalActualConsistent=='1'){
-            //   this.formRef.current.setFieldsValue({
-            //     legalActualConsistents:true
-            //   })
-            // }else{
-            //   this.formRef.current.setFieldsValue({
-            //     legalActualConsistents:false
-            //   })
-            // }
 
             this.setState({
               bankList:datas.customerBankApplyWrappers||[{
@@ -1514,22 +1484,22 @@ class Apply extends Component {
                       <Col span={8}></Col>
                       <Col span={8}>
                         <Form.Item  label="客户类型" >
-                          {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'个人':'企业'}
+                         <div style={{lineHeight:'40px'}}> {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'个人':'企业'}</div>
                         </Form.Item>
                       </Col>
                       <Col span={8}>
                         <Form.Item  label="客户性质" >
-                          {this.state.checkIn.nature==null?'':this.state.checkIn.nature=='INTERNAL'?'内部':'外部'}
+                        <div style={{lineHeight:'40px'}}>{this.state.checkIn.nature==null?'':this.state.checkIn.nature=='INTERNAL'?'内部':'外部'}</div>
                         </Form.Item>
                       </Col>
                       <Col span={8}>
                         <Form.Item  label="证件类型" >
-                          {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'身份证':'营业执照'}
+                        <div style={{lineHeight:'40px'}}> {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'身份证':'营业执照'}</div>
                         </Form.Item>
                       </Col>
                       <Col span={8}>
                         <Form.Item  label="证件号"  >
-                          {this.state.checkIn.certNumber}
+                        <div style={{lineHeight:'40px'}}> {this.state.checkIn.certNumber}</div>
                         </Form.Item>
                       </Col>
                 </Row>

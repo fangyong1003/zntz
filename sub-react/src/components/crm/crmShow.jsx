@@ -18,7 +18,7 @@ class CrmShow extends Component {
 				   <td className={styles.contentTd}>{ot.type=='PERSON'?'个人':'企业'}</td>
 				 </tr>
 				 <tr>
-				   <td className={styles.oddNum}>客户性质</td>
+				   <td className={styles.oddNum}>变更后客户性质</td>
 				   <td className={styles.contentTd}>{ot.nature=='INTERNAL'?'内部客户':'外部客户'}</td>
 				   <td className={styles.oddNum}>证件号</td>
 				   <td className={styles.contentTd}>{ot.certNumber}</td>
