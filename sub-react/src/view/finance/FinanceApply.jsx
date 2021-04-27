@@ -354,6 +354,10 @@ class FinanceApply extends Component {
                         })
                         countNum+=Number(element.amount);
                         amountArr[index] = Number(element.amount);
+                        this.setState({
+                            countNum:countNum,
+                            amountArr:amountArr,
+                        })
                     });
                     let fileArr = res.data.voucher?res.data.voucher:'';
                     let fileNewArr = [];
@@ -369,12 +373,9 @@ class FinanceApply extends Component {
                             })
                         })
                     }
-
                     this.setState({
                         rowData:record,
                         fileList:fileNewArr,
-                        countNum:countNum,
-                        amountArr:amountArr,
                     })
                     let values = {            
                         title:res.data.title,
