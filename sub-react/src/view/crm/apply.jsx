@@ -869,17 +869,14 @@ class Apply extends Component {
   fileChange1 =(info) =>{
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
-      this.setState({
-        fileList1:info.fileList
-      })
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
-      this.setState({
-        fileList1:info.fileList
-      })
     }
+    this.setState({
+      fileList1:info.fileList
+    })
   }
 
   fileChange =(info) =>{
@@ -893,18 +890,14 @@ class Apply extends Component {
           info.fileList[i].name = `营业执照(${this.state.accountName})`
         }
       }
-
-      this.setState({
-        fileList:info.fileList
-      })
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
-      this.setState({
-        fileList:info.fileList
-      })
     }
+    this.setState({
+      fileList:info.fileList
+    })
   }
   dels=(file)=>{
     this.setState({

@@ -99,10 +99,10 @@ export default class WorkflowVerify extends Component {
             let newFileList = fileList;
             if(info.file.status != 'uploading'){
                 newFileList[fatherIndex] = info.fileList;
-                this.setState({
-                    fileList:newFileList,
-                })
             }
+            this.setState({
+                fileList:newFileList,
+            })
         }
         const FileArrRender = function(props){
             const { itemData,fatherIndex } = props
