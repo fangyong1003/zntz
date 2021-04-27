@@ -347,11 +347,11 @@ export default class ProjectDetail extends Component {
                                                         <td>发起单位</td>
                                                         <td></td>
                                                         <td>关联信息</td>
-                                                        <td>{element.relatedInfoName}</td>
+                                                        <td>{element.relatedType=='PROJECT'?'关联项目信息':'无关联信息'}</td>
                                                     </tr>
                                                     <tr>
                                                         <td>项目名称</td>
-                                                        <td>{element.typeName}</td>
+                                                        <td>{element.relatedInfoName}</td>
                                                         <td>担保品编号</td>
                                                         <td></td>
                                                         <td>用款类别</td>

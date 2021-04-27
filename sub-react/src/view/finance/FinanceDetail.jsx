@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import { Button, Modal } from 'antd';
+import { Button, Modal, message } from 'antd';
 import { chineseStr, filterQueryString, formatDate } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
@@ -8,10 +8,8 @@ export default class FinanceDetail extends Component {
         visibles:false,
         warrantList:[],
     }
-    componentWillReceiveProps(){
-        this.projectChange(this.props.detailMsg.relatedInfoNo);
-    }
     projectChange = value => {
+        if(value==''||value==undefined||value==null)return
 		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
             name:'',
             warrantType:'',
@@ -36,6 +34,7 @@ export default class FinanceDetail extends Component {
 
     }
     lookWarrant = () => {
+        this.projectChange(this.props.detailMsg.relatedInfoNo);
         this.setState({
             visibles:true
         })
@@ -122,7 +121,7 @@ export default class FinanceDetail extends Component {
                             <td>用款凭证</td>
                             <td colSpan={3}>
                                 {
-                                    (detailMsg.voucher?detailMsg.voucher.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink">{filterQueryString(item)}</Button>)
+                                    (detailMsg.voucher?detailMsg.voucher.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink" key={item}>{filterQueryString(item)}</Button>)
                                 }
                             </td>
                         </tr>
@@ -137,7 +136,7 @@ export default class FinanceDetail extends Component {
                         <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
                     ]}>
                     {
-                        (this.state.warrantList||[]).map(element=><p><a className="goldLink">{element.warrantNo}</a></p>)
+                        (this.state.warrantList||[]).map(element=><p key={element.warrantNo}><a className="goldLink" onClick={()=>this.props.warrantFun({warrantNo:element.warrantNo})} key={element.warrantNo}>{element.warrantNo}</a></p>)
                     }
                 </Modal>
             </div>

@@ -2,6 +2,10 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm, Modal } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined } from '@ant-design/icons';
 import { tableStyleFun, formatDate, filterQueryString, chineseStr } from '@public/'
 import { withRouter } from 'react-router-dom'
@@ -130,10 +134,34 @@ class FinanceApply extends Component {
         projectOptions:[],
         warrantList:[],
         visibles:false,
+        detailMsg:'',
+        warrantVisible:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
         this.getOptionList();
+    }
+    lookWarrentDetail = record =>{
+		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detailMsg:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+        this.setState({
+            warrentVisible:true,
+        })
+    }
+    closeWarrant = () => {
+        this.setState({
+            warrentVisible:false,
+        })
     }
     relatedChange = value => {
         this.setState({
@@ -151,6 +179,7 @@ class FinanceApply extends Component {
         })
     }
     projectChange = value => {
+        if(value==''||value==undefined||value==null)return
 		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
             name:'',
             warrantType:'',
@@ -774,7 +803,7 @@ class FinanceApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <FinanceDetail detailMsg={this.state.detail}/>
+                    <FinanceDetail detailMsg={this.state.detail} warrantFun={this.lookWarrentDetail}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancel}>关 闭</Button>
                     </div>
@@ -983,6 +1012,27 @@ class FinanceApply extends Component {
                     ]}>
                     {
                         (this.state.warrantList||[]).map(element=><p><a className="goldLink">{element.warrantNo}</a></p>)
+                    }
+                </Modal>
+                <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeWarrant}>关 闭</Button>,
+                    ]}>
+                    {/* 抵押 */}
+                    {
+                        this.state.detailMsg.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.detailMsg.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.detailMsg.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
                 </Modal>
             </div>
