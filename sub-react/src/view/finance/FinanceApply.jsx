@@ -637,12 +637,14 @@ class FinanceApply extends Component {
 	render(){
         const fileChange = (info) => {
             if(info.file.status != 'uploading'){
-                console.log(info.fileList)
                 this.setState({
                     fileList:info.fileList,
                 })
             }
-        }
+        }        
+        const handlePreview = async file => {
+            window.open(file.response.data.url)
+        };
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -850,7 +852,7 @@ class FinanceApply extends Component {
                         <Row>
                             <Col span={8}>
                                 <Form.Item label="用款凭证：" name="voucher">
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} multiple>
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} multiple onPreview={handlePreview}>
                                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                     </Upload>
                                 </Form.Item>

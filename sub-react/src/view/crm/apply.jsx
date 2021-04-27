@@ -1000,17 +1000,7 @@ class Apply extends Component {
   }
 
    handlePreview = async file => {
-    let src = file.response.data.url;
-    if(!src){
-      src = await new Promise(resolve => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file.originFileObj);
-        reader.onload = () => resolve(reader.result);
-      });
-    }
-    console.log(src);
-    const imgWindow = window.open(src);
-    imgWindow.document.write(image.outerHTML);
+    window.open(file.response.data.url)
 };
 
   handleActual =value=>{
