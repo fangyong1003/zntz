@@ -1,8 +1,50 @@
 import React, {Component} from 'react'
-import { Button } from 'antd';
+import { Button, Modal } from 'antd';
 import { chineseStr, filterQueryString, formatDate } from '@public/'
+import * as API from '@api/index'
 import '@assets/css/public.scss'
 export default class FinanceDetail extends Component {
+    state = {
+        visibles:false,
+        warrantList:[],
+    }
+    componentWillReceiveProps(){
+        this.projectChange(this.props.detailMsg.relatedInfoNo);
+    }
+    projectChange = value => {
+		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
+            name:'',
+            warrantType:'',
+            status:'1',
+            listType:'1',
+			pageNum:1,
+            pageSize:100,
+            enablePaging:false,
+            projectNo:value,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    warrantList:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    warrantList:[],
+                })
+			}
+		})
+
+    }
+    lookWarrant = () => {
+        this.setState({
+            visibles:true
+        })
+    }
+    closeRecords = () => {
+        this.setState({
+            visibles:false
+        })
+    }
     render(){
         const { detailMsg } = this.props;
         return(
@@ -19,8 +61,19 @@ export default class FinanceDetail extends Component {
                             <td>发起部门</td>
                             <td>{detailMsg.applyOperatorDeptName}</td>
                             <td>关联信息</td>
-                            <td>{detailMsg.relatedInfoName}</td>
+                            <td>{detailMsg.relatedType=='PROJECT'?'关联项目信息':'无关联信息'}</td>
                         </tr>
+                        {
+                            detailMsg.relatedType=='PROJECT'?
+                            <tr>
+                                <td>项目名称</td>
+                                <td>{detailMsg.relatedInfoName}</td>
+                                <td>担保品编号</td>
+                                <td>
+                                    <a className="goldLink" onClick={this.lookWarrant}>查看</a>
+                                </td>
+                            </tr>:null
+                        }
                         <tr>
                             <td>用款类别</td>
                             <td>{detailMsg.typeStr}</td>
@@ -79,6 +132,14 @@ export default class FinanceDetail extends Component {
                         </tr>
                     </tbody>
                 </table>
+                <Modal title="查看担保品" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
+                    ]}>
+                    {
+                        (this.state.warrantList||[]).map(element=><p><a className="goldLink">{element.warrantNo}</a></p>)
+                    }
+                </Modal>
             </div>
         )
     }
