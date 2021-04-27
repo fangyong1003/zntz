@@ -131,7 +131,7 @@ class ProjectVerify extends Component {
             projectNo: this.state.rowData.projectNo,
         }).then(res=>{
             if(res.code=='000000'){
-                window.location.href = res.data;
+                window.open(res.data);
             }else{
                 message.error(res.msg);
             }
