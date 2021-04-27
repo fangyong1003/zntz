@@ -517,7 +517,7 @@ class AccountApply extends Component {
                                 <Form.Item label="客户：" name="customerName" rules={[{ required: true, message: '不能为空' }]}>
                                     <Select showSearch filterOption={false} onSearch={this.handleCurSearch} value={this.state.searchCurName} onChange={this.curChange}>
                                         {
-                                            (this.state.curtormerOption || []).map(item=><Option value={item.customerName} key={item.customerNo}>{item.name}</Option>)
+                                            (this.state.curtormerOption || []).map(item=><Option value={item.customerName} key={item.customerNo}>{item.bankAccountName}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
