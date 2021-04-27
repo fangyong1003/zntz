@@ -170,17 +170,32 @@ class AccountApply extends Component {
 		})
     }
     handleCurSearch = value => {
-        API.GET(`/${API.ApiPath}/v1/customer/get/nature`,{name:value}).then(res=>{
+        API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
+            customerName:value,
+            customerNature:'EXTERNAL',
+        }).then(res=>{
             if(res.code=='000000'){
+                deepOptions[index] = res.data || [];
+                let singleArr = [];
+                (res.data || []).forEach(item=>{
+                    if(singleArr.length<=0){
+                        singleArr.push(item);
+                    }else{
+                        let isIncludes = singleArr.find(element=>(item.customerNo==element.customerNo));
+                        if(isIncludes==undefined){
+                            singleArr.push(item);
+                        }
+                    }
+                })
                 this.setState({
-                    curtormerOption:res.data||[],
+                    curtormerOption:singleArr||[],
                     searchCurName:value,
                 })
             }else{
                 this.setState({
                     curtormerOption:[],
                 })
-            }
+			}
         })
     };
 	handleBankSearch = value=>{//银行卡模糊搜索
