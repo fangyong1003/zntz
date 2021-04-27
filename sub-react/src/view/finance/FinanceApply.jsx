@@ -189,7 +189,7 @@ class FinanceApply extends Component {
 			}
 		})
     }
-    handleCurSearch = (value,index,type,options) => {
+    handleCurSearch = async (value,index,type,options) => {
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOption))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingle))
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
@@ -226,7 +226,7 @@ class FinanceApply extends Component {
 			}
 		})
     }
-    handleCurSearchs = (value,index) => {
+    handleCurSearchs = async (value,index) => {
         let deepOptions = JSON.parse(JSON.stringify(this.state.curtormerOptions))
         let deepOptionSingle = JSON.parse(JSON.stringify(this.state.curtormerOptionSingles))
 		API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
@@ -341,12 +341,12 @@ class FinanceApply extends Component {
                     let arr = [];
                     let countNum = 0;
                     let amountArr = [];
-                    (res.data.detailList || []).forEach((element,index) => {
+                    (res.data.detailList || []).forEach(async (element,index) => {
                         let options = {
                             customerNo:element.incomeCustomerNo
                         }
-                        this.handleCurSearch(element.incomeCustomerName,index,2,options);
-                        this.handleCurSearchs(element.expendCustomerName,index);
+                        await this.handleCurSearch(element.incomeCustomerName,index,2,options);
+                        await this.handleCurSearchs(element.expendCustomerName,index);
                         arr.push({
                             expendCustomerNo:element.expendCustomerNo,
                             incomeCustomerNo:element.incomeCustomerNo,
@@ -708,7 +708,6 @@ class FinanceApply extends Component {
                             expendCustomerNo:'',
                             bankAccountName:'',
                             incomeCustomerNo:'',
-                            bankAccountName:'',
                             incomeCustomerBankId:'',
                             amount:'',
                         }]}
@@ -802,8 +801,8 @@ class FinanceApply extends Component {
                                                                     {
                                                                         (this.state.curBankOption[index]||[]).map((item,index)=>
                                                                             <Option className="doubleValSel" bankNo={item.bankNo} value={item.id} key={index} bankAccountNo={item.bankAccountNo}>
-                                                                                <p class="textColor">{item.bankName}</p>
-                                                                                <p class="textColor">{item.bankAccountNo}</p>
+                                                                                <p className="textColor">{item.bankName}</p>
+                                                                                <p className="textColor">{item.bankAccountNo}</p>
                                                                             </Option>)
                                                                     }
                                                                 </Select>
