@@ -999,6 +999,20 @@ class Apply extends Component {
     })
   }
 
+   handlePreview = async file => {
+    let src = file.response.data.url;
+    if(!src){
+      src = await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file.originFileObj);
+        reader.onload = () => resolve(reader.result);
+      });
+    }
+    console.log(src);
+    const imgWindow = window.open(src);
+    imgWindow.document.write(image.outerHTML);
+};
+
   handleActual =value=>{
     for(var i in this.state.nameList){
         if(value ==this.state.nameList[i].customerNo){
@@ -1223,13 +1237,13 @@ class Apply extends Component {
                     <Checkbox onChange={this.isvalidate} checked={this.state.checkTag=='1'}>是</Checkbox> 
                   </Form.Item>
                   <Form.Item  label="身份证(附件)" className="labelWidth"   name="certPath"  >
-                      <Upload action={`/${API.ApiPath}/v1/upload/file`} multiple="true" fileList={this.state.fileList} onChange={this.fileChange}>
+                      <Upload action={`/${API.ApiPath}/v1/upload/file`} multiple="true" fileList={this.state.fileList} onChange={this.fileChange} onPreview={this.handlePreview}>
                           <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                       </Upload>
                   </Form.Item>
             </div>
             <Form.Item  label="其他资料" className="labelWidth"   name="otherPath" >
-                    <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
+                    <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1} onPreview={this.handlePreview}>
                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                     </Upload>
                 </Form.Item>
