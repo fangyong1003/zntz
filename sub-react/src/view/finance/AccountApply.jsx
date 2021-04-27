@@ -175,7 +175,6 @@ class AccountApply extends Component {
             customerNature:'EXTERNAL',
         }).then(res=>{
             if(res.code=='000000'){
-                deepOptions[index] = res.data || [];
                 let singleArr = [];
                 (res.data || []).forEach(item=>{
                     if(singleArr.length<=0){
