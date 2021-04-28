@@ -172,7 +172,7 @@ class AccountApply extends Component {
     handleCurSearch = value => {
         API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
             customerName:value,
-            customerNature:'EXTERNAL',
+            customerNature:'INTERNAL',
         }).then(res=>{
             if(res.code=='000000'){
                 let singleArr = [];
