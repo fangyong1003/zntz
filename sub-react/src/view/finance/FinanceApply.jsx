@@ -636,6 +636,7 @@ class FinanceApply extends Component {
         const fileChange = info => {
             if(info.file.status === 'error'){
                 message.error('上传失败')
+                info.fileList.pop();
             }
             this.setState({
                 fileList:info.fileList,

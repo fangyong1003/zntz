@@ -98,6 +98,7 @@ export default class WorkflowVerify extends Component {
         const fileChange = (info,fatherIndex) => {
             if(info.file.status === 'error'){
                 message.error('上传失败')
+                info.fileList.pop();
             }
             let newFileList = fileList;
             if(info.file.status != 'uploading'){

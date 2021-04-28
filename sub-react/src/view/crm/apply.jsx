@@ -871,6 +871,7 @@ class Apply extends Component {
       message.success(`${info.file.name}上传成功`);
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
+      info.fileList.pop();
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
     }
@@ -892,6 +893,7 @@ class Apply extends Component {
       }
     } else if (info.file.status === 'error') {
       message.error(`${info.file.name} 上传失败`);
+      info.fileList.pop();
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
     }
