@@ -78,6 +78,7 @@ class ProjectVerify extends Component {
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                             {
                                 ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                             }

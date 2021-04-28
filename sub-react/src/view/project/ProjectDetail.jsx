@@ -1,6 +1,11 @@
 import React, {Component} from 'react'
-import { Tabs, Image, Space, Modal, Collapse, Button } from 'antd';
+import { Tabs, Image, Space, Modal, Collapse, Button, message } from 'antd';
 import Records from '@/components/workFlow/Records.jsx'
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
+import * as API from '@api/index'
 import { dateTime } from '@public/'
 import '@assets/css/public.scss'
 import '@assets/css/projectDetail.scss'
@@ -10,9 +15,35 @@ export default class ProjectDetail extends Component {
     state = {
         tabsVal:'0',
         visibles:false,
+        visible:false,
+        warrantList:[],
+        warrentVisible:false,
+        warrantDetailMsg:'',
     }
     componentDidMount(){
         this.props.onRef(this)
+    }
+    lookWarrentDetail = record =>{
+		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    warrantDetailMsg:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    warrantDetailMsg:'',
+                })
+			}
+		})
+        this.setState({
+            warrentVisible:true,
+        })
+    }
+    closeWarrant = () => {
+        this.setState({
+            warrentVisible:false,
+        })
     }
     looRecord = (e,item) => {
         e.stopPropagation();
@@ -65,6 +96,42 @@ export default class ProjectDetail extends Component {
                 return true
             }
         }
+    }
+    projectChange = value => {
+        if(value==''||value==undefined||value==null)return
+		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
+            name:'',
+            warrantType:'',
+            status:'1',
+            listType:'1',
+			pageNum:1,
+            pageSize:100,
+            enablePaging:false,
+            projectNo:value,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    warrantList:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    warrantList:[],
+                })
+			}
+		})
+
+    }
+    lookWarrant = () => {
+        this.projectChange(this.props.financeMsg.relatedInfoNo);
+        this.setState({
+            visible:true
+        })
+    }
+    closeRecords = () => {
+        this.setState({
+            visible:false
+        })
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
@@ -331,11 +398,13 @@ export default class ProjectDetail extends Component {
                         </TabPane>:null
                     }
                     {
-                        this.isEmpty(financeMsg)?
+                        // this.isEmpty(financeMsg)?
+                        true?
                         <TabPane tab="放款信息" key="2">
                             <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
                                 {
-                                    (financeMsg || []).map(element=>
+                                    // (financeMsg || []).map(element=>
+                                    [1,2,3,4,5,6].map(element=>
                                         <Panel header={<HeaderLoan content={element}/>} showArrow={false}>
                                             <table className="commonTable">
                                                 <tbody>
@@ -353,7 +422,12 @@ export default class ProjectDetail extends Component {
                                                         <td>项目名称</td>
                                                         <td>{element.relatedInfoName}</td>
                                                         <td>担保品编号</td>
-                                                        <td></td>
+                                                        <td>
+                                                            {
+                                                                // element.relatedType=='PROJECT'?<a className="goldLink" onClick={this.lookWarrant}>查看</a>:null
+                                                            }
+                                                            <a className="goldLink" onClick={this.lookWarrant}>查看</a>
+                                                        </td>
                                                         <td>用款类别</td>
                                                         <td>{element.typeStr}</td>
                                                         <td></td>
@@ -461,6 +535,35 @@ export default class ProjectDetail extends Component {
                         <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
                     ]}>
                     <Records onRef={ref => this.$RecordDetail=ref}/>
+                </Modal>
+                <Modal title="查看担保品" forceRender visible={this.state.visible} style={{minWidth:'960px'}} onCancel={this.closeRecords}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
+                    ]}>
+                    {
+                        (this.state.warrantList||[]).map(element=><p key={element.warrantNo}><a className="goldLink" onClick={()=>this.lookWarrentDetail({warrantNo:element.warrantNo})} key={element.warrantNo}>{element.warrantNo}</a></p>)
+                    }
+                </Modal>
+                <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeWarrant}>关 闭</Button>,
+                    ]}>
+                    {/* 抵押 */}
+                    {
+                        this.state.warrantDetailMsg.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.warrantDetailMsg.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.warrantDetailMsg.type=='WARRANT'?<WarrentDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.warrantDetailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                    }
                 </Modal>
             </div>
         )
