@@ -1076,7 +1076,7 @@ class PayManage extends Component {
                     <Form ref={this.pwdFormRef} {...layout} labelAlign="right" name="pwdForm" onFinish={this.pwdPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
+                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}} className="pwdLabel">
                                     <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
                                 </Form.Item>
                             </Col>
@@ -1311,7 +1311,7 @@ class PayManage extends Component {
                         </table>
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
+                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}} className="pwdLabel">
                                     <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
                                 </Form.Item>
                             </Col>
@@ -1588,7 +1588,7 @@ class PayManage extends Component {
                         </table>
                         <Row>
                             <Col span={24}>
-                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}}>
+                                <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}} className="pwdLabel">
                                     <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
                                 </Form.Item>
                             </Col>
