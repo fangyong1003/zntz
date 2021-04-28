@@ -633,7 +633,7 @@ class FinanceApply extends Component {
         })
     }
 	render(){
-        const fileChange = (info) => {
+        const fileChange = info => {
             if(info.file.status === 'error'){
                 message.error('上传失败')
             }
@@ -783,7 +783,7 @@ class FinanceApply extends Component {
                                                             <Form.Item name={[field.name, 'expendCustomerNo']} fieldKey={[field.fieldKey, 'expendCustomerNo']} className="common_table_form">
                                                                 <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearchs(value,index)} value={this.state.searchCurNames}>
                                                                     {
-                                                                        (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                                        (this.state.curtormerOptionSingles[index]||[]).map(item=><Option value={item.customerNo} key={item.id}>{item.customerName}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -792,7 +792,7 @@ class FinanceApply extends Component {
                                                             <Form.Item name={[field.name, 'incomeCustomerNo']} fieldKey={[field.fieldKey, 'incomeCustomerNo']} className="common_table_form">
                                                                 <Select showSearch filterOption={false} onSearch={value=>this.handleCurSearch(value,index,1)} value={this.state.searchCurName} onChange={(value,option)=>this.curChange(value,option,index)}>
                                                                     {
-                                                                        (this.state.curtormerOptionSingle[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={item.id}>{item.bankAccountName}</Option>)
+                                                                        (this.state.curtormerOptionSingle[index]||[]).map(item=><Option customerNo={item.customerNo} value={item.customerNo} key={item.id}>{item.customerName}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -826,7 +826,6 @@ class FinanceApply extends Component {
                                                                     expendCustomerNo:'',
                                                                     bankAccountName:'',
                                                                     incomeCustomerNo:'',
-                                                                    bankAccountName:'',
                                                                     incomeCustomerBankId:'',
                                                                     amount:'',
                                                                     });
