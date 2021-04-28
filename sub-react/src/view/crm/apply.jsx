@@ -1343,12 +1343,12 @@ class Apply extends Component {
             </div>
             <div className="FromRows">
             <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
-                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} >
+                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} onPreview={this.handlePreview}>
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
               <Form.Item  label="其他资料" name="otherPath"  className="labelWidth">
-                <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1}>
+                <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1} onPreview={this.handlePreview}>
                     <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                 </Upload>
               </Form.Item>
