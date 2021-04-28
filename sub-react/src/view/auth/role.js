@@ -92,7 +92,7 @@ class Role extends Component {
 									 okText="确 定"
 									 cancelText="取 消"
 								 >
-										 {ishasBtn(this.props.location.state,'删除')? <a className="goldLink">删除</a>:null}
+										 {ishasBtn(this.props.location.state,'删除')&&record.statusStr!='启用'? <a className="goldLink">删除</a>:null}
 								 </Popconfirm>
 								 :null
 							}
