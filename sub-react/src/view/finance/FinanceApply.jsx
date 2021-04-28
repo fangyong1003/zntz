@@ -271,8 +271,6 @@ class FinanceApply extends Component {
         this.setState({
             curBankOption:this.state.curBankOption
         })
-        const values = await this.submitformRef.current.getFieldsValue('detailList');
-        this.submitformRef.current.setFieldsValue(values);
     }
     bankChange = async (value,option,index) => {
         const values = await this.submitformRef.current.getFieldsValue('detailList');
