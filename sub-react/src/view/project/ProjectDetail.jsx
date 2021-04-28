@@ -398,13 +398,11 @@ export default class ProjectDetail extends Component {
                         </TabPane>:null
                     }
                     {
-                        // this.isEmpty(financeMsg)?
-                        true?
+                        this.isEmpty(financeMsg)?
                         <TabPane tab="放款信息" key="2">
                             <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
                                 {
-                                    // (financeMsg || []).map(element=>
-                                    [1,2,3,4,5,6].map(element=>
+                                    (financeMsg || []).map(element=>
                                         <Panel header={<HeaderLoan content={element}/>} showArrow={false}>
                                             <table className="commonTable">
                                                 <tbody>
@@ -424,9 +422,8 @@ export default class ProjectDetail extends Component {
                                                         <td>担保品编号</td>
                                                         <td>
                                                             {
-                                                                // element.relatedType=='PROJECT'?<a className="goldLink" onClick={this.lookWarrant}>查看</a>:null
+                                                                element.relatedType=='PROJECT'?<a className="goldLink" onClick={this.lookWarrant}>查看</a>:null
                                                             }
-                                                            <a className="goldLink" onClick={this.lookWarrant}>查看</a>
                                                         </td>
                                                         <td>用款类别</td>
                                                         <td>{element.typeStr}</td>
