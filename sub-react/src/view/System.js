@@ -118,9 +118,9 @@ class System extends Component {
 		let pp =[];
 		for(var i in tt){
 		for(var j in tt[i].children){
-			if(tt[i].children[j].path == e.key){
+			if(tt[i].children[j].href == e.key){
 				pp = tt[i].children[j].meta||[];
-				// console.log(pp);
+				console.log(pp);
 			}
 		}
 	}

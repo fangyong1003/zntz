@@ -106,15 +106,15 @@ class Role extends Component {
 		confirmLoading:false,
 		visible:false,
 		authVisible:false,
-    data:[],
+   		data:[],
 		allMenu:[],
 		resData:[],//选中菜单
 		menuIds:[],//上次选中菜单
 		page:1,
 		pageSize:10,
 		total:1,
-    roleId:'',
-    searchName:''
+		roleId:'',
+		searchName:''
 	}
 	componentWillMount(){
 		this.getList();
