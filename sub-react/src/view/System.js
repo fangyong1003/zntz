@@ -35,13 +35,14 @@ class System extends Component {
   			routers:[],
   			infoVisible:false,
   			pwdVisible:false,
-        openKeys:[]
+        	openKeys:[]
   	};
 	componentDidMount(){
 		const menuTreeNode =this.renderTree(mockroute);
 		this.setState({
 			menuTreeNode: menuTreeNode
 		});
+		console.log(this.props.location.pathname);
 	}
   componentDidUpdate(){
     if(this.state.flag){
@@ -63,13 +64,13 @@ class System extends Component {
       return data.map((item) =>{
         if(item.children&&item.children.length>0){
           return (
-            <SubMenu key={item.path} icon={<MenuIcon imgSrc={require(`@/assets/image/${item.iconCls}`)} imgStyle={{marginBottom: 5}} />}  title={item.name}>
+            <SubMenu key={item.href} icon={<MenuIcon imgSrc={require(`@/assets/image/${item.iconCls}`)} imgStyle={{marginBottom: 5}} />}  title={item.name}>
               {this.renderTree(item.children)}
             </SubMenu>
           )
         }else{
           return(
-            <Menu.Item key={item.path} title={item.name} >
+            <Menu.Item key={item.href} title={item.name} >
               {item.name}
             </Menu.Item>
           )
@@ -85,6 +86,7 @@ class System extends Component {
        path:data[i].path,
        name:data[i].name,
        component: '',
+	   href:data[i].href,
        iconCls: data[i].iconCls,
        remark:data[i].remark
      }
@@ -94,7 +96,8 @@ class System extends Component {
        for (var j = 0; j < children.length; j++) {
          let y =require(`../${children[j].path}`).default;
          arr[i].children[j] = {
-                 path: children[j].href,
+                 href: children[j].href,
+				 path:children[j].path,
                  component:y,
                  name: children[j].name,
                  meta:children[j].meta
@@ -117,7 +120,7 @@ class System extends Component {
 		for(var j in tt[i].children){
 			if(tt[i].children[j].path == e.key){
 				pp = tt[i].children[j].meta||[];
-				console.log(pp);
+				// console.log(pp);
 			}
 		}
 	}
@@ -189,7 +192,7 @@ class System extends Component {
 	}
 
   setOpen=(openKeys)=>{
-    console.log(openKeys);
+    console.log(openKeys,1111);
     if(openKeys.length===1||openKeys.lenght==0){
       this.setState({
         openKeys
@@ -222,6 +225,19 @@ class System extends Component {
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
 		const {openKeys} =this.state;
+		console.log(openKeys);
+		const path = this.props.location.pathname;
+		if(path!=''&&openKeys.length==0){
+			//刷新回显
+			for(var i in this.state.mockroute){
+				for(var j in this.state.mockroute[i].children){
+					if(this.state.mockroute[i].children[j].href == path){
+						openKeys.push(this.state.mockroute[i].href)
+					}
+				}
+			}
+			console.log(openKeys);
+		}
 
 		// 渲染菜单是需要树状路由结构
 		// 渲染systemRouter是需要平级路由结构的
@@ -245,7 +261,7 @@ class System extends Component {
 					</Header>
 					<Layout>
 						<Sider width={200} className="site-layout-background"  collapsed={this.state.collapsed}>
-							<Menu theme="dark" defaultSelectedKeys={['1']} mode="inline" openKeys={openKeys} onOpenChange={this.setOpen} onClick={this.handleClick}>{this.state.menuTreeNode}</Menu>
+							<Menu theme="dark" selectedKeys={[path]} mode="inline" openKeys={openKeys} onOpenChange={this.setOpen} onClick={this.handleClick}>{this.state.menuTreeNode}</Menu>
 						</Sider>
 						<Layout style={{ padding: '10px' }}>
 							<Content style={{ margin: '16px',background:'#fff' }}>

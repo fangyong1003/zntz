@@ -253,7 +253,7 @@ class Apply extends Component {
             if(datas.certPath){
               (datas.certPath.split(',')||[]).forEach(element=>{
                   fileNewArr.push({
-                      name:filterQueryString(element),
+                      name:`身份证(${datas.name})`,
                       response:{
                           data:{
                               url:element,
@@ -312,7 +312,7 @@ class Apply extends Component {
               if(datas.certPath){
             (datas.certPath.split(',')||[]).forEach(element=>{
                 fileNewArr.push({
-                    name:filterQueryString(element),
+                    name:`营业执照(${datas.name})`,
                     response:{
                         data:{
                             url:element,
