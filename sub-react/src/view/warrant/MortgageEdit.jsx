@@ -261,6 +261,12 @@ export default class MortgageEdit extends Component{
                         fileList1:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList1:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const fileChange2 = info => {
@@ -270,11 +276,18 @@ export default class MortgageEdit extends Component{
                         fileList2:info.fileList,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.setState({
                         fileList2:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList2:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const fileChange3 = info => {
@@ -284,11 +297,18 @@ export default class MortgageEdit extends Component{
                         fileList3:info.fileList,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.setState({
                         fileList3:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList3:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const fileChange4 = (info,index) => {
@@ -296,15 +316,22 @@ export default class MortgageEdit extends Component{
                 if(info.file.response.code=='000000'){
                     this.state.fileList4[index] = info.fileList
                     this.setState({
-                        fileList:this.state.fileList4,
+                        fileList4:this.state.fileList4,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.state.fileList4[index] = info.fileList
                     this.setState({
-                        fileList:this.state.fileList4,
+                        fileList4:this.state.fileList4,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList4:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const handlePreview = async file => {

@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Upload, DatePicker } from 'antd';
+import {Col, Button, Form, Input, message, Select, Upload, DatePicker } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import * as API from '@api/index'
 import '@assets/css/public.scss';
@@ -157,11 +157,18 @@ export default class PledgeEdit extends Component{
                         fileList1:info.fileList,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.setState({
                         fileList1:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const fileChange2 = info => {
@@ -171,11 +178,18 @@ export default class PledgeEdit extends Component{
                         fileList2:info.fileList,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.setState({
                         fileList2:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList2:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const fileChange3 = info => {
@@ -185,11 +199,18 @@ export default class PledgeEdit extends Component{
                         fileList3:info.fileList,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.setState({
                         fileList3:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList3:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const fileChange4 = info => {
@@ -199,11 +220,18 @@ export default class PledgeEdit extends Component{
                         fileList4:info.fileList,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.setState({
                         fileList4:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList4:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const handlePreview = async file => {

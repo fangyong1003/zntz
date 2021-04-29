@@ -95,11 +95,18 @@ export default class WarrantEdit extends Component{
                         fileList:info.fileList,
                     })
                 }else{
+                    message.error('上传失败')
                     info.fileList.pop();
                     this.setState({
                         fileList:info.fileList,
                     })
                 }
+            }else if(info.file.status=='error'){
+                info.fileList.pop();
+                this.setState({
+                    fileList:info.fileList,
+                })
+                message.error('上传失败')
             }
         }
         const handlePreview = async file => {
