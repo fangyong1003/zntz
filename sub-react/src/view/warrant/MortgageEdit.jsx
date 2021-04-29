@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import { Col, Button, Form, Input, message, Select, Divider, DatePicker, Upload, Cascader, Checkbox, Space } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import * as API from '@api/index'
-import { regionDataPlus } from 'element-china-area-data'
+import { regionData } from 'element-china-area-data'
 import '@assets/css/public.scss';
 const { TextArea } = Input;
 const { Option } = Select;
@@ -448,7 +448,7 @@ export default class MortgageEdit extends Component{
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="土地坐落：" name="landAddress" rules={[{ required: true, message: '不能为空' }]}>
-                        <Cascader options={regionDataPlus} placeholder="请选择"/>
+                        <Cascader options={regionData} placeholder="请选择"/>
                     </Form.Item>
                 </Col>
                 <Col xl={{span:16}} lg={{span:12}}>
@@ -523,7 +523,7 @@ export default class MortgageEdit extends Component{
                                     <Col span={8}></Col>
                                     <Col span={8}>
                                         <Form.Item label="房屋坐落：" name={[field.name, 'houserAddress']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
-                                            <Cascader options={regionDataPlus} placeholder="请选择"/>
+                                            <Cascader options={regionData} placeholder="请选择"/>
                                         </Form.Item>
                                     </Col>
                                     <Col span={16}>

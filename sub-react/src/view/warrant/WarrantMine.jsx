@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Popconfirm, DatePicker } from 'antd';
+import { CodeToText, TextToCode } from 'element-china-area-data'
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
@@ -330,6 +331,9 @@ class WarrantMine extends Component {
                                 })
                             })
                         }
+                        let houseProvince = element.houseProvince?(TextToCode[element.houseProvince]?TextToCode[element.houseProvince].code:null):null;
+                        let houseCity = element.houseProvince&&element.houseCity?(TextToCode[element.houseProvince][element.houseCity]?TextToCode[element.houseProvince][element.houseCity].code:null):null;
+                        let houseCounty = element.houseProvince&&element.houseCity&&element.houseCounty?(TextToCode[element.houseProvince][element.houseCity][element.houseCounty]?TextToCode[element.houseProvince][element.houseCity][element.houseCounty].code:null):null;
                         formatHouse.push({
                             houseCertificateNo:element.houseCertificateNo,
                             certificateLandTag:element.certificateLandTag=='0'?[false]:[true],
@@ -338,7 +342,7 @@ class WarrantMine extends Component {
                             coOwner:element.coOwner?element.coOwner.split(','):[],
                             housePurpose:element.housePurpose,
                             houseArea:element.houseArea,
-                            houserAddress:[element.houseProvince,element.houseCity,element.houseCounty],
+                            houserAddress:houseProvince&&houseCity&&houseCounty?[houseProvince,houseCity,houseCounty]:[],
                             houseAddressDetail:element.houseAddressDetail,
                             houseRemark:element.houseRemark,
                             houseCertificateReport:{fileList:fileNewArr4[outerIndex]},
@@ -388,6 +392,9 @@ class WarrantMine extends Component {
                 }else if(type==3){//重签
                     contractNoF = '';
                 }
+                let landProvince = landDetail.landProvince?(TextToCode[landDetail.landProvince]?TextToCode[landDetail.landProvince].code:nul):null;
+                let landCity = landDetail.landProvince&&landDetail.landCity?(TextToCode[landDetail.landProvince][landDetail.landCity]?TextToCode[landDetail.landProvince][landDetail.landCity].code:null):null;
+                let landCounty = landDetail.landProvince&&landDetail.landCity&&landDetail.landCounty?(TextToCode[landDetail.landProvince][landDetail.landCity][landDetail.landCounty]?TextToCode[landDetail.landProvince][landDetail.landCity][landDetail.landCounty].code:null):null;
                 await this.submitFormRef.current.setFieldsValue({
                     projectNo:res.data.projectNo,
                     type:res.data.type,
@@ -414,7 +421,7 @@ class WarrantMine extends Component {
                     landArea:landDetail.landArea,
                     usufructType:landDetail.usufructType,
                     usufructOverTime:moment(landDetail.usufructOverTime),
-                    landAddress:[landDetail.landProvince,landDetail.landCity,landDetail.landCounty],
+                    landAddress:landProvince&&landCity&&landCounty?[landProvince,landCity,landCounty]:[],
                     landAddressDetail:landDetail.landAddressDetail,
                     landRemark:landDetail.landRemark,
                     houses:formatHouse,
@@ -995,9 +1002,9 @@ class WarrantMine extends Component {
                     coOwner:element.coOwner.join(','),
                     housePurpose:element.housePurpose,
                     houseArea:element.houseArea,
-                    houseProvince:element.houserAddress?element.houserAddress[0]:'',
-                    houseCity:element.houserAddress?element.houserAddress[1]:'',
-                    houseCounty:element.houserAddress?element.houserAddress[2]:'',
+                    houseProvince:element.houserAddress[0]?CodeToText[element.houserAddress[0]]:'',
+                    houseCity:element.houserAddress[1]?CodeToText[element.houserAddress[1]]:'',
+                    houseCounty:element.houserAddress[2]?CodeToText[element.houserAddress[2]]:'',
                     houseAddressDetail:element.houseAddressDetail,
                     houseRemark:element.houseRemark,
                     houseCertificateReport:fileArr4[outerIndex]?fileArr4[outerIndex].join(','):'',
@@ -1032,9 +1039,9 @@ class WarrantMine extends Component {
                 landArea:values.landArea,
                 usufructType:values.usufructType,
                 usufructOverTime:moment(values.usufructOverTime||'').format('YYYY-MM-DD'),
-                landProvince:values.landAddress?values.landAddress[0]:'',
-                landCity:values.landAddress?values.landAddress[1]:'',
-                landCounty:values.landAddress?values.landAddress[2]:'',
+                landProvince:values.landAddress[0]?CodeToText[values.landAddress[0]]:'',
+                landCity:values.landAddress[1]?CodeToText[values.landAddress[1]]:'',
+                landCounty:values.landAddress[2]?CodeToText[values.landAddress[2]]:'',
                 landAddressDetail:values.landAddressDetail,
                 landRemark:values.landRemark,
             },
