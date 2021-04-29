@@ -179,7 +179,7 @@ class WarrantMine extends Component {
             },
             {
                 label:'解除中',
-                value:'6',
+                value:'5',
             },
         ],
         statusOptions:[
