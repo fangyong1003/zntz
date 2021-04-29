@@ -172,7 +172,7 @@ class FinanceApply extends Component {
             visibles:true
         })
     }
-    closeRecords = () => {
+    closeModal = () => {
         this.setState({
             visibles:false
         })
@@ -1005,9 +1005,9 @@ class FinanceApply extends Component {
                         <Button className="goldBtn" onClick={this.submitForm} loading={this.state.submitLoading}>提 交</Button>
                     </div>
                 </div>
-                <Modal title="查看担保品" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
+                <Modal title="查看担保品" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeModal}
                     footer={[
-                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
+                        <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>,
                     ]}>
                     {
                         (this.state.warrantList||[]).map(element=><p><a className="goldLink">{element.warrantNo}</a></p>)
