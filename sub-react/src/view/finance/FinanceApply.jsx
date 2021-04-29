@@ -1010,7 +1010,7 @@ class FinanceApply extends Component {
                         <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>,
                     ]}>
                     {
-                        (this.state.warrantList||[]).map(element=><p><a className="goldLink">{element.warrantNo}</a></p>)
+                        (this.state.warrantList||[]).map(element=><p><a className="goldLink" onClick={()=>this.lookWarrentDetail({warrantNo:element.warrantNo})} key={element.warrantNo}>{element.warrantNo}</a></p>)
                     }
                 </Modal>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
