@@ -437,18 +437,13 @@ class ProjectVerify extends Component {
     
 	render(){
         const reportChange = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        reportFileList:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        reportFileList:info.fileList,
-                    })
-                }
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                reportFileList:info.fileList,
+            })
         }
         const handlePreview = async file => {
             window.open(file.response.data.url)

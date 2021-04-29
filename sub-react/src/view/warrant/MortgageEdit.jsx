@@ -250,89 +250,41 @@ export default class MortgageEdit extends Component{
     }
     render(){
         const fileChange1 = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        fileList1:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        fileList1:info.fileList,
-                    })
-                }
-            }else if(info.file.status=='error'){
-                info.fileList.pop();
-                this.setState({
-                    fileList1:info.fileList,
-                })
+            if(info.file.status === 'error'){
                 message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                fileList1:info.fileList,
+            })
         }
         const fileChange2 = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        fileList2:info.fileList,
-                    })
-                }else{
-                    message.error('上传失败')
-                    info.fileList.pop();
-                    this.setState({
-                        fileList2:info.fileList,
-                    })
-                }
-            }else if(info.file.status=='error'){
-                info.fileList.pop();
-                this.setState({
-                    fileList2:info.fileList,
-                })
+            if(info.file.status === 'error'){
                 message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                fileList2:info.fileList,
+            })
         }
         const fileChange3 = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        fileList3:info.fileList,
-                    })
-                }else{
-                    message.error('上传失败')
-                    info.fileList.pop();
-                    this.setState({
-                        fileList3:info.fileList,
-                    })
-                }
-            }else if(info.file.status=='error'){
-                info.fileList.pop();
-                this.setState({
-                    fileList3:info.fileList,
-                })
+            if(info.file.status === 'error'){
                 message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                fileList3:info.fileList,
+            })
         }
         const fileChange4 = (info,index) => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.state.fileList4[index] = info.fileList
-                    this.setState({
-                        fileList4:this.state.fileList4,
-                    })
-                }else{
-                    message.error('上传失败')
-                    info.fileList.pop();
-                    this.state.fileList4[index] = info.fileList
-                    this.setState({
-                        fileList4:this.state.fileList4,
-                    })
-                }
-            }else if(info.file.status=='error'){
-                info.fileList.pop();
-                this.setState({
-                    fileList4:info.fileList,
-                })
+            if(info.file.status === 'error'){
                 message.error('上传失败')
+                info.fileList.pop();
             }
+            this.state.fileList4[index] = info.fileList
+            this.setState({
+                fileList4:this.state.fileList4,
+            })
         }
         const handlePreview = async file => {
             window.open(file.response.data.url)

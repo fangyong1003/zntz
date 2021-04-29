@@ -838,32 +838,22 @@ class ProjectApply extends Component {
     }
 	render(){
         const dueDiligenceChange = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        dueDiligenceFileList:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        dueDiligenceFileList:info.fileList,
-                    })
-                }
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                dueDiligenceFileList:info.fileList,
+            })
         }
         const materialChange = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        materialFileList:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        materialFileList:info.fileList,
-                    })
-                }
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                materialFileList:info.fileList,
+            })
         }
         const handlePreview = async file => {
             window.open(file.response.data.url)
