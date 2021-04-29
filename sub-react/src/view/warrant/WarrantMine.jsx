@@ -85,7 +85,7 @@ class WarrantMine extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
-                            record.status=='0'&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                            record.status=='0'&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>{record.processTaskType=='START_NODE'?'申请':'编辑'}</Button>:null
                         }
                         <Popconfirm
                             title={`请确认是否删除该数据`}
@@ -94,7 +94,7 @@ class WarrantMine extends Component {
                             cancelText="取 消"
                         >
                             {
-                                record.status=='0'&&ishasBtn(this.props.location.state,'删除')?<Button type="link" className="goldLink" size="small">删除</Button>:null
+                                record.status=='0'&&record.processTaskType!='START_NODE'&&ishasBtn(this.props.location.state,'删除')?<Button type="link" className="goldLink" size="small">删除</Button>:null
                             }
                         </Popconfirm>
                         {

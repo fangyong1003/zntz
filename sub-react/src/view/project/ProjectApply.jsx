@@ -570,7 +570,7 @@ class ProjectApply extends Component {
     submitFinish = async () => {//结束
         const values = await this.finishFormRef.current.validateFields();
 		API.POST(`/${API.ApiPath}/v1/project/over/submit`,{
-			id:this.state.rowData.id,
+			projectApplyId:this.state.rowData.id,
 			projectNo:this.state.rowData.projectNo,
 			overTime:moment(values.overTime || '').valueOf(),
 			processRemark:values.processRemark,
