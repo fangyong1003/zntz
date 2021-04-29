@@ -2,7 +2,7 @@ $goldColor: #BA9152;//金色
 .common_cardsStyle{
     margin-bottom:20px;
     .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input{
-        width: 220px;
+        width: 250px;
         height: 40px!important;
         border-radius: 4px;
         font-size:14px;
@@ -72,6 +72,12 @@ $goldColor: #BA9152;//金色
         .ant-checkbox-checked .ant-checkbox-inner{
           background-color:#BA9152;
           border-color:#BA9152
+        }
+        .ant-form-item-label{
+          line-height: 40px;
+        }
+        .ant-select,.ant-input{
+          margin-top: 5px;
         }
       }
     }
@@ -145,7 +151,7 @@ $goldColor: #BA9152;//金色
   .ant-picker,
   .ant-select-selector,
   .ant-input-password{
-      width: 220px;
+      width: 250px;
       height: 40px!important;
       border-radius: 4px;
       &:hover{
