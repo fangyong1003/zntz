@@ -84,7 +84,7 @@ class WarrantMine extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
-                            (record.status=='0'||record.status=='3')&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                            record.status=='0'&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
                         }
                         <Popconfirm
                             title={`请确认是否删除该数据`}
@@ -93,11 +93,11 @@ class WarrantMine extends Component {
                             cancelText="取 消"
                         >
                             {
-                                record.status=='0'&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small">删除</Button>:null
+                                record.status=='0'&&ishasBtn(this.props.location.state,'删除')?<Button type="link" className="goldLink" size="small">删除</Button>:null
                             }
                         </Popconfirm>
                         {
-                            (record.status=='3'&&record.type!='WARRANT'&&ishasBtn(this.props.location.state,'解除'))?<Button type="link" className="goldLink" size="small" onClick={()=>this.toRelieve(record)}>解除</Button>:null
+                            (record.status=='2'&&record.type!='WARRANT'&&ishasBtn(this.props.location.state,'解除'))?<Button type="link" className="goldLink" size="small" onClick={()=>this.toRelieve(record)}>解除</Button>:null
                         }
                         {
                             ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
@@ -179,7 +179,7 @@ class WarrantMine extends Component {
             },
             {
                 label:'解除中',
-                value:'6',
+                value:'5',
             },
         ],
         statusOptions:[
@@ -217,11 +217,17 @@ class WarrantMine extends Component {
     }
     addItem = (type,record) => {
         this.getProjectLists();
+        let typeStr = '新增';
+        if(type==2){
+            typeStr = '编辑';
+        }else if(type==3){
+            typeStr = '重签';
+        }
         this.setState({
             rowData:record||{type:''},
             typeCode:type==1?'MORTGAGE':record.type,
             showToggle:3,
-            titleStr:type==1?'新增':'编辑',
+            titleStr:typeStr,
         },async ()=>{
             if(type==1){//新增
                 await this.submitFormRef.current.resetFields();
@@ -739,7 +745,7 @@ class WarrantMine extends Component {
     }
     submitForm = async () => {
         const values = await this.submitFormRef.current.validateFields();
-        if(this.state.titleStr.includes('新增')){//新增
+        if(this.state.titleStr.includes('新增') || this.state.titleStr.includes('重签')){//新增、重签保存
             if(values.type=='MORTGAGE'){//抵押
                 this.saveAddMortgage(values);
             }else if(values.type=='PLEDGE'){//质押
@@ -1279,7 +1285,7 @@ class WarrantMine extends Component {
                         this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.status=='3'?
+                        this.state.rowData.status=='2'?
                         <Row style={{marginTop:'20px'}}>
                             <Col span={24}>
                                 <Button onClick={()=>this.addItem(1)} className="goldBorderBtn" onClick={this.resignUpdate}>重签{this.state.rowData.typeStr}</Button>

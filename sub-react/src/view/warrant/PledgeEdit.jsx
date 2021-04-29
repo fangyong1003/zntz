@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select, Upload, DatePicker } from 'antd';
+import {Col, Button, Form, Input, message, Select, Upload, DatePicker } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import * as API from '@api/index'
 import '@assets/css/public.scss';
@@ -151,60 +151,40 @@ export default class PledgeEdit extends Component{
     }
     render(){
         const fileChange1 = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        fileList1:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        fileList1:info.fileList,
-                    })
-                }
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                fileList1:info.fileList,
+            })
         }
         const fileChange2 = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        fileList2:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        fileList2:info.fileList,
-                    })
-                }
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                fileList2:info.fileList,
+            })
         }
         const fileChange3 = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        fileList3:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        fileList3:info.fileList,
-                    })
-                }
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                fileList3:info.fileList,
+            })
         }
         const fileChange4 = info => {
-            if(info.file.status!='uploading'){
-                if(info.file.response.code=='000000'){
-                    this.setState({
-                        fileList4:info.fileList,
-                    })
-                }else{
-                    info.fileList.pop();
-                    this.setState({
-                        fileList4:info.fileList,
-                    })
-                }
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
             }
+            this.setState({
+                fileList4:info.fileList,
+            })
         }
         const handlePreview = async file => {
             window.open(file.response.data.url)
