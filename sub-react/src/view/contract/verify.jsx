@@ -431,6 +431,7 @@ class ContractVerify extends Component {
                   isShow:1,
                   page:1,
               })
+              message.error('操作成功！')
     }else{
       message.error(res.msg)
     }
