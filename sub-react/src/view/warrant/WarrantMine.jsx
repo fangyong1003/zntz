@@ -84,7 +84,7 @@ class WarrantMine extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
-                            (record.status=='0'||record.status=='3')&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                            (record.status=='0'||record.status=='2')&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
                         }
                         <Popconfirm
                             title={`请确认是否删除该数据`}
@@ -97,7 +97,7 @@ class WarrantMine extends Component {
                             }
                         </Popconfirm>
                         {
-                            (record.status=='3'&&record.type!='WARRANT'&&ishasBtn(this.props.location.state,'解除'))?<Button type="link" className="goldLink" size="small" onClick={()=>this.toRelieve(record)}>解除</Button>:null
+                            (record.status=='2'&&record.type!='WARRANT'&&ishasBtn(this.props.location.state,'解除'))?<Button type="link" className="goldLink" size="small" onClick={()=>this.toRelieve(record)}>解除</Button>:null
                         }
                         {
                             ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
@@ -1279,7 +1279,7 @@ class WarrantMine extends Component {
                         this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
-                        this.state.rowData.status=='3'?
+                        this.state.rowData.status=='2'?
                         <Row style={{marginTop:'20px'}}>
                             <Col span={24}>
                                 <Button onClick={()=>this.addItem(1)} className="goldBorderBtn" onClick={this.resignUpdate}>重签{this.state.rowData.typeStr}</Button>
