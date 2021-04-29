@@ -392,7 +392,7 @@ class WarrantMine extends Component {
                 }else if(type==3){//重签
                     contractNoF = '';
                 }
-                let landProvince = landDetail.landProvince?(TextToCode[landDetail.landProvince]?TextToCode[landDetail.landProvince].code:nul):null;
+                let landProvince = landDetail.landProvince?(TextToCode[landDetail.landProvince]?TextToCode[landDetail.landProvince].code:null):null;
                 let landCity = landDetail.landProvince&&landDetail.landCity?(TextToCode[landDetail.landProvince][landDetail.landCity]?TextToCode[landDetail.landProvince][landDetail.landCity].code:null):null;
                 let landCounty = landDetail.landProvince&&landDetail.landCity&&landDetail.landCounty?(TextToCode[landDetail.landProvince][landDetail.landCity][landDetail.landCounty]?TextToCode[landDetail.landProvince][landDetail.landCity][landDetail.landCounty].code:null):null;
                 await this.submitFormRef.current.setFieldsValue({

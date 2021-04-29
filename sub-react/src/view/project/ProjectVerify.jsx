@@ -266,7 +266,15 @@ class ProjectVerify extends Component {
         }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
             verifyData.projectPermissionRange = this.state.countMsg.projectPermissionRangeStr;
         }
-		API.POST(`/${API.ApiPath}/v1/project/approval`,verifyData).then(res=>{
+        let url = '';
+        if(this.state.rowData.operationType=='REPAYMENT'){
+            url = `/${API.ApiPath}/v1/project/repayment/approval`;
+        }else if(this.state.rowData.operationType=='OVER'){
+            url = `/${API.ApiPath}/v1/project/over/approval`;
+        }else if(this.state.rowData.operationType=='ADD_UPDATE'){
+            url = `/${API.ApiPath}/v1/project/approval`;
+        }
+		API.POST(url,verifyData).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,

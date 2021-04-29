@@ -14,7 +14,7 @@ export default class FinishDetail extends Component {
                     </tr>
                     <tr>
                         <td>申请说明</td>
-                        <td>{detailMsg.processRemark}</td>
+                        <td colSpan={3}>{detailMsg.processRemark}</td>
                     </tr>
                 </tbody>
             </table>
