@@ -93,7 +93,7 @@ class WarrantMine extends Component {
                             cancelText="取 消"
                         >
                             {
-                                record.status=='0'&&ishasBtn(this.props.location.state,'审批')?<Button type="link" className="goldLink" size="small">删除</Button>:null
+                                record.status=='0'&&ishasBtn(this.props.location.state,'删除')?<Button type="link" className="goldLink" size="small">删除</Button>:null
                             }
                         </Popconfirm>
                         {

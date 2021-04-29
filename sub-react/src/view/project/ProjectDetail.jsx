@@ -128,7 +128,7 @@ export default class ProjectDetail extends Component {
             visible:true
         })
     }
-    closeRecords = () => {
+    closeWarrantModal = () => {
         this.setState({
             visible:false
         })
@@ -366,7 +366,7 @@ export default class ProjectDetail extends Component {
                                                     </tr>
                                                     <tr>
                                                         <td>项目名称</td>
-                                                        <td>{element.projectName}</td>
+                                                        <td>{element.relatedInfoName}</td>
                                                         <td>项目范围</td>
                                                         <td>{element.rangeName}</td>
                                                         <td>合同类型</td>
@@ -533,9 +533,9 @@ export default class ProjectDetail extends Component {
                     ]}>
                     <Records onRef={ref => this.$RecordDetail=ref}/>
                 </Modal>
-                <Modal title="查看担保品" forceRender visible={this.state.visible} style={{minWidth:'960px'}} onCancel={this.closeRecords}
+                <Modal title="查看担保品" forceRender visible={this.state.visible} style={{minWidth:'960px'}} onCancel={this.closeWarrantModal}
                     footer={[
-                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
+                        <Button className="goldBtn" onClick={this.closeWarrantModal}>关 闭</Button>,
                     ]}>
                     {
                         (this.state.warrantList||[]).map(element=><p key={element.warrantNo}><a className="goldLink" onClick={()=>this.lookWarrentDetail({warrantNo:element.warrantNo})} key={element.warrantNo}>{element.warrantNo}</a></p>)
