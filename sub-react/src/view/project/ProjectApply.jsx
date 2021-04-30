@@ -126,7 +126,7 @@ class ProjectApply extends Component {
         pageSize:10,
         searchFormValue:{
             type:'',
-            name:'',
+            projectName:'',
             status:'',
         },
         showToggle:1,
@@ -690,7 +690,7 @@ class ProjectApply extends Component {
 		API.POST(`/${API.ApiPath}/v1/project/apply/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            name:this.state.searchFormValue.name,
+            projectName:this.state.searchFormValue.name,
             type:this.state.searchFormValue.type,
             status:this.state.searchFormValue.status,
             enablePaging:true,
@@ -727,7 +727,7 @@ class ProjectApply extends Component {
     reset = () => {
         let clearForm = {
             type:'',
-            name:'',
+            projectName:'',
             status:'',
         }
         this.searchFormRef.current.resetFields();
@@ -890,10 +890,10 @@ class ProjectApply extends Component {
                                 <Col>
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
-                                <Col style={{position:'absolute',right:'125px'}}>
+                                <Col>
                                     <Button className="goldBorderBtn" onClick={() =>this.addItem(1)}>新增</Button>
                                 </Col>
-                                <Col style={{position:'absolute',right:'20px'}}>
+                                <Col>
                                     <Button className="goldBorderBtn" style={{marginLeft:'10px'}}>导 出</Button>
                                 </Col>
                             </Form>

@@ -83,7 +83,7 @@ class ProjectApply extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
-            name:'',
+            projectName:'',
         },
         showToggle:1,
         rowData:'',
@@ -151,7 +151,7 @@ class ProjectApply extends Component {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            name:this.state.searchFormValue.name,
+            projectName:this.state.searchFormValue.name,
             projectTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
@@ -186,7 +186,7 @@ class ProjectApply extends Component {
     }
     reset = () => {
         let clearForm = {
-            name:'',
+            projectName:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -292,8 +292,12 @@ class ProjectApply extends Component {
         })
     }
     tabCallBack = async (key) => {
+        let clearForm = {
+            projectName:'',
+        }
         await this.searchFormRef.current.resetFields();
         this.setState({
+            searchFormValue:clearForm,
             pageNum:1,
             total:0,
             listData:[],

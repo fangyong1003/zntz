@@ -96,7 +96,7 @@ class ProjectVerify extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
-            name:'',
+            projectName:'',
         },
         showToggle:1,
         rowData:'',
@@ -293,7 +293,7 @@ class ProjectVerify extends Component {
 		API.POST(`/${API.ApiPath}/v1/project/approval/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            name:this.state.searchFormValue.name,
+            projectName:this.state.searchFormValue.name,
             projectApprovalTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
@@ -328,7 +328,7 @@ class ProjectVerify extends Component {
     }
     reset = () => {
         let clearForm = {
-            name:'',
+            projectName:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -433,6 +433,9 @@ class ProjectVerify extends Component {
         })
     }
     tabCallBack = async key => {
+        let clearForm = {
+            projectName:'',
+        }
         await this.searchFormRef.current.resetFields();
         this.setState({
             pageNum:1,
@@ -440,6 +443,7 @@ class ProjectVerify extends Component {
             listData:[],
             tabKey:key,
             pageNum:1,
+            searchFormValue:clearForm,
         },()=>this.getList())
     }
     
