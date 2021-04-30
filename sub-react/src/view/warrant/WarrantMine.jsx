@@ -731,6 +731,12 @@ class WarrantMine extends Component {
         })
     }
     tabCallBack = async (key) => {
+        let clearForm = {
+            searchName:'',
+            warrantType:'',
+            projectNo:'',
+            status:'',
+        }
         await this.searchFormRef.current.resetFields();
         this.setState({
             pageNum:1,
@@ -738,6 +744,7 @@ class WarrantMine extends Component {
             listData:[],
             tabKey:key,
             pageNum:1,
+            searchFormValue:clearForm,
         },()=>this.getList())
     }
     submitToProcess = async () => {//提交

@@ -255,12 +255,18 @@ class WarrantVerify extends Component {
     }
     tabCallBack = async (key) => {
         await this.searchFormRef.current.resetFields();
+        let clearForm = {
+            searchName:'',
+            warrantType:'',
+            projectNo:'',
+        }
         this.setState({
             pageNum:1,
             total:0,
             listData:[],
             tabKey:key,
             pageNum:1,
+            searchFormValue:clearForm,
         },()=>this.getList())
     }
 	render(){

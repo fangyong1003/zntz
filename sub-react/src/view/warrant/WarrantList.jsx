@@ -212,6 +212,11 @@ class WarrantList extends Component {
         })
     }
     tabCallBack = async (key) => {
+        let clearForm = {
+            searchName:'',
+            warrantType:'',
+            status:'',
+        }
         await this.searchFormRef.current.resetFields();
         this.setState({
             pageNum:1,
@@ -219,6 +224,7 @@ class WarrantList extends Component {
             listData:[],
             tabKey:key,
             pageNum:1,
+            searchFormValue:clearForm,
         },()=>this.getList())
     }
 	render(){
