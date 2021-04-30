@@ -81,10 +81,10 @@ class ProjectApply extends Component {
                         {
                             record.applyStatus=='2'?<>
                             {
-                                ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small">发起合同</Button>:null
+                                ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
                             }
                             {
-                                ishasBtn(this.props.location.state,'发起用款')?<Button type="link" className="goldLink" size="small">发起用款</Button>:null
+                                ishasBtn(this.props.location.state,'发起用款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goFinance(record)}>发起用款</Button>:null
                             }
                             {
                                 ishasBtn(this.props.location.state,'还款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.repay(record)}>还款</Button>:null
@@ -263,6 +263,18 @@ class ProjectApply extends Component {
     componentDidMount(){
         this.setState({
             parentState:this.$ProjectDetail.state
+        })
+    }
+    goFinance = record => {
+        this.props.history.push({
+            pathname : '/finance/financeapply',
+            search : `?visible=show`
+        })
+    }
+    goContract = record => {
+        this.props.history.push({
+            pathname : '/contract/apply',
+            search : `?visible=show`
         })
     }
     downRecord = () => {

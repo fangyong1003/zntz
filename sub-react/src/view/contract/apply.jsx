@@ -212,7 +212,22 @@ class ContractApply extends Component {
       this.getRange();//范围
       this.getQuery();//关联信息
   	}
-
+    componentDidMount(){
+        if(this.getQueryStr().visible=='show'){
+            this.addNew();
+        }
+    }
+    getQueryStr = () =>{
+        let str = this.props.location.search;
+        if(str !=='' && str !== undefined){
+            let newUrl = JSON.parse("{" + 
+                str.replace("?", "\"")
+                    .replace(new RegExp(/(&)/g),'\",\"')
+                    .replace(new RegExp(/(=)/g),'\":\"')
+                + "\"}")
+            return newUrl
+        }
+    }
     getType=()=>{
       API.GET('/znd/v1/contract/type').then((res)=>{
         console.log(res);

@@ -140,6 +140,22 @@ class FinanceApply extends Component {
         this.getList();
         this.getOptionList();
     }
+    componentDidMount(){
+        if(this.getQueryStr().visible=='show'){
+            this.add(1);
+        }
+    }
+    getQueryStr = () =>{
+        let str = this.props.location.search;
+        if(str !=='' && str !== undefined){
+            let newUrl = JSON.parse("{" + 
+                str.replace("?", "\"")
+                    .replace(new RegExp(/(&)/g),'\",\"')
+                    .replace(new RegExp(/(=)/g),'\":\"')
+                + "\"}")
+            return newUrl
+        }
+    }
     lookWarrentDetail = record =>{
 		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
             if(res.code=='000000'){
