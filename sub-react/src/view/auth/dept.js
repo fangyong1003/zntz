@@ -351,7 +351,7 @@ class Dept extends Component {
                       label="公司名称"
                       className="labelWidth"
                       >
-                  浙农投资发展有限公司
+                  浙江农资集团投资发展有限公司
                   </Form.Item>
                   <Form.Item
                       label="部门名称"

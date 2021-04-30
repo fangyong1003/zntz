@@ -412,7 +412,7 @@ class Staff extends Component {
                   label="公司名称"
                     className="labelWidth pp"
                   >
-                  浙农投资发展有限公司
+                  浙江农资集团投资发展有限公司
               </Form.Item>
             </div>
               <div className='FromRow'>
