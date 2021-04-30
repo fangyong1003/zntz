@@ -1361,7 +1361,7 @@ class Apply extends Component {
 
 		return (
 
-			<div className={`${styles.applyList} common_cardsStyle`}>
+			<div className={`${styles.applyList} common_cardsStyleForApply`}>
         <Modal title="温馨提示" visible={this.state.confirm} onCancel={this.cancels}  footer={null} width={440}>
            <div style={{textAlign:'center',marginBottom:20}}>信息校验不通过，是否强制提交</div>
            <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={this.cancels}>取消</Button>

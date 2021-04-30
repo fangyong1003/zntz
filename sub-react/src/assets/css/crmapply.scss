@@ -21,7 +21,7 @@ $goldColor: #BA9152;//金色
         }
     }
     .accountForm .ant-form-item-label{
-      width: 130px;
+      width: 100px;
     }
 
     .ant-select-selection-placeholder{
@@ -76,8 +76,10 @@ $goldColor: #BA9152;//金色
         .ant-form-item-label{
           line-height: 40px;
         }
-        .ant-select,.ant-input{
-          margin-top: 5px;
+      }
+      .pp{
+        .ant-form-item-control-input{
+          width: 250px;
         }
       }
     }
@@ -129,6 +131,9 @@ $goldColor: #BA9152;//金色
   margin:20px;
 }
 .martop{
+  margin-top: 15px;  
+}
+.martop10{
   margin-top: 10px;  
 }
 
@@ -183,5 +188,111 @@ $goldColor: #BA9152;//金色
     .ant-form-item-control-input-content{
       line-height: 40px !important;
     }
+  }
+}
+
+
+
+
+.common_cardsStyleForApply{
+  margin-bottom:20px;
+  .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input{
+      width: 220px;
+      height: 40px!important;
+      border-radius: 4px;
+      font-size:14px;
+      overflow: hidden;
+      &:hover{
+          border-color: $goldColor;
+      }
+      .ant-card-body{
+          padding: 15px 0;
+      }
+  }
+  .ant-select:not(.ant-select-customize-input) .ant-select-selector{
+      border-radius: 4px;
+      &:hover{
+          border-color: $goldColor;
+      }
+  }
+  .accountForm .ant-form-item-label{
+    width: 130px;
+  }
+
+  .ant-select-selection-placeholder{
+    margin-top:5px;
+  }
+  .ant-select-single{
+    .ant-select-selection-item,
+      .ant-form-item-label{
+          line-height: 40px!important;
+      }
+  }
+  .ant-select-selection-item-content{
+    line-height: 22px !important;
+
+  }
+  .bankIndos{
+    border:none;
+    .ant-select-selector{
+      border:none !important;
+      min-width: 160px;
+      padding-left: 0;
+      .ant-select-selection-search{
+          left:0;
+          input{
+            margin-top: 5px;
+          }
+      }
+    }
+    .ant-input{
+      min-width: 160px;
+    }
+  }
+  td{
+    .ant-select,.ant-input{
+      width: 100%;
+    }
+  }
+  .FromRow{
+    display:flex;
+    flex-wrap:wrap;
+    width: 100%;
+    justify-content: space-between;
+    .labelWidth{
+      width:350px;
+      .ant-form-item-control-input{
+        height: 40px;
+      }
+      .ant-checkbox-checked .ant-checkbox-inner{
+        background-color:#BA9152;
+        border-color:#BA9152
+      }
+      .ant-form-item-label{
+        line-height: 40px;
+      }
+    }
+    .pp{
+      .ant-form-item-control-input{
+        width: 250px;
+      }
+    }
+  }
+  .FromRows{
+    display:flex;
+    flex-wrap:wrap;
+    width: 100%;
+    justify-content: space-between;
+    .labelWidth{
+      width:350px;
+      .ant-upload-list{
+        width: 220px;
+      }
+      .ant-checkbox-checked .ant-checkbox-inner{
+        background-color:#BA9152;
+        border-color:#BA9152
+      }
+    }
+
   }
 }

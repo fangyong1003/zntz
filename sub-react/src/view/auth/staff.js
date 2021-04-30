@@ -410,7 +410,7 @@ class Staff extends Component {
 
               <Form.Item
                   label="公司名称"
-                    className="labelWidth"
+                    className="labelWidth pp"
                   >
                   浙农投资发展有限公司
               </Form.Item>
@@ -428,7 +428,7 @@ class Staff extends Component {
                     },
                   ]}
                   >
-                  <Select allowClear={true}>
+                  <Select allowClear={true}  className="martop10">
                     {stageList}
                   </Select>
               </Form.Item>
@@ -444,7 +444,7 @@ class Staff extends Component {
                     },
                   ]}
                   >
-                  <Select  mode="multiple">
+                  <Select  mode="multiple"  className="martop10">
                     {stageList1}
                   </Select>
               </Form.Item>

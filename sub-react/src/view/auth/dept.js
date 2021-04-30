@@ -389,6 +389,7 @@ class Dept extends Component {
                         >
                         <Select
                           showSearch
+                          className="martop10"
                           placeholder={this.props.placeholder}
                           style={this.props.style}
                           defaultActiveFirstOption={false}
@@ -407,6 +408,7 @@ class Dept extends Component {
                   >
                   <Select
                     showSearch
+                    className="martop10"
                     placeholder={this.props.placeholder}
                     style={this.props.style}
                     defaultActiveFirstOption={false}
@@ -426,7 +428,7 @@ class Dept extends Component {
                   className="labelWidth"
                   name="parentId"
                   >
-                  <Select  allowClear>
+                  <Select  allowClear className="martop10">
                     {stageList}
                   </Select>
               </Form.Item>
