@@ -239,7 +239,11 @@ class FinanceVerify extends Component {
         })
     }
     tabCallBack = async key => {
+        let clearForm = {
+            searchName:'',
+        }
         this.setState({
+            searchFormValue:clearForm,
             pageNum:1,
             keyStatus:key,
         },()=>this.getList())

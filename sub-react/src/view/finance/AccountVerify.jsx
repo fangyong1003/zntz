@@ -195,8 +195,13 @@ class AccountVerify extends Component {
 		})
     }
     tabCallBack = async (key) => {
+        let clearForm = {
+            type:'',
+            customerName:'',
+        }
         await this.searchFormRef.current.resetFields();
         this.setState({
+            searchFormValue:clearForm,
             pageNum:1,
             total:0,
             listData:[],
