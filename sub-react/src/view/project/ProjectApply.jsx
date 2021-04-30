@@ -788,7 +788,7 @@ class ProjectApply extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    financeMsg:res.data,
+                    financeMsg:res.data?(res.data.list||[]):[],
                 })
 			}else{
                 this.setState({
@@ -803,7 +803,7 @@ class ProjectApply extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    contractMsg:res.data,
+                    contractMsg:res.data||[],
                 })
 			}else{
                 this.setState({
@@ -860,7 +860,7 @@ class ProjectApply extends Component {
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                         <Row>
-                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:'',status:''}}>
                                 <Col>
                                     <Form.Item name="name">
                                         <Input placeholder="请输入项目名称查询"/>

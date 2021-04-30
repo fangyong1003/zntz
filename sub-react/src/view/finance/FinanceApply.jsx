@@ -759,7 +759,7 @@ class FinanceApply extends Component {
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
-                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{status:''}}>
                                 <Col>
                                     <Form.Item name="searchName">
                                         <Input placeholder="请输入编号/收款单位查询"/>
@@ -768,6 +768,7 @@ class FinanceApply extends Component {
                                 <Col>
                                     <Form.Item label="状态：" name="status">
                                         <Select allowClear={true}>
+                                            <Option value="" key="">全部</Option>
                                             <Option value={0} key={0}>草稿</Option>
                                             <Option value={1} key={1}>审批中</Option>
                                             <Option value={2} key={2}>通过</Option>

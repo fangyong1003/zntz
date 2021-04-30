@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
+const { Option } = Select;
 class ProjectApply extends Component {
     searchFormRef = React.createRef()
     state = {
@@ -83,6 +84,7 @@ class ProjectApply extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
+            type:'',
             projectName:'',
         },
         showToggle:1,
@@ -94,6 +96,32 @@ class ProjectApply extends Component {
         contractMsg:'',
         overMsg:'',
         parentState:'',
+        typeOption:[
+            {
+                label:'全部',
+                value:'',
+            },
+            {
+                label:'权益类-可转债',
+                value:'EQUITY_KZZ',
+            },
+            {
+                label:'权益类-可交债',
+                value:'EQUITY_KJZ',
+            },
+            {
+                label:'权益类-股票',
+                value:'EQUITY_GP',
+            },
+            {
+                label:'债项类-房产类',
+                value:'DEBT_HOUSE',
+            },
+            {
+                label:'债项类-非房产类',
+                value:'DEBT_NOT_HOUSE',
+            }
+        ],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -151,6 +179,7 @@ class ProjectApply extends Component {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
+            type:this.state.searchFormValue.type,
             projectName:this.state.searchFormValue.name,
             projectTabTag:this.state.tabKey,
             enablePaging:true,
@@ -186,6 +215,7 @@ class ProjectApply extends Component {
     }
     reset = () => {
         let clearForm = {
+            type:'',
             projectName:'',
         }
         this.searchFormRef.current.resetFields();
@@ -246,7 +276,7 @@ class ProjectApply extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    financeMsg:res.data,
+                    financeMsg:res.data?(res.data.list||[]):[],
                 })
 			}else{
                 this.setState({
@@ -261,7 +291,7 @@ class ProjectApply extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    contractMsg:res.data,
+                    contractMsg:res.data||[],
                 })
 			}else{
                 this.setState({
@@ -293,6 +323,7 @@ class ProjectApply extends Component {
     }
     tabCallBack = async (key) => {
         let clearForm = {
+            type:'',
             projectName:'',
         }
         await this.searchFormRef.current.resetFields();
@@ -313,10 +344,19 @@ class ProjectApply extends Component {
                         <TabPane tab="存续项目" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="name">
                                                 <Input placeholder="请输入项目名称查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="type" label="类型">
+                                                <Select>
+                                                    {
+                                                        (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -344,10 +384,19 @@ class ProjectApply extends Component {
                         <TabPane tab="已结束项目" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
                                         <Col>
                                             <Form.Item name="name">
                                                 <Input placeholder="请输入项目名称查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Form.Item name="type" label="类型">
+                                                <Select>
+                                                    {
+                                                        (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>

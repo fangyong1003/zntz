@@ -277,7 +277,7 @@ class WarrantVerify extends Component {
                         <TabPane tab="待审批" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{warrantType:'',projectNo:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
@@ -296,7 +296,7 @@ class WarrantVerify extends Component {
                                             <Form.Item name="projectNo" label="项目名称：">
                                                 <Select>
                                                     {
-                                                        (this.state.projectOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -326,7 +326,7 @@ class WarrantVerify extends Component {
                         <TabPane tab="已审批" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{warrantType:'',projectNo:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
@@ -345,7 +345,7 @@ class WarrantVerify extends Component {
                                             <Form.Item name="projectNo" label="项目名称：">
                                                 <Select>
                                                     {
-                                                        (this.state.projectOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>

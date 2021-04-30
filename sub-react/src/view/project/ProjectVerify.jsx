@@ -387,7 +387,7 @@ class ProjectVerify extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    financeMsg:res.data,
+                    financeMsg:res.data?(res.data.list||[]):[],
                 })
 			}else{
                 this.setState({
@@ -402,7 +402,7 @@ class ProjectVerify extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    contractMsg:res.data,
+                    contractMsg:res.data||[],
                 })
 			}else{
                 this.setState({

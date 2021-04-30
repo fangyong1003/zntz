@@ -235,7 +235,7 @@ class WarrantList extends Component {
                         <TabPane tab="生效中" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{warrantType:'',status:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
@@ -284,7 +284,7 @@ class WarrantList extends Component {
                         <TabPane tab="已结束" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{warrantType:'',status:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>

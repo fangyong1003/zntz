@@ -257,7 +257,7 @@ class FinanceVerify extends Component {
                         <TabPane tab="待处理" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入编号/收款单位查询"/>
@@ -288,7 +288,7 @@ class FinanceVerify extends Component {
                         <TabPane tab="已处理" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入编号/收款单位查询"/>
