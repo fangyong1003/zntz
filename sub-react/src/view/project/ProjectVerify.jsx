@@ -380,7 +380,7 @@ class ProjectVerify extends Component {
     getFinanceDetail = record => {//财务信息
 		API.POST(`/${API.ApiPath}/v1/finance/expense/related/list`,{
             relatedType:'PROJECT',
-			projectNo:record.projectNo,
+			relatedInfoNo:record.projectNo,
             enablePaging:false,
             pageNum:0,
             pageSize:100,
