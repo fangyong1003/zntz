@@ -194,13 +194,17 @@ class ProjectApply extends Component {
                 value:1,
             },
             {
-                label:'通过',
+                label:'审批不通过',
                 value:2,
             },
             {
-                label:'不通过',
+                label:'存续',
                 value:3,
-            }
+            },
+            {
+                label:'结束',
+                value:4,
+            },
         ],
         financeOption:[
             {
