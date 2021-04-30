@@ -349,7 +349,7 @@ class Dept extends Component {
             <div className='FromRow'>
                   <Form.Item
                       label="公司名称"
-                      className="labelWidth"
+                      className="labelWidth pp"
                       >
                   浙江农资集团投资发展有限公司
                   </Form.Item>
