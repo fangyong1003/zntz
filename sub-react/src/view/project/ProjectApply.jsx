@@ -305,6 +305,12 @@ class ProjectApply extends Component {
             parentState:{
                 tabsVal:val
             }
+        },()=>{
+            if(val==0){
+                this.$Recordss.getList(this.state.detailMsg.processId);
+            }else if(val==5){
+                this.$Recordss.getList(this.state.overMsg.processId);
+            }
         })
     }
     formatterType = str =>{
