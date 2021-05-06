@@ -258,6 +258,7 @@ class WarrantMine extends Component {
         }
         API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
             if(res.code=='000000'){
+                this.$RecordBack.getList(record.processId);
                 if(record.type=='MORTGAGE'){//抵押
                     let fileArr1 = res.data.certificateReport?res.data.certificateReport.split(','):[];
                     let fileNewArr1 = [];
@@ -1201,7 +1202,7 @@ class WarrantMine extends Component {
                                         <Col>
                                             <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                         </Col>
-                                        <Col style={{position:'absolute',right:'20px'}}>
+                                        <Col>
                                             <Button onClick={()=>this.addItem(1)} className="goldBorderBtn">新增</Button>
                                         </Col>
                                     </Form>
@@ -1373,6 +1374,14 @@ class WarrantMine extends Component {
                         }
                         <Button className="goldBtn" onClick={this.submitToProcess}>提 交</Button>
                     </div>
+                    {
+                        this.state.rowData.processTaskType=='START_NODE'?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$RecordBack=ref}/>
+                        </>
+                        :null
+                    }
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
                     <p className="fullScreenTitle">解除{this.state.rowData.typeStr}</p>

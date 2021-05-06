@@ -146,6 +146,9 @@ export default class ProjectDetail extends Component {
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
+        if(detailMsg.projectDebtDetailApply==undefined){
+            detailMsg.projectDebtDetailApply = detailMsg.projectDebtDetail || {};
+        }
         const repayMsg = this.props.repayMsg || [];
         const financeMsg = this.props.financeMsg || [];
         const contractMsg = this.props.contractMsg || [];
@@ -156,14 +159,14 @@ export default class ProjectDetail extends Component {
                     <tbody>
                         <tr className="tabTitle">
                             <td>标题</td>
-                            <td>{props.title}</td>
+                            <td>{props.content.title}</td>
                             <td>用款总金额（元）</td>
-                            <td>{props.totalAmount}</td>
+                            <td>{props.content.totalAmount}</td>
                             <td>用款日期</td>
-                            <td>{props.paymentTime}</td>
+                            <td>{props.content.paymentTime}</td>
                             <td>审批记录</td>
                             <td>
-                                <span onClick={e=>this.looRecord(e,props)} className="goldLink">查看</span>
+                                <span onClick={e=>this.looRecord(e,props.content)} className="goldLink">查看</span>
                             </td>
                         </tr>
                     </tbody>
@@ -176,14 +179,14 @@ export default class ProjectDetail extends Component {
                     <tbody>
                         <tr className="tabTitle">
                             <td>标题</td>
-                            <td>{props.title}</td>
+                            <td>{props.content.title}</td>
                             <td>金额（元）</td>
-                            <td>{props.amount}</td>
+                            <td>{props.content.amount}</td>
                             <td>合同期限</td>
-                            <td>{props.termNum}{props.termUnitName}</td>
+                            <td>{props.content.termNum}{props.content.termUnitName}</td>
                             <td>审批记录</td>
                             <td>
-                                <span onClick={e=>this.looRecord(e,props)} className="goldLink">查看</span>
+                                <span onClick={e=>this.looRecord(e,props.content)} className="goldLink">查看</span>
                             </td>
                         </tr>
                     </tbody>
@@ -207,7 +210,7 @@ export default class ProjectDetail extends Component {
                                             <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customerNo:null}</td>
                                         </tr>
                                         {
-                                            detailMsg.projectDebtDetailApply.legalCustomer?
+                                            detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?
                                             <>
                                                 <tr>
                                                     <td>法人名称</td>
@@ -260,12 +263,8 @@ export default class ProjectDetail extends Component {
                                             <td colSpan="3">{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.riskControlMethod:null}</td>
                                         </tr>
                                         <tr>
-                                            <td>申请说明</td>
-                                            <td colSpan="3">{detailMsg.processRemark}</td>
-                                        </tr>
-                                        <tr>
                                             {
-                                                detailMsg.projectDebtDetai&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
                                                 <td>营业执照</td>
                                                 <td>
                                                     <Space>
@@ -278,8 +277,8 @@ export default class ProjectDetail extends Component {
                                                 <td>法人身份证</td>
                                                 <td>
                                                     <Space>
-                                                        {   (detailMsg.projectDebtDetai?detailMsg.projectDebtDetailApply.legalCustomer.certPath:'')?
-                                                            (detailMsg.projectDebtDetailApply.legalCustomer.certPath||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                                        {   ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer)?detailMsg.projectDebtDetailApply.legalCustomer.certPath:'')?
+                                                            (detailMsg.projectDebtDetailApply.legalCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                                         }
                                                     </Space>
                                                 </td>
@@ -299,13 +298,13 @@ export default class ProjectDetail extends Component {
                                         <tr>
                                             {
                                                 
-                                                detailMsg.projectDebtDetai&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
                                                     <td>实控人身份证</td>
                                                     <td>
                                                         <Space>
                                                             {
-                                                            (detailMsg.projectDebtDetai?detailMsg.projectDebtDetailApply.actualCustomer.certPath:'')?
-                                                                (detailMsg.projectDebtDetailApply.actualCustomer.certPath||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                                            ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.actualCustomer)?detailMsg.projectDebtDetailApply.actualCustomer.certPath:'')?
+                                                                (detailMsg.projectDebtDetailApply.actualCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                                             }
                                                         </Space>
                                                     </td>
@@ -341,6 +340,14 @@ export default class ProjectDetail extends Component {
                                                     }
                                                 </Space>
                                             </td>
+                                        </tr>
+                                        <tr>
+                                            <td>特殊事项</td>
+                                            <td colSpan="3">{detailMsg.specialRemark}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>申请说明</td>
+                                            <td colSpan="3">{detailMsg.processRemark}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -381,6 +388,10 @@ export default class ProjectDetail extends Component {
                                                 (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">项目资料</a>):null
                                             }
                                         </td>
+                                    </tr>
+                                    <tr>
+                                        <td>特殊事项</td>
+                                        <td colSpan="3">{detailMsg.specialRemark}</td>
                                     </tr>
                                     <tr>
                                         <td>申请说明</td>

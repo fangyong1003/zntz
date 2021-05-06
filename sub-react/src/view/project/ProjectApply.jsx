@@ -22,7 +22,7 @@ class ProjectApply extends Component {
                 title: '项目编号',
                 dataIndex: 'projectNo',
                 key: 'projectNo',
-                width:150,
+                width:180,
             },
             {
                 title: '项目名称',
@@ -101,7 +101,7 @@ class ProjectApply extends Component {
                             record.applyStatus=='0'?
                                 <>
                                     {
-                                        ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>编辑</Button>:null
+                                        ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>{record.processTaskType=='START_NODE'?'申请':'编辑'}</Button>:null
                                     }
                                     <Popconfirm
                                         title={`请确认是否删除${record.name}项目！`}
@@ -110,7 +110,7 @@ class ProjectApply extends Component {
                                         cancelText="取 消"
                                     >
                                         {
-                                            ishasBtn(this.props.location.state,'删除')?<Button type="link" className="goldLink" size="small">删除</Button>:null
+                                            ishasBtn(this.props.location.state,'删除')&&record.processTaskType!='START_NODE'?<Button type="link" className="goldLink" size="small">删除</Button>:null
                                         }
                                     </Popconfirm>
                                 </>
@@ -632,6 +632,7 @@ class ProjectApply extends Component {
         if(type==2){
             API.GET(`/${API.ApiPath}/v1/project/apply/view`,{projectApplyId:record.id}).then(async res=>{
                 if(res.code=='000000'){
+                    this.$RecordBack.getList(res.data.processId);
                     let fileNewArr = [];
                     let fileNewArrs = [];
                     let fileArr = res.data.dueDiligenceReport?res.data.dueDiligenceReport.split(','):[];
@@ -1229,6 +1230,14 @@ class ProjectApply extends Component {
                         }
                         <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
                     </div>
+                    {
+                        this.state.rowData.processTaskType=='START_NODE'?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$RecordBack=ref}/>
+                        </>
+                        :null
+                    }
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
                     <p className="fullScreenTitle">登记结束</p>

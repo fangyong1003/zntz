@@ -51,7 +51,7 @@ export default class repayDetail extends Component {
                             <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customerNo:null}</td>
                         </tr>
                         {
-                            detailMsg.projectDebtDetailApply.legalCustomer?
+                           detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?
                             <>
                                 <tr>
                                     <td>法人名称</td>
@@ -105,7 +105,7 @@ export default class repayDetail extends Component {
                         </tr>
                         <tr>
                             {
-                                detailMsg.projectDebtDetai&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
                                 <td>营业执照</td>
                                 <td>
                                     <Space>
@@ -118,8 +118,8 @@ export default class repayDetail extends Component {
                                 <td>法人身份证</td>
                                 <td>
                                     <Space>
-                                        {   (detailMsg.projectDebtDetai?detailMsg.projectDebtDetailApply.legalCustomer.certPath:'')?
-                                            (detailMsg.projectDebtDetailApply.legalCustomer.certPath||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        {   ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer)?detailMsg.projectDebtDetailApply.legalCustomer.certPath:'')?
+                                            (detailMsg.projectDebtDetailApply.legalCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                         }
                                     </Space>
                                 </td>
@@ -139,13 +139,13 @@ export default class repayDetail extends Component {
                         <tr>
                             {
                                 
-                                detailMsg.projectDebtDetai&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
                                     <td>实控人身份证</td>
                                     <td>
                                         <Space>
                                             {
-                                            (detailMsg.projectDebtDetai?detailMsg.projectDebtDetailApply.actualCustomer.certPath:'')?
-                                                (detailMsg.projectDebtDetailApply.actualCustomer.certPath||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                            ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.actualCustomer)?detailMsg.projectDebtDetailApply.actualCustomer.certPath:'')?
+                                                (detailMsg.projectDebtDetailApply.actualCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                             }
                                         </Space>
                                     </td>
@@ -181,6 +181,10 @@ export default class repayDetail extends Component {
                                     }
                                 </Space>
                             </td>
+                        </tr>
+                        <tr>
+                            <td>特殊事项</td>
+                            <td colSpan="3">{detailMsg.specialRemark}</td>
                         </tr>
                         <tr>
                             <td>申请说明</td>
@@ -224,6 +228,10 @@ export default class repayDetail extends Component {
                                     (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">项目资料</a>):null
                                 }
                             </td>
+                        </tr>
+                        <tr>
+                            <td>特殊事项</td>
+                            <td colSpan="3">{detailMsg.specialRemark}</td>
                         </tr>
                         <tr>
                             <td>申请说明</td>

@@ -17,7 +17,7 @@ class ProjectApply extends Component {
                 title: '项目编号',
                 dataIndex: 'projectNo',
                 key: 'projectNo',
-                width:150,
+                width:180,
             },
             {
                 title: '项目名称',
