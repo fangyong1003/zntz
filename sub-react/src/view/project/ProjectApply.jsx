@@ -909,9 +909,6 @@ class ProjectApply extends Component {
                                 <Col>
                                     <Button className="goldBorderBtn" onClick={() =>this.addItem(1)}>新增</Button>
                                 </Col>
-                                <Col>
-                                    <Button className="goldBorderBtn" style={{marginLeft:'10px'}}>导 出</Button>
-                                </Col>
                             </Form>
                         </Row>
                     </Card>
@@ -1004,7 +1001,10 @@ class ProjectApply extends Component {
                                                 </Col>
                                                 <Col xl={{span:8}} lg={{span:12}}>
                                                     <Form.Item label="法人是否实控人：" name="legalActualConsistent" rules={[{ required: true, message: '不能为空' }]}>
-                                                        <Input disabled/>
+                                                        <Select disabled showArrow={false}>
+                                                            <Option value="0">否</Option>
+                                                            <Option value="1">否</Option>
+                                                        </Select>    
                                                     </Form.Item>
                                                 </Col>
                                                 {
@@ -1063,12 +1063,12 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="管理费率：" name="managementYearRate" rules={[{ required: true, message: '管理费率不能为空' }]}>
+                                            <Form.Item label="管理费率：" name="managementYearRate">
                                                 <Input placeholder="请输入" suffix="%"/>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="管理费用" name="managementAmount" rules={[{ required: true, message: '管理费用不能为空' }]}>
+                                            <Form.Item label="管理费用" name="managementAmount">
                                                 <Input placeholder="请输入" suffix="元/月"/>
                                             </Form.Item>
                                         </Col>
@@ -1192,14 +1192,14 @@ class ProjectApply extends Component {
                                 <Row>
                                     <Col span={12}>
                                         <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} multiple>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple>
                                                 <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
                                     </Col>
                                     <Col span={12}>
                                         <Form.Item label="项目材料：" name="projectMaterialReport">
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} multiple>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple>
                                                 <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
                                             </Upload>
                                         </Form.Item>
