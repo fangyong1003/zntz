@@ -311,7 +311,7 @@ export default class MortgageEdit extends Component{
         };
         return(
             <>
-                <Divider orientation="left" style={{fontWeight:'bold'}}>不动产登记证明</Divider>
+                <Divider className="mortgageDivider" orientation="left" style={{fontWeight:'bold'}}>不动产登记证明</Divider>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="权利证书号：" name="certificateNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Input placeholder="请输入"/>
@@ -427,7 +427,7 @@ export default class MortgageEdit extends Component{
                         <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" maxLength={200} showCount/>
                     </Form.Item>
                 </Col>
-                <Divider orientation="left" style={{fontWeight:'bold'}}>土地</Divider>
+                <Divider className="mortgageDivider" orientation="left" style={{fontWeight:'bold'}}>土地</Divider>
                 <Col xl={{span:8}} lg={{span:12}}>
                     <Form.Item label="权利证书号：" name="landCertificateNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Input placeholder="请输入"/>
@@ -481,7 +481,7 @@ export default class MortgageEdit extends Component{
                         <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" maxLength={200} showCount/>
                     </Form.Item>
                 </Col>
-                <Divider orientation="left" style={{fontWeight:'bold'}}>房屋</Divider>
+                <Divider className="mortgageDivider" orientation="left" style={{fontWeight:'bold'}}>房屋</Divider>
                 <Form.List name='houses'>
                     {(fields, { add, remove }) => (
                         <>

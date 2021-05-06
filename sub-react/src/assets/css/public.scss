@@ -819,3 +819,7 @@ input:-webkit-autofill:focus {
 .ant-checkbox-indeterminate .ant-checkbox-inner::after{
     background-color: $goldColor;
 }
+.mortgageDivider.ant-divider-horizontal.ant-divider-with-text-left::before,
+.mortgageDivider.ant-divider-horizontal.ant-divider-with-text-left::after{
+    top: 0;
+}
