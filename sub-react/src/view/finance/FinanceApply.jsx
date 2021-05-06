@@ -555,6 +555,9 @@ class FinanceApply extends Component {
     }
     cancelSubmit = async () => {
         await this.submitformRef.current.resetFields();
+        if(this.getQueryStr()){
+            location.href =window.location.href.split("?")[0];
+        }
         this.setState({
             showToggle:1,
         })
@@ -685,6 +688,9 @@ class FinanceApply extends Component {
                 }
             })
         }
+        if(this.getQueryStr()){
+            location.href =window.location.href.split("?")[0];
+        }
     }
     saveForm = async () => {//保存
         let id;
@@ -746,6 +752,9 @@ class FinanceApply extends Component {
                 message.error(res.msg)
 			}
 		})
+        if(this.getQueryStr()){
+            location.href =window.location.href.split("?")[0];
+        }
     }
     updateSomeOption = index => {
         let indexs = index+1;
