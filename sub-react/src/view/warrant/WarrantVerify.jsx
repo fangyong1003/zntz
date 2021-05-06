@@ -74,7 +74,7 @@ class WarrantVerify extends Component {
             },
             {
                 title: '操作',
-                width:100,
+                width:150,
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
