@@ -6,7 +6,7 @@ import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import * as API from '@api/index'
-import { dateTime } from '@public/'
+import { dateTime, filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 import '@assets/css/projectDetail.scss'
 const { TabPane } = Tabs;
@@ -323,7 +323,7 @@ export default class ProjectDetail extends Component {
                                                         <Space>
                                                             {
                                                                 detailMsg.dueDiligenceReport?
-                                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
+                                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                                             }
                                                         </Space>
                                                     </td>
@@ -336,7 +336,7 @@ export default class ProjectDetail extends Component {
                                                 <Space>
                                                     {
                                                         detailMsg.projectMaterialReport?
-                                                        (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">项目资料</a>):null
+                                                        (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                                     }
                                                 </Space>
                                             </td>
@@ -375,7 +375,7 @@ export default class ProjectDetail extends Component {
                                         <td>
                                             {
                                                 detailMsg.dueDiligenceReport?
-                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
+                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
 
                                             }
                                         </td>
@@ -385,7 +385,7 @@ export default class ProjectDetail extends Component {
                                         <td colSpan="3">
                                             {
                                                 detailMsg.projectMaterialReport?
-                                                (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">项目资料</a>):null
+                                                (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                             }
                                         </td>
                                     </tr>
@@ -439,7 +439,7 @@ export default class ProjectDetail extends Component {
                                                         <td>
                                                             {
                                                                 element.contractFile?
-                                                                (element.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">合同附件</a>):null
+                                                                (element.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                                             }
                                                         </td>
                                                         <td></td>

@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import { Space } from 'antd';
+import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 export default class WarrentDetail extends Component {
     render(){
@@ -45,7 +46,7 @@ export default class WarrentDetail extends Component {
                             <Space>
                                 {
                                     detailMsg.contractFile?
-                                    (detailMsg.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">保证合同</a>):null
+                                    (detailMsg.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                 }
                             </Space>    
                         </td>

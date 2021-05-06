@@ -552,9 +552,9 @@ export default class MortgageEdit extends Component{
                                                 index==0?
                                                 (<Button onClick={()=>{add({
                                                     houseCertificateNo:'',
-                                                    certificateLandTag:'',
+                                                    certificateLandTag:[],
                                                     ownerCustomerNo:'',
-                                                    coOwnerTag:[true],
+                                                    coOwnerTag:[],
                                                     coOwner:[],
                                                     housePurpose:'',
                                                     houseArea:'',

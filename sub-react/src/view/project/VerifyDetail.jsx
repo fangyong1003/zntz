@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import { Space, Image } from 'antd';
+import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 export default class repayDetail extends Component {
     formatterType = str =>{
@@ -154,7 +155,7 @@ export default class repayDetail extends Component {
                                         <Space>
                                             {
                                                 detailMsg.dueDiligenceReport?
-                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
+                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                             }
                                         </Space>
                                     </td>
@@ -164,7 +165,7 @@ export default class repayDetail extends Component {
                                         <Space>
                                             {
                                                 detailMsg.dueDiligenceReport?
-                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
+                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                             }
                                         </Space>
                                     </td>
@@ -177,7 +178,7 @@ export default class repayDetail extends Component {
                                 <Space>
                                     {
                                         detailMsg.projectMaterialReport?
-                                        (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">项目资料</a>):null
+                                        (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                     }
                                 </Space>
                             </td>
@@ -215,7 +216,7 @@ export default class repayDetail extends Component {
                             <td>
                                 {
                                     detailMsg.dueDiligenceReport?
-                                    (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
+                                    (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
 
                                 }
                             </td>
@@ -225,7 +226,7 @@ export default class repayDetail extends Component {
                             <td colSpan="3">
                                 {
                                     detailMsg.projectMaterialReport?
-                                    (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">项目资料</a>):null
+                                    (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                 }
                             </td>
                         </tr>

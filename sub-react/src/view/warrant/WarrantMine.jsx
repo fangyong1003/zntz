@@ -337,11 +337,23 @@ class WarrantMine extends Component {
                         let houseProvince = element.houseProvince?(TextToCode[element.houseProvince]?TextToCode[element.houseProvince].code:null):null;
                         let houseCity = element.houseProvince&&element.houseCity?(TextToCode[element.houseProvince][element.houseCity]?TextToCode[element.houseProvince][element.houseCity].code:null):null;
                         let houseCounty = element.houseProvince&&element.houseCity&&element.houseCounty?(TextToCode[element.houseProvince][element.houseCity][element.houseCounty]?TextToCode[element.houseProvince][element.houseCity][element.houseCounty].code:null):null;
+                        let landTagVal = [];
+                        if(element.certificateLandTag=='0'){
+                            landTagVal = [false];
+                        }else if(element.certificateLandTag=='1'){
+                            landTagVal = [true];
+                        }
+                        let coOwnerTagVal = [];
+                        if(element.coOwnerTag=='0'){
+                            coOwnerTagVal = [false];
+                        }else if(element.coOwnerTag=='1'){
+                            coOwnerTagVal = [true];
+                        }
                         formatHouse.push({
                             houseCertificateNo:element.houseCertificateNo,
-                            certificateLandTag:element.certificateLandTag=='0'?[false]:[true],
+                            certificateLandTag:landTagVal,
                             ownerCustomerNo:element.ownerCustomerNo,
-                            coOwnerTag:element.coOwnerTag=='0'?[false]:[true],
+                            coOwnerTag:coOwnerTagVal,
                             coOwner:element.coOwner?element.coOwner.split(','):[],
                             housePurpose:element.housePurpose,
                             houseArea:element.houseArea,
@@ -350,8 +362,8 @@ class WarrantMine extends Component {
                             houseRemark:element.houseRemark,
                             houseCertificateReport:{fileList:fileNewArr4[outerIndex]},
                         })
-                        ownerTagArr[outerIndex] = element.coOwnerTag=='0'?false:true;
-                        sameLandArr[outerIndex] = element.certificateLandTag=='0'?false:true;
+                        sameLandArr[outerIndex] = landTagVal;
+                        ownerTagArr[outerIndex] = coOwnerTagVal;
                         this.$MortgageEdit.getCurOptions(element.ownerCustomerName,outerIndex,1);
                         this.$MortgageEdit.getCurOptions('',outerIndex,2);
                     })
@@ -1004,11 +1016,23 @@ class WarrantMine extends Component {
                         }
                     });
                 }
+                let landTagVal = '';
+                if(element.certificateLandTag[0]==true){
+                    landTagVal = 1;
+                }else if(element.certificateLandTag[0]==false){
+                    landTagVal = 0;
+                }
+                let coOwnerTagVal = '';
+                if(element.coOwnerTag[0]==true){
+                    coOwnerTagVal = 1;
+                }else if(element.coOwnerTag[0]==false){
+                    coOwnerTagVal = 0;
+                }
                 formatHouse.push({
                     houseCertificateNo:element.houseCertificateNo,
-                    certificateLandTag:element.certificateLandTag[0]==true?1:0,
+                    certificateLandTag:landTagVal,
                     ownerCustomerNo:element.ownerCustomerNo,
-                    coOwnerTag:element.coOwnerTag[0]==true?1:0,
+                    coOwnerTag:coOwnerTagVal,
                     coOwner:element.coOwner.join(','),
                     housePurpose:element.housePurpose,
                     houseArea:element.houseArea,
@@ -1323,9 +1347,9 @@ class WarrantMine extends Component {
                                 'type':'MORTGAGE',
                                 'houses':[{
                                     houseCertificateNo:'',
-                                    certificateLandTag:[false],
+                                    certificateLandTag:[],
                                     ownerCustomerNo:'',
-                                    coOwnerTag:[true],
+                                    coOwnerTag:[],
                                     coOwner:[],
                                     housePurpose:'',
                                     houseArea:'',

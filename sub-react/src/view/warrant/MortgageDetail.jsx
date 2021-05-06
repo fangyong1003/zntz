@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import { Divider, Space } from 'antd';
+import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 export default class MortgageDetail extends Component {
     render(){
@@ -62,7 +63,7 @@ export default class MortgageDetail extends Component {
                                 <Space>
                                     {
                                         detailMsg.certificateReport?
-                                        (detailMsg.certificateReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">权证</a>):null
+                                        (detailMsg.certificateReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                     }
                                 </Space>
                             </td>
@@ -71,7 +72,7 @@ export default class MortgageDetail extends Component {
                                 <Space>
                                     {
                                         detailMsg.contractFile?
-                                        (detailMsg.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">抵押合同</a>):null
+                                        (detailMsg.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                     }
                                 </Space>
                             </td>
@@ -81,7 +82,7 @@ export default class MortgageDetail extends Component {
                             <td colSpan={3}>
                                 {
                                     detailMsg.assessmentReport?
-                                    (detailMsg.assessmentReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">评估报告</a>):null
+                                    (detailMsg.assessmentReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                 }
                             </td>
                         </tr>
@@ -147,7 +148,7 @@ export default class MortgageDetail extends Component {
                                             <td>
                                                 {
                                                     element.houseCertificateReport?
-                                                    (element.houseCertificateReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">权证</a>):null
+                                                    (element.houseCertificateReport.split(',')||[]).map(elements=><a className="goldLink" key={elements} href={elements} target="blank">{filterQueryString(elements)}</a>):null
                                                 }
                                             </td>
                                         </>
