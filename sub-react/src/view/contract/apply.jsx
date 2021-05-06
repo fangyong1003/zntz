@@ -213,7 +213,7 @@ class ContractApply extends Component {
       this.getQuery();//关联信息
   	}
     componentDidMount(){
-        if(this.getQueryStr().visible=='show'){
+        if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
             this.addNew();
         }
     }

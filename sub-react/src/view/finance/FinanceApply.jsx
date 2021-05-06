@@ -141,7 +141,7 @@ class FinanceApply extends Component {
         this.getOptionList();
     }
     componentDidMount(){
-        if(this.getQueryStr().visible=='show'){
+        if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
             this.add(1);
         }
     }
