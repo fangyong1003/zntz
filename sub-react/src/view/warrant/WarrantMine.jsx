@@ -15,6 +15,7 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
 import { tableStyleFun, filterQueryString } from '@public/'
 import '@assets/css/public.scss'
+import '@assets/css/warrantMine.scss'
 const { TabPane } = Tabs;
 const { Option } = Select;
 const { TextArea } = Input;
@@ -1183,7 +1184,7 @@ class WarrantMine extends Component {
     }
 	render(){
 		return (
-			<div>
+			<div className="warrantMine">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="1" onChange={this.tabCallBack} className="common_tab_card">
                         <TabPane tab="生效中" key="1">

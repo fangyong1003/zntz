@@ -9,6 +9,7 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun, filterQueryString } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
+import '@assets/css/projectApply.scss'
 const { TextArea } = Input;
 const { Option } = Select;
 class ProjectApply extends Component {
@@ -887,7 +888,7 @@ class ProjectApply extends Component {
             window.open(file.response.data.url)
         };
 		return (
-			<div>
+			<div className="projectApply">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                         <Row>
