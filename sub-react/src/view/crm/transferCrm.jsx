@@ -78,17 +78,17 @@ class transferCrm extends Component {
               width:150,
             },
             {
-				title: '经办人',
-				dataIndex: 'managementName',
-				key: 'managementName',
-				width:150,
-			  },
-                {
-                title: '状态',
-                dataIndex: 'status',
-                key: 'status',
-                width:100,
-                render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
+              title: '经办人',
+              dataIndex: 'managementName',
+              key: 'managementName',
+              width:150,
+            },
+            {
+              title: '状态',
+              dataIndex: 'status',
+              key: 'status',
+              width:100,
+              render:(text,record) =>(<div>{this.statusStr(record.status)}</div>)
             },  
           ],
         title:'新增',
@@ -435,6 +435,7 @@ class transferCrm extends Component {
                   this.setState({
                     isShow:1
                   })
+                  message.success(res.msg);
                   this.getList();
                 }else{
                   message.error(res.msg);
@@ -452,6 +453,7 @@ class transferCrm extends Component {
                 isShow:1,
                 confirm:false
               })
+              message.success(res.msg);
               this.getList();
         }else{
           message.error(res.msg);
@@ -587,6 +589,7 @@ class transferCrm extends Component {
                         <Spin  spinning={this.state.loading1} size="large" tip="努力加载中...">
                             <Table  rowKey={e => e.customerId} className="common_table" rowSelection={rowSelection}  rowClassName={(record, index) => tableStyleFun(index)}  columns={this.state.list1} dataSource={this.state.data1}   pagination={paginationProps1}/>
                         </Spin>
+                        <div className="chosne">已选中{this.state.keybox.length}条</div>
                     </Row>
                     </Form>
                     <Col span={24} className={styles.btns} >
