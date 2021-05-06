@@ -38,19 +38,19 @@ class WarrantList extends Component {
                 title: '担保人',
                 dataIndex: 'customerName',
                 key: 'customerName',
-                width:100,
+                width:200,
             },
             {
                 title: '债权人',
                 dataIndex: 'creditorCustomerName',
                 key: 'creditorCustomerName',
-                width:100,
+                width:200,
             },
             {
                 title: '被担保人',
                 dataIndex: 'debtorCustomerName',
                 key: 'debtorCustomerName',
-                width:100,
+                width:200,
             },
             {
                 title: '担保金额（元）',

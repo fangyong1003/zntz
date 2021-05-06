@@ -108,7 +108,7 @@ export default class MortgageDetail extends Component {
                         </tr>
                         <tr>
                             <td>土地坐落</td>
-                            <td colSpan={3}>{lands?lands.landProvince:null}省{lands?lands.landCity:null}市{lands?lands.landCounty:null}区{lands?lands.landAddressDetail:null}</td>
+                            <td colSpan={3}>{lands?lands.landProvince:null}-{lands?lands.landCity:null}-{lands?lands.landCounty:null}-{lands?lands.landAddressDetail:null}</td>
                         </tr>
                         <tr>
                             <td>附记/记事/备注</td>
@@ -140,9 +140,9 @@ export default class MortgageDetail extends Component {
                                 <tr>
                                     <td>房屋坐落</td>
                                     {
-                                        element.certificateLandTag=='1'?<td colSpan={3}>{element.landProvince}省{element.landCity}市{element.landCounty}区{element.landAddressDetail}</td>:
+                                        element.certificateLandTag=='1'?<td colSpan={3}>{element.landProvince}-{element.landCity}-{element.landCounty}-{element.landAddressDetail}</td>:
                                         <>
-                                            <td>{element.houseProvince}省{element.houseCity}市{element.houseCounty}区{element.houseAddressDetail}</td>
+                                            <td>{element.houseProvince}-{element.houseCity}-{element.houseCounty}-{element.houseAddressDetail}</td>
                                             <td>权证</td>
                                             <td>
                                                 {

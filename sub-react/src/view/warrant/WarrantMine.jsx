@@ -46,19 +46,19 @@ class WarrantMine extends Component {
                 title: '担保人',
                 dataIndex: 'customerName',
                 key: 'customerName',
-                width:100,
+                width:200,
             },
             {
                 title: '债权人',
                 dataIndex: 'creditorCustomerName',
                 key: 'creditorCustomerName',
-                width:100,
+                width:200,
             },
             {
                 title: '被担保人',
                 dataIndex: 'debtorCustomerName',
                 key: 'debtorCustomerName',
-                width:100,
+                width:200,
             },
             {
                 title: '担保金额（元）',
@@ -258,7 +258,9 @@ class WarrantMine extends Component {
         }
         API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
             if(res.code=='000000'){
-                this.$RecordBack.getList(record.processId);
+                if(record.processTaskType=='START_NODE'){
+                    this.$RecordBack.getList(record.processId);
+                }
                 if(record.type=='MORTGAGE'){//抵押
                     let fileArr1 = res.data.certificateReport?res.data.certificateReport.split(','):[];
                     let fileNewArr1 = [];
@@ -1385,7 +1387,7 @@ class WarrantMine extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
                     <p className="fullScreenTitle">解除{this.state.rowData.typeStr}</p>
-                    <Form ref={this.reliveFormRef} name="reliveForm" onFinish={this.submitRelive} className="common_formStyle accountForm" initialValues={{overTime:moment(moment().valueOf()-86400000)}}>
+                    <Form ref={this.reliveFormRef} name="reliveForm" onFinish={this.submitRelive} className="common_formStyle accountForm" initialValues={{overTime:moment(moment().valueOf())}}>
                         <Row>
                             <Col span={12}>
                                 <Form.Item label="项目名称：">

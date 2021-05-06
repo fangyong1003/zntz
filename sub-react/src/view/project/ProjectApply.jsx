@@ -632,7 +632,9 @@ class ProjectApply extends Component {
         if(type==2){
             API.GET(`/${API.ApiPath}/v1/project/apply/view`,{projectApplyId:record.id}).then(async res=>{
                 if(res.code=='000000'){
-                    this.$RecordBack.getList(res.data.processId);
+                    if(record.processTaskType=='START_NODE'){
+                        this.$RecordBack.getList(res.data.processId);
+                    }
                     let fileNewArr = [];
                     let fileNewArrs = [];
                     let fileArr = res.data.dueDiligenceReport?res.data.dueDiligenceReport.split(','):[];
