@@ -195,6 +195,9 @@ $goldColor: #BA9152;//金色
     .ant-form-item-control-input-content{
       line-height: 40px !important;
     }
+    .ant-select-selection-placeholder{
+      line-height: 40px !important;
+    }
   }
 }
 
@@ -278,6 +281,9 @@ $goldColor: #BA9152;//金色
       .ant-form-item-label{
         line-height: 40px;
       }
+      .ant-select-selection-placeholder{
+        line-height: 40px !important;
+      }
     }
     .pp{
       .ant-form-item-control-input{
@@ -299,7 +305,17 @@ $goldColor: #BA9152;//金色
         background-color:#BA9152;
         border-color:#BA9152
       }
+      .ant-select-selection-placeholder{
+        line-height: 40px;
+      }
     }
 
+  }
+}
+
+.DeptList{
+  .chosne{
+    float: left;
+    margin-top: -45px;
   }
 }

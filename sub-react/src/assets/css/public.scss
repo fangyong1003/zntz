@@ -816,3 +816,6 @@ input:-webkit-autofill:focus {
 .pwdLabel label{
     height: 50px;
 }
+.ant-checkbox-indeterminate .ant-checkbox-inner::after{
+    background-color: $goldColor;
+}
