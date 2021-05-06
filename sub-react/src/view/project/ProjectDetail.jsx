@@ -23,6 +23,11 @@ export default class ProjectDetail extends Component {
     componentDidMount(){
         this.props.onRef(this)
     }
+    resetTabKey = () => {
+        this.setState({
+            tabsVal:'0',
+        })
+    }
     lookWarrentDetail = record =>{
 		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
             if(res.code=='000000'){

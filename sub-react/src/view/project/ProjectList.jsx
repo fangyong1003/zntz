@@ -231,6 +231,7 @@ class ProjectApply extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
+        this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
         this.getRepayDetail(record);
         this.getFinanceDetail(record);
