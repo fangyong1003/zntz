@@ -127,8 +127,8 @@ export default class ProjectDetail extends Component {
 		})
 
     }
-    lookWarrant = () => {
-        this.projectChange(this.props.financeMsg.relatedInfoNo);
+    lookWarrant = value => {
+        this.projectChange(value);
         this.setState({
             visible:true
         })
@@ -463,7 +463,7 @@ export default class ProjectDetail extends Component {
                     }
                     {
                         this.isEmpty(financeMsg)?
-                        <TabPane tab="放款信息" key="2">
+                        <TabPane tab="用款信息" key="2">
                             <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
                                 {
                                     (financeMsg || []).map(element=>
@@ -478,7 +478,7 @@ export default class ProjectDetail extends Component {
                                                         <td>发起单位</td>
                                                         <td></td>
                                                         <td>关联信息</td>
-                                                        <td>{element.relatedType=='PROJECT'?'关联项目信息':'无关联信息'}</td>
+                                                        <td>{element.relatedType=='PROJECT'?element.relatedInfoName:'无关联信息'}</td>
                                                     </tr>
                                                     <tr>
                                                         <td>项目名称</td>
@@ -486,21 +486,11 @@ export default class ProjectDetail extends Component {
                                                         <td>担保品编号</td>
                                                         <td>
                                                             {
-                                                                element.relatedType=='PROJECT'?<a className="goldLink" onClick={this.lookWarrant}>查看</a>:null
+                                                                element.relatedType=='PROJECT'?<a className="goldLink" onClick={()=>this.lookWarrant(element.relatedInfoNo)}>查看</a>:null
                                                             }
                                                         </td>
                                                         <td>用款类别</td>
                                                         <td>{element.typeStr}</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>对方单位</td>
-                                                        <td></td>
-                                                        <td>合同预签订日期</td>
-                                                        <td></td>
-                                                        <td>合同附件</td>
-                                                        <td></td>
                                                         <td></td>
                                                         <td></td>
                                                     </tr>
@@ -523,8 +513,8 @@ export default class ProjectDetail extends Component {
                                                         <tr>
                                                             <td>{item.expendCustomerName}</td>
                                                             <td>{item.incomeCustomerName}</td>
-                                                            <td>{item.incomeCustomerBankName}</td>
-                                                            <td>{item.incomeCustomerBankCardNo}</td>
+                                                            <td>{item.incomeBankName}</td>
+                                                            <td>{item.incomeBankNo}</td>
                                                             <td>{item.amount}</td>
                                                         </tr>)
                                                     }
