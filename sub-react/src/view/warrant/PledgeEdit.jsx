@@ -154,6 +154,11 @@ export default class PledgeEdit extends Component{
             if(info.file.status === 'error'){
                 message.error('上传失败')
                 info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
             }
             this.setState({
                 fileList1:info.fileList,
@@ -163,6 +168,11 @@ export default class PledgeEdit extends Component{
             if(info.file.status === 'error'){
                 message.error('上传失败')
                 info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
             }
             this.setState({
                 fileList2:info.fileList,
@@ -172,6 +182,11 @@ export default class PledgeEdit extends Component{
             if(info.file.status === 'error'){
                 message.error('上传失败')
                 info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
             }
             this.setState({
                 fileList3:info.fileList,
@@ -181,6 +196,11 @@ export default class PledgeEdit extends Component{
             if(info.file.status === 'error'){
                 message.error('上传失败')
                 info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
             }
             this.setState({
                 fileList4:info.fileList,

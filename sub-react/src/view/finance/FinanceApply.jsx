@@ -766,15 +766,19 @@ class FinanceApply extends Component {
     }
 	render(){
         const fileChange = info => {
-            if(info.file.status != 'uploading'){
-                this.setState({
-                    fileList:info.fileList,
-                })
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
             }
             this.setState({
                 fileList:info.fileList,
             })
-        }        
+        }       
         const handlePreview = async file => {
             window.open(file.response.data.url)
         };

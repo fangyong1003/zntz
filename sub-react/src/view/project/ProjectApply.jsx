@@ -870,6 +870,11 @@ class ProjectApply extends Component {
             if(info.file.status === 'error'){
                 message.error('上传失败')
                 info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
             }
             this.setState({
                 dueDiligenceFileList:info.fileList,
@@ -879,6 +884,11 @@ class ProjectApply extends Component {
             if(info.file.status === 'error'){
                 message.error('上传失败')
                 info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
             }
             this.setState({
                 materialFileList:info.fileList,
