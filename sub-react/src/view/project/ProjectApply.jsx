@@ -274,13 +274,13 @@ class ProjectApply extends Component {
     goFinance = record => {
         this.props.history.push({
             pathname : '/finance/financeapply',
-            search : `?visible=show`
+            search : `?visible=show&relatedType=PROJECT&projectName=${record.name}&projectNo=${record.projectNo}`
         })
     }
     goContract = record => {
         this.props.history.push({
             pathname : '/contract/apply',
-            search : `?visible=show`
+            search : `?visible=show&relatedType=PROJECT&projectName=${record.name}&projectNo=${record.projectNo}`
         })
     }
     downRecord = () => {

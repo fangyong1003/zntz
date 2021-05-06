@@ -140,9 +140,21 @@ class FinanceApply extends Component {
         this.getList();
         this.getOptionList();
     }
-    componentDidMount(){
+    async componentDidMount(){
         if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
-            this.add(1);
+            await this.add(1);
+            let relatedTypeVal = this.getQueryStr()?this.getQueryStr().relatedType:'';
+            let relatedInfoNoVal = this.getQueryStr()?this.getQueryStr().projectNo:'';
+            let projectNameVal = this.getQueryStr()?this.getQueryStr().projectName:'';
+            if(relatedTypeVal!=''&&relatedInfoNoVal!=''&&projectNameVal!=''){
+                this.setState({relatedVal:relatedTypeVal})
+                await this.getProjectLists(projectNameVal);
+                await this.projectChange(relatedInfoNoVal)
+            var user = JSON.parse(window.localStorage.getItem('user'));
+            let date = new Date();
+            let str = `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日`
+                this.submitformRef.current.setFieldsValue({title:`用款审批-${user.name}-${str}`,relatedType:relatedTypeVal,relatedInfoNo:relatedInfoNoVal});
+            }
         }
     }
     getQueryStr = () =>{
@@ -193,7 +205,7 @@ class FinanceApply extends Component {
             visibles:false
         })
     }
-    projectChange = value => {
+    projectChange = async value => {
         if(value==''||value==undefined||value==null)return
 		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
             name:'',
@@ -218,7 +230,7 @@ class FinanceApply extends Component {
 		})
 
     }
-    getProjectLists = value => {
+    getProjectLists = async value => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
             name:value,
 			pageNum:1,

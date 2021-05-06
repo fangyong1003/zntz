@@ -475,14 +475,12 @@ export default class ProjectDetail extends Component {
                                                         <td>{element.applyOperatorName}</td>
                                                         <td>发起部门</td>
                                                         <td>{element.applyOperatorDeptName}</td>
-                                                        <td>发起单位</td>
-                                                        <td></td>
                                                         <td>关联信息</td>
                                                         <td>{element.relatedType=='PROJECT'?element.relatedInfoName:'无关联信息'}</td>
-                                                    </tr>
-                                                    <tr>
                                                         <td>项目名称</td>
                                                         <td>{element.relatedInfoName}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td>担保品编号</td>
                                                         <td>
                                                             {
@@ -491,6 +489,8 @@ export default class ProjectDetail extends Component {
                                                         </td>
                                                         <td>用款类别</td>
                                                         <td>{element.typeStr}</td>
+                                                        <td>申请说明</td>
+                                                        <td>{element.applyRemark}</td>
                                                         <td></td>
                                                         <td></td>
                                                     </tr>
