@@ -68,6 +68,7 @@ $goldColor: #BA9152;//金色
         width:350px;
         .ant-form-item-control-input{
           height: 40px;
+          width: 250px;
         }
         .ant-checkbox-checked .ant-checkbox-inner{
           background-color:#BA9152;
@@ -80,6 +81,11 @@ $goldColor: #BA9152;//金色
       .pp{
         .ant-form-item-control-input{
           width: 250px;
+        .ant-select,.ant-input{
+          margin-top: 5px;
+        }
+        #remark{
+          width:100%
         }
       }
     }
@@ -295,4 +301,5 @@ $goldColor: #BA9152;//金色
     }
 
   }
+}
 }

@@ -145,7 +145,7 @@ class AccountVerify extends Component {
 		})
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform');
+        const values = await this.searchFormRef.current.getFieldsValue();
         this.setState({
             searchFormValue:values,
             pageNum:1,
@@ -174,7 +174,7 @@ class AccountVerify extends Component {
             rowData:record,
         })
     }
-    cancelModal = record =>{
+    cancelModal = () =>{
         this.setState({
             showToggle:1,
         })
@@ -188,14 +188,20 @@ class AccountVerify extends Component {
                     showToggle:1,
                     pageNum:1,
                 },()=>this.getList())
+				message.success(res.msg)
 			}else{
 				message.error(res.msg)
 			}
 		})
     }
     tabCallBack = async (key) => {
+        let clearForm = {
+            type:'',
+            customerName:'',
+        }
         await this.searchFormRef.current.resetFields();
         this.setState({
+            searchFormValue:clearForm,
             pageNum:1,
             total:0,
             listData:[],

@@ -1,8 +1,12 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm, Modal } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
-import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined} from '@ant-design/icons';
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
+import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined } from '@ant-design/icons';
 import { tableStyleFun, formatDate, filterQueryString, chineseStr } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -95,7 +99,6 @@ class FinanceApply extends Component {
                                 
                         </>:
                         ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
-                        
                     }
                 </div>
             },
@@ -126,10 +129,114 @@ class FinanceApply extends Component {
         countNum:0,
         saveLoading:false,
         submitLoading:false,
+        relatedVal:'NONE',
+        projectOptions:[],
+        warrantList:[],
+        visibles:false,
+        detailMsg:'',
+        warrantVisible:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
         this.getOptionList();
+    }
+    componentDidMount(){
+        if(this.getQueryStr().visible=='show'){
+            this.add(1);
+        }
+    }
+    getQueryStr = () =>{
+        let str = this.props.location.search;
+        if(str !=='' && str !== undefined){
+            let newUrl = JSON.parse("{" + 
+                str.replace("?", "\"")
+                    .replace(new RegExp(/(&)/g),'\",\"')
+                    .replace(new RegExp(/(=)/g),'\":\"')
+                + "\"}")
+            return newUrl
+        }
+    }
+    lookWarrentDetail = record =>{
+		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detailMsg:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+        this.setState({
+            warrentVisible:true,
+        })
+    }
+    closeWarrant = () => {
+        this.setState({
+            warrentVisible:false,
+        })
+    }
+    relatedChange = value => {
+        this.setState({
+            relatedVal:value,
+        })
+    }
+    lookWarrant = () => {
+        this.setState({
+            visibles:true
+        })
+    }
+    closeModal = () => {
+        this.setState({
+            visibles:false
+        })
+    }
+    projectChange = value => {
+        if(value==''||value==undefined||value==null)return
+		API.POST(`/${API.ApiPath}/v1/warrant/list`,{
+            name:'',
+            warrantType:'',
+            status:'1',
+            listType:'1',
+			pageNum:1,
+            pageSize:100,
+            enablePaging:false,
+            projectNo:value,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    warrantList:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    warrantList:[],
+                })
+			}
+		})
+
+    }
+    getProjectLists = value => {
+		API.POST(`/${API.ApiPath}/v1/project/list`,{
+            name:value,
+			pageNum:1,
+            pageSize:100,
+            projectTabTag:0,
+            enablePaging:false,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    projectOptions:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    projectOptions:[],
+                })
+			}
+		})
     }
     delete = record => {
 		API.GET(`/${API.ApiPath}/v1/finance/expense/delete`,{financeExpenseId:record.expenseNo}).then(res=>{
@@ -310,7 +417,11 @@ class FinanceApply extends Component {
             curtormerOptions:[],
             curBankOption:[],
             fileList:[],
+            projectOptions:[],
+            warrantList:[],
+            relatedVal:'NONE',
         })
+        this.getProjectLists();
         this.submitformRef.current.resetFields();
         this.setState({
             handleType:type,
@@ -374,10 +485,20 @@ class FinanceApply extends Component {
                     this.setState({
                         rowData:record,
                         fileList:fileNewArr,
+                        countNum:countNum,
+                        amountArr:amountArr,
+                        relatedVal:res.data.relatedType,
+                    },()=>{
+                        if(res.data.relatedType=='PROJECT'){//有关联信息
+                            this.getProjectLists(res.data.relatedInfoNo);
+                            this.projectChange(res.data.relatedInfoNo);
+                        }
                     })
                     let values = {            
                         title:res.data.title,
                         type:res.data.type,
+                        relatedType:res.data.relatedType,
+                        relatedInfoNo:res.data.relatedInfoNo,
                         paymentTime:res.data.paymentTime?moment(formatDate(res.data.paymentTime)):'',
                         payType:res.data.payType,
                         voucher:{fileList:fileNewArr},
@@ -473,7 +594,8 @@ class FinanceApply extends Component {
                 file.push(element.response.data.url);
             }
         });
-        if(this.state.rowData.processTaskType=='START_NODE'){
+        let relatedInfoId = (this.state.projectOptions||[]).find(element=>element.projectNo==values.relatedInfoNo);
+        if(this.state.rowData.processTaskType=='START_NODE'){//退回特殊处理
             API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:this.state.rowData.processId}).then(async res=>{
                 if(res.code=='000000'){
                     let verifyData = {
@@ -489,6 +611,9 @@ class FinanceApply extends Component {
                         id:id,
                         title:values.title,
                         type:values.type,
+                        relatedType:values.relatedType,
+                        relatedInfoId:relatedInfoId?relatedInfoId.id:'',
+                        relatedInfoNo:values.relatedInfoNo,
                         paymentTime:moment(values.paymentTime || '').valueOf(),
                         payType:values.payType,
                         totalAmount:Number(amount),
@@ -526,6 +651,9 @@ class FinanceApply extends Component {
                 id:id,
                 title:values.title,
                 type:values.type,
+                relatedType:values.relatedType,
+                relatedInfoId:relatedInfoId?relatedInfoId.id:'',
+                relatedInfoNo:values.relatedInfoNo,
                 paymentTime:moment(values.paymentTime || '').valueOf(),
                 payType:values.payType,
                 totalAmount:Number(amount),
@@ -573,10 +701,14 @@ class FinanceApply extends Component {
         (values.voucher?values.voucher.fileList:[]).forEach(element => {
             file.push(element.response.data.url);
         });
+        let relatedInfoId = (this.state.projectOptions||[]).find(element=>element.projectNo==values.relatedInfoNo);
         let formData = {
             id:id,
             title:values.title,
             type:values.type,
+            relatedType:values.relatedType,
+            relatedInfoNo:values.relatedInfoNo,
+            relatedInfoId:relatedInfoId?relatedInfoId.id:'',
             paymentTime:moment(values.paymentTime || '').valueOf(),
             payType:values.payType,
             totalAmount:Number(amount),
@@ -634,9 +766,10 @@ class FinanceApply extends Component {
     }
 	render(){
         const fileChange = info => {
-            if(info.file.status === 'error'){
-                message.error('上传失败')
-                info.fileList.pop();
+            if(info.file.status != 'uploading'){
+                this.setState({
+                    fileList:info.fileList,
+                })
             }
             this.setState({
                 fileList:info.fileList,
@@ -650,7 +783,7 @@ class FinanceApply extends Component {
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
-                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{status:''}}>
                                 <Col>
                                     <Form.Item name="searchName">
                                         <Input placeholder="请输入编号/收款单位查询"/>
@@ -659,6 +792,7 @@ class FinanceApply extends Component {
                                 <Col>
                                     <Form.Item label="状态：" name="status">
                                         <Select allowClear={true}>
+                                            <Option value="" key="">全部</Option>
                                             <Option value={0} key={0}>草稿</Option>
                                             <Option value={1} key={1}>审批中</Option>
                                             <Option value={2} key={2}>通过</Option>
@@ -693,7 +827,7 @@ class FinanceApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <FinanceDetail detailMsg={this.state.detail}/>
+                    <FinanceDetail detailMsg={this.state.detail} warrantFun={this.lookWarrentDetail}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancel}>关 闭</Button>
                     </div>
@@ -707,7 +841,9 @@ class FinanceApply extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">用款审批单</p>
                     <Form ref={this.submitformRef} name="newFormValue" onFinish={this.submitForm} className="common_formStyle financeForm"
-                        initialValues={{detailList:[{
+                        initialValues={{
+                            relatedType:'NONE',
+                            detailList:[{
                             expendCustomerNo:'',
                             bankAccountName:'',
                             incomeCustomerNo:'',
@@ -728,15 +864,36 @@ class FinanceApply extends Component {
                                 <Form.Item label="发起部门：" style={{lineHeight:'40px'}}>{this.state.deptName}</Form.Item>
                             </Col>
                             <Col xl={{span:8}} lg={{span:12}}>
-                                <Form.Item label="关联信息：" name="relatedInfoId">
-                                    <Select allowClear={true}></Select> 
+                                <Form.Item label="关联信息：" name="relatedType" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Select onChange={this.relatedChange}>
+                                        <Option value='NONE' key='NONE'>无关联信息</Option>
+                                        <Option value='PROJECT' key='PROJECT'>关联项目信息</Option>
+                                    </Select>
                                 </Form.Item>
                             </Col>
+                            {
+                                this.state.relatedVal=='PROJECT'?<>
+                                <Col xl={{span:8}} lg={{span:12}}>
+                                    <Form.Item label="项目名称：" name="relatedInfoNo" rules={[{ required: true, message: '不能为空' }]}>
+                                        <Select showSearch filterOption={false} onSearch={value=>this.getProjectLists(value)} onChange={this.projectChange}>
+                                            {
+                                                (this.state.projectOptions||[]).map(item=><Option value={item.projectNo} id={item.id} key={item.projectNo}>{item.name}</Option>)
+                                            }
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                                <Col xl={{span:8}} lg={{span:12}}>
+                                    <Form.Item label="担保品编号：">
+                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookWarrant}>查看</a>
+                                    </Form.Item>
+                                </Col>
+                                </>:null
+                            }
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="用款类别：" name="type" rules={[{ required: true, message: '不能为空' }]}>
                                     <Select>
                                         {
-                                            (this.state.options || []).map(item => <Option value={item.value} key={item.value}>{item.label}</Option>)
+                                            (this.state.options || []).map(item =><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -871,6 +1028,35 @@ class FinanceApply extends Component {
                         <Button className="goldBtn" onClick={this.submitForm} loading={this.state.submitLoading}>提 交</Button>
                     </div>
                 </div>
+                <Modal title="查看担保品" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeModal}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>,
+                    ]}>
+                    {
+                        (this.state.warrantList||[]).map(element=><p><a className="goldLink" onClick={()=>this.lookWarrentDetail({warrantNo:element.warrantNo})} key={element.warrantNo}>{element.warrantNo}</a></p>)
+                    }
+                </Modal>
+                <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeWarrant}>关 闭</Button>,
+                    ]}>
+                    {/* 抵押 */}
+                    {
+                        this.state.detailMsg.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.detailMsg.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.detailMsg.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                </Modal>
             </div>
 		)
     }

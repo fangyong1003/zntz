@@ -1,0 +1,611 @@
+import React, {Component} from 'react'
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Upload } from 'antd';
+import VerifyDetail from '@view/project/VerifyDetail.jsx'
+import FinishDetail from '@view/project/FinishDetail.jsx'
+import RepayDetail from '@view/project/RepayDetail.jsx'
+import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
+import CountVerifyDetail from '@view/project/CountVerifyDetail.jsx'
+import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
+import Records from '@/components/workFlow/Records.jsx'
+import { withRouter } from 'react-router-dom'
+import {ishasBtn} from '@/utils/verifyBtn.jsx'
+import { tableStyleFun } from '@public/'
+import * as API from '@api/index'
+import { UploadOutlined } from '@ant-design/icons';
+import '@assets/css/public.scss'
+const { TabPane } = Tabs;
+class ProjectVerify extends Component {
+    searchFormRef = React.createRef()
+    reportFormRef = React.createRef()
+    state = {
+        list: [
+            {
+                title: '项目编号',
+                dataIndex: 'projectNo',
+                key: 'projectNo',
+                width:150,
+            },
+            {
+                title: '项目名称',
+                dataIndex: 'name',
+                key: 'name',
+                width:150,
+            },
+            {
+                title: '类型',
+                dataIndex: 'type',
+                key: 'type',
+                width:150,
+                render:(text,record,index)=>this.formatterType(text)
+            },
+            {
+                title: '融资金额/投资金额（元）',
+                dataIndex: 'amount',
+                key: 'amount',
+                width:180,
+            },
+            {
+                title: '融资期限/投资周期',
+                dataIndex: 'termUnit',
+                key: 'termUnit',
+                width:180,
+                render:(text,record,index)=><>{
+                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
+                }</>
+            },
+            {
+                title: '发起人',
+                dataIndex: 'applyOperatorName',
+                key: 'applyOperatorName',
+                width:100,
+            },
+            {
+                title: '接收时间',
+                dataIndex: 'createTime',
+                key: 'createTime',
+                width:180,
+            },
+            {
+                title: '状态',
+                dataIndex: 'statusStr',
+                key: 'statusStr',
+                width:100,
+            },
+            {
+                title: '操作',
+                width:100,
+                fixed: 'right',
+                render:(text,record,index)=>
+                    <div>
+                            {
+                                ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
+                            }
+                            {
+                                this.state.tabKey=='0'&&ishasBtn(this.props.location.state,'审批')?
+                                <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>审批</Button>
+                                :null
+                            }
+                        
+                    </div>
+            },
+        ],
+        loading:false,
+        listData:[],
+        total:0,
+        pageNum:1,
+        pageSize:10,
+        searchFormValue:{
+            projectName:'',
+        },
+        showToggle:1,
+        rowData:'',
+        tabKey:0,
+        detailMsg:'',
+        repayMsg:'',
+        financeMsg:'',
+        contractMsg:'',
+        overMsg:'',
+        parentState:'',
+        workflowData:'',
+        countMsg:'',
+        reportFileList:[],
+    }
+	UNSAFE_componentWillMount(){
+        this.getList();
+    }
+    componentDidMount(){
+        this.setState({
+            parentState:this.$ProjectDetail.state
+        })
+    }
+    lookModel = () => {
+        let params = new URLSearchParams();
+        params.append("projectApplyId",this.state.rowData.id);
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
+    }
+    downRecord = () => {
+        let params = new URLSearchParams();
+        params.append("projectNo",this.state.rowData.projectNo);
+        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
+            projectNo: this.state.rowData.projectNo,
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
+    downReport = () => {
+        let params = new URLSearchParams();
+        params.append("projectNo",this.state.rowData.projectNo);
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report`,params)
+    }
+    changeTabState = val => {
+        this.setState({
+            parentState:{
+                tabsVal:val
+            }
+        })
+    }
+    formatterType = str =>{
+        switch(str){
+            case 'EQUITY_KZZ':
+                return '权益类-可转债'
+            case 'EQUITY_KJZ':
+                return '权益类-可交债'
+            case 'EQUITY_GP':
+                return '权益类-股票'
+            case 'DEBT_HOUSE':
+                return '债项类-房产类'
+            case 'DEBT_NOT_HOUSE':
+                return '债项类-非房产类'
+            default:
+                return ''
+        }
+    }
+    getWorkflow = record => {
+         API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
+             if(res.code=='000000'){
+                this.setState({
+                    workflowData:res.data,
+                },async ()=>{
+                    if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
+                        await this.reportFormRef.current.resetFields();
+                    }
+                })
+                API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
+                   if(res.code=='000000'){
+                       this.setState({
+                           countMsg:res.data,
+                       })
+                   }else{
+                       this.setState({
+                           countMsg:'',
+                       })
+                       message.error(res.msg)
+                   }
+               })
+             }else{
+                 this.setState({
+                     workflowData:'',
+                 })
+                 message.error(res.msg)
+             }
+         })
+     }
+    toVerify = async record =>{
+        this.$Recordss.getList(record.processId);
+        this.$WorkflowVerify.getWorkflowData(record);
+        this.getWorkflow(record);
+        if(record.operationType=='ADD_UPDATE'){
+            API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='OVER'){
+            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }else if(record.operationType=='REPAYMENT'){
+            API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                projectApplyId: record.id,
+            }).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({
+                        detailMsg:res.data
+                    })
+                }else{
+                    this.setState({
+                        detailMsg:''
+                    })
+                    message.error(res.msg);
+                }
+            })
+        }
+        this.setState({
+            rowData:record,
+            showToggle:3,
+            reportFileList:[],
+        })
+    }
+    submitVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.projectApplyId = this.state.rowData.id;
+        if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
+            const values = await this.reportFormRef.current.validateFields();
+            let fileArr = [];
+            (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
+                if(element&&element.response&&element.response.data&&element.response.data.url){
+                    fileArr.push(element.response.data.url);
+                }
+            });
+            verifyData.approvalGroupReport = fileArr.join(',');
+        }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
+            verifyData.projectPermissionRange = this.state.countMsg.projectPermissionRangeStr;
+        }
+        let url = '';
+        if(this.state.rowData.operationType=='REPAYMENT'){
+            url = `/${API.ApiPath}/v1/project/repayment/approval`;
+        }else if(this.state.rowData.operationType=='OVER'){
+            url = `/${API.ApiPath}/v1/project/over/approval`;
+        }else if(this.state.rowData.operationType=='ADD_UPDATE'){
+            url = `/${API.ApiPath}/v1/project/approval`;
+        }
+		API.POST(url,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+	getList = ()=>{
+        this.setState({
+            loading:true,
+        })
+		API.POST(`/${API.ApiPath}/v1/project/approval/list`,{
+			pageNum:this.state.pageNum || 1,
+            pageSize:this.state.pageSize,
+            projectName:this.state.searchFormValue.name,
+            projectApprovalTabTag:this.state.tabKey,
+            enablePaging:true,
+		}).then(res=>{
+            this.setState({
+                loading:false,
+            })
+            if(res.code=='000000'){
+                this.setState({
+                    listData:res.data.list||[],
+                    total:res.data.total || 0,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    listData:[],
+                    total:0,
+                })
+			}
+		})
+    }
+    search = async () => {
+        const values = await this.searchFormRef.current.getFieldsValue();
+        this.setState({
+            searchFormValue:values,
+            pageNum:1,
+        },()=>this.getList())
+    }
+    pageChange = page => {
+        this.setState({
+            pageNum:page,
+        },()=>this.getList())
+    }
+    reset = () => {
+        let clearForm = {
+            projectName:'',
+        }
+        this.searchFormRef.current.resetFields();
+        this.setState({
+            searchFormValue:clearForm,
+            pageNum:1,
+        },()=>this.getList())
+    }
+    lookDetail = record =>{
+        this.getProjectDetail(record);
+        this.getRepayDetail(record);
+        this.getFinanceDetail(record);
+        this.getContractDetail(record);
+        this.setState({
+            showToggle:2,
+            rowData:record,
+        })
+    }  
+    getProjectDetail = record => {//项目信息
+		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+			projectApplyId:record.id,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$Records.getList(res.data.processId);
+                this.setState({
+                    detailMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+    }
+    getRepayDetail = record => {//还款信息
+		API.GET(`/${API.ApiPath}/v1/project/repayment/view`,{
+			projectNo:record.projectNo,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    repayMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    repayMsg:[],
+                })
+			}
+		})
+    }
+    getFinanceDetail = record => {//财务信息
+		API.POST(`/${API.ApiPath}/v1/finance/expense/related/list`,{
+            relatedType:'PROJECT',
+			relatedInfoNo:record.projectNo,
+            enablePaging:false,
+            pageNum:0,
+            pageSize:100,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    financeMsg:res.data?(res.data.list||[]):[],
+                })
+			}else{
+                this.setState({
+                    financeMsg:[],
+                })
+			}
+		})
+    }
+    getContractDetail = record => {//合同信息
+		API.GET(`/${API.ApiPath}/v1/contract/apply/listByProjectNo`,{
+			projectNo:record.projectNo,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    contractMsg:res.data||[],
+                })
+			}else{
+                this.setState({
+                    contractMsg:[],
+                })
+			}
+		})
+    }
+    getOverDetail = record => {//结束信息
+		API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+			projectApplyId:record.id,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$Records.getList(res.data.processId);
+                this.setState({
+                    overMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    overMsg:[],
+                })
+			}
+		})
+    }
+    cancelModal = () =>{
+        this.setState({
+            showToggle:1,
+        })
+    }
+    tabCallBack = async key => {
+        let clearForm = {
+            projectName:'',
+        }
+        await this.searchFormRef.current.resetFields();
+        this.setState({
+            pageNum:1,
+            total:0,
+            listData:[],
+            tabKey:key,
+            pageNum:1,
+            searchFormValue:clearForm,
+        },()=>this.getList())
+    }
+    
+	render(){
+        const reportChange = info => {
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
+            }
+            this.setState({
+                reportFileList:info.fileList,
+            })
+        }
+        const handlePreview = async file => {
+            window.open(file.response.data.url)
+        };
+		return (
+			<div>
+                <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
+                    <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
+                        <TabPane tab="待处理" key="0">
+                            <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
+                                <Row>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                        <Col>
+                                            <Form.Item name="name">
+                                                <Input placeholder="请输入项目名称查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.search} className="goldBtn">查询</Button>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.reset} className="defaultBtn">重置</Button>
+                                        </Col>
+                                    </Form>
+                                </Row>
+                            </Card>
+                            <Row style={{marginBottom:20,padding:'0 20px'}}>
+                                <Col span={24}>
+                                    <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                        <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                    </Spin>
+                                </Col>
+                            </Row>
+                            <Row style={{textAlign:'right',padding:'0 20px'}}>
+                                <Col span={24}>
+                                    <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                                </Col>
+                            </Row>
+                        </TabPane>
+                        <TabPane tab="已处理" key="1">
+                            <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
+                                <Row>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
+                                        <Col>
+                                            <Form.Item name="name">
+                                                <Input placeholder="请输入项目名称查询"/>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.search} className="goldBtn">查询</Button>
+                                        </Col>
+                                        <Col>
+                                            <Button onClick={this.reset} className="defaultBtn">重置</Button>
+                                        </Col>
+                                    </Form>
+                                </Row>
+                            </Card>
+                            <Row style={{marginBottom:20,padding:'0 20px'}}>
+                                <Col span={24}>
+                                    <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                        <Table rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} scroll={{ x: 1500 }} rowClassName={(record, index) => tableStyleFun(index)}/>
+                                    </Spin>
+                                </Col>
+                            </Row>
+                            <Row style={{textAlign:'right',padding:'0 20px'}}>
+                                <Col span={24}>
+                                    <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                                </Col>
+                            </Row>
+                        </TabPane>
+                    </Tabs>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
+                    <p className="fullScreenTitle">查看</p>
+                    <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg}/>
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
+                    </div>
+                    {
+                        this.state.parentState.tabsVal=='0'||this.state.parentState.tabsVal=='5'?<>
+                            <p className="fullScreenTitle">
+                                <span>审批记录</span>
+                                    {
+                                        this.state.tabKey=='1'&&this.state.rowData.applyStatus=='2'?
+                                        <span style={{float:'right'}}>
+                                            <a className="goldLink" onClick={this.downRecord}>下载</a>
+                                            <a className="goldLink" onClick={this.downReport}>批单</a>
+                                        </span>:null
+                                    }
+                            </p>
+                            <Records onRef={ref => this.$Records=ref}/>
+                        </>:null
+                    }
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">审批</p>
+                    {
+                        this.state.rowData.operationType=='ADD_UPDATE'?
+                        <>
+                            {/* 董事长审批 */}
+                            {
+                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
+                            }
+                            {/* 表决汇总 */}
+                            {
+                                this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
+                            }
+                            {
+                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
+                            }
+                        </>
+                        :null
+                    }
+                    {
+                        this.state.rowData.operationType=='OVER'?<FinishDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {
+                        this.state.rowData.operationType=='REPAYMENT'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {
+                        this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
+                        <Form ref={this.reportFormRef} name="reportForm" onFinish={this.submitReportForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="批单模板：">
+                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="上传批单：" name="approvalGroupReport">
+                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
+                                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                        </Upload>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </Form>:null
+                    }
+                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
+                    </div>
+                    <p className="fullScreenTitle">审批记录</p>
+                    <Records onRef={ref => this.$Recordss=ref}/>
+                </div>
+			</div>
+		)
+    }
+}
+export default withRouter(ProjectVerify)

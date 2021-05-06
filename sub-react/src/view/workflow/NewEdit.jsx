@@ -342,7 +342,7 @@ export default class NewEdit extends Component{
                         </Row>
                     </Form>
                 </Modal>
-                <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList} getChildValue={this.getChildNodeData} workFlowInfo={this.state.nodeDetailInfo} editType={this.state.editType}/>
+                <AddNewNode onRef={(ref)=> {this.$AddNewNode=ref}} companyList={this.state.companyList} getChildValue={this.getChildNodeData} workFlowInfo={this.state.nodeDetailInfo} editType={this.state.editType} newEditFun={this.formRef}/>
                 <NodeConfig onRef={(ref)=> {this.$NodeConfig=ref}} nodeDataCount={this.state.listData} getChildValue={this.getChildExitData} workFlowInfo={this.state.nodeDetailInfo} editType={this.state.editType}/>
             </div>
         )

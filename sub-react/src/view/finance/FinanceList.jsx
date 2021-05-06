@@ -1,6 +1,10 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Modal } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { tableStyleFun, formatDate } from '@public/'
 import { withRouter } from 'react-router-dom'
@@ -71,7 +75,7 @@ class FinanceList extends Component {
                 title: '操作',
                 width:100,
                 fixed: 'right',
-                render:(text,record,index)=> ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toggleModal(record)}>查看</Button>:null
+                render:(text,record,index)=> ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
             },
         ],
         loading:false,
@@ -82,12 +86,35 @@ class FinanceList extends Component {
         searchFormValue:{
             searchName:'',
         },
-        showToggle:false,
+        showToggle:1,
         rowData:'',
         detail:'',
+        detailMsg:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+    }
+    lookWarrentDetail = record =>{
+		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detailMsg:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+        this.setState({
+            warrentVisible:true,
+        })
+    }
+    closeWarrant = () => {
+        this.setState({
+            warrentVisible:false,
+        })
     }
 	getList = () =>{
         this.setState({
@@ -117,7 +144,7 @@ class FinanceList extends Component {
 		})
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform')
+        const values = await this.searchFormRef.current.getFieldsValue()
         this.setState({
             searchFormValue:values,
             pageNum:1,
@@ -138,9 +165,9 @@ class FinanceList extends Component {
             pageNum:1,
         },()=>this.getList())
     }
-    toggleModal = record =>{
+    lookDetail = record =>{
         this.setState({
-            showToggle:!this.state.showToggle,
+            showToggle:2,
             rowData:record,
         },()=>{
             if(this.state.showToggle==true){
@@ -157,13 +184,18 @@ class FinanceList extends Component {
             }
         })
     }
+    cancelModal = () => {
+        this.setState({
+            showToggle:1
+        })
+    }
 	render(){
 		return (
 			<div>
-                <div style={{display:`${this.state.showToggle?'none':''}`}}>
+                <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
-                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                            <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                 <Col>
                                     <Form.Item name="searchName">
                                         <Input placeholder="请输入编号/收款单位查询"/>
@@ -191,15 +223,36 @@ class FinanceList extends Component {
                         </Col>
                     </Row>
                 </div>
-                <div className="fullScreenModal" style={{display:`${this.state.showToggle?'':'none'}`}}>
-                    <p className="fullScreenTitle">查看</p>
-                    <FinanceDetail detailMsg={this.state.detail}/>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
+                    <p className="fullScreenTitle">查看担保品</p>
+                    <FinanceDetail detailMsg={this.state.detail} warrantFun={this.lookWarrentDetail}/>
                     <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={this.toggleModal}>关 闭</Button>
+                        <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Records=ref}/>
                 </div>
+                <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeWarrant}>关 闭</Button>,
+                    ]}>
+                    {/* 抵押 */}
+                    {
+                        this.state.detailMsg.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.detailMsg.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.detailMsg.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                </Modal>
             </div>
 		)
     }

@@ -10,3 +10,73 @@
     margin:0 !important;
   }
 }
+.rootBox{
+  .ant-modal-body{
+    background: #f9f9f9;
+  }
+  .boxs{
+    background: #fff;
+    padding:20px;
+    .bbt{
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      .contents{
+        width: 250px;
+      }
+      .pp{
+        .ant-form-item-control{
+          width: 250px;
+        }
+      }
+
+      .ant-input-wrapper{
+        .ant-input{
+          width: 213px !important;
+        }
+      }
+    }
+    .bbts{
+      width: 100%;
+      .ant-form-item{
+        width: 100%;
+        #creditMethod{
+          width: 100%;
+        }
+        #contractContent{
+          width: 100%;
+        }
+        #remindRemark{
+          width: 100%;
+        }
+      }
+    }
+    .ppt{
+      width: 100%;
+      .ant-form-item{
+        margin-bottom: 15px;
+      }
+      .tip{
+        font-size: 12px;
+        font-weight: 400;
+        color: #7b7d86;
+      }
+      .tagbox{
+        margin-left: 100px;
+        margin-bottom: 10px;
+        .ant-tag{
+          border-radius:10px;
+        }
+      }
+    }
+  }
+  
+}
+.dateBox{
+  .ant-picker{
+    width: 150px;
+  }
+  .rights{
+    margin-left: 10px;
+  }
+}

@@ -236,7 +236,7 @@ class PayManage extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
     }
-    openRecords = e=> {
+    openRecords = e => {
         e.stopPropagation();
         if(this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined){
             this.$RecordDetail.getList(this.state.rowData.processId);
@@ -927,7 +927,7 @@ class PayManage extends Component {
                         <TabPane tab="待支付" key="0">
                             <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{status:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入单据编号/创建人查询"/>
@@ -968,7 +968,7 @@ class PayManage extends Component {
                         <TabPane tab="支付中" key="1">
                             <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRefs} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRefs} name="searchform" onFinish={this.search} initialValues={{payStatus:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入单据编号/创建人查询"/>
@@ -1009,7 +1009,7 @@ class PayManage extends Component {
                         <TabPane tab="支付成功" key="2">
                             <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRefss} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRefss} name="searchform" onFinish={this.search} initialValues={{payStatus:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入单据编号/创建人查询"/>
@@ -1072,7 +1072,7 @@ class PayManage extends Component {
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
                     <PayDetail detailMsg={this.state.detail} open={this.onpenVerify}/>
-                    <Form ref={this.pwdFormRef} {...layout} labelAlign="right" name="pwdForm" onFinish={this.pwdPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form ref={this.pwdFormRef} {...layout} labelAlign="right" name="pwdForm" onFinish={this.pwdPay} className="common_formStyle" style={{marginTop:'20px'}}>
                         <Row>
                             <Col span={24}>
                                 <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}} className="pwdLabel">
@@ -1127,7 +1127,7 @@ class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form autoComplete="off" ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form autoComplete="off" ref={this.payFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
@@ -1384,7 +1384,7 @@ class PayManage extends Component {
                             </tr>
                         </tbody>
                     </table>
-                    <Form autoComplete="off" ref={this.repayFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} initialValues={{type:''}} className="common_formStyle" style={{marginTop:'20px'}}>
+                    <Form autoComplete="off" ref={this.repayFormRef} {...layout} labelAlign="right" name="payForm" onFinish={this.submitPay} className="common_formStyle" style={{marginTop:'20px'}}>
                         <table className="longTable">
                             <tbody>
                                 <tr className="tabTitle">
@@ -1639,7 +1639,7 @@ class PayManage extends Component {
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeVerifyDetail}>关 闭</Button>
                     </div>
-                </div>         
+                </div>
                 <Modal title="审批记录" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
                     footer={[
                         <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,

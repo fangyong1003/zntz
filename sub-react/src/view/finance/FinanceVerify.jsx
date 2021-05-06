@@ -1,7 +1,11 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Tabs } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Tabs, Modal } from 'antd';
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -98,9 +102,33 @@ class FinanceVerify extends Component {
         rowData:'',
         detail:'',
         keyStatus:0,
+        detailMsg:'',
+        warrantVisible:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+    }
+    lookWarrentDetail = record =>{
+		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    detailMsg:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    detailMsg:'',
+                })
+			}
+		})
+        this.setState({
+            warrentVisible:true,
+        })
+    }
+    closeWarrant = () => {
+        this.setState({
+            warrentVisible:false,
+        })
     }
 	getList = () =>{
         this.setState({
@@ -184,7 +212,7 @@ class FinanceVerify extends Component {
         })
     }
     search = async () => {
-        const values = await this.searchFormRef.current.getFieldsValue('searchform')
+        const values = await this.searchFormRef.current.getFieldsValue()
         this.setState({
             searchFormValue:values,
             pageNum:1,
@@ -211,7 +239,11 @@ class FinanceVerify extends Component {
         })
     }
     tabCallBack = async key => {
+        let clearForm = {
+            searchName:'',
+        }
         this.setState({
+            searchFormValue:clearForm,
             pageNum:1,
             keyStatus:key,
         },()=>this.getList())
@@ -225,7 +257,7 @@ class FinanceVerify extends Component {
                         <TabPane tab="待处理" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入编号/收款单位查询"/>
@@ -256,7 +288,7 @@ class FinanceVerify extends Component {
                         <TabPane tab="已处理" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入编号/收款单位查询"/>
@@ -288,7 +320,7 @@ class FinanceVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <FinanceDetail detailMsg={this.state.detail}/>
+                    <FinanceDetail detailMsg={this.state.detail} warrantFun={this.lookWarrentDetail}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeDetail}>关 闭</Button>
                     </div>
@@ -305,7 +337,35 @@ class FinanceVerify extends Component {
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>
-                </div>
+                </div><Modal title="查看担保品" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
+                    ]}>
+                    {
+                        (this.state.warrantList||[]).map(element=><p><a className="goldLink">{element.warrantNo}</a></p>)
+                    }
+                </Modal>
+                <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeWarrant}>关 闭</Button>,
+                    ]}>
+                    {/* 抵押 */}
+                    {
+                        this.state.detailMsg.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.detailMsg.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.detailMsg.type=='WARRANT'?<WarrentDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
+                    }
+                </Modal>
             </div>
 		)
     }
