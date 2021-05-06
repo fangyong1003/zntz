@@ -21,8 +21,8 @@ export default class repayDetail extends Component {
     }
     checkActualLegal = detailMsg => {
         if(detailMsg.projectDebtDetailApply){
-            if(detailMsg.projectDebtDetailApply.actualCustomer&&detailMsg.projectDebtDetailApply.actualCustomer){
-                if(detailMsg.projectDebtDetailApply.actualCustomer.customerNo==detailMsg.projectDebtDetailApply.actualCustomer.customerNo){
+            if(detailMsg.projectDebtDetailApply.legalCustomer&&detailMsg.projectDebtDetailApply.actualCustomer){
+                if(detailMsg.projectDebtDetailApply.legalCustomer.customerNo==detailMsg.projectDebtDetailApply.actualCustomer.customerNo){
                     return true
                 }else{
                     return false
@@ -64,12 +64,15 @@ export default class repayDetail extends Component {
                                     <td>法人是否实控人</td>
                                     <td colSpan="3">{this.checkActualLegal(detailMsg)?'是':'否'}</td>
                                 </tr>
-                                <tr>
-                                    <td>实控人名称</td>
-                                    <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.actualCustomer?detailMsg.projectDebtDetailApply.actualCustomer.name:null):null}</td>
-                                    <td>实控人证件号</td>
-                                    <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.actualCustomer?detailMsg.projectDebtDetailApply.actualCustomer.certNumber:null):null}</td>
-                                </tr>
+                                {
+                                    this.checkActualLegal(detailMsg)?null:
+                                    <tr>
+                                        <td>实控人名称</td>
+                                        <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.actualCustomer?detailMsg.projectDebtDetailApply.actualCustomer.name:null):null}</td>
+                                        <td>实控人证件号</td>
+                                        <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.actualCustomer?detailMsg.projectDebtDetailApply.actualCustomer.certNumber:null):null}</td>
+                                    </tr>
+                                }
                             </>:null
                         }
                         <tr>
