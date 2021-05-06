@@ -79,13 +79,18 @@ class ProjectApply extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
+                            
+                            record.applyStatus=='1'||record.applyStatus=='2'?<>
+                                {
+                                    ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
+                                }
+                                {
+                                    ishasBtn(this.props.location.state,'发起用款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goFinance(record)}>发起用款</Button>:null
+                                }
+                            </>:null
+                        }
+                        {
                             record.applyStatus=='2'?<>
-                            {
-                                ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
-                            }
-                            {
-                                ishasBtn(this.props.location.state,'发起用款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goFinance(record)}>发起用款</Button>:null
-                            }
                             {
                                 ishasBtn(this.props.location.state,'还款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.repay(record)}>还款</Button>:null
                             }
