@@ -215,6 +215,25 @@ class ContractApply extends Component {
     componentDidMount(){
         if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
             this.addNew();
+            let tt = this.state.form;
+            tt.relatedType =this.getQueryStr().relatedType;
+            tt.relatedInfoId=this.getQueryStr().projectId;
+            tt.relatedInfoNo=this.getQueryStr().projectNo;
+            tt.relatedInfoName=this.getQueryStr().projectName;
+            this.setState({
+              projectList:[{'relatedInfoName':this.getQueryStr().projectName,'relatedInfoNo':this.getQueryStr().projectNo,'relatedInfoId':this.getQueryStr().projectId}],
+              form:tt,
+              flag:this.getQueryStr().relatedType!='none'
+            })
+            let today = new Date();
+            let date = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+            this.formRef.current.setFieldsValue({
+              relatedType:tt.relatedType,
+              relatedInfoId:tt.relatedInfoId,
+              relatedInfoNo:tt.relatedInfoNo,
+              relatedInfoName:tt.relatedInfoName,
+              title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ tt.relatedInfoName+date
+            })
         }
     }
     getQueryStr = () =>{
@@ -468,9 +487,13 @@ class ContractApply extends Component {
 
 
   hdCancel =()=>{
-    this.setState({
-      isModalVisible:false
-    })
+    if(this.getQueryStr()){
+      location.href =window.location.href.split("?")[0];
+    }else{
+      this.setState({
+        isModalVisible:false
+      })
+    }
   }
 
 
@@ -630,6 +653,9 @@ class ContractApply extends Component {
             isModalVisible:false
           })
           this.getList(1);
+          if(this.getQueryStr()){
+            location.href =window.location.href.split("?")[0];
+          }
       }else{
         message.error(res.msg);
       }
@@ -681,6 +707,9 @@ class ContractApply extends Component {
             isModalVisible:false
           })
           this.getList(1);
+          if(this.getQueryStr()){
+            location.href =window.location.href.split("?")[0];
+          }
       }else{
         message.error(res.msg);
       }
@@ -1158,7 +1187,7 @@ class ContractApply extends Component {
           <Form   ref={this.formRef} className="common_formStyle accountForm boxs" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}/${date}`}} >
               {qq}
               <Col span={24} className={styles.btns} >
-                    <Button className="defaultBtn" onClick={()=>{this.setState({isModalVisible:false})}}>取消</Button>
+                    <Button className="defaultBtn" onClick={this.hdCancel}>取消</Button>
                     <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
                     <Button className="goldBtn" onClick={this.onFinishs}>提交</Button>
               </Col>  
