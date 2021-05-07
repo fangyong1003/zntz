@@ -556,7 +556,7 @@ class FinanceApply extends Component {
     cancelSubmit = async () => {
         await this.submitformRef.current.resetFields();
         if(this.getQueryStr()){
-            location.href =window.location.href.split("?")[0];
+            window.location.href = window.location.href.split("?")[0];
         }
         this.setState({
             showToggle:1,
@@ -689,7 +689,7 @@ class FinanceApply extends Component {
             })
         }
         if(this.getQueryStr()){
-            location.href =window.location.href.split("?")[0];
+            window.location.href = window.location.href.split("?")[0];
         }
     }
     saveForm = async () => {//保存
@@ -753,7 +753,7 @@ class FinanceApply extends Component {
 			}
 		})
         if(this.getQueryStr()){
-            location.href =window.location.href.split("?")[0];
+            window.location.href = window.location.href.split("?")[0];
         }
     }
     updateSomeOption = index => {

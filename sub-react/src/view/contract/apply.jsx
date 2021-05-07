@@ -488,7 +488,7 @@ class ContractApply extends Component {
 
   hdCancel =()=>{
     if(this.getQueryStr()){
-      location.href =window.location.href.split("?")[0];
+      window.location.href = window.location.href.split("?")[0];
     }else{
       this.setState({
         isModalVisible:false
@@ -654,7 +654,7 @@ class ContractApply extends Component {
           })
           this.getList(1);
           if(this.getQueryStr()){
-            location.href =window.location.href.split("?")[0];
+            window.location.href = window.location.href.split("?")[0];
           }
       }else{
         message.error(res.msg);
@@ -708,7 +708,7 @@ class ContractApply extends Component {
           })
           this.getList(1);
           if(this.getQueryStr()){
-            location.href =window.location.href.split("?")[0];
+            window.location.href = window.location.href.split("?")[0];
           }
       }else{
         message.error(res.msg);
