@@ -1,11 +1,11 @@
 import React, {Component} from 'react'
 import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,Tag,Upload,DatePicker} from 'antd';
-import { UploadOutlined} from '@ant-design/icons';
+import { UploadOutlined,PlusOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import moment from 'moment';
 import styles from '@assets/css/apply.module.scss';
-import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
+import '@assets/css/crmapply.scss'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
@@ -169,7 +169,6 @@ class ContractApply extends Component {
         columns:{},
         workFlow:{},
         isShow:1,
-        isModalVisible:false,
         typeOption:[],
         flag:false,
         form:{
@@ -270,6 +269,8 @@ class ContractApply extends Component {
       message.error(`${info.file.name} 上传失败`);
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
+    }else if(info.file.status === 'done'&&info.file.response.code!='000000'){
+      message.warning(`${info.file.response.msg}`);
     }
     this.setState({
       fileList:info.fileList
@@ -491,7 +492,7 @@ class ContractApply extends Component {
       window.location.href = window.location.href.split("?")[0];
     }else{
       this.setState({
-        isModalVisible:false
+         isShow:1
       })
     }
   }
@@ -537,7 +538,7 @@ class ContractApply extends Component {
   //新增
   addNew=()=>{
     this.setState({
-      isModalVisible:true,
+      isShow:4,
       title:'合同评审单'
     })
     this.resets2();
@@ -605,7 +606,7 @@ class ContractApply extends Component {
         }
     })
     this.setState({
-      isModalVisible:true,
+      isShow:4,
       title:'合同评审单'
     })
   }
@@ -650,7 +651,7 @@ class ContractApply extends Component {
       if(res.code === '000000'){
           message.success(res.msg);
           this.setState({
-            isModalVisible:false
+            isShow:1
           })
           this.getList(1);
           if(this.getQueryStr()){
@@ -704,7 +705,7 @@ class ContractApply extends Component {
       if(res.code === '000000'){
           message.success(res.msg);
           this.setState({
-            isModalVisible:false
+            isShow:4
           })
           this.getList(1);
           if(this.getQueryStr()){
@@ -875,6 +876,10 @@ class ContractApply extends Component {
           onChange: (current) => this.pageChange1(current), //点击当前页码
       }
 
+      const handlePreview = async file => {
+        window.open(file.response.data.url)
+    };
+
       const types=[];
       if(this.state.typeOption.length>0){
         this.state.typeOption.map((d,j) =>{
@@ -954,15 +959,17 @@ class ContractApply extends Component {
                         defaultActiveFirstOption={false}
                         showArrow={false}
                         filterOption={false}
-                        style={{marginTop:'3px'}}
-                        className={styles.noneBorder}
-                        className="bankIndos"
+                        // className={styles.selrt}
                         onSearch={this.handleSearchPro}
                         onChange={(...arg) =>this.handleProject(...arg)}
                         >
                         {Project}
                     </Select>
         </Form.Item>);
+      }else{
+        pps.push( 
+          <div  className="labelWidth" ></div>
+        )
       }
 
       let today = new Date();
@@ -970,7 +977,7 @@ class ContractApply extends Component {
       const qq =[]
       qq.push(
         <Row >
-          <div className="bbt">
+         <div className="FromRow">
                 <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
                 <Form.Item  label="标题"className="labelWidth"   name="title">
                   <Input  placeholder="发起人/项目名称-发起日年月日"  />
@@ -978,24 +985,22 @@ class ContractApply extends Component {
                 <Form.Item  label="发起人"   className="labelWidth" >
                 <div className="contents">{JSON.parse(window.localStorage.getItem('user')).name}</div>
                 </Form.Item>
-            </div>
-            <div className="bbt">
                 <Form.Item  label="发起部门"className="labelWidth"   >
                     <div className="contents">{JSON.parse(window.localStorage.getItem('user')).deptName}</div>
                 </Form.Item>
+           </div>  
+           <div className="FromRow">   
                 <Form.Item  label="发起单位"   className="labelWidth" >
                    <div className="contents">{JSON.parse(window.localStorage.getItem('user')).companyName}</div>
                 </Form.Item>
-            </div>
-            <div className="bbt">
                 <Form.Item  label="关联信息"className="labelWidth"  name="relatedType" rules={[{required: true,message: '请选择关联信息',},]}>
-                  <Select onChange={this.changeRelation}>
+                  <Select onChange={this.changeRelation} >
                           {relation}
                   </Select>
                 </Form.Item>
                 {pps}
-            </div>
-            <div className="bbt">
+             </div>   
+             <div className="FromRow">
                 <Form.Item  label="项目范围"className="labelWidth" name="range"  rules={[{required: true,message: '请选择项目范围',},]}>
                      <Select >
                         {ranges}
@@ -1006,7 +1011,8 @@ class ContractApply extends Component {
                         {types}
                   </Select>           
                 </Form.Item>
-            </div>
+                <div  className="labelWidth" ></div>
+             </div>
             <div className="ppt">
                 <Form.Item  label="我方单位"className="labelWidth"  >
                   <Select
@@ -1016,15 +1022,15 @@ class ContractApply extends Component {
                           value={this.state.form.selt}
                           filterOption={false}
                           style={{marginTop:'3px'}}
-                          className={styles.noneBorder}
-                          className="bankIndos"
+                          // className={styles.selrt}
                           onSearch={this.handleSearchCust}
                           onChange={(...arg) =>this.handleCust(...arg)}
                           >
                           {Custom}
                       </Select>
+                      <div className="tip"> 未搜索到我方单位请联系企管法务部新增</div>
                 </Form.Item>
-                <div className="tagbox"> {selt}</div>
+                <div className={`tagbox ${selt!=''?styles.is_show:styles.is_hide}`}> {selt}</div>
             </div>
             <div className="ppt">
                 <Form.Item  label="对方单位"className="labelWidth"  >
@@ -1035,36 +1041,35 @@ class ContractApply extends Component {
                         value={this.state.form.selt1}
                         filterOption={false}
                         style={{marginTop:'3px'}}
-                        className={styles.noneBorder}
-                        className="bankIndos"
+                        // className={styles.selrt}
                         onSearch={this.handleSearchCust}
                         onChange={(...arg) =>this.handleCust1(...arg)}
                         >
                         {Custom}
                     </Select>
-                  <span className="tip"> 未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
+                  <div className="tip"> 未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</div>
                 </Form.Item>
-                <div className="tagbox"> {selt1}</div>
+                <div className={`tagbox ${selt1!=''?styles.is_show:styles.is_hide}`}> {selt1}</div>
             </div>
-            <div className="bbt">
+            <div className="FromRow">
                 <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
                    <Input  addonAfter="元"/> 
                 </Form.Item>
                 <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
                    <Input addonAfter="月"/> 
                 </Form.Item>
-            </div>
-            <div className="bbt">
                 <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
-                <Form.Item  label="合同附件"   className="labelWidth pp" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
-                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
-                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+             </div>
+             <div className="ppt"> 
+                <Form.Item  label="合同附件"   className="labelWidth" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
+                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                       {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
                     </Upload>
                 </Form.Item>
-            </div>
-            <div className="bbts">
+             </div>   
+            <div className="ppt">
                 <Form.Item  label="申请说明"   name="processRemark" rules={[{required: true,message: '请输入申请说明',},]}>
                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入申请说明"   style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入申请说明',},]}/>
                 </Form.Item>
@@ -1183,16 +1188,17 @@ class ContractApply extends Component {
 
 
 
-      <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible} className="rootBox" onCancel={this.hdCancel} footer={null}>
-          <Form   ref={this.formRef} className="common_formStyle accountForm boxs" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}/${date}`}} >
-              {qq}
-              <Col span={24} className={styles.btns} >
-                    <Button className="defaultBtn" onClick={this.hdCancel}>取消</Button>
-                    <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
-                    <Button className="goldBtn" onClick={this.onFinishs}>提交</Button>
-              </Col>  
-          </Form>
-      </Modal>
+      <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide} common_cardsStyleForApply` }>
+        <div className={styles.titles}>{this.state.title}</div>
+        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}/${date}`}} >
+        {qq}
+          <Col span={24} className={styles.btns} >
+                      <Button className="defaultBtn" onClick={this.hdCancel}>取消</Button>
+                      <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
+                      <Button className="goldBtn" onClick={this.onFinishs}>提交</Button>
+          </Col>  
+        </Form>
+      </div>
      </div>
 		)
   }

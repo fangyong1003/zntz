@@ -194,6 +194,7 @@ $goldColor: #BA9152;//金色
   .labelWidth{
     .ant-form-item-control-input-content{
       line-height: 40px !important;
+      display: flex;
     }
     .ant-select-selection-placeholder{
       line-height: 40px !important;
@@ -202,11 +203,13 @@ $goldColor: #BA9152;//金色
 }
 
 
-
+.ant-upload.ant-upload-select-picture-card:hover{
+  border-color:$goldColor
+}
 
 .common_cardsStyleForApply{
   margin-bottom:20px;
-  .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input{
+  .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input,.ant-input-group{
       width: 220px;
       height: 40px!important;
       border-radius: 4px;
@@ -273,6 +276,15 @@ $goldColor: #BA9152;//金色
       width:350px;
       .ant-form-item-control-input{
         height: 40px;
+      }
+   
+      .ant-input-group-wrapper{
+        width: 220px;
+        .ant-input-wrapper{
+          .ant-input{
+            width: 183px !important;
+          }
+        }
       }
       .ant-checkbox-checked .ant-checkbox-inner{
         background-color:#BA9152;

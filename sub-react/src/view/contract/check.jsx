@@ -1,6 +1,6 @@
   import React, {Component} from 'react'
 import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,DatePicker,Upload,Tag} from 'antd';
-import { UploadOutlined} from '@ant-design/icons';
+import { PlusOutlined} from '@ant-design/icons';
 import moment from 'moment';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
@@ -308,6 +308,8 @@ class TransferCrmVerify extends Component {
       message.error(`${info.file.name} 上传失败`);
     }else if(info.file.status === "removed"){
       message.warning(`${info.file.name}已删除`);
+    }else if(info.file.status === 'done'&&info.file.response.code!='000000'){
+      message.warning(`${info.file.response.msg}`);
     }
     this.setState({
       fileList:info.fileList
@@ -481,7 +483,7 @@ class TransferCrmVerify extends Component {
 
   hdCancel =()=>{
     this.setState({
-      isModalVisible:false
+      isShow:1
     })
   }
 
@@ -524,7 +526,7 @@ class TransferCrmVerify extends Component {
       this.resets2();
       this.handleSearch();
       this.setState({
-        isModalVisible:true,
+        isShow:4,
         title:'新增合同台账'
       })
     }
@@ -585,7 +587,7 @@ class TransferCrmVerify extends Component {
           }
       })
       this.setState({
-        isModalVisible:true,
+        isShow:4,
         title:'编辑合同台账'
       })
     }
@@ -717,7 +719,7 @@ onFinish = () => {
     if(res.code === '000000'){
         message.success(res.msg);
         this.setState({
-          isModalVisible:false
+          isShow:1
         })
         this.getList(1);
     }else{
@@ -844,6 +846,11 @@ del=(id)=>{
       })
     }
 
+    
+    const handlePreview = async file => {
+      window.open(file.response.data.url)
+  };
+
     const remind=[]
     if(this.state.remindOption){
       this.state.remindOption.map((d,i) => remind.push(
@@ -909,12 +916,13 @@ del=(id)=>{
                       {options}
                   </Select>
               </Form.Item> */}
-              <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
-                   <Input  addonAfter="元"/> 
-                </Form.Item>
+            
                
           </div>
-          <div className="bbt">
+          <div className="FromRow">
+               <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
+                   <Input  addonAfter="元"/> 
+                </Form.Item>
               <Form.Item  label="合同履行情况" name="status"  className="labelWidth" >
                     <Select>
                        <Select.Option key={0}>未签约</Select.Option>
@@ -926,7 +934,7 @@ del=(id)=>{
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
           </div>
-          <div className="bbt">
+          <div className="FromRow">
                 <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
                    <Input addonAfter="月"/> 
                 </Form.Item>
@@ -946,12 +954,12 @@ del=(id)=>{
                           filterOption={false}
                           style={{marginTop:'3px'}}
                           className={styles.noneBorder}
-                          className="bankIndos"
                           onSearch={this.handleSearchCust}
                           onChange={(...arg) =>this.handleCust(...arg)}
                           >
                           {Custom}
                       </Select>
+                      <div className="tip"> 未搜索到我方单位请联系企管法务部新增</div>
               </Form.Item>
               <div className="tagbox"> {selt}</div>
           </div>
@@ -965,7 +973,6 @@ del=(id)=>{
                         filterOption={false}
                         style={{marginTop:'3px'}}
                         className={styles.noneBorder}
-                        className="bankIndos"
                         onSearch={this.handleSearchCust}
                         onChange={(...arg) =>this.handleCust1(...arg)}
                         >
@@ -974,25 +981,25 @@ del=(id)=>{
               </Form.Item>
               <div className="tagbox"> {selt1}</div>
           </div>
-          <div className="bbts">
+          <div className="ppt">
               <Form.Item  label="合同主要内容"className="labelWidth" name="contractContent" rules={[{required: true,message: '请输入合同主要内容',},]}>
               <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入合同主要内容（合同履行地、合同履行期限、合同金额）" style={{width:'100%',borderRadius:'4px'}}   rules={[{required: true,message: '请输入合同主要内容',},]}/>
               </Form.Item>
           </div>
-          <div className="bbts">
+          <div className="ppt">
               <Form.Item  label="增信措施"className="labelWidth"  name="creditMethod">
               <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入增信措施" style={{width:'100%',borderRadius:'4px'}}    rules={[{required: true,message: '请输入增信措施',},]}/>
               </Form.Item>
           </div>
-          <div className="bbts">
+          <div className="ppt">
               <Form.Item  label="备注"   name="remark">
                   <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入申请说明" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入申请说明',},]}/>
               </Form.Item>
           </div>
-          <div className="bbt">
+          <div className="ppt">
                 <Form.Item  label="合同附件"   className="labelWidth pp" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
-                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange}>
-                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                     {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
                     </Upload>
                 </Form.Item>
           </div>
@@ -1103,7 +1110,7 @@ del=(id)=>{
 
 
 
-      <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible} className="rootBox" onCancel={this.hdCancel} footer={null}>
+      {/* <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible} className="rootBox" onCancel={this.hdCancel} footer={null}>
           <Form   ref={this.formRef} className="common_formStyle accountForm boxs" onFinish={this.onFinish} >
               {qq}
               <Col span={24} className={styles.btns} >
@@ -1111,7 +1118,18 @@ del=(id)=>{
                     <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
               </Col>  
           </Form>
-      </Modal>
+      </Modal> */}
+
+      <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide} common_cardsStyleForApply` }>
+        <div className={styles.titles}>{this.state.title}</div>
+        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} >
+        {qq}
+          <Col span={24} className={styles.btns} >
+          <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
+                    <Button className="goldBtn" onClick={this.onFinish}>保存</Button>
+          </Col>  
+        </Form>
+      </div>
 
       <Modal title={this.state.title} forceRender width={960} visible={this.state.isModalVisible1} className="rootBox" onCancel={this.hdCancel1} footer={null}>
           <Form   ref={this.formRef1} className="common_formStyle accountForm boxs" onFinish={this.onFinish1} >
