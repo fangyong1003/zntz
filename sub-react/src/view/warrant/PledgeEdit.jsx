@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
-import {Col, Button, Form, Input, message, Select, Upload, DatePicker } from 'antd';
-import { UploadOutlined } from '@ant-design/icons';
+import {Col, Form, Input, message, Select, Upload, DatePicker } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import * as API from '@api/index'
 import '@assets/css/public.scss';
 const { Option } = Select;
@@ -307,42 +307,42 @@ export default class PledgeEdit extends Component{
                 {
                     this.state.isRequired==true?
                     <Col xl={{span:8}} lg={{span:12}}>
-                        <Form.Item label="质押登记号：" name="registerNo" rules={this.state.isRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                        <Form.Item label="质押登记号：" name="registerNo" rules={[{ required: true, message: '不能为空' }]}>
                             <Input placeholder="请输入"/>
                         </Form.Item>
                     </Col>:null
                 }
-                <Col xl={{span:8}} lg={{span:12}}>
+                <Col span={24}>
+                    <Form.Item label="备注：" name="remark"  className="textareaForm">
+                        <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" maxLength={200} showCount/>
+                    </Form.Item>
+                </Col>
+                <Col span={24}>
                     <Form.Item label="质押合同：" name="contractFile" rules={[{ required: true, message: '不能为空' }]}>
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={fileChange1} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
-                        </Upload>
-                    </Form.Item>
-                </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="评估报告：" name="assessmentReport" rules={this.state.assRequired==true?[{ required: true, message: '不能为空' }]:null}>
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList2} onChange={fileChange2} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
-                        </Upload>
-                    </Form.Item>
-                </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="质押登记证明：" name="registerReport">
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList3} onChange={fileChange3} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
-                        </Upload>
-                    </Form.Item>
-                </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="其他：" name="otherReport">
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4} onChange={fileChange4} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={fileChange1} onPreview={handlePreview} multiple listType="picture-card">
+                            {this.state.fileList1.length >= 10 ? null : <PlusOutlined/>}
                         </Upload>
                     </Form.Item>
                 </Col>
                 <Col span={24}>
-                    <Form.Item label="备注：" name="remark"  className="textareaForm">
-                        <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" maxLength={200} showCount/>
+                    <Form.Item label="评估报告：" name="assessmentReport" rules={this.state.assRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList2} onChange={fileChange2} onPreview={handlePreview} multiple listType="picture-card">
+                            {this.state.fileList2.length >= 10 ? null : <PlusOutlined/>}
+                        </Upload>
+                    </Form.Item>
+                </Col>
+                <Col span={24}>
+                    <Form.Item label="质押登记证明：" name="registerReport">
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList3} onChange={fileChange3} onPreview={handlePreview} multiple listType="picture-card">
+                            {this.state.fileList3.length >= 10 ? null : <PlusOutlined/>}
+                        </Upload>
+                    </Form.Item>
+                </Col>
+                <Col span={24}>
+                    <Form.Item label="其他：" name="otherReport">
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4} onChange={fileChange4} onPreview={handlePreview} multiple listType="picture-card">
+                            {this.state.fileList4.length >= 10 ? null : <PlusOutlined/>}
+                        </Upload>
                     </Form.Item>
                 </Col>
             </>

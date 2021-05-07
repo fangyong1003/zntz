@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
-import {Col, Button, Form, Input, message, Select, DatePicker, Upload } from 'antd';
-import { UploadOutlined } from '@ant-design/icons';
+import {Col, Form, Input, message, Select, DatePicker, Upload } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import * as API from '@api/index'
 import '@assets/css/public.scss';
 const { Option } = Select;
@@ -168,10 +168,11 @@ export default class WarrantEdit extends Component{
                         <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
                     </Form.Item>
                 </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
+                <Col xl={{span:8}} lg={{span:12}}></Col>
+                <Col span={24}>
                     <Form.Item label="保证合同：" name="contractFile" rules={[{ required: true, message: '不能为空' }]}>
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                            {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
                         </Upload>
                     </Form.Item>
                 </Col>

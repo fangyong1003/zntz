@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import { Col, Button, Form, Input, message, Select, Divider, DatePicker, Upload, Cascader, Checkbox, Space } from 'antd';
-import { UploadOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import * as API from '@api/index'
 import { regionData } from 'element-china-area-data'
 import '@assets/css/public.scss';
@@ -401,30 +401,30 @@ export default class MortgageEdit extends Component{
                         <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
                     </Form.Item>
                 </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
+                <Col span={24}>
+                    <Form.Item label="附记/记事/备注：" name="remark" className="textareaForm">
+                        <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" maxLength={200} showCount/>
+                    </Form.Item>
+                </Col>
+                <Col span={24}>
                     <Form.Item label="权证：" name="certificateReport" rules={[{ required: true, message: '不能为空' }]}>
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={fileChange1} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                        </Upload>
-                    </Form.Item>
-                </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="抵押合同：" name="contractFile" rules={[{ required: true, message: '不能为空' }]}>
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList2} onChange={fileChange2} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                        </Upload>
-                    </Form.Item>
-                </Col>
-                <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="评估报告：" name="assessmentReport" rules={this.state.assRequired==true?[{ required: true, message: '不能为空' }]:null}>
-                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList3} onChange={fileChange3} onPreview={handlePreview} multiple maxCount={10}>
-                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList1} onChange={fileChange1} onPreview={handlePreview} listType="picture-card">
+                            {this.state.fileList1.length >= 10 ? null : <PlusOutlined/>}
                         </Upload>
                     </Form.Item>
                 </Col>
                 <Col span={24}>
-                    <Form.Item label="附记/记事/备注：" name="remark" className="textareaForm">
-                        <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入备注" maxLength={200} showCount/>
+                    <Form.Item label="抵押合同：" name="contractFile" rules={[{ required: true, message: '不能为空' }]}>
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList2} onChange={fileChange2} onPreview={handlePreview} listType="picture-card">
+                            {this.state.fileList2.length >= 10 ? null : <PlusOutlined/>}
+                        </Upload>
+                    </Form.Item>
+                </Col>
+                <Col span={24}>
+                    <Form.Item label="评估报告：" name="assessmentReport" rules={this.state.assRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList3} onChange={fileChange3} onPreview={handlePreview} listType="picture-card">
+                            {this.state.fileList3.length >= 10 ? null : <PlusOutlined/>}
+                        </Upload>
                     </Form.Item>
                 </Col>
                 <Divider className="mortgageDivider" orientation="left" style={{fontWeight:'bold'}}>土地</Divider>
@@ -560,8 +560,8 @@ export default class MortgageEdit extends Component{
                                         !this.state.isSamelandArr[index]?
                                             <Col span={24}>
                                                 <Form.Item label="权证：" name={[field.name, 'houseCertificateReport']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
-                                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4[index]} onChange={info=>fileChange4(info,index)} onPreview={handlePreview} multiple>
-                                                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4[index]} onChange={info=>fileChange4(info,index)} onPreview={handlePreview} multiple listType="picture-card">
+                                                        {this.state.fileList4.length >= 10 ? null : <PlusOutlined/>}
                                                     </Upload>
                                                 </Form.Item>
                                             </Col>:null

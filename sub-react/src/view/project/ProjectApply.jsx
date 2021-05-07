@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
 import moment from 'moment';
-import { UploadOutlined,PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -1216,22 +1216,6 @@ class ProjectApply extends Component {
                                     </Col>
                                 </Row>
                                 <Row>
-                                    <Col span={12}>
-                                        <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple>
-                                                <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
-                                            </Upload>
-                                        </Form.Item>
-                                    </Col>
-                                    <Col span={12}>
-                                        <Form.Item label="项目材料：" name="projectMaterialReport">
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple>
-                                                <Button className="defaultBtn"><UploadOutlined/>上传文件</Button>
-                                            </Upload>
-                                        </Form.Item>
-                                    </Col>
-                                </Row>
-                                <Row>
                                     <Col span={24}>
                                         <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
@@ -1242,6 +1226,24 @@ class ProjectApply extends Component {
                                     <Col span={24}>
                                         <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
+                                            </Upload>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="项目材料：" name="projectMaterialReport">
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
+                                                {this.state.materialFileList.length >= 3 ? null : <PlusOutlined/>}
+                                            </Upload>
                                         </Form.Item>
                                     </Col>
                                 </Row>
