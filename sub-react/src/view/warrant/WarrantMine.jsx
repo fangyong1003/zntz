@@ -774,7 +774,14 @@ class WarrantMine extends Component {
         }
     }
     submitForm = async () => {
-        const values = await this.submitFormRef.current.validateFields();
+        const values = await this.submitFormRef.current.getFieldsValue();
+        if(values.projectNo==''||values.projectNo==undefined||values.projectNo==null){
+            message.warning('项目名称不能为空');
+            return
+        }else if(values.type==''||values.type==undefined||values.type==null){
+            message.warning('担保类型不能为空');
+            return
+        }
         if(this.state.titleStr.includes('新增') || this.state.titleStr.includes('重签')){//新增、重签保存
             if(values.type=='MORTGAGE'){//抵押
                 this.saveAddMortgage(values);
@@ -1037,9 +1044,9 @@ class WarrantMine extends Component {
                     coOwner:element.coOwner.join(','),
                     housePurpose:element.housePurpose,
                     houseArea:element.houseArea,
-                    houseProvince:element.houserAddress[0]?CodeToText[element.houserAddress[0]]:'',
-                    houseCity:element.houserAddress[1]?CodeToText[element.houserAddress[1]]:'',
-                    houseCounty:element.houserAddress[2]?CodeToText[element.houserAddress[2]]:'',
+                    houseProvince:element.houserAddress&&element.houserAddress[0]?CodeToText[element.houserAddress[0]]:'',
+                    houseCity:element.houserAddress&&element.houserAddress[1]?CodeToText[element.houserAddress[1]]:'',
+                    houseCounty:element.houserAddress&&element.houserAddress[2]?CodeToText[element.houserAddress[2]]:'',
                     houseAddressDetail:element.houseAddressDetail,
                     houseRemark:element.houseRemark,
                     houseCertificateReport:fileArr4[outerIndex]?fileArr4[outerIndex].join(','):'',
@@ -1074,9 +1081,9 @@ class WarrantMine extends Component {
                 landArea:values.landArea,
                 usufructType:values.usufructType,
                 usufructOverTime:moment(values.usufructOverTime||'').format('YYYY-MM-DD'),
-                landProvince:values.landAddress[0]?CodeToText[values.landAddress[0]]:'',
-                landCity:values.landAddress[1]?CodeToText[values.landAddress[1]]:'',
-                landCounty:values.landAddress[2]?CodeToText[values.landAddress[2]]:'',
+                landProvince:values.landAddress&&values.landAddress[0]?CodeToText[values.landAddress[0]]:'',
+                landCity:values.landAddress&&values.landAddress[1]?CodeToText[values.landAddress[1]]:'',
+                landCounty:values.landAddress&&values.landAddress[2]?CodeToText[values.landAddress[2]]:'',
                 landAddressDetail:values.landAddressDetail,
                 landRemark:values.landRemark,
             },
@@ -1342,7 +1349,7 @@ class WarrantMine extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.titleStr}担保品</p>                   
-                    <Form ref={this.submitFormRef} name="submitForm" onFinish={this.submitForm} className="common_formStyle accountForm" 
+                    <Form ref={this.submitFormRef} name="submitForm" onFinish={this.submitToProcess} className="common_formStyle accountForm" 
                         initialValues={
                             {
                                 'type':'MORTGAGE',

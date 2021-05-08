@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import { Row, Col, Form } from 'antd';
 import '@assets/css/public.scss'
+import '@assets/css/projectApply.scss'
 export default class ManageVerifyDetail extends Component {
     formatterType = str =>{
         switch(str){
@@ -102,7 +103,7 @@ export default class ManageVerifyDetail extends Component {
                         }
                     </tbody>
                 </table>
-                <Form className="common_formStyle">
+                <Form className="common_formStyle accountForm projectDetailForm">
                     <Row>
                         <Col>
                             <Form.Item label="表决结果：">{countMsg.voteResult}</Form.Item>

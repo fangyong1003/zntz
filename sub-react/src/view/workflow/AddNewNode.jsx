@@ -79,9 +79,14 @@ export default class AddNewNode extends Component{
 		API.GET(`/${API.ApiPath}/v1/approval/common/use/get/business/code`,{type:type}).then(res=>{
             if(res.code=='000000'){
                 let arr = [];
-                if(Object.prototype.toString.call(res.data).includes('Array')){
-                    arr = res.data;
-                }
+                let keyArr = Object.keys(res.data);
+                let valArr = Object.values(res.data);
+                (keyArr||[]).forEach((element,index) => {
+                    arr.push({
+                        name:element,
+                        code:valArr[index],
+                    })
+                });
                 this.setState({
                     businessOption:arr,
                 })
@@ -269,6 +274,7 @@ export default class AddNewNode extends Component{
                 })
             });
             let newValue = {
+                businessCode:row.businessCode,
                 tempId:row.tempId,
                 childrenProcessId:'',
                 code:row.code,
@@ -429,7 +435,7 @@ export default class AddNewNode extends Component{
                 executeType:values.executeType,
                 name:values.name,
                 executeTypeStr:typeItem.label,
-                businessCode:values.businssCode,
+                businessCode:values.businessCode,
                 type:'COMMON_NODE',
                 wfModelExecuteList:newExecuteList,
             }
@@ -601,7 +607,7 @@ export default class AddNewNode extends Component{
                     <Row>
                         <Col span={12}>
                             <Form.Item label="业务编码：" name="businessCode">
-                                <Select>
+                                <Select allowClear={true}>
                                     {
                                         (this.state.businessOption || []).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                     }
@@ -692,7 +698,7 @@ export default class AddNewNode extends Component{
                                                     <Row>
                                                         <Col span={12}>
                                                             <Form.Item label="业务编码：" {...field} name={[field.name, 'businessCode']} fieldKey={[field.fieldKey, 'businessCode']}>
-                                                                <Select>
+                                                                <Select allowClear={true}>
                                                                     {
                                                                         (this.state.businessOption || []).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                                                     }

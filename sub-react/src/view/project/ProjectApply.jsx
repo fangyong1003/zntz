@@ -284,22 +284,26 @@ class ProjectApply extends Component {
         })
     }
     downRecord = () => {
-        let params = new URLSearchParams();
-            params.append("projectNo",this.state.rowData.projectNo);
-            API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
-                projectNo: this.state.rowData.projectNo,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    window.open(res.data);
-                }else{
-                    message.error(res.msg);
-                }
-            })
+        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
+            projectNo: this.state.rowData.projectNo,
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     downReport = () => {
-        let params = new URLSearchParams();
-        params.append("projectNo",this.state.rowData.projectNo);
-        API.downLoad(`/${API.ApiPath}/v1/project/group/report/`,params)
+        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
+            projectNo: this.state.rowData.projectNo,
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     changeTabState = val => {
         this.setState({
@@ -373,7 +377,14 @@ class ProjectApply extends Component {
         }
     }
     saveForm = async () => {
-        const values = await this.submitformRef.current.validateFields();
+        const values = await this.submitformRef.current.getFieldsValue();
+        if(values.name==''||values.name==undefined||values.name==null){
+            message.warning('项目名称不能为空');
+            return
+        }else if(values.type==''||values.type==undefined||values.type==null){
+            message.warning('项目类型不能为空');
+            return
+        }
 		API.POST(`/${API.ApiPath}/v1/project/save`,this.formatterData(values)).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -462,7 +473,7 @@ class ProjectApply extends Component {
                 if(res.data.type=="COMPANY"){//企业
                     await this.submitformRef.current.setFieldsValue({
                         // 法人是否实控人
-                        legalActualConsistent:res.data.legalActualConsistent,
+                        legalActualConsistent:(res.data.actualIdNo==res.data.legalIdNo&&res.data.actualName==res.data.legalName)?'1':'0',
                         // 客户证件号
                         certNumber:res.data.certNumber,
                         // 法人
@@ -473,7 +484,7 @@ class ProjectApply extends Component {
                         actualIdNo:res.data.actualIdNo,
                     })
                     let isEquals;
-                    if(res.data.legalActualConsistent==1){//法人、实控人一致
+                    if(res.data.actualIdNo==res.data.legalIdNo&&res.data.actualName==res.data.legalName){//法人、实控人一致
                         isEquals = true;
                     }else{
                         isEquals = false;
@@ -895,7 +906,18 @@ class ProjectApply extends Component {
             })
         }
         const handlePreview = async file => {
-            window.open(file.response.data.url)
+            let src = file.response.data.url;
+            if(!src){
+                src = await new Promise(resolve => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file.originFileObj);
+                    reader.onload = () => resolve(reader.result);
+                });
+            }
+            const image = new Image();
+            image.src = src;
+            const imgWindow = window.open(src);
+            imgWindow.document.write(image.outerHTML);
         };
 		return (
 			<div className="projectApply">
@@ -1029,7 +1051,7 @@ class ProjectApply extends Component {
                                                     <Form.Item label="法人是否实控人：" name="legalActualConsistent" rules={[{ required: true, message: '不能为空' }]}>
                                                         <Select disabled showArrow={false}>
                                                             <Option value="0">否</Option>
-                                                            <Option value="1">否</Option>
+                                                            <Option value="1">是</Option>
                                                         </Select>    
                                                     </Form.Item>
                                                 </Col>

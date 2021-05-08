@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Upload } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Upload, Select } from 'antd';
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
@@ -14,10 +14,13 @@ import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import { UploadOutlined } from '@ant-design/icons';
 import '@assets/css/public.scss'
+import '@assets/css/projectApply.scss'
 const { TabPane } = Tabs;
+const { Option } = Select;
 class ProjectVerify extends Component {
     searchFormRef = React.createRef()
     reportFormRef = React.createRef()
+    permissionFormRef = React.createRef()
     state = {
         list: [
             {
@@ -125,8 +128,6 @@ class ProjectVerify extends Component {
         API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
     }
     downRecord = () => {
-        let params = new URLSearchParams();
-        params.append("projectNo",this.state.rowData.projectNo);
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
             projectNo: this.state.rowData.projectNo,
         }).then(res=>{
@@ -138,9 +139,15 @@ class ProjectVerify extends Component {
         })
     }
     downReport = () => {
-        let params = new URLSearchParams();
-        params.append("projectNo",this.state.rowData.projectNo);
-        API.downLoad(`/${API.ApiPath}/v1/project/group/report`,params)
+        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
+            projectNo: this.state.rowData.projectNo,
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     changeTabState = val => {
         this.setState({
@@ -179,6 +186,8 @@ class ProjectVerify extends Component {
                 },async ()=>{
                     if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
                         await this.reportFormRef.current.resetFields();
+                    }else if(res.data.businessCode=='SUMMARY_APPROVAL'){//表决汇总
+                        await this.permissionFormRef.current.resetFields();
                     }
                 })
                 API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
@@ -270,7 +279,8 @@ class ProjectVerify extends Component {
             });
             verifyData.approvalGroupReport = fileArr.join(',');
         }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-            verifyData.projectPermissionRange = this.state.countMsg.projectPermissionRangeStr;
+            const values = await this.permissionFormRef.current.validateFields();
+            verifyData.projectPermissionRange = values.projectPermissionRange;
         }
         let url = '';
         if(this.state.rowData.operationType=='REPAYMENT'){
@@ -468,7 +478,7 @@ class ProjectVerify extends Component {
             window.open(file.response.data.url)
         };
 		return (
-			<div>
+			<div className="projectVerify">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
                         <TabPane tab="待处理" key="0">
@@ -587,17 +597,32 @@ class ProjectVerify extends Component {
                         <Form ref={this.reportFormRef} name="reportForm" onFinish={this.submitReportForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                             <Row>
                                 <Col span={24}>
-                                    <Form.Item label="批单模板：">
+                                    <Form.Item label="项目审批表：">
                                         <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
                                     </Form.Item>
                                 </Col>
                             </Row>
                             <Row>
                                 <Col span={24}>
-                                    <Form.Item label="上传批单：" name="approvalGroupReport">
+                                    <Form.Item label="项目审批表（签字版）：" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
                                         <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
                                             <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                         </Upload>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </Form>:null
+                    }
+                    {
+                        this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?
+                        <Form ref={this.permissionFormRef} name="permissionForm" onFinish={this.submitPermission} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '不能为空' }]}>
+                                        <Select placeholder="请选择">
+                                            <Option value="TZ_RANGE" key="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
+                                            <Option value="JT_RANGE" key="JT_RANGE">控股集团前置审批后报股东会审议</Option>
+                                        </Select>
                                     </Form.Item>
                                 </Col>
                             </Row>

@@ -148,8 +148,6 @@ class ProjectApply extends Component {
         })
     }
     downRecord = () => {
-        let params = new URLSearchParams();
-        params.append("projectNo",this.state.rowData.projectNo);
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
             projectNo: this.state.rowData.projectNo,
         }).then(res=>{
@@ -161,9 +159,15 @@ class ProjectApply extends Component {
         })
     }
     downReport = () => {
-        let params = new URLSearchParams();
-        params.append("projectNo",this.state.rowData.projectNo);
-        API.downLoad(`/${API.ApiPath}/v1/project/group/report`,params)
+        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
+            projectNo: this.state.rowData.projectNo,
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     changeTabState = val => {
         this.setState({

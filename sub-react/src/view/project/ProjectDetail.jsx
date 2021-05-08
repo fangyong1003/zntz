@@ -357,6 +357,18 @@ export default class ProjectDetail extends Component {
                                             <td>申请说明</td>
                                             <td colSpan="3">{detailMsg.processRemark}</td>
                                         </tr>
+                                        {
+                                            detailMsg.approvalGroupReport?
+                                            <tr>
+                                                <td>项目审批表（签字版）：</td>
+                                                <td colSpan="3">
+                                                    {
+                                                        
+                                                        (detailMsg.approvalGroupReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>)
+                                                    }
+                                                </td>
+                                            </tr>:null
+                                        }
                                     </tbody>
                                 </table>
                             </div>
@@ -405,6 +417,18 @@ export default class ProjectDetail extends Component {
                                         <td>申请说明</td>
                                         <td colSpan="3">{detailMsg.processRemark}</td>
                                     </tr>
+                                    {
+                                        detailMsg.approvalGroupReport?
+                                        <tr>
+                                            <td>项目审批表（签字版）：</td>
+                                            <td colSpan="3">
+                                                {
+                                                    
+                                                    (detailMsg.approvalGroupReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>)
+                                                }
+                                            </td>
+                                        </tr>:null
+                                    }
                                 </tbody>
                             </table>
                         }
