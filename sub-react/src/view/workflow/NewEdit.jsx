@@ -96,7 +96,7 @@ export default class NewEdit extends Component{
             listData.pop();
             listData.push(childValue,lastItem)
             listData.forEach((element,index)=>{
-                element.tempId = index-100;
+                element.tempId = element.id?element.id:index-100;
             })
             this.setState({
                 listData: listData||[],
