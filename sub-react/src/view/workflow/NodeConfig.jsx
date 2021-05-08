@@ -192,7 +192,6 @@ export default class NodeConfig extends Component{
                     newArr.push(...tempArr)
                 }
             });
-            console.log(newArr);
             this.props.getChildValue(newArr,this.state.fatherIndex);
             this.setState({
                 visible:false,
