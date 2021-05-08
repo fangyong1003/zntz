@@ -71,10 +71,24 @@ export default class AddNewNode extends Component{
 		})
     }
 	getbusinessCode = ()=>{
-		API.GET(`/${API.ApiPath}/v1/approval/common/use/get/business/code`).then(res=>{
+        let type = this.props.newEditFun.current.getFieldValue('type');
+        if(type==''||type==undefined||type==null){
+            message.warning('请选择流程类型后，再新增节点');
+            return
+        }
+		API.GET(`/${API.ApiPath}/v1/approval/common/use/get/business/code`,{type:type}).then(res=>{
             if(res.code=='000000'){
+                let arr = [];
+                let keyArr = Object.keys(res.data);
+                let valArr = Object.values(res.data);
+                (keyArr||[]).forEach((element,index) => {
+                    arr.push({
+                        name:element,
+                        code:valArr[index],
+                    })
+                });
                 this.setState({
-                    businessOption:res.data || [],
+                    businessOption:arr,
                 })
 			}else{
 				message.error(res.msg)
@@ -260,6 +274,7 @@ export default class AddNewNode extends Component{
                 })
             });
             let newValue = {
+                businessCode:row.businessCode,
                 tempId:row.tempId,
                 childrenProcessId:'',
                 code:row.code,
@@ -420,7 +435,7 @@ export default class AddNewNode extends Component{
                 executeType:values.executeType,
                 name:values.name,
                 executeTypeStr:typeItem.label,
-                businessCode:values.businssCode,
+                businessCode:values.businessCode,
                 type:'COMMON_NODE',
                 wfModelExecuteList:newExecuteList,
             }
@@ -583,7 +598,7 @@ export default class AddNewNode extends Component{
                             <Form.Item label="节点类型：" name="executeType" rules={[{ required: true, message: '不能为空' }]}>
                                 <Select onChange={this.typeChange}>
                                     {
-                                        this.state.nodeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                        (this.state.nodeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                     }
                                 </Select>
                             </Form.Item>
@@ -592,9 +607,9 @@ export default class AddNewNode extends Component{
                     <Row>
                         <Col span={12}>
                             <Form.Item label="业务编码：" name="businessCode">
-                                <Select>
+                                <Select allowClear={true}>
                                     {
-                                        this.state.businessOption.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
+                                        (this.state.businessOption || []).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                     }
                                 </Select>
                             </Form.Item>
@@ -607,7 +622,7 @@ export default class AddNewNode extends Component{
                                     <Form.Item label="现有流程：" name="childrenProcessId" rules={[{ required: true, message: '不能为空' }]}>
                                         <Select>
                                             {
-                                                this.state.modelOption.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                (this.state.modelOption || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
                                             }
                                         </Select>
                                     </Form.Item>
@@ -635,7 +650,7 @@ export default class AddNewNode extends Component{
                                                             <Form.Item label="企业名称：" {...field} name={[field.name, 'userCompanyId']} fieldKey={[field.fieldKey, 'userCompanyId']} rules={[{ required: true, message: '不能为空'}]}>
                                                                 <Select onChange={(...arg)=>this.companyChange(...arg,index)}>
                                                                     {
-                                                                        this.props.companyList.map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
+                                                                        (this.props.companyList || []).map(item=><Option value={item.id} key={item.id}>{item.name}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
@@ -683,9 +698,9 @@ export default class AddNewNode extends Component{
                                                     <Row>
                                                         <Col span={12}>
                                                             <Form.Item label="业务编码：" {...field} name={[field.name, 'businessCode']} fieldKey={[field.fieldKey, 'businessCode']}>
-                                                                <Select>
+                                                                <Select allowClear={true}>
                                                                     {
-                                                                        this.state.businessOption.map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
+                                                                        (this.state.businessOption || []).map(item=><Option value={item.code} key={item.code}>{item.name}</Option>)
                                                                     }
                                                                 </Select>
                                                             </Form.Item>
