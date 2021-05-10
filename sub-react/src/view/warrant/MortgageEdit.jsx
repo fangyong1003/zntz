@@ -513,7 +513,7 @@ export default class MortgageEdit extends Component{
                                     <Col span={8}></Col>
                                     <Col span={8}>
                                         <Form.Item key={field.key} label="房屋所有权人：" name={[field.name, 'ownerCustomerNo']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
-                                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOptions(value,index,1)}>
+                                        <Select showSearch filterOption={false} onSearch={value=>this.getCurOptions(value,index,1)} allowClear={true}>
                                             {
                                                 (this.state.houseCurOption[index]||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                                             }
@@ -529,7 +529,7 @@ export default class MortgageEdit extends Component{
                                     </Col>
                                     <Col span={8}></Col>
                                     {
-                                        this.state.isOwnerArr[index]?
+                                        this.state.isOwnerArr[index]==true?
                                         <Col span={24}>
                                             <Form.Item label="共有人名称："  key={field.key} name={[field.name, 'coOwner']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null} className="multipleSelect">
                                                 <Select showSearch filterOption={false} onSearch={value=>this.getCurOptions(value,index,2)} mode="multiple">
@@ -568,7 +568,7 @@ export default class MortgageEdit extends Component{
                                         </Form.Item>
                                     </Col>
                                     {
-                                        !this.state.isSamelandArr[index]?
+                                        this.state.isSamelandArr[index]!=true?
                                             <Col span={24}>
                                                 <Form.Item label="权证：" name={[field.name, 'houseCertificateReport']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
                                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4[index]} onChange={info=>fileChange4(info,index)} onPreview={handlePreview} multiple listType="picture-card">

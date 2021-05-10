@@ -37,7 +37,7 @@ export default class ReliveDetail extends Component {
                         <tr>
                             <td>审批记录</td>
                             <td colSpan={3}>
-                                <span onClick={this.looRecord} className="goldLink">查看</span>
+                                <span onClick={this.looRecord} className="goldLink" style={{cursor:'pointer'}}>查看</span>
                             </td>
                         </tr>
                     </tbody>

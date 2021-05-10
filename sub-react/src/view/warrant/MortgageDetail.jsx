@@ -3,9 +3,25 @@ import { Divider, Space } from 'antd';
 import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 export default class MortgageDetail extends Component {
+    formatHouseData = val => {
+        if(val==''||val==undefined||val==null)return []
+        if(Object.prototype.toString.call(val).includes('Array')){
+            if(val.length>0){
+                val.forEach((element,index) => {
+                    if(JSON.stringify(element) == "{}"){
+                        val.splice(index,1)
+                    }
+                });
+                return val
+            }else{
+                return []
+            }
+        }
+    }
     render(){
         const detailMsg = this.props.detailMsg || {};
         const lands = this.props.detailMsg?this.props.detailMsg.lands:{};
+        const houses = this.formatHouseData(detailMsg.houses||[]);
         return(
             <div>
                 <table className="commonTable">
@@ -119,7 +135,7 @@ export default class MortgageDetail extends Component {
                 </table>
                 <Divider orientation="left" style={{fontWeight:'bold'}}>房屋</Divider>
                 {
-                    (detailMsg.houses || []).map(element=>
+                    (houses || []).map(element=>
                         <table className="commonTable">
                             <tbody>
                                 <tr>

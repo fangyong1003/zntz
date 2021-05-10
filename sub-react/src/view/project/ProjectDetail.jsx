@@ -88,13 +88,13 @@ export default class ProjectDetail extends Component {
     }
     isEmpty = val => {
         if(val==''||val==undefined||val==null)return false
-        if(Object.prototype.toString.call({}).includes('Object')){
+        if(Object.prototype.toString.call(val).includes('Object')){
             if(JSON.stringify(val) == "{}"){
                 return false
             }else{
                 return true
             }
-        }else if(Object.prototype.toString.call({}).includes('Array')){
+        }else if(Object.prototype.toString.call(val).includes('Array')){
             if(val.length<=0){
                 return false
             }else{
