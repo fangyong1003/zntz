@@ -86,7 +86,7 @@ class WarrantMine extends Component {
                 render:(text,record,index)=>
                     <div>
                         {
-                            record.status=='0'&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>{record.processTaskType=='START_NODE'?'申请':'编辑'}</Button>:null
+                            record.status=='0'&&ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>{record.operationType=='RELIEVE'?this.toRelieve(record):this.addItem(2,record)}}>{record.processTaskType=='START_NODE'?'申请':'编辑'}</Button>:null
                         }
                         <Popconfirm
                             title={`请确认是否删除该数据`}
@@ -1163,9 +1163,25 @@ class WarrantMine extends Component {
     }
     toRelieve = async record => {//解除
         await this.reliveFormRef.current.resetFields();
+        if(record.processTaskType=='START_NODE'){//退回申请
+            API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
+                if(res.code=='000000'){
+                    await this.reliveFormRef.current.setFieldsValue({
+                        overTime:moment(res.data.relieveDetail?res.data.relieveDetail.applyTime:''),
+                        processRemark:res.data.relieveDetail?res.data.relieveDetail.remark:'',
+                    });
+                }else{
+                    message.error(res.msg);
+                }
+            })
+        }
         this.setState({
             showToggle:4,
             rowData:record,
+        },()=>{
+            if(record.processTaskType=='START_NODE'){
+                this.$RecordRelive.getList(record.processId);
+            }
         })
     }
     submitRelive = async () => {
@@ -1442,6 +1458,14 @@ class WarrantMine extends Component {
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
                         <Button className="goldBtn" onClick={this.submitRelive}>提 交</Button>
                     </div>
+                    {
+                        this.state.rowData.processTaskType=='START_NODE'?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$RecordRelive=ref}/>
+                        </>
+                        :null
+                    }
                 </div>
 			</div>
 		)
