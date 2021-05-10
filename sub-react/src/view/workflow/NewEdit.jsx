@@ -30,14 +30,14 @@ export default class NewEdit extends Component{
                 dataIndex: 'userRoleName',
                 key: 'userRoleName',
                 width:150,
-                render:(text,record,index) =>(<div>{this.returuserRoleName(record.wfModelExecuteList || '')}</div>)
+                render:(text,record,index) =>(<div>{this.returnUserRoleName(record.wfModelExecuteList || '')}</div>)
             },
             {
                 title: '执行人',
                 dataIndex: 'userName',
                 key: 'userName',
                 width:150,
-                render:(text,record,index) =>(<div>{this.returuserName(record.wfModelExecuteList || '')}</div>)
+                render:(text,record,index) =>(<div>{this.returnUserName(record.wfModelExecuteList || '')}</div>)
             },
 			{
 				title: '操作',
@@ -96,7 +96,7 @@ export default class NewEdit extends Component{
             listData.pop();
             listData.push(childValue,lastItem)
             listData.forEach((element,index)=>{
-                element.tempId = index-100;
+                element.tempId = element.id?element.id:index-100;
             })
             this.setState({
                 listData: listData||[],
@@ -120,7 +120,7 @@ export default class NewEdit extends Component{
         });
 
     }
-    returuserRoleName = (obj) => {
+    returnUserRoleName = (obj) => {
         var strArr =[];
         if(obj){
             for(var key in obj){
@@ -131,7 +131,7 @@ export default class NewEdit extends Component{
         }
       return strArr.join(',');
     }
-    returuserName = (obj) => {
+    returnUserName = (obj) => {
         var strArr =[];
         if(obj){
             for(var key in obj){
