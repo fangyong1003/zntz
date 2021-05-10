@@ -405,12 +405,6 @@ class ProjectApply extends Component {
                 processId:this.state.rowData.processId
             }).then(res=>{
                 if(res.code=='000000'){
-                    let executeParamsForm = {
-                        processId:this.state.rowData.processId,
-                        executeId:res.data.executeId,
-                        executeType:res.data.executeType,
-                    }
-                    submitData.executeParamsForm = executeParamsForm;
                     API.POST(`/${API.ApiPath}/v1/project/submit`,submitData).then(res=>{
                         if(res.code=='000000'){
                             this.setState({
