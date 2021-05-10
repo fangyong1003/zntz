@@ -81,7 +81,7 @@ class ProjectApply extends Component {
                     <div>
                         {
                             
-                            record.applyStatus=='1'||record.applyStatus=='2'?<>
+                            record.applyStatus=='1'||record.applyStatus=='2'||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')?<>
                                 {
                                     ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
                                 }
@@ -107,7 +107,7 @@ class ProjectApply extends Component {
                             record.applyStatus=='0'?
                                 <>
                                     {
-                                        ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(2,record)}>{record.processTaskType=='START_NODE'?'申请':'编辑'}</Button>:null
+                                        ishasBtn(this.props.location.state,'编辑')?<Button type="link" className="goldLink" size="small" onClick={()=>this.addOrOther(record)}>{record.processTaskType=='START_NODE'?'申请':'编辑'}</Button>:null
                                     }
                                     <Popconfirm
                                         title={`请确认是否删除${record.name}项目！`}
@@ -540,11 +540,35 @@ class ProjectApply extends Component {
 		})
     }
     repay = async record => {
+        let resData = 0;
         await this.repayFormRef.current.resetFields();
+        if(record.processTaskType=='START_NODE'){//退回申请
+            await API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                projectApplyId:record.id,
+            }).then(async res=>{
+                if(res.code=='000000'){
+                    resData = Number(res.data.principal)+Number(res.data.interest)+Number(res.data.managementAmount)+Number(res.data.penaltyAmount)
+                    await this.repayFormRef.current.setFieldsValue({
+                        payTime:moment(res.data.payTime),
+                        principal:res.data.principal,
+                        interest:res.data.interest,
+                        managementAmount:res.data.managementAmount,
+                        penaltyAmount:res.data.penaltyAmount,
+                        processRemark:res.data.processRemark,
+                    });
+                }else{
+                    message.error(res.msg);
+                }
+            })
+        }
         this.setState({
+            totalAmount:resData,
             rowData:record,
             showToggle:5,
-            totalAmount:0,
+        },()=>{
+            if(record.processTaskType=='START_NODE'){
+                this.$RecordRepay.getList(record.processId);
+            }
         })
     }
     moneyChange = async (e,type) => {
@@ -598,9 +622,27 @@ class ProjectApply extends Component {
     }
     finish = async record => {
         await this.finishFormRef.current.resetFields();
+        if(record.processTaskType=='START_NODE'){//退回申请
+            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                projectApplyId:record.id,
+            }).then(async res=>{
+                if(res.code=='000000'){
+                    await this.finishFormRef.current.setFieldsValue({
+                        overTime:moment(res.data.overTime),
+                        processRemark:res.data.processRemark,
+                    });
+                }else{
+                    message.error(res.msg);
+                }
+            })
+        }
         this.setState({
             rowData:record,
             showToggle:4,
+        },()=>{
+            if(record.processTaskType=='START_NODE'){
+                this.$RecordFinish.getList(record.processId);
+            }
         })
     }
     submitFinish = async () => {//结束
@@ -633,6 +675,15 @@ class ProjectApply extends Component {
                 message.error(res.msg);
 			}
 		})
+    }
+    addOrOther = record => {
+        if(record.operationType=='ADD_UPDATE'){//新增退回申请、编辑
+            this.addItem(2,record)
+        }else if(record.operationType=='OVER'){//结束退回申请
+            this.finish(record)
+        }else if(record.operationType=='REPAYMENT'){//还款退回申请
+            this.repay(record)
+        }
     }
     addItem = async (type,record) => {
         await this.submitformRef.current.resetFields();
@@ -785,6 +836,7 @@ class ProjectApply extends Component {
         this.getRepayDetail(record);
         this.getFinanceDetail(record);
         this.getContractDetail(record);
+        this.getOverDetail(record);
         this.setState({
             showToggle:2,
             rowData:record,
@@ -807,7 +859,7 @@ class ProjectApply extends Component {
 		})
     }
     getRepayDetail = record => {//还款信息
-		API.GET(`/${API.ApiPath}/v1/project/repayment/view`,{
+		API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
 			projectNo:record.projectNo,
 		}).then(res=>{
             if(res.code=='000000'){
@@ -1313,6 +1365,14 @@ class ProjectApply extends Component {
                         <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
                         <Button className="goldBtn" onClick={this.submitFinish}>提 交</Button>
                     </div>
+                    {
+                        this.state.rowData.processTaskType=='START_NODE'?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$RecordFinish=ref}/>
+                        </>
+                        :null
+                    }
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==5?'':'none'}`}}>
                     <p className="fullScreenTitle">还款登记</p>
@@ -1362,6 +1422,14 @@ class ProjectApply extends Component {
                         <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
                         <Button className="goldBtn" onClick={this.submitRepay}>提 交</Button>
                     </div>
+                    {
+                        this.state.rowData.processTaskType=='START_NODE'?
+                        <>
+                            <p className="fullScreenTitle">审批记录</p>
+                            <Records onRef={ref => this.$RecordRepay=ref}/>
+                        </>
+                        :null
+                    }
                 </div>
 			</div>
 		)

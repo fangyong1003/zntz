@@ -358,6 +358,7 @@ class ProjectVerify extends Component {
         this.getRepayDetail(record);
         this.getFinanceDetail(record);
         this.getContractDetail(record);
+        this.getOverDetail(record);
         this.setState({
             showToggle:2,
             rowData:record,
@@ -380,8 +381,8 @@ class ProjectVerify extends Component {
 		})
     }
     getRepayDetail = record => {//还款信息
-		API.GET(`/${API.ApiPath}/v1/project/repayment/view`,{
-			projectNo:record.projectNo,
+		API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+			projectApplyId:record.id,
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({

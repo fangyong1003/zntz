@@ -235,7 +235,7 @@ class WarrantVerify extends Component {
 		})
     }
     getDetail = record => {
-		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(res=>{
+		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo,processId:record.processId}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     detailMsg:res.data,
