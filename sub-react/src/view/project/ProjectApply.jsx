@@ -543,7 +543,7 @@ class ProjectApply extends Component {
                 if(res.code=='000000'){
                     resData = Number(res.data.principal)+Number(res.data.interest)+Number(res.data.managementAmount)+Number(res.data.penaltyAmount)
                     await this.repayFormRef.current.setFieldsValue({
-                        payTime:moment(res.data.payTime),
+                        payTime:res.data.payTime?moment(res.data.payTime):'',
                         principal:res.data.principal,
                         interest:res.data.interest,
                         managementAmount:res.data.managementAmount,
@@ -596,7 +596,7 @@ class ProjectApply extends Component {
 			id:this.state.rowData.id,
 			projectNo:this.state.rowData.projectNo,
 			projectApplyId:values.projectApplyId,
-			payTime:moment(values.payTime || '').valueOf(),
+			payTime:values.payTime?moment(values.payTime || '').valueOf():'',
 			principal:values.principal,
 			interest:values.interest,
 			managementAmount:values.managementAmount,
@@ -622,7 +622,7 @@ class ProjectApply extends Component {
             }).then(async res=>{
                 if(res.code=='000000'){
                     await this.finishFormRef.current.setFieldsValue({
-                        overTime:moment(res.data.overTime),
+                        overTime:res.data.overTime?moment(res.data.overTime):'',
                         processRemark:res.data.processRemark,
                     });
                 }else{
@@ -644,7 +644,7 @@ class ProjectApply extends Component {
 		API.POST(`/${API.ApiPath}/v1/project/over/submit`,{
 			projectApplyId:this.state.rowData.id,
 			projectNo:this.state.rowData.projectNo,
-			overTime:moment(values.overTime || '').valueOf(),
+			overTime:values.overTime?moment(values.overTime || '').valueOf():'',
 			processRemark:values.processRemark,
 		}).then(res=>{
             if(res.code=='000000'){
@@ -952,18 +952,7 @@ class ProjectApply extends Component {
             })
         }
         const handlePreview = async file => {
-            let src = file.response.data.url;
-            if(!src){
-                src = await new Promise(resolve => {
-                    const reader = new FileReader();
-                    reader.readAsDataURL(file.originFileObj);
-                    reader.onload = () => resolve(reader.result);
-                });
-            }
-            const image = new Image();
-            image.src = src;
-            const imgWindow = window.open(src);
-            imgWindow.document.write(image.outerHTML);
+            window.open(file.response.data.url)
         };
 		return (
 			<div className="projectApply">

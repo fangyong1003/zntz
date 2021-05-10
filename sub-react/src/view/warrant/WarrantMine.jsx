@@ -425,8 +425,8 @@ class WarrantMine extends Component {
                     assessmentMethod:res.data.assessmentMethod,
                     assessmentAmount:res.data.assessmentAmount,
                     amount:res.data.amount,
-                    startTime:moment(res.data.startTime),
-                    endTime:moment(res.data.endTime),
+                    startTime:res.data.startTime?moment(res.data.startTime):'',
+                    endTime:res.data.endTime?moment(res.data.endTime):'',
                     certificateReport:{fileList:fileNewArr1},
                     contractFile:{fileList:fileNewArr2},
                     assessmentReport:{fileList:fileNewArr3},
@@ -436,7 +436,7 @@ class WarrantMine extends Component {
                     landPurpose:landDetail.landPurpose,
                     landArea:landDetail.landArea,
                     usufructType:landDetail.usufructType,
-                    usufructOverTime:moment(landDetail.usufructOverTime),
+                    usufructOverTime:landDetail.usufructOverTime?moment(landDetail.usufructOverTime):'',
                     landAddress:landProvince&&landCity&&landCounty?[landProvince,landCity,landCounty]:[],
                     landAddressDetail:landDetail.landAddressDetail,
                     landRemark:landDetail.landRemark,
@@ -554,8 +554,8 @@ class WarrantMine extends Component {
                         assessmentMethod:res.data.assessmentMethod,
                         assessmentAmount:res.data.assessmentAmount,
                         amount:res.data.amount,
-                        startTime:moment(res.data.startTime),
-                        endTime:moment(res.data.endTime),
+                        startTime:res.data.startTime?moment(res.data.startTime):'',
+                        endTime:res.data.endTime?moment(res.data.endTime):'',
                         registerTag:res.data.registerTag,
                         registerNo:res.data.registerNo,
                         assessmentAmount:res.data.assessmentAmount,
@@ -585,8 +585,8 @@ class WarrantMine extends Component {
                     let contractNoF,startTimeF,endTimeF,contractFileF,fileListF;
                     if(type==2){//编辑
                         contractNoF = res.data.contractNo;
-                        startTimeF = moment(res.data.startTime);
-                        endTimeF = moment(res.data.endTime);
+                        startTimeF = res.data.startTime?moment(res.data.startTime):'';
+                        endTimeF = res.data.endTime?moment(res.data.endTime):'';
                         contractFileF = {fileList:fileNewArr};
                         fileListF = fileNewArr;
                     }else if(type==3){//重签
@@ -821,8 +821,8 @@ class WarrantMine extends Component {
             warrantMethod:values.warrantMethod,
             contractNo:values.contractNo,
             amount:values.amount,
-            startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
-            endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
+            startTime:values.startTime?moment(values.startTime||'').format('YYYY-MM-DD'):'',
+            endTime:values.endTime?moment(values.endTime||'').format('YYYY-MM-DD'):'',
             contractFile:fileArr.join(','),
         }
     }
@@ -923,8 +923,8 @@ class WarrantMine extends Component {
             assessmentMethod:values.assessmentMethod,
             assessmentAmount:values.assessmentAmount,
             amount:values.amount,
-            startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
-            endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
+            startTime:values.startTime?moment(values.startTime||'').format('YYYY-MM-DD'):'',
+            endTime:values.endTime?moment(values.endTime||'').format('YYYY-MM-DD'):'',
             registerTag:values.registerTag,
             registerNo:values.registerNo,
             assessmentAmount:values.assessmentAmount,
@@ -1068,8 +1068,8 @@ class WarrantMine extends Component {
             assessmentMethod:values.assessmentMethod,
             assessmentAmount:values.assessmentAmount,
             amount:values.amount,
-            startTime:moment(values.startTime||'').format('YYYY-MM-DD'),
-            endTime:moment(values.endTime||'').format('YYYY-MM-DD'),
+            startTime:values.startTime?moment(values.startTime||'').format('YYYY-MM-DD'):'',
+            endTime:values.endTime?moment(values.endTime||'').format('YYYY-MM-DD'):'',
             certificateReport:fileArr1.join(','),
             contractFile:fileArr2.join(','),
             assessmentReport:fileArr3.join(','),
@@ -1080,7 +1080,7 @@ class WarrantMine extends Component {
                 landPurpose:values.landPurpose,
                 landArea:values.landArea,
                 usufructType:values.usufructType,
-                usufructOverTime:moment(values.usufructOverTime||'').format('YYYY-MM-DD'),
+                usufructOverTime:values.usufructOverTime?moment(values.usufructOverTime||'').format('YYYY-MM-DD'):'',
                 landProvince:values.landAddress&&values.landAddress[0]?CodeToText[values.landAddress[0]]:'',
                 landCity:values.landAddress&&values.landAddress[1]?CodeToText[values.landAddress[1]]:'',
                 landCounty:values.landAddress&&values.landAddress[2]?CodeToText[values.landAddress[2]]:'',
@@ -1188,7 +1188,7 @@ class WarrantMine extends Component {
         const values = await this.reliveFormRef.current.validateFields();
 		API.POST(`/${API.ApiPath}/v1/warrant/relieve/apply`,{
 			warrantNo:this.state.rowData.warrantNo,
-			overTime:moment(values.overTime).format('YYYY-MM-DD'),
+			overTime:values.overTime?moment(values.overTime).format('YYYY-MM-DD'):'',
 			processRemark:values.processRemark,
 		}).then(res=>{
             if(res.code=='000000'){
