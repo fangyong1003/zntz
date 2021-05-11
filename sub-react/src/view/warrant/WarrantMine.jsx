@@ -207,7 +207,7 @@ class WarrantMine extends Component {
     }
     deleteData = record => {//删除
 		API.POST(`/${API.ApiPath}/v1/warrant/delete`,{
-			warrantNo:record.warrantNo,
+			warrantApplyId:record.warrantApplyId,
 		}).then(res=>{
             if(res.code=='000000'){
                 this.getList();
@@ -257,7 +257,7 @@ class WarrantMine extends Component {
                 reSign:true,
             })
         }
-        API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
+        API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantApplyId:record.warrantApplyId}).then(async res=>{
             if(res.code=='000000'){
                 if(record.processTaskType=='START_NODE'){
                     this.$RecordBack.getList(record.processId);
@@ -724,7 +724,7 @@ class WarrantMine extends Component {
     }
     lookDetail = record =>{
         this.$Recordss.getList(record.processId);
-		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(res=>{
+		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantApplyId:record.warrantApplyId}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     detailMsg:res.data,
@@ -1164,7 +1164,7 @@ class WarrantMine extends Component {
     toRelieve = async record => {//解除
         await this.reliveFormRef.current.resetFields();
         if(record.processTaskType=='START_NODE'){//退回申请
-            API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantNo:record.warrantNo}).then(async res=>{
+            API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{warrantApplyId:record.warrantApplyId}).then(async res=>{
                 if(res.code=='000000'){
                     await this.reliveFormRef.current.setFieldsValue({
                         overTime:moment(res.data.relieveDetail?res.data.relieveDetail.applyTime:''),
