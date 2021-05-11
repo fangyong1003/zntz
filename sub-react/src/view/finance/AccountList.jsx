@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+// import Records from '@/components/workFlow/Records.jsx'
 import { tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
