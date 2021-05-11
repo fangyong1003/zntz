@@ -298,9 +298,9 @@ class Menu extends Component {
 
     if(this.state.isPass){
       strust.push(
-        <Form className="adminPass">
+        <Form className="common_formStyle" style={{padding:'20px'}}>
           <Form.Item label="准入密码：">
-              <Input type='password' placeholder="请输入" onChange={this.changePass}/>
+              <Input type='password' placeholder="请输入" onChange={this.changePass} style={{width:'300px'}}/>
           </Form.Item>
           <Button className='goldBtn' onClick={() =>this.adminsub()}>确定</Button>
         </Form>

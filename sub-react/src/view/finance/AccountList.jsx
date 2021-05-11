@@ -34,7 +34,7 @@ class AccountList extends Component {
                 title: '开户行名称/券商名称',
                 dataIndex: 'bankName',
                 key: 'bankName',
-                width:150,
+                width:200,
             },
             {
                 title: '银行账号/资金账号',
@@ -46,7 +46,7 @@ class AccountList extends Component {
                 title: '银企支付',
                 dataIndex: 'directName',
                 key: 'directName',
-                width:100,
+                width:150,
             },
             {
                 title: '操作',
