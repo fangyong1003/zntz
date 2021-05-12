@@ -86,7 +86,7 @@ class WaitDone extends Component {
                 fixed: 'right',
                 render:(text,record,index) => <>
                     {
-                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small">查看</Button>:null
+                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                     }
                     <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
                 </>
@@ -220,7 +220,7 @@ class WaitDone extends Component {
             rowData:record,
             showToggle:2,
         },async ()=>{
-            if(record.type=='CUSTOMER_BATCH_APPROVAL'||record.type=='PROJECT_OVER_APPROVAL'||record.type=='PROJECT_REPAYMENT_APPROVAL'){
+            if(record.type=='PROJECT_APPROVAL'||record.type=='PROJECT_OVER_APPROVAL'||record.type=='PROJECT_REPAYMENT_APPROVAL'){// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
                 await this.$ProjectDetail.resetTabKey();
                 this.setState({
                     parentState:this.$ProjectDetail.state
@@ -229,13 +229,13 @@ class WaitDone extends Component {
         })
         this.$DetailRecords.getList(record.processId);
         switch(record.type){
-            case 'CUSTOMER_APPROVAL':// 客户信息
+            case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户信息、客户性质变更
                 this.getCrmDetail(record);
                 break;
             case 'CUSTOMER_BATCH_APPROVAL':// 移交客户信息
                 this.getTransferCrmDetail(record);
                 break;
-            case 'CUSTOMER_BATCH_APPROVAL': case 'PROJECT_OVER_APPROVAL': case 'PROJECT_REPAYMENT_APPROVAL':// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
+            case 'PROJECT_APPROVAL': case 'PROJECT_OVER_APPROVAL': case 'PROJECT_REPAYMENT_APPROVAL':// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
                 this.getProjectDetail(record);
                 this.getRepayDetail(record);
                 this.getFinanceDetail(record);
@@ -268,14 +268,27 @@ class WaitDone extends Component {
     getCrmDetail = record => {
         API.GET('/znd/v1/customer/apply/view',{customerNo:record.businessNo}).then((res)=>{
             if(res.code === '000000'){
+                let newData = JSON.parse(JSON.stringify(res.data));
+                for(var i in newData.recordViewWrappers){
+                    newData.recordViewWrappers[i].flag = false;
+                }
                 this.setState({
-                    crmDetail:res.data
+                    crmDetail:newData
                 })
             }else{
                 message.error(res.msg);
             }
         })
     }
+    changeBlock = j => {
+        let newCrmDetail = JSON.parse(JSON.stringify(this.state.crmDetail.recordViewWrappers));
+        newCrmDetail[j].flag = !newCrmDetail[j].flag;
+        this.state.crmDetail.recordViewWrappers = newCrmDetail;
+        this.setState({
+            crmDetail:this.state.crmDetail
+        })
+      }
+    
     getTransferCrmDetail= async(record)=>{
         API.GET('/znd/v1/customer/batch/view',{batchId:record.businessPrimaryKey,type:0}).then((res)=>{
             if(res.code === '000000'){
@@ -548,17 +561,17 @@ class WaitDone extends Component {
         //修订记录
         let recordList =[];
         if(this.state.crmDetail.recordViewWrappers){
-            this.state.crmDetail.recordViewWrappers.map((items,j) =>recordList.push(
+            this.state.crmDetail.recordViewWrappers.map((items,j) => recordList.push(
                 <table className={Crmstyles.tableStyle} key={j}>
                     <tbody>
                         <tr>
-                            <td className={Crmstyles.oddNum}>修订人
-                                <span className={`${items.flag?Crmstyles.is_showInline:Crmstyles.is_hide}`}>
-                                    <CaretUpOutlined   style={{color: '#ba9152'}}/>
+                            <td className={Crmstyles.oddNum}  onClick={()=>this.changeBlock(j)} style={{cursor:'pointer'}}>修订人
+                                <span className={`${items.flag==true?Crmstyles.is_showInline:Crmstyles.is_hide}`}>
+                                    <CaretUpOutlined style={{color: '#ba9152'}}/>
                                 </span>
-                                <span className={`${!items.flag?Crmstyles.is_showInline:Crmstyles.is_hide}`} >
+                                <span className={`${items.flag==false?Crmstyles.is_showInline:Crmstyles.is_hide}`} >
                                     <CaretDownOutlined style={{color:'#ba9152'}}/>
-                            </span>
+                                </span>
                             </td>
                             <td>{items.applyOperatorName}</td>
                             <td className={Crmstyles.oddNum}>修订时间</td>
@@ -567,7 +580,7 @@ class WaitDone extends Component {
                             <td><a className={Crmstyles.shows}  onClick={()=>this.showCrmRecord(items.processId)}>查看</a></td>
                         </tr>
                     </tbody>
-                    <tfoot className={`${items.flag?'':Crmstyles.is_hide}`}>
+                    <tfoot className={`${items.flag==true?'':Crmstyles.is_hide}`}>
                         <tr>
                             <td className={Crmstyles.tdtitle} colSpan={2}>修订字段</td>
                             <td className={Crmstyles.tdtitle} colSpan={2}>更新前</td>
@@ -589,7 +602,7 @@ class WaitDone extends Component {
             recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
         }
 		return (
-			<div>
+			<div className={`${Crmstyles.applyList}`}>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
@@ -668,7 +681,7 @@ class WaitDone extends Component {
                     </p>
                     {
                         // 客户查看
-                        this.state.rowData.type=='CUSTOMER_APPROVAL'?
+                        this.state.rowData.type=='CUSTOMER_APPROVAL'||this.state.rowData.type=='CUSTOMER_NATURE_APPROVAL'?
                         <>
                             <CrmShow column={this.state.crmDetail}/>
                             <Row>
@@ -729,7 +742,7 @@ class WaitDone extends Component {
                         // 合同信息
                         this.state.rowData.type=='CONTRACT_APPROVAL'?<ContractShow column={this.state.contractDetail}/>:null
                     }
-                    <div className="FuscreenFooter" style={{margin:'20px 0',textAlign:'center'}}>
+                    <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">
@@ -744,10 +757,12 @@ class WaitDone extends Component {
                     </p>
                     <Records onRef={ref => this.$DetailRecords=ref}/>
                 </div>
-                <div style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">修订记录</p>
                     {recordList}
-                    <Col style={{textAlign:'center',margin:'40px'}}><Button className="goldBtn" onClick={this.closeChangeRecord}>关闭</Button></Col>
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.closeChangeRecord}>关 闭</Button>
+                    </div>
                 </div>
                 {/* 支付审批记录 */}
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>

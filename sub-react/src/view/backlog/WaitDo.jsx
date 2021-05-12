@@ -60,9 +60,9 @@ class WaitDone extends Component {
                 fixed: 'right',
                 render:(text,record,index) => <>
                     {
-                        ishasBtn(this.props.location.state,'立即处理')?<Button type="link" className="goldLink" size="small">立即处理</Button>:null
+                        ishasBtn(this.props.location.state,'立即处理')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>立即处理</Button>:null
                     }
-                    <Button type="link" className="goldLink" size="small">立即处理</Button>
+                    <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>立即处理</Button>
                 </>
             },
         ],
@@ -162,6 +162,10 @@ class WaitDone extends Component {
         },()=>this.getList())
     }
     toVerify = record => {
+        this.setState({
+            showToggle:2,
+            rowData:record,
+        })
         this.$VerifyRecords.getList(record.processId);
     }
     closeModal = () =>{
@@ -230,7 +234,7 @@ class WaitDone extends Component {
                         </Col>
                     </Row>
                 </div>
-                <div style={{display:`${this.state.showToggle==2?'':'none'}`}}>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>
