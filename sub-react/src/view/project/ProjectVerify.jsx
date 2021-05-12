@@ -386,7 +386,7 @@ class ProjectVerify extends Component {
 		}).then(res=>{
             if(res.code=='000000'){
                 this.setState({
-                    repayMsg:res.data,
+                    repayMsg:res.data||[],
                 })
 			}else{
                 this.setState({
@@ -436,7 +436,7 @@ class ProjectVerify extends Component {
             if(res.code=='000000'){
                 this.$Records.getList(res.data.processId);
                 this.setState({
-                    overMsg:res.data,
+                    overMsg:res.data||[],
                 })
 			}else{
                 this.setState({

@@ -41,7 +41,6 @@ export default class AccountDetail extends Component {
                             </tr>
                         </>
                     }
-           
                     {
                         this.props.type==1?
                         <tr>

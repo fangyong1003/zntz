@@ -337,14 +337,7 @@ class FinanceVerify extends Component {
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>
-                </div><Modal title="查看担保品" forceRender visible={this.state.visibles} style={{minWidth:'960px'}} onCancel={this.closeRecords}
-                    footer={[
-                        <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
-                    ]}>
-                    {
-                        (this.state.warrantList||[]).map(element=><p><a className="goldLink">{element.warrantNo}</a></p>)
-                    }
-                </Modal>
+                </div>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
                     footer={[
                         <Button className="goldBtn" onClick={this.closeWarrant}>关 闭</Button>,

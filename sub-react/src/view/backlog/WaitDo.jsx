@@ -161,9 +161,6 @@ class WaitDone extends Component {
             pageNum:1,
         },()=>this.getList())
     }
-    lookDetail = record => {
-        this.$DetailRecords.getList(record.processId);
-    }
     toVerify = record => {
         this.$VerifyRecords.getList(record.processId);
     }
@@ -234,14 +231,6 @@ class WaitDone extends Component {
                     </Row>
                 </div>
                 <div style={{display:`${this.state.showToggle==2?'':'none'}`}}>
-                    <p className="fullScreenTitle">查看</p>
-                    <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>
-                    </div>
-                    <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$DetailRecords=ref}/>
-                </div>
-                <div style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>
