@@ -151,7 +151,25 @@ class Apply extends Component {
   		this.getList();
       console.log(this)
   	}
-
+    async componentDidMount(){
+      if(this.getQueryStr()&&this.getQueryStr().visible=='show'&&this.getQueryStr().type==1){//客户申请
+          await this.addItem(1);
+      }
+      if(this.getQueryStr()&&this.getQueryStr().visible=='show'&&this.getQueryStr().type==2){//客户性质变更
+          await this.change();
+      }
+  }
+  getQueryStr = () =>{
+      let str = this.props.location.search;
+      if(str !=='' && str !== undefined){
+          let newUrl = JSON.parse("{" + 
+              str.replace("?", "\"")
+                  .replace(new RegExp(/(&)/g),'\",\"')
+                  .replace(new RegExp(/(=)/g),'\":\"')
+              + "\"}")
+          return newUrl
+      }
+  }
   statusStr =(status)=>{
     switch (status) {
       case '0':
@@ -397,7 +415,7 @@ class Apply extends Component {
     })
   }
 
-  change =()=>{
+  change = async ()=>{
     this.formRef2.current.resetFields();
     this.setState({
       title:'变更客户性质',
@@ -517,6 +535,9 @@ class Apply extends Component {
     }else{
       //不校验提交或者保存
       this.submits(index)
+    }
+    if(this.getQueryStr()){
+      window.location.href = window.location.href.split("?")[0];
     }
   }
 
@@ -840,6 +861,9 @@ class Apply extends Component {
           })
         }
       })
+    }
+    if(this.getQueryStr()){
+      window.location.href = window.location.href.split("?")[0];
     }
   }
 
@@ -1401,7 +1425,7 @@ class Apply extends Component {
                   <div className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide} ${styles.titles}`} style={{marginTop:20}}>审批记录</div>
                   <Col className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`} span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
                    <Col span={24} className={styles.btns} >
-                    <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true})}}>取消</Button>
+                    <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true},()=>{if(this.getQueryStr()){ window.location.href = window.location.href.split("?")[0];}})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
                     <Button className="goldBtn"onClick={()=>this.onFinish(2)}>提交</Button>
                    </Col>
@@ -1510,7 +1534,7 @@ class Apply extends Component {
                       </Col>
                 </Row>
                  <Col span={24} className={styles.btns} >
-                   <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1})}}>取消</Button>
+                   <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1},()=>{if(this.getQueryStr()){ window.location.href = window.location.href.split("?")[0];}})}}>取消</Button>
                    <Button className="goldBtn" onClick={this.changeType}>确定</Button>
                  </Col>
             </Form>

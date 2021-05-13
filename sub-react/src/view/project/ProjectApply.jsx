@@ -266,10 +266,24 @@ class ProjectApply extends Component {
 	UNSAFE_componentWillMount(){
         this.getList();
     }
-    componentDidMount(){
+    async componentDidMount(){
         this.setState({
             parentState:this.$ProjectDetail.state
         })
+        if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
+            await this.addItem(1);
+        }
+    }
+    getQueryStr = () =>{
+        let str = this.props.location.search;
+        if(str !=='' && str !== undefined){
+            let newUrl = JSON.parse("{" + 
+                str.replace("?", "\"")
+                    .replace(new RegExp(/(&)/g),'\",\"')
+                    .replace(new RegExp(/(=)/g),'\":\"')
+                + "\"}")
+            return newUrl
+        }
     }
     goFinance = record => {
         this.props.history.push({
@@ -396,6 +410,9 @@ class ProjectApply extends Component {
                 message.error(res.msg);
 			}
 		})
+        if(this.getQueryStr()){
+            window.location.href = window.location.href.split("?")[0];
+        }
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
@@ -431,6 +448,9 @@ class ProjectApply extends Component {
                     message.error(res.msg);
                 }
             })
+        }
+        if(this.getQueryStr()){
+            window.location.href = window.location.href.split("?")[0];
         }
     }
     typeChange = async value => {
@@ -917,10 +937,15 @@ class ProjectApply extends Component {
 			}
 		})
     }
-    cancelModal = () =>{
+    cancelModal = type =>{
         this.setState({
             showToggle:1,
         })
+        if(type==1){
+            if(this.getQueryStr()){
+                window.location.href = window.location.href.split("?")[0];
+            }
+        }
     }
 	render(){
         const dueDiligenceChange = info => {
@@ -1308,7 +1333,7 @@ class ProjectApply extends Component {
                         }
                     </Form>
                     <div className="FuscreenFooter">
-                        <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        <Button className="defaultBtn" onClick={()=>this.cancelModal(1)}>取 消</Button>
                         {
                             this.state.rowData.processTaskType!='START_NODE'?<Button className="defaultBtn" onClick={this.saveForm}>保 存</Button>:null
                         }

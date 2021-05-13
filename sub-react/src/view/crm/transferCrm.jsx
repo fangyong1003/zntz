@@ -125,7 +125,22 @@ class transferCrm extends Component {
         componentWillMount(){
             this.getList();
         }
-
+        async componentDidMount(){
+          if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
+              await this.add();
+          }
+      }
+      getQueryStr = () =>{
+          let str = this.props.location.search;
+          if(str !=='' && str !== undefined){
+              let newUrl = JSON.parse("{" + 
+                  str.replace("?", "\"")
+                      .replace(new RegExp(/(&)/g),'\",\"')
+                      .replace(new RegExp(/(=)/g),'\":\"')
+                  + "\"}")
+              return newUrl
+          }
+      }
       onSelectChange = selectedRowKeys => {
         //当前页选中id
         console.log('selectedRowKeys changed: ', selectedRowKeys);
@@ -222,7 +237,7 @@ class transferCrm extends Component {
     })
   }
 
-  add=()=>{
+  add= async ()=>{
     this.formRef.current.resetFields();
     this.setState({
         isShow:0,
@@ -386,12 +401,15 @@ class transferCrm extends Component {
     })
   }
 
-  onFinish=(index)=>{
-    this.submits(index)
+  onFinish= async (index)=>{
+    await this.submits(index)
+    if(this.getQueryStr()){
+      window.location.href = window.location.href.split("?")[0];
+    }
   }
 
 
-  submits=(index)=>{
+  submits= async (index)=>{
         if(index==1){
             const fieldsValue =  this.formRef.current.validateFields();
             let pp = this.state.forms;
@@ -593,7 +611,7 @@ class transferCrm extends Component {
                     </Row>
                     </Form>
                     <Col span={24} className={styles.btns} >
-                        <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1,page1:1})}}>取消</Button>
+                        <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1,page1:1},()=>{if(this.getQueryStr()){ window.location.href = window.location.href.split("?")[0];}})}}>取消</Button>
                         <Button className="goldBtn" onClick={()=>{this.onFinish(0)}}>保存</Button>
                         <Button className="goldBtn" onClick={()=>{this.onFinish(1)}}>提交</Button>
                     </Col>
