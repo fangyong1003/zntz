@@ -218,6 +218,7 @@ class WaitDone extends Component {
         this.setState({
             rowData:record,
             showToggle:2,
+            workflowData:'',
         })
         switch(record.type){
             case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户审批、客户性质变更审批
