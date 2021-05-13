@@ -3,6 +3,7 @@ import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination,
 import { tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
+
 import CrmShow from '@/components/crm/crmShow.jsx'//客户信息
 import CrmTrans from '@/components/crm/crmShowTrans.jsx'//移交客户信息
 import ProjectDetail from '@view/project/ProjectDetail.jsx'//项目信息
@@ -22,10 +23,11 @@ import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
 
 
 import Records from '@/components/workFlow/Records.jsx'
+
 import * as API from '@api/index'
-import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
-import Crmstyles from '@assets/css/apply.module.scss';
+import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons';
 import '@assets/css/public.scss'
+import Crmstyles from '@assets/css/apply.module.scss';
 import moment from 'moment';
 const { Option } = Select;
 class WaitDone extends Component {
@@ -216,6 +218,7 @@ class WaitDone extends Component {
         },()=>this.getList())
     }
     lookDetail = record => {
+        this.$DetailRecords.getList(record.processId);//获取审批记录
         this.setState({
             rowData:record,
             showToggle:2,
@@ -227,7 +230,6 @@ class WaitDone extends Component {
                 })
             }
         })
-        this.$DetailRecords.getList(record.processId);
         switch(record.type){
             case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户信息、客户性质变更
                 this.getCrmDetail(record);
@@ -548,14 +550,14 @@ class WaitDone extends Component {
     }
     getContractDetail= record =>{
         API.GET('/znd/v1/contract/apply/detail',{contractNo:record.businessNo}).then((res)=>{
-          if(res.code === '000000'){
-            this.setState({
-                contractDetail:res.data
-            })
-        }else{
-            message.error(res.msg);
-        }
-    })
+            if(res.code === '000000'){
+                this.setState({
+                    contractDetail:res.data
+                })
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
 	render(){
         //修订记录

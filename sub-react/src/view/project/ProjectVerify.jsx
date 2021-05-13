@@ -595,7 +595,7 @@ class ProjectVerify extends Component {
                     }
                     {
                         this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
-                        <Form ref={this.reportFormRef} name="reportForm" onFinish={this.submitReportForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                        <Form ref={this.reportFormRef} name="reportForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                             <Row>
                                 <Col span={24}>
                                     <Form.Item label="项目审批表：">
@@ -616,7 +616,7 @@ class ProjectVerify extends Component {
                     }
                     {
                         this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?
-                        <Form ref={this.permissionFormRef} name="permissionForm" onFinish={this.submitPermission} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                        <Form ref={this.permissionFormRef} name="permissionForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                             <Row>
                                 <Col span={24}>
                                     <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '不能为空' }]}>
@@ -629,7 +629,7 @@ class ProjectVerify extends Component {
                             </Row>
                         </Form>:null
                     }
-                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>

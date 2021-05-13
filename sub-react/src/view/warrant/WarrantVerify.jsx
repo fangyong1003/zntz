@@ -424,7 +424,7 @@ class WarrantVerify extends Component {
                     //  解除   
                         this.state.rowData.warrantApprovalType=='RELIEVE'?<ReliveVerifyDetail detailMsg={this.state.detailMsg}/>:null
                     }
-                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>

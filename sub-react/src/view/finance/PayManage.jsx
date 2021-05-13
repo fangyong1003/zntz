@@ -1081,7 +1081,7 @@ class PayManage extends Component {
                             </Col>
                         </Row>
                     </Form>
-                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closeVerify}>取 消</Button>
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>

@@ -1,15 +1,49 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, DatePicker } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination, Card, Select, DatePicker, Upload } from 'antd';
 import { tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
+
+import CrmShow from '@/components/crm/crmShow.jsx'//客户信息
+import CrmTrans from '@/components/crm/crmShowTrans.jsx'//移交客户信息
+
+// 项目相关定制化审批页面
+import VerifyDetail from '@view/project/VerifyDetail.jsx'
+import FinishDetail from '@view/project/FinishDetail.jsx'
+import RepayDetail from '@view/project/RepayDetail.jsx'
+import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
+import CountVerifyDetail from '@view/project/CountVerifyDetail.jsx'
+
+// 担保品相关信息
+import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
+import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
+import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
+import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
+
+
+import AccountDetail from '@view/finance/AccountDetail.jsx'//账户信息
+import FinanceDetail from '@view/finance/FinanceDetail.jsx'//用款信息
+import PayDetail from '@view/finance/PayDetail.jsx'//支付信息
+import PayVerifyDetail from '@view/finance/PayVerifyDetail.jsx'//支付审批记录
+import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
+
+
+
+import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
+
 import * as API from '@api/index'
 import '@assets/css/public.scss'
+import Crmstyles from '@assets/css/apply.module.scss';
+import { CaretDownOutlined, CaretUpOutlined, UploadOutlined } from '@ant-design/icons';
 import moment from 'moment';
+import md5 from 'js-md5'
 const { Option } = Select;
 class WaitDone extends Component {
     searchFormRef = React.createRef()
+    reportFormRef = React.createRef()
+    permissionFormRef = React.createRef()
+    pwdFormRef = React.createRef()
     state = {
         list: [
             {
@@ -78,6 +112,23 @@ class WaitDone extends Component {
         },
         showToggle:1,
         rowData:'',
+        crmDetail:'',
+        crmTransferDetail:'',
+        modalVisible:false,
+        projectDetailMsg:'',
+        projectRepayMsg:'',
+        projectOverMsg:'',
+        warrantDetailMsg:'',
+        accountDetail:'',
+        loanFinanceDetail:'',
+        warrentVisible:false,
+        loanUseWarrant:'',
+        payDetail:'',
+        verifyPayDetail:'',
+        contractDetail:'',
+        workflowData:'',
+        countMsg:'',
+        reportFileList:[],
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -161,12 +212,224 @@ class WaitDone extends Component {
             pageNum:1,
         },()=>this.getList())
     }
-    toVerify = record => {
+    toVerify = async record => {
+        this.$WorkflowVerify.getWorkflowData(record);//获取流程数据
+        this.$VerifyRecords.getList(record.processId);//获取审批记录
         this.setState({
-            showToggle:2,
             rowData:record,
+            showToggle:2,
         })
-        this.$VerifyRecords.getList(record.processId);
+        switch(record.type){
+            case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户审批、客户性质变更审批
+                this.getCrmDetail(record);
+                this.getCrmWorkFlow(record.processId);
+                break;
+            case 'CUSTOMER_BATCH_APPROVAL':// 移交客户信息
+                this.getTransferCrmDetail(record);
+                break;
+            case 'PROJECT_APPROVAL': // 项目信息
+                this.getProjectWorkflow(record);
+                this.getProjectDetail(record);            
+                this.setState({
+                    reportFileList:[],
+                })
+                break;
+            case 'PROJECT_OVER_APPROVAL': // 项目结束信息
+            this.getProjectWorkflow(record);
+                this.getOverDetail(record);
+                break;
+            case 'PROJECT_REPAYMENT_APPROVAL':// 项目还款信息
+                this.getProjectWorkflow(record);
+                this.getRepayDetail(record);
+                break;
+            case 'WARRANT_APPROVAL': case 'WARRANT_OVER_APPROVAL':// 担保信息、担保解除信息
+                this.getWarrantDetail(record);
+                break;
+            case 'FINANCE_ACCOUNT_APPROVAL':// 账户信息
+                this.getAccountDetail(record);
+                break;
+            case 'FINANCE_APPROVAL':// 用款信息
+                this.getloanFinanceDetail(record);
+                break;
+            case 'FINANCE_PAYMENT':// 支付信息
+                this.getPayDetail(record);
+                break;
+            case 'CONTRACT_APPROVAL':// 合同信息
+                this.getContractDetail(record);
+                break;
+        }
+    }
+    submitVerify = async () => {
+        switch(this.state.rowData.type){
+            case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户信息、客户性质变更
+                this.submitCrmVerify();
+                break;
+            case 'CUSTOMER_BATCH_APPROVAL':// 移交客户审批
+                this.submitTransferCrmVerify();
+                break;
+            case 'PROJECT_APPROVAL': case 'PROJECT_OVER_APPROVAL': case 'PROJECT_REPAYMENT_APPROVAL':// 项目审批、项目结束审批、项目还款审批
+                this.submitProjectVerify();
+                break;
+            case 'WARRANT_APPROVAL': case 'WARRANT_OVER_APPROVAL':// 担保信息、担保解除信息
+                this.submitWarrantVerify();
+                break;
+            case 'FINANCE_ACCOUNT_APPROVAL':// 账户信息
+                this.submitAccountVerify();
+                break;
+            case 'FINANCE_APPROVAL':// 用款信息
+                this.submitFinanceVerify();
+                break;
+            case 'FINANCE_PAYMENT':// 支付信息
+                this.submitPayVerify();
+                break;
+            case 'CONTRACT_APPROVAL':// 合同信息
+                this.submitContractVerify();
+                break;
+        }
+    }
+    submitCrmVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.applyId = this.state.rowData.businessPrimaryKey;
+        API.POST(`/${API.ApiPath}/v1/customer/approval/handle`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+            }else{
+                message.error(res.msg)
+            }
+        })
+    }
+    submitTransferCrmVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.applyId = this.state.rowData.businessPrimaryKey;
+        API.POST(`/${API.ApiPath}/v1/customer/batch/approval/handle`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+            }else{
+                message.error(res.msg)
+            }
+        })
+    }
+    submitProjectVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.projectApplyId = this.state.rowData.businessPrimaryKey;
+        if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
+            const values = await this.reportFormRef.current.validateFields();
+            let fileArr = [];
+            (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
+                if(element&&element.response&&element.response.data&&element.response.data.url){
+                    fileArr.push(element.response.data.url);
+                }
+            });
+            verifyData.approvalGroupReport = fileArr.join(',');
+        }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
+            const values = await this.permissionFormRef.current.validateFields();
+            verifyData.projectPermissionRange = values.projectPermissionRange;
+        }
+        let url = '';
+        if(this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'){
+            url = `/${API.ApiPath}/v1/project/repayment/approval`;
+        }else if(this.state.rowData.type=='PROJECT_OVER_APPROVAL'){
+            url = `/${API.ApiPath}/v1/project/over/approval`;
+        }else if(this.state.rowData.type=='PROJECT_APPROVAL'){
+            url = `/${API.ApiPath}/v1/project/approval`;
+        }
+		API.POST(url,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    submitWarrantVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.warrantNo = this.state.rowData.businessNo;
+		API.POST(`/${API.ApiPath}/v1/warrant/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    submitAccountVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.applyId = this.state.rowData.businessPrimaryKey;
+		API.POST(`/${API.ApiPath}/v1/finance/account/apply/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                },()=>this.getList())
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    submitFinanceVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.financeExpenseId = this.state.rowData.businessPrimaryKey;
+		API.POST(`/${API.ApiPath}/v1/finance/expense/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                })
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    submitPayVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        const pwdVal = await this.pwdFormRef.current.validateFields();
+        verifyData.paymentId = this.state.rowData.businessPrimaryKey;
+        verifyData.payPassword = md5(pwdVal.payPassword);
+		API.POST(`/${API.ApiPath}/v1/finance/payment/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                })
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
+    }
+    submitContractVerify = async () => {
+        const verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.applyId = this.state.rowData.businessPrimaryKey;
+        API.POST(`/znd/v1/contract/apply/approval`,verifyData).then(res=>{
+            if(res.code=='000000'){
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                    pageNum:1,
+                })
+				message.success(res.msg)
+			}else{
+				message.error(res.msg)
+			}
+		})
     }
     closeModal = () =>{
         this.setState({
@@ -174,9 +437,333 @@ class WaitDone extends Component {
             rowData:'',
         })
     }
+    getCrmDetail = record => {
+        API.GET('/znd/v1/customer/apply/view',{customerNo:record.businessNo}).then((res)=>{
+            if(res.code === '000000'){
+                let newData = JSON.parse(JSON.stringify(res.data));
+                for(var i in newData.recordViewWrappers){
+                    newData.recordViewWrappers[i].flag = false;
+                }
+                this.setState({
+                    crmDetail:newData
+                })
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
+    getCrmWorkFlow= processId =>{
+        API.GET('/znd/v1/approval/common/use/apply/process',{processId:processId}).then((res)=>{
+            if(res.code === '000000'){
+                this.setState({
+                    workFlow:res.data,
+                })
+            }else{
+                message.error(res.msg);
+            }
+        })
+      }
+    changeBlock = j => {
+        let newCrmDetail = JSON.parse(JSON.stringify(this.state.crmDetail.recordViewWrappers));
+        newCrmDetail[j].flag = !newCrmDetail[j].flag;
+        this.state.crmDetail.recordViewWrappers = newCrmDetail;
+        this.setState({
+            crmDetail:this.state.crmDetail
+        })
+      }
+    
+    getTransferCrmDetail= async(record)=>{
+        API.GET('/znd/v1/customer/batch/view',{batchId:record.businessPrimaryKey,type:0}).then((res)=>{
+            if(res.code === '000000'){
+                this.setState({
+                    crmTransferDetail:res.data
+                })
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
+    CrmChangeRecord = () => {
+        this.setState({
+            showToggle:3,
+        })
+    }
+    closeChangeRecord = () => {
+        this.setState({
+            showToggle:2,
+        })
+    }  
+    showCrmRecord = processId => {
+        this.setState({
+            modalVisible:true,
+        })
+        this.$WorkFlowRd.getList(processId);
+    }
+    closeVisible = () => {
+        this.setState({
+            modalVisible:false,
+        })
+    }
+    getProjectDetail = record => {//项目信息
+		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+			projectApplyId:record.businessPrimaryKey,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    projectDetailMsg:res.data,
+                })
+			}else{
+                this.setState({
+                    projectDetailMsg:'',
+                })
+			}
+		})
+    }
+    getRepayDetail = record => {//还款信息
+		API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+			projectApplyId:record.businessPrimaryKey,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    projectRepayMsg:res.data||[],
+                })
+			}else{
+                this.setState({
+                    projectRepayMsg:[],
+                })
+			}
+		})
+    }
+    getOverDetail = record => {//结束信息
+		API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+			projectApplyId:record.businessPrimaryKey,
+		}).then(res=>{
+            if(res.code=='000000'){
+                this.$VerifyRecords.getList(res.data.processId);
+                this.setState({
+                    projectOverMsg:res.data||[],
+                })
+			}else{
+                this.setState({
+                    projectOverMsg:[],
+                })
+			}
+		})
+    }
+    getProjectWorkflow = record => {
+        API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
+            if(res.code=='000000'){
+               this.setState({
+                   workflowData:res.data,
+               },async ()=>{
+                   if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
+                       await this.reportFormRef.current.resetFields();
+                   }else if(res.data.businessCode=='SUMMARY_APPROVAL'){//表决汇总
+                       await this.permissionFormRef.current.resetFields();
+                   }
+               })
+               API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.businessPrimaryKey}).then(res=>{
+                  if(res.code=='000000'){
+                      this.setState({
+                          countMsg:res.data,
+                      })
+                  }else{
+                      this.setState({
+                          countMsg:'',
+                      })
+                      message.error(res.msg)
+                  }
+              })
+            }else{
+                this.setState({
+                    workflowData:'',
+                })
+                message.error(res.msg)
+            }
+        })
+    }
+    getWarrantDetail = record => {
+		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{
+            warrantApplyId:record.businessPrimaryKey,
+            processId:record.processId
+        }).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    warrantDetailMsg:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    warrantDetailMsg:'',
+                })
+			}
+		})
+    }
+    getAccountDetail = record => {
+		API.GET(`/${API.ApiPath}/v1/finance/account/apply/detail`,{
+            applyId:record.businessPrimaryKey,
+        }).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    accountDetail:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    accountDetail:'',
+                })
+			}
+		})
+    }
+    getloanFinanceDetail = record => {
+        API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.businessNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    loanFinanceDetail:res.data
+                })
+            }else{
+                message.error(res.msg)
+            }
+        })
+    }
+    lookWarrentDetail = record =>{
+		API.POST(`/${API.ApiPath}/v1/warrant/detail`,{warrantNo:record.warrantNo}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    loanUseWarrant:res.data,
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    loanUseWarrant:'',
+                })
+			}
+		})
+        this.setState({
+            warrentVisible:true,
+        })
+    }
+    closeWarrant = () => {
+        this.setState({
+            warrentVisible:false,
+        })
+    }
+    getPayDetail = record => {
+        API.GET(`/${API.ApiPath}/v1/finance/payment/view/id`,{paymentId:record.businessPrimaryKey}).then(async res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    payDetail:res.data
+                })
+                await this.pwdFormRef.current.resetFields()
+            }else{
+                message.error(res.msg)
+            }
+        })
+    }
+    openRecords = e => {
+        e.stopPropagation();
+        if(this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined){
+            this.$WorkFlowRd.getList(this.state.rowData.processId);
+        }
+        this.setState({
+            modalVisible:true,
+        })
+    }
+    onpenPayVerify = ()=> {
+        let para = this.state.rowData;
+        API.GET(`/${API.ApiPath}/v1/finance/payment/history/list`,{paymentId:para.businessPrimaryKey}).then(res=>{
+            if(res.code=='000000'){
+                this.setState({
+                    verifyPayDetail:res.data,
+                })
+			}else{
+                message.error(res.msg)
+                this.setState({
+                    verifyPayDetail:'',
+                })
+			}
+		})
+        this.setState({
+            showToggle:4
+        })
+    }
+    closePayVerifyDetail = () => {
+        this.setState({
+            showToggle:2
+        })
+    }
+    getContractDetail= record =>{
+        API.GET('/znd/v1/contract/apply/detail',{contractNo:record.businessNo}).then((res)=>{
+            if(res.code === '000000'){
+                this.setState({
+                    contractDetail:res.data
+                })
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
 	render(){
+        //修订记录
+        let recordList =[];
+        if(this.state.crmDetail.recordViewWrappers){
+            this.state.crmDetail.recordViewWrappers.map((items,j) => recordList.push(
+                <table className={Crmstyles.tableStyle} key={j}>
+                    <tbody>
+                        <tr>
+                            <td className={Crmstyles.oddNum}  onClick={()=>this.changeBlock(j)} style={{cursor:'pointer'}}>修订人
+                                <span className={`${items.flag==true?Crmstyles.is_showInline:Crmstyles.is_hide}`}>
+                                    <CaretUpOutlined style={{color: '#ba9152'}}/>
+                                </span>
+                                <span className={`${items.flag==false?Crmstyles.is_showInline:Crmstyles.is_hide}`} >
+                                    <CaretDownOutlined style={{color:'#ba9152'}}/>
+                                </span>
+                            </td>
+                            <td>{items.applyOperatorName}</td>
+                            <td className={Crmstyles.oddNum}>修订时间</td>
+                            <td>{items.updateTime}</td>
+                            <td className={Crmstyles.oddNum}>审批记录</td>
+                            <td><a className={Crmstyles.shows}  onClick={()=>this.showCrmRecord(items.processId)}>查看</a></td>
+                        </tr>
+                    </tbody>
+                    <tfoot className={`${items.flag==true?'':Crmstyles.is_hide}`}>
+                        <tr>
+                            <td className={Crmstyles.tdtitle} colSpan={2}>修订字段</td>
+                            <td className={Crmstyles.tdtitle} colSpan={2}>更新前</td>
+                            <td className={Crmstyles.tdtitle} colSpan={2}>更新后</td>
+                        </tr>
+                        {
+                            items.modifyRecordViewWrappers.map((secondItem,y) =>(
+                            <tr key={y}>
+                                <td colSpan={2}>{secondItem.fieldTitle}</td>
+                                <td colSpan={2}>{secondItem.fieldBefore=='INTERNAL'?'内部客户':secondItem.fieldBefore=='EXTERNAL'?'外部客户':secondItem.fieldBefore}</td>
+                                <td colSpan={2}>{secondItem.fieldAfter=='INTERNAL'?'内部客户':secondItem.fieldAfter=='EXTERNAL'?'外部客户':secondItem.fieldAfter}</td>
+                            </tr>
+                            ))
+                        }
+                    </tfoot>
+                </table>
+            ))
+        }else{
+            recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
+        }
+        const reportChange = info => {
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
+            }
+            this.setState({
+                reportFileList:info.fileList,
+            })
+        }
+        const handlePreview = async file => {
+            window.open(file.response.data.url)
+        };
+        const layout = {
+            wrapperCol:{ span: 0 },
+        };
 		return (
-			<div>
+			<div className={`${Crmstyles.applyList} projectVerify`}>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
@@ -235,13 +822,197 @@ class WaitDone extends Component {
                     </Row>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
-                    <p className="fullScreenTitle">审批</p>
+                    <p className="fullScreenTitle">
+                        <span>审批</span>
+                        {
+                            this.state.rowData.type=='FINANCE_PAYMENT'?<span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.payDetail.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>:null
+
+                        }
+                    </p>
+                    {
+                        // 客户查看
+                        this.state.rowData.type=='CUSTOMER_APPROVAL'||this.state.rowData.type=='CUSTOMER_NATURE_APPROVAL'?
+                        <>
+                            <CrmShow column={this.state.crmDetail} workflow={this.state.workflowData}/>
+                            <Row>
+                                <Col span={24} ><Button className="goldBorderBtn"  onClick={this.CrmChangeRecord}>修订记录</Button></Col>
+                            </Row>
+                        </>
+                        :null
+                    }
+                    {
+                        // 移交客户查看
+                        this.state.rowData.type=='CUSTOMER_BATCH_APPROVAL'?
+                        <>
+                            <CrmTrans column={this.state.crmTransferDetail}/>
+                        </>
+                        :null
+                    }
+                    {/* 项目审批 */}
+                    {
+                        this.state.rowData.type=='PROJECT_APPROVAL'?
+                        <>
+                            {/* 董事长审批 */}
+                            {
+                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.projectDetailMsg} countMsg={this.state.countMsg}/>:null
+                            }
+                            {/* 表决汇总 */}
+                            {
+                                this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.projectDetailMsg} countMsg={this.state.countMsg}/>:null
+                            }
+                            {
+                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.projectDetailMsg}/>:null
+                            }
+                        </>
+                        :null
+                    }
+                    {/* 项目结束审批 */}
+                    {
+                        this.state.rowData.type=='PROJECT_OVER_APPROVAL'?<FinishDetail detailMsg={this.state.projectOverMsg}/>:null
+                    }
+                    {/* 项目还款审批 */}
+                    {
+                        this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'?<RepayDetail detailMsg={this.state.projectRepayMsg}/>:null
+                    }
+                    {
+                        this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
+                        <Form ref={this.reportFormRef} name="reportForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="项目审批表：">
+                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="项目审批表（签字版）：" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
+                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
+                                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                        </Upload>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </Form>:null
+                    }
+                    {
+                        this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?
+                        <Form ref={this.permissionFormRef} name="permissionForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '不能为空' }]}>
+                                        <Select placeholder="请选择">
+                                            <Option value="TZ_RANGE" key="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
+                                            <Option value="JT_RANGE" key="JT_RANGE">控股集团前置审批后报股东会审议</Option>
+                                        </Select>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </Form>:null
+                    }
+                    {
+                        // 担保信息、担保解除信息
+                        this.state.rowData.type=='WARRANT_APPROVAL'||this.state.rowData.type=='WARRANT_OVER_APPROVAL'?
+                        <>
+                            {/* 抵押 */}
+                            {
+                                this.state.rowData.businessType=='MORTGAGE'?<MortgageDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                            }
+                            {/* 质押 */}
+                            {
+                                this.state.rowData.businessType=='PLEDGE'?<PledgeDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                            }
+                            {/* 保证 */}
+                            {
+                                this.state.rowData.businessType=='WARRANT'?<WarrentDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                            }
+                            {/* 解除查看 */}
+                            {
+                                this.state.warrantDetailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                            }
+                        </>:null
+                    }
+                    {
+                        // 账户信息
+                        this.state.rowData.type=='FINANCE_ACCOUNT_APPROVAL'?<AccountDetail rowData={this.state.accountDetail} type={1}/>:null
+                    }
+                    {
+                        // 用款信息
+                        this.state.rowData.type=='FINANCE_APPROVAL'?<FinanceDetail detailMsg={this.state.loanFinanceDetail} warrantFun={this.lookWarrentDetail}/>:null
+
+                    }
+                    {
+                        // 支付信息
+                        this.state.rowData.type=='FINANCE_PAYMENT'?
+                        <>
+                            <PayDetail detailMsg={this.state.payDetail} open={this.onpenPayVerify}/>
+                            <Form ref={this.pwdFormRef} {...layout} labelAlign="right" name="pwdForm" onFinish={this.pwdPay} className="common_formStyle" style={{marginTop:'20px'}}>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item name="payPassword" label="交易密码：" rules={[{ required: true, message: '不能为空' }]} labelCol={{span: 2}} className="pwdLabel">
+                                            <Input.Password placeholder="请输入交易密码" style={{wdith:'350px'}}/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                            </Form>
+                        </>:null
+                    }
+                    {
+                        // 合同信息
+                        this.state.rowData.type=='CONTRACT_APPROVAL'?<ContractShow column={this.state.contractDetail}/>:null
+                    }
+                    <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>
+                        <Button className="defaultBtn" onClick={this.closeModal}>取 消</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$VerifyRecords=ref}/>
                 </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
+                    <p className="fullScreenTitle">修订记录</p>
+                    {recordList}
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.closeChangeRecord}>关 闭</Button>
+                    </div>
+                </div>
+                {/* 支付审批记录 */}
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
+                    <p className="fullScreenTitle" style={{position:'relative'}}>
+                        <span>支付审批记录</span>
+                        <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
+                    </p>
+                    <PayVerifyDetail detailMsg={this.state.payDetail} keyStatus={2} detailMsg={this.state.verifyPayDetail} openVerifyDetail={e=>this.openRecords(e)}/>
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.closePayVerifyDetail}>关 闭</Button>
+                    </div>
+                </div>
+                <Modal title="审批记录" forceRender width={960} visible={this.state.modalVisible}  onCancel={this.closeVisible} footer={[
+                    <Button className="goldBtn" onClick={this.closeVisible}>关闭</Button>
+                ]}>
+                    <Records onRef={ref => this.$WorkFlowRd=ref}/>
+                </Modal>
+                <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant} zIndex={1001}
+                    footer={[
+                        <Button className="goldBtn" onClick={this.closeWarrant}>关 闭</Button>,
+                    ]}>
+                    {/* 抵押 */}
+                    {
+                        this.state.loanUseWarrant.type=='MORTGAGE'?<MortgageDetail detailMsg={this.state.loanUseWarrant}/>:null
+                    }
+                    {/* 质押 */}
+                    {
+                        this.state.loanUseWarrant.type=='PLEDGE'?<PledgeDetail detailMsg={this.state.loanUseWarrant}/>:null
+                    }
+                    {/* 保证 */}
+                    {
+                        this.state.loanUseWarrant.type=='WARRANT'?<WarrentDetail detailMsg={this.state.loanUseWarrant}/>:null
+                    }
+                    {/* 解除查看 */}
+                    {
+                        this.state.loanUseWarrant.relieveDetail?<ReliveDetail detailMsg={this.state.loanUseWarrant}/>:null
+                    }
+                </Modal>
 			</div>
 		)
     }

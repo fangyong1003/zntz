@@ -445,7 +445,7 @@ class ApplyContract extends Component {
         <div className={styles.titles}>{this.state.title}</div>
         <CrmTrans column={this.state.columns}/>
         {/* <div className={`${styles.titles} ${this.state.title=="查看客户"?styles.is_hide:styles.is_show}`} style={{marginTop:'40px'}}>审批节点名称</div> */}
-        <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+        <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
           <div style={{textAlign:'center'}}>
               <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
               <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>

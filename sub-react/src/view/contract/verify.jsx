@@ -577,7 +577,7 @@ class ContractVerify extends Component {
       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide}`}>
         <div className={styles.titles}>{this.state.title}</div>
         <ContractShow key={123123}  column={this.state.columns}/>
-        <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+        <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
           <div style={{textAlign:'center'}}>
               <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
               <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>

@@ -329,8 +329,8 @@ class FinanceVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
-                    <FinanceDetail detailMsg={this.state.detail}/>
-                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <FinanceDetail detailMsg={this.state.detail} warrantFun={this.lookWarrentDetail}/>
+                    <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closeVerify}>取 消</Button>
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>

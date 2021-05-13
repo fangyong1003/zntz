@@ -310,7 +310,7 @@ class AccountVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     <AccountDetail rowData={this.state.rowData} type={1}/>
-                    <WorkflowVerify rowData={this.state.rowData} onRef={ref => this.$WorkflowVerify=ref}/>
+                    <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
