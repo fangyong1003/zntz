@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import { Space, Image, Row, Col, Form } from 'antd';
+import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 import '@assets/css/projectApply.scss'
 export default class CountVerifyDetail extends Component {
@@ -17,6 +18,17 @@ export default class CountVerifyDetail extends Component {
                 return '债项类-非房产类'
             default:
                 return ''
+        }
+    }
+    checkActualLegal = detailMsg => {
+        if(detailMsg.projectDebtDetailApply){
+            if(detailMsg.projectDebtDetailApply.legalCustomer&&detailMsg.projectDebtDetailApply.actualCustomer){
+                if(detailMsg.projectDebtDetailApply.legalCustomer.customerNo==detailMsg.projectDebtDetailApply.actualCustomer.customerNo){
+                    return true
+                }else{
+                    return false
+                }
+            }
         }
     }
     render(){
@@ -41,12 +53,30 @@ export default class CountVerifyDetail extends Component {
                             <td>融资方证件号</td>
                             <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customerNo:null}</td>
                         </tr>
-                        <tr>
-                            <td>法人名称</td>
-                            <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.legalCustomer?detailMsg.projectDebtDetailApply.legalCustomer.name:null):null}</td>
-                            <td>法人证件号</td>
-                            <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.legalCustomer?detailMsg.projectDebtDetailApply.legalCustomer.certNumber:null):null}</td>
-                        </tr>
+                        {
+                           detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?
+                            <>
+                                <tr>
+                                    <td>法人名称</td>
+                                    <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.legalCustomer?detailMsg.projectDebtDetailApply.legalCustomer.name:null):null}</td>
+                                    <td>法人证件号</td>
+                                    <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.legalCustomer?detailMsg.projectDebtDetailApply.legalCustomer.certNumber:null):null}</td>
+                                </tr>
+                                <tr>
+                                    <td>法人是否实控人</td>
+                                    <td colSpan="3">{this.checkActualLegal(detailMsg)?'是':'否'}</td>
+                                </tr>
+                                {
+                                    this.checkActualLegal(detailMsg)?null:
+                                    <tr>
+                                        <td>实控人名称</td>
+                                        <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.actualCustomer?detailMsg.projectDebtDetailApply.actualCustomer.name:null):null}</td>
+                                        <td>实控人证件号</td>
+                                        <td>{detailMsg.projectDebtDetailApply?(detailMsg.projectDebtDetailApply.actualCustomer?detailMsg.projectDebtDetailApply.actualCustomer.certNumber:null):null}</td>
+                                    </tr>
+                                }
+                            </>:null
+                        }
                         <tr>
                             <td>融资金额</td>
                             <td>{detailMsg.amount}元</td>
@@ -80,43 +110,72 @@ export default class CountVerifyDetail extends Component {
                             <td colSpan="3">{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.riskControlMethod:null}</td>
                         </tr>
                         <tr>
-                            <td>营业执照</td>
-                            <td>
-                                <Space>
-                                    {
-                                        (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.licence:'')?
-                                        (detailMsg.projectDebtDetailApply.licence.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
-                                    }
-                                </Space>
-                            </td>
-                            <td>法人身份证</td>
-                            <td>
-                                <Space>
-                                    {   (detailMsg.projectDebtDetai?detailMsg.projectDebtDetailApply.legalCustomer.certPath:'')?
-                                        (detailMsg.projectDebtDetailApply.legalCustomer.certPath||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
-                                    }
-                                </Space>
-                            </td>
+                            {
+                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                                <td>营业执照</td>
+                                <td>
+                                    <Space>
+                                        {
+                                            (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.licence:'')?
+                                            (detailMsg.projectDebtDetailApply.licence.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        }
+                                    </Space>
+                                </td>
+                                <td>法人身份证</td>
+                                <td>
+                                    <Space>
+                                        {   ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer)?detailMsg.projectDebtDetailApply.legalCustomer.certPath:'')?
+                                            (detailMsg.projectDebtDetailApply.legalCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        }
+                                    </Space>
+                                </td>
+                                </>:<>
+                                <td>营业执照</td>
+                                <td colSpan="3">
+                                    <Space>
+                                        {
+                                            (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.licence:'')?
+                                            (detailMsg.projectDebtDetailApply.licence.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        }
+                                    </Space>
+                                </td>
+                                </>
+                            }
                         </tr>
                         <tr>
-                            <td>实控人身份证</td>
-                            <td>
-                                <Space>
-                                    {
-                                    (detailMsg.projectDebtDetai?detailMsg.projectDebtDetailApply.actualCustomer.certPath:'')?
-                                        (detailMsg.projectDebtDetailApply.actualCustomer.certPath||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
-                                    }
-                                </Space>
-                            </td>
-                            <td>尽调报告</td>
-                            <td>
-                                <Space>
-                                    {
-                                        detailMsg.dueDiligenceReport?
-                                        (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
-                                    }
-                                </Space>
-                            </td>
+                            {
+                                
+                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                                    <td>实控人身份证</td>
+                                    <td>
+                                        <Space>
+                                            {
+                                            ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.actualCustomer)?detailMsg.projectDebtDetailApply.actualCustomer.certPath:'')?
+                                                (detailMsg.projectDebtDetailApply.actualCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                            }
+                                        </Space>
+                                    </td>
+                                    <td>尽调报告</td>
+                                    <td>
+                                        <Space>
+                                            {
+                                                detailMsg.dueDiligenceReport?
+                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                            }
+                                        </Space>
+                                    </td>
+                                </>:<>
+                                    <td>尽调报告</td>
+                                    <td colSpan="3">
+                                        <Space>
+                                            {
+                                                detailMsg.dueDiligenceReport?
+                                                (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                            }
+                                        </Space>
+                                    </td>
+                                </>
+                            }
                         </tr>
                         <tr>
                             <td>项目材料</td>
@@ -128,6 +187,10 @@ export default class CountVerifyDetail extends Component {
                                     }
                                 </Space>
                             </td>
+                        </tr>
+                        <tr>
+                            <td>特殊事项</td>
+                            <td colSpan="3">{detailMsg.specialRemark}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -167,6 +230,10 @@ export default class CountVerifyDetail extends Component {
                                     (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">项目资料</a>):null
                                 }
                             </td>
+                        </tr>
+                        <tr>
+                            <td>特殊事项</td>
+                            <td colSpan="3">{detailMsg.specialRemark}</td>
                         </tr>
                     </tbody>
                 </table>
