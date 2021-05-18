@@ -225,9 +225,11 @@ class ContractVerify extends Component {
     API.POST('/znd/v1/contract/apply/doing',{key:this.state.searchName,enablePaging:true,type:this.state.type,range:this.state.range,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
+        this.setState({
+          loading1:false,
+        })
           this.setState({
             data:res.data.list||[],
-            loading:false,
             total:res.data.total
           })
       }else{
@@ -247,8 +249,10 @@ class ContractVerify extends Component {
       console.log(res);
       if(res.code === '000000'){
         this.setState({
-          data1:res.data.list||[],
           loading1:false,
+        })
+        this.setState({
+          data1:res.data.list||[],
           total1:res.data.total
         })
       }else{

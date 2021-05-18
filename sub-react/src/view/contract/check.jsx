@@ -264,9 +264,9 @@ class TransferCrmVerify extends Component {
       console.log(res);
       if(res.code === '000000'){
         this.setState({
-          data:res.data.list||[],
           loading:false,
-          total:res.data.total
+          total:res.data.total,
+          data:res.data.list||[],
         })
       }else{
         this.setState({
@@ -287,9 +287,9 @@ class TransferCrmVerify extends Component {
       console.log(res);
       if(res.code === '000000'){
         this.setState({
-          data1:res.data.list||[],
           loading1:false,
-          total1:res.data.total
+          total1:res.data.total,
+          data1:res.data.list||[],
         })
       }else{
         message.error(res.msg);
