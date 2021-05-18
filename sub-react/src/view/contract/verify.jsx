@@ -226,7 +226,7 @@ class ContractVerify extends Component {
       console.log(res);
       if(res.code === '000000'){
         this.setState({
-          loading1:false,
+          loading:false,
         })
           this.setState({
             data:res.data.list||[],
