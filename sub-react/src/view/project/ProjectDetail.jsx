@@ -168,7 +168,7 @@ export default class ProjectDetail extends Component {
                             <td>用款总金额（元）</td>
                             <td>{props.content.totalAmount}</td>
                             <td>用款日期</td>
-                            <td>{props.content.paymentTime}</td>
+                            <td>{dateTime(props.content.paymentTime)}</td>
                             <td>审批记录</td>
                             <td>
                                 <span onClick={e=>this.looRecord(e,props.content)} className="goldLink">查看</span>
@@ -526,11 +526,11 @@ export default class ProjectDetail extends Component {
                                                         <td colSpan={5} style={{fontSize:'16px'}}>收款账户信息</td>
                                                     </tr>
                                                     <tr>
-                                                        <td style={{minWidth:'250px'}}>用款单位名称</td>
-                                                        <td style={{minWidth:'250px'}}>收款单位名称</td>
-                                                        <td style={{width:'150px'}}>开户银行</td>
-                                                        <td style={{width:'150px'}}>账号</td>
-                                                        <td style={{width:'150px'}}>用款金额（元）</td>
+                                                        <td style={{minWidth:'200px'}}>用款单位名称</td>
+                                                        <td style={{minWidth:'200px'}}>收款单位名称</td>
+                                                        <td style={{minWidth:'150px'}}>开户银行</td>
+                                                        <td style={{minWidth:'150px'}}>账号</td>
+                                                        <td style={{minWidth:'150px'}}>用款金额（元）</td>
                                                     </tr>
                                                     {
                                                         (element.detailList || []).map(item=>
@@ -538,7 +538,7 @@ export default class ProjectDetail extends Component {
                                                             <td>{item.expendCustomerName}</td>
                                                             <td>{item.incomeCustomerName}</td>
                                                             <td>{item.incomeBankName}</td>
-                                                            <td>{item.incomeBankNo}</td>
+                                                            <td>{item.incomeAccountNo}</td>
                                                             <td>{item.amount}</td>
                                                         </tr>)
                                                     }
