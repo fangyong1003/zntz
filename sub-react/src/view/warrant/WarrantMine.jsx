@@ -1356,7 +1356,7 @@ class WarrantMine extends Component {
                     }
                     {/* 解除查看 */}
                     {
-                        this.state.detailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
+                        this.state.detailMsg.relieveDetail&&this.state.detailMsg.relieveDetail.applyTime?<ReliveDetail detailMsg={this.state.detailMsg}/>:null
                     }
                     {
                         this.state.rowData.status=='2'?
