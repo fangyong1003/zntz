@@ -29,7 +29,7 @@ class ContractShow extends Component {
     let we=[];
     if(ot.weCustomerList){
       ot.weCustomerList.map((it, i) =>we.push(
-        <span>{it.customerName}</span>
+        <span>{it.customerName}  </span>
       )
     )
     }
@@ -37,7 +37,7 @@ class ContractShow extends Component {
     let other=[];
     if(ot.otherCustomerList){
       ot.otherCustomerList.map((it, i) =>other.push(
-        <span>{it.customerName}</span>
+        <span>{it.customerName}  </span>
       )
     )
     }
