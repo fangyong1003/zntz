@@ -342,23 +342,23 @@ class WarrantMine extends Component {
                         let houseProvince = element.houseProvince?(TextToCode[element.houseProvince]?TextToCode[element.houseProvince].code:null):null;
                         let houseCity = element.houseProvince&&element.houseCity?(TextToCode[element.houseProvince][element.houseCity]?TextToCode[element.houseProvince][element.houseCity].code:null):null;
                         let houseCounty = element.houseProvince&&element.houseCity&&element.houseCounty?(TextToCode[element.houseProvince][element.houseCity][element.houseCounty]?TextToCode[element.houseProvince][element.houseCity][element.houseCounty].code:null):null;
-                        let landTagVal = [];
+                        let landTagVal;
                         if(element.certificateLandTag=='0'){
-                            landTagVal = [false];
+                            landTagVal = false;
                         }else if(element.certificateLandTag=='1'){
-                            landTagVal = [true];
+                            landTagVal = true;
                         }
-                        let coOwnerTagVal = [];
+                        let coOwnerTagVal;
                         if(element.coOwnerTag=='0'){
-                            coOwnerTagVal = [false];
+                            coOwnerTagVal = false;
                         }else if(element.coOwnerTag=='1'){
-                            coOwnerTagVal = [true];
+                            coOwnerTagVal = true;
                         }
                         formatHouse.push({
                             houseCertificateNo:element.houseCertificateNo,
-                            certificateLandTag:landTagVal,
+                            certificateLandTag:[landTagVal],
                             ownerCustomerNo:element.ownerCustomerNo,
-                            coOwnerTag:coOwnerTagVal,
+                            coOwnerTag:[coOwnerTagVal],
                             coOwner:element.coOwner?element.coOwner.split(','):[],
                             housePurpose:element.housePurpose,
                             houseArea:element.houseArea,
