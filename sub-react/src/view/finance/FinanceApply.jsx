@@ -486,6 +486,7 @@ class FinanceApply extends Component {
                         (fileArr.split(',')||[]).forEach(element=>{
                             fileNewArr.push({
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     data:{
                                         url:element,

@@ -81,7 +81,7 @@ class ProjectApply extends Component {
                     <div>
                         {
                             
-                            record.applyStatus=='1'||record.applyStatus=='2'||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')?<>
+                            (record.applyStatus=='1'&&record.operationType!='ADD_UPDATE')||record.applyStatus=='2'||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')?<>
                                 {
                                     ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
                                 }
@@ -732,6 +732,7 @@ class ProjectApply extends Component {
                             fileNewArr.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -746,6 +747,7 @@ class ProjectApply extends Component {
                             fileNewArrs.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{

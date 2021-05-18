@@ -212,7 +212,7 @@ export default class ProjectDetail extends Component {
                                             <td>融资方名称</td>
                                             <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customerName:null}</td>
                                             <td>融资方证件号</td>
-                                            <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customerNo:null}</td>
+                                            <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.certNumber:null}</td>
                                         </tr>
                                         {
                                             detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?
@@ -306,7 +306,7 @@ export default class ProjectDetail extends Component {
                                         <tr>
                                             {
                                                 
-                                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                                                detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer&&!this.checkActualLegal(detailMsg)?<>
                                                     <td>实控人身份证</td>
                                                     <td>
                                                         <Space>

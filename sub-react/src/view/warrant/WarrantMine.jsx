@@ -274,6 +274,7 @@ class WarrantMine extends Component {
                             fileNewArr1.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -288,6 +289,7 @@ class WarrantMine extends Component {
                             fileNewArr2.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -302,6 +304,7 @@ class WarrantMine extends Component {
                             fileNewArr3.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -326,6 +329,7 @@ class WarrantMine extends Component {
                                 fileNewArr4[outerIndex].push({
                                     status:'done',
                                     name:filterQueryString(elements),
+                                    url:elements,
                                     response:{
                                         code:'000000',
                                         data:{
@@ -456,6 +460,7 @@ class WarrantMine extends Component {
                             fileNewArr1.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -470,6 +475,7 @@ class WarrantMine extends Component {
                             fileNewArr2.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -484,6 +490,7 @@ class WarrantMine extends Component {
                             fileNewArr3.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -498,6 +505,7 @@ class WarrantMine extends Component {
                             fileNewArr4.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
@@ -573,6 +581,7 @@ class WarrantMine extends Component {
                             fileNewArr.push({
                                 status:'done',
                                 name:filterQueryString(element),
+                                url:element,
                                 response:{
                                     code:'000000',
                                     data:{
