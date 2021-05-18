@@ -322,8 +322,8 @@ class WarrantMine extends Component {
                 if(res.data.houses){
                     (res.data.houses||[]).forEach((element,outerIndex)=>{
                         if(element.houseCertificateReport){
-                            (element.houseCertificateReport.split(',')|| []).forEach((elements,innerIndex)=>{
-                                if(fileNewArr4[innerIndex]==null||fileNewArr4[innerIndex]==undefined || !Object.prototype.toString.call(fileNewArr4[innerIndex]).includes('Array')){
+                            (element.houseCertificateReport.split(',')|| []).forEach(elements=>{
+                                if(fileNewArr4[outerIndex]==null||fileNewArr4[outerIndex]==undefined || !Object.prototype.toString.call(fileNewArr4[outerIndex]).includes('Array')){
                                     fileNewArr4[outerIndex] = [];
                                 }
                                 fileNewArr4[outerIndex].push({
@@ -1024,12 +1024,12 @@ class WarrantMine extends Component {
             let fileArr4 = [];
             values.houses.forEach((element,outerIndex)=>{
                 if(element.houseCertificateReport){
-                    (element.houseCertificateReport.fileList||[]).forEach((elements,innerIndex) => {
+                    (element.houseCertificateReport.fileList||[]).forEach(elements => {
                         if(elements.response.code=='000000'){
-                            if(fileArr4[innerIndex]==null||fileArr4[innerIndex]==undefined || !Object.prototype.toString.call(fileArr4[innerIndex]).includes('Array')){
-                                fileArr4[innerIndex] = [];
+                            if(fileArr4[outerIndex]==null||fileArr4[outerIndex]==undefined || !Object.prototype.toString.call(fileArr4[outerIndex]).includes('Array')){
+                                fileArr4[outerIndex] = [];
                             }
-                            fileArr4[innerIndex].push(elements.response.data.url||'')
+                            fileArr4[outerIndex].push(elements.response.data.url||'')
                         }
                     });
                 }
