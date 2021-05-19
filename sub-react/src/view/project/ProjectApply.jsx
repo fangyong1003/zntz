@@ -875,9 +875,12 @@ class ProjectApply extends Component {
 		})
     }
     getRepayDetail = record => {//还款信息
-		API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
-			projectNo:record.projectNo,
-		}).then(res=>{
+        let url,obj;
+        url = `/${API.ApiPath}/v1/project/repayment/view`;
+        obj = {
+            projectNo:record.projectNo,
+        }
+		API.GET(url,obj).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     repayMsg:res.data,
@@ -924,9 +927,19 @@ class ProjectApply extends Component {
 		})
     }
     getOverDetail = record => {//结束信息
-		API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
-			projectApplyId:record.id,
-		}).then(res=>{
+        let url,obj;
+        if(record.operationType=='OVER'){
+            url = `/${API.ApiPath}/v1/project/over/apply/view`;
+            obj = {
+                projectApplyId:record.id,
+            }
+        }else{
+            url = `/${API.ApiPath}/v1/project/over/view`;
+            obj = {
+                projectNo:record.projectNo,
+            }
+        }
+		API.GET(url,obj).then(res=>{
             if(res.code=='000000'){
                 this.$Recordss.getList(res.data.processId);
                 this.setState({
@@ -1244,7 +1257,7 @@ class ProjectApply extends Component {
                                                 :null
                                             }
                                             {
-                                                this.state.objPath.actualPath?
+                                                this.state.objPath.actualPath&&!this.state.isEqual?
                                                 <Row>
                                                     <Col span={24}>
                                                         <Form.Item label="实控人身份证：">

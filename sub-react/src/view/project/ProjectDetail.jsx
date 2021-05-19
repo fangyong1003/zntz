@@ -212,7 +212,7 @@ export default class ProjectDetail extends Component {
                                             <td>融资方名称</td>
                                             <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customerName:null}</td>
                                             <td>融资方证件号</td>
-                                            <td>{detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.certNumber:null}</td>
+                                            <td>{detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.customer?detailMsg.projectDebtDetailApply.customer.certNumber:null}</td>
                                         </tr>
                                         {
                                             detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?
@@ -277,8 +277,8 @@ export default class ProjectDetail extends Component {
                                                 <td>
                                                     <Space>
                                                         {
-                                                            (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.licence:'')?
-                                                            (detailMsg.projectDebtDetailApply.licence.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                                            (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customer.certPath:'')?
+                                                            (detailMsg.projectDebtDetailApply.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                                         }
                                                     </Space>
                                                 </td>
@@ -295,8 +295,8 @@ export default class ProjectDetail extends Component {
                                                 <td colSpan="3">
                                                     <Space>
                                                         {
-                                                            (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.licence:'')?
-                                                            (detailMsg.projectDebtDetailApply.licence.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                                            (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customer.certPath:'')?
+                                                            (detailMsg.projectDebtDetailApply.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                                         }
                                                     </Space>
                                                 </td>
