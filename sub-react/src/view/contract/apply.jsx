@@ -10,7 +10,7 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
-import { filterQueryString, tableStyleFun } from '@public/'
+import { filterQueryString, tableStyleFun,authUrl } from '@public/'
 const { TabPane } = Tabs;
 const { TextArea } = Input;
 class ContractApply extends Component {
@@ -494,8 +494,7 @@ class ContractApply extends Component {
 
   hdCancel =()=>{
     if(this.getQueryStr()){
-      // window.location.href = window.location.href.split("?")[0];
-      this.props.history.push('/project/apply');
+      authUrl('/project/apply',this.props)
     }else{
       this.setState({
          isShow:1
