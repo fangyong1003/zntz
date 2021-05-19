@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import {Row, Col,  Divider, Card } from 'antd';
+import { authUrl } from '@public/'
 import { withRouter } from 'react-router-dom'
 class CreateWorkflow extends Component {
 	routerGo = type => {
@@ -7,18 +8,16 @@ class CreateWorkflow extends Component {
 			case 1:// 用款
 				this.props.history.push({
 					pathname:'/finance/financeapply',
-					search:'?visible=show'
+					search:'?visible=show&&type==2'
 				});
 				break
 			case 2:// 还款
-				this.props.history.push({
-					pathname:'/project/apply',
-				});
+				authUrl('/project/apply',this.props)
 				break
 			case 3:// 合同
 				this.props.history.push({
 					pathname:'/contract/apply',
-					search:'?visible=show'
+					search:'?visible=show&type==2'
 				});
 				break
 			case 4:// 项目

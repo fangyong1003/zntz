@@ -8,7 +8,7 @@ import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
-import { filterQueryString, tableStyleFun, isChinese } from '@public/'
+import { filterQueryString, tableStyleFun, isChinese, authUrl } from '@public/'
 const { TextArea } = Input;
 class Apply extends Component {
   formRef = React.createRef();
@@ -537,7 +537,7 @@ class Apply extends Component {
       this.submits(index)
     }
     if(this.getQueryStr()){
-      window.location.href = window.location.href.split("?")[0];
+      authUrl('/backlog/createworkflow',this.props)
     }
   }
 
@@ -863,7 +863,7 @@ class Apply extends Component {
       })
     }
     if(this.getQueryStr()){
-      window.location.href = window.location.href.split("?")[0];
+      authUrl('/backlog/createworkflow',this.props)
     }
   }
 
@@ -1425,7 +1425,7 @@ class Apply extends Component {
                   <div className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide} ${styles.titles}`} style={{marginTop:20}}>审批记录</div>
                   <Col className={`${this.state.title!='新增客户'?styles.is_show:styles.is_hide}`} span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd1=ref}/></Col>
                    <Col span={24} className={styles.btns} >
-                    <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true},()=>{if(this.getQueryStr()){ window.location.href = window.location.href.split("?")[0];}})}}>取消</Button>
+                    <Button className="defaultBtn" onClick={()=>{this.setState({isShow:true},()=>{if(this.getQueryStr()){ authUrl('/backlog/createworkflow',this.props)}})}}>取消</Button>
                     <Button className="goldBtn" onClick={()=>this.onFinish(1)}>保存</Button>
                     <Button className="goldBtn"onClick={()=>this.onFinish(2)}>提交</Button>
                    </Col>
@@ -1534,7 +1534,7 @@ class Apply extends Component {
                       </Col>
                 </Row>
                  <Col span={24} className={styles.btns} >
-                   <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1},()=>{if(this.getQueryStr()){ window.location.href = window.location.href.split("?")[0];}})}}>取消</Button>
+                   <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1},()=>{if(this.getQueryStr()){ authUrl('/backlog/createworkflow',this.props)}})}}>取消</Button>
                    <Button className="goldBtn" onClick={this.changeType}>确定</Button>
                  </Col>
             </Form>

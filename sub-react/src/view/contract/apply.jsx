@@ -494,7 +494,11 @@ class ContractApply extends Component {
 
   hdCancel =()=>{
     if(this.getQueryStr()){
-      authUrl('/project/apply',this.props)
+        if(this.getQueryStr().type==2){
+            authUrl('/backlog/createworkflow',this.props)
+        }else{
+            authUrl('/project/apply',this.props)
+        }
     }else{
       this.setState({
          isShow:1
@@ -661,7 +665,11 @@ class ContractApply extends Component {
           })
           this.getList(1);
           if(this.getQueryStr()){
-            window.location.href = window.location.href.split("?")[0];
+              if(this.getQueryStr().type==2){
+                  authUrl('/backlog/createworkflow',this.props)
+              }else{
+                  authUrl('/project/apply',this.props)
+              }
           }
       }else{
         message.error(res.msg);
@@ -715,7 +723,11 @@ class ContractApply extends Component {
           })
           this.getList(1);
           if(this.getQueryStr()){
-            window.location.href = window.location.href.split("?")[0];
+              if(this.getQueryStr().type==2){
+                  authUrl('/backlog/createworkflow',this.props)
+              }else{
+                  authUrl('/project/apply',this.props)
+              }
           }
       }else{
         message.error(res.msg);

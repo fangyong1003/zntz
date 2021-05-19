@@ -223,7 +223,6 @@ class WaitDone extends Component {
         switch(record.type){
             case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户审批、客户性质变更审批
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/crm/apply');
                     authUrl('/crm/apply',this.props)
                 }else{
                     this.getCrmDetail(record);
@@ -232,7 +231,6 @@ class WaitDone extends Component {
                 break;
             case 'CUSTOMER_BATCH_APPROVAL':// 移交客户信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/crm/transferCrm');
                     authUrl('/crm/transferCrm',this.props)
                 }else{
                     this.getTransferCrmDetail(record);
@@ -240,7 +238,6 @@ class WaitDone extends Component {
                 break;
             case 'PROJECT_APPROVAL': // 项目信息
             if(record.taskType=='START_NODE'){//退回申请特殊处理
-                // this.props.history.push('/project/apply');
                 authUrl('/project/apply',this.props)
             }else{
                 this.getProjectWorkflow(record);
@@ -252,7 +249,6 @@ class WaitDone extends Component {
                 break;
             case 'PROJECT_OVER_APPROVAL': // 项目结束信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/project/apply');
                     authUrl('/project/apply',this.props)
                 }else{
                     this.getProjectWorkflow(record);
@@ -261,7 +257,6 @@ class WaitDone extends Component {
                 break;
             case 'PROJECT_REPAYMENT_APPROVAL':// 项目还款信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/project/apply');
                     authUrl('/project/apply',this.props)
                 }else{
                     this.getProjectWorkflow(record);
@@ -270,7 +265,6 @@ class WaitDone extends Component {
                 break;
             case 'WARRANT_APPROVAL': case 'WARRANT_OVER_APPROVAL':// 担保信息、担保解除信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/warrant/warrantmine');
                     authUrl('/warrant/warrantmine',this.props)
                 }else{
                     this.getWarrantDetail(record);
@@ -278,7 +272,6 @@ class WaitDone extends Component {
                 break;
             case 'FINANCE_ACCOUNT_APPROVAL':// 账户信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/finance/accountapply');
                     authUrl('/finance/accountapply',this.props)
                 }else{
                     this.getAccountDetail(record);
@@ -286,7 +279,6 @@ class WaitDone extends Component {
                 break;
             case 'FINANCE_APPROVAL':// 用款信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/finance/financeapply');
                     authUrl('/finance/financeapply',this.props)
                 }else{
                     this.getloanFinanceDetail(record);
@@ -294,7 +286,6 @@ class WaitDone extends Component {
                 break;
             case 'FINANCE_PAYMENT':// 支付信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/finance/paymanage');
                     authUrl('/finance/paymanage',this.props)
                 }else{
                     this.getPayDetail(record);
@@ -302,7 +293,6 @@ class WaitDone extends Component {
                 break;
             case 'CONTRACT_APPROVAL':// 合同信息
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
-                    // this.props.history.push('/contract/apply');
                     authUrl('/contract/apply',this.props)
                 }else{
                     this.getContractDetail(record);

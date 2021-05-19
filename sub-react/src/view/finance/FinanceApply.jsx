@@ -7,7 +7,7 @@ import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
 import { PlusCircleOutlined,MinusCircleOutlined,UploadOutlined } from '@ant-design/icons';
-import { tableStyleFun, formatDate, filterQueryString, chineseStr } from '@public/'
+import { tableStyleFun, formatDate, filterQueryString, chineseStr, authUrl } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import * as API from '@api/index'
@@ -557,11 +557,16 @@ class FinanceApply extends Component {
     cancelSubmit = async () => {
         await this.submitformRef.current.resetFields();
         if(this.getQueryStr()){
-            window.location.href = window.location.href.split("?")[0];
+            if(this.getQueryStr().type==2){
+                authUrl('/backlog/createworkflow',this.props)
+            }else{
+                authUrl('/project/apply',this.props)
+            }
+        }else{
+            this.setState({
+                showToggle:1,
+            })
         }
-        this.setState({
-            showToggle:1,
-        })
     }
     amountChange = (e,index) => {
         this.state.amountArr[index] = e.target.value;
@@ -690,7 +695,11 @@ class FinanceApply extends Component {
             })
         }
         if(this.getQueryStr()){
-            window.location.href = window.location.href.split("?")[0];
+            if(this.getQueryStr().type==2){
+                authUrl('/backlog/createworkflow',this.props)
+            }else{
+                authUrl('/project/apply',this.props)
+            }
         }
     }
     saveForm = async () => {//保存
@@ -754,7 +763,11 @@ class FinanceApply extends Component {
 			}
 		})
         if(this.getQueryStr()){
-            window.location.href = window.location.href.split("?")[0];
+            if(this.getQueryStr().type==2){
+                authUrl('/backlog/createworkflow',this.props)
+            }else{
+                authUrl('/project/apply',this.props)
+            }
         }
     }
     updateSomeOption = index => {

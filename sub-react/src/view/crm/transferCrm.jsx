@@ -7,7 +7,7 @@ import CrmShow from '../../components/crm/crmShow.jsx'
 import CrmTrans from '../../components/crm/crmShowTrans'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
-import {tableStyleFun } from '@public/'
+import {tableStyleFun ,authUrl } from '@public/'
 const { TextArea } = Input;
 class transferCrm extends Component {
   formRef = React.createRef();
@@ -404,7 +404,7 @@ class transferCrm extends Component {
   onFinish= async (index)=>{
     await this.submits(index)
     if(this.getQueryStr()){
-      window.location.href = window.location.href.split("?")[0];
+      authUrl('/backlog/createworkflow',this.props)
     }
   }
 
@@ -611,7 +611,7 @@ class transferCrm extends Component {
                     </Row>
                     </Form>
                     <Col span={24} className={styles.btns} >
-                        <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1,page1:1},()=>{if(this.getQueryStr()){ window.location.href = window.location.href.split("?")[0];}})}}>取消</Button>
+                        <Button className="defaultBtn" onClick={()=>{this.setState({isShow:1,page1:1},()=>{if(this.getQueryStr()){ authUrl('/backlog/createworkflow',this.props)}})}}>取消</Button>
                         <Button className="goldBtn" onClick={()=>{this.onFinish(0)}}>保存</Button>
                         <Button className="goldBtn" onClick={()=>{this.onFinish(1)}}>提交</Button>
                     </Col>

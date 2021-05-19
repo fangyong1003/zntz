@@ -6,7 +6,7 @@ import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import { tableStyleFun, filterQueryString } from '@public/'
+import { tableStyleFun, filterQueryString, authUrl } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import '@assets/css/projectApply.scss'
@@ -411,7 +411,7 @@ class ProjectApply extends Component {
 			}
 		})
         if(this.getQueryStr()){
-            window.location.href = window.location.href.split("?")[0];
+            authUrl('/backlog/createworkflow',this.props)
         }
     }
     submitForm = async () => {
@@ -450,7 +450,7 @@ class ProjectApply extends Component {
             })
         }
         if(this.getQueryStr()){
-            window.location.href = window.location.href.split("?")[0];
+            authUrl('/backlog/createworkflow',this.props)
         }
     }
     typeChange = async value => {
@@ -964,7 +964,7 @@ class ProjectApply extends Component {
         })
         if(type==1){
             if(this.getQueryStr()){
-                window.location.href = window.location.href.split("?")[0];
+                authUrl('/backlog/createworkflow',this.props)
             }
         }
     }
