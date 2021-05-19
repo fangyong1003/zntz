@@ -55,13 +55,13 @@ class ContractList extends Component {
             width:150,
             render:(text,record) =>(<div>{record.termNum}{record.termUnitName}</div>)
           },
-          {
-            title: '状态',
-            width:100,
-            dataIndex: 'applyStatusName',
-            key: 'applyStatusName',
-            render:(text,record) =>(<div>{record.applyStatus=='1'?record.processTaskName:record.applyStatusName}</div>)
-          },
+          // {
+          //   title: '状态',
+          //   width:100,
+          //   dataIndex: 'applyStatusName',
+          //   key: 'applyStatusName',
+          //   render:(text,record) =>(<div>{record.applyStatus=='1'?record.processTaskName:record.applyStatusName}</div>)
+          // },
           {
             title: '操作',
             key: 'action',
