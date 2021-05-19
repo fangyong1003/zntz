@@ -542,8 +542,11 @@ class TransferCrmVerify extends Component {
              if(forms.contractFile){
               (forms.contractFile.split(',')||[]).forEach(element=>{
                   fileNewArr.push({
+                       status:'done',
                       name:filterQueryString(element),
+                      url:element,
                       response:{
+                        code:'000000',
                           data:{
                               url:element,
                           }

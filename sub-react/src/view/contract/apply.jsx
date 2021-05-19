@@ -212,6 +212,7 @@ class ContractApply extends Component {
       this.getQuery();//关联信息
   	}
     componentDidMount(){
+      console.log(this);
         if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
             this.addNew();
             let tt = this.state.form;
@@ -219,6 +220,8 @@ class ContractApply extends Component {
             tt.relatedInfoId=this.getQueryStr().projectId;
             tt.relatedInfoNo=this.getQueryStr().projectNo;
             tt.relatedInfoName=this.getQueryStr().projectName;
+            tt.amount=this.getQueryStr().amount;
+            tt.termNum=this.getQueryStr().termNum;
             this.setState({
               projectList:[{'relatedInfoName':this.getQueryStr().projectName,'relatedInfoNo':this.getQueryStr().projectNo,'relatedInfoId':this.getQueryStr().projectId}],
               form:tt,
@@ -231,6 +234,8 @@ class ContractApply extends Component {
               relatedInfoId:tt.relatedInfoId,
               relatedInfoNo:tt.relatedInfoNo,
               relatedInfoName:tt.relatedInfoName,
+              amount:tt.amount,
+              termNum:tt.termNum,
               title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ tt.relatedInfoName+date
             })
         }
@@ -489,7 +494,8 @@ class ContractApply extends Component {
 
   hdCancel =()=>{
     if(this.getQueryStr()){
-      window.location.href = window.location.href.split("?")[0];
+      // window.location.href = window.location.href.split("?")[0];
+      this.props.history.push('/project/apply');
     }else{
       this.setState({
          isShow:1
@@ -556,6 +562,7 @@ class ContractApply extends Component {
             (forms.contractFile.split(',')||[]).forEach(element=>{
                 fileNewArr.push({
                     name:filterQueryString(element),
+                    url:element,
                     response:{
                         data:{
                             url:element,
