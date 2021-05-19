@@ -1257,7 +1257,7 @@ class ProjectApply extends Component {
                                                 :null
                                             }
                                             {
-                                                this.state.objPath.actualPath?
+                                                this.state.objPath.actualPath&&!this.state.isEqual?
                                                 <Row>
                                                     <Col span={24}>
                                                         <Form.Item label="实控人身份证：">
