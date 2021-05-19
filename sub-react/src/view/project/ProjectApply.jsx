@@ -81,7 +81,7 @@ class ProjectApply extends Component {
                     <div>
                         {
                             
-                            (record.applyStatus=='1'&&record.operationType!='ADD_UPDATE')||record.applyStatus=='2'||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')?<>
+                            (record.applyStatus=='1'&&record.operationType!='ADD_UPDATE')||record.applyStatus=='2'||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')||record.status==1?<>
                                 {
                                     ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
                                 }
