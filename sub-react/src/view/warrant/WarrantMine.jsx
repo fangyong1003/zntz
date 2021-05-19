@@ -1395,7 +1395,7 @@ class WarrantMine extends Component {
                         <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="项目名称：" name="projectNo" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Select showSearch filterOption={false} onSearch={value=>this.getProjectLists(value)} disabled={this.state.titleStr.includes('编辑')?true:false}>
+                                    <Select showSearch filterOption={false} onSearch={value=>this.getProjectLists(value)} disabled={(this.state.titleStr.includes('编辑')||this.state.titleStr.includes('重签'))?true:false}>
                                         {
                                             (this.state.projectOptions||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
                                         }
@@ -1404,7 +1404,7 @@ class WarrantMine extends Component {
                             </Col>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="担保类型：" name="type" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Select onChange={this.typeChange} disabled={this.state.titleStr.includes('编辑')?true:false}>
+                                    <Select onChange={this.typeChange} disabled={(this.state.titleStr.includes('编辑')||this.state.titleStr.includes('重签'))?true:false}>
                                         {
                                             (this.state.typeOptions||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
