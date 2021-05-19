@@ -10,13 +10,17 @@ class Records extends Component {
     pageNum:1,
     total:1,
     pageSize:10,
+    processId:''
   }
   componentDidMount(){
       this.props.onRef(this)
   }
   getList = processId => {//组件相关的状态对象
     if(processId=='' || processId==undefined) return
-    API.POST(`/${API.ApiPath}/v1/approval/actual/record`,{pageNum:this.state.pageNum,pageSize:10,enablePaging:true,processId:processId}).then((res)=>{
+    this.setState({
+      processId
+    })
+    API.POST(`/${API.ApiPath}/v1/approval/actual/record`,{pageNum:this.state.pageNum,pageSize:this.state.pageSize,enablePaging:true,processId:processId}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           total:res.data.total,
@@ -30,8 +34,7 @@ class Records extends Component {
   changes=(page,pageSize)=>{
     this.setState({
         pageNum:page
-    })
-    this.getList()
+    },()=>this.getList(this.state.processId))
   }
 
 	render(){
