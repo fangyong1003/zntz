@@ -1,3 +1,4 @@
+import * as API from '@api/index';
 export const dateTime = value => {//yyyy-mm-dd hh:mm:ss
     if(value){
         let d = new Date(parseInt(value)),
@@ -126,4 +127,32 @@ export const isChinese = strValue => {//判断是否全中文
     let reg = /[^\u4e00-\u9fa5]/;
     if(reg.test(strValue))return true;
     return false;
+}
+
+
+export const authUrl = (url,props,extra) =>{
+    API.GET('/sys/v1/menu/list').then((res)=>{
+        if(res.code === '000000'){
+          let pp =res.data;
+          let tt =[];
+          for(var i in pp){
+            for(var j in pp[i].menuChilds){
+              tt.push(
+                {
+                    path: pp[i].menuChilds[j].href,
+                    meta:pp[i].menuChilds[j].meta
+                }
+              )
+            }
+          }
+          for(var i in  tt){
+            if(url == tt[i].path){
+                props.history.push({
+                    pathname:tt[i].path,
+                    state:tt[i].meta
+              })
+            }
+          }
+        }
+      })
 }

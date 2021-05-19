@@ -108,6 +108,7 @@ class SystemRouter extends Component {
                  path: pp[i].menuChilds[j].href,
                  component:x,
                  exact: true,
+                 meta:pp[i].menuChilds[j].meta
                }
            )
            this.setState({
@@ -126,7 +127,7 @@ class SystemRouter extends Component {
                 return (<RouteWithSubRoutes key={i} {...route} />)
               }else{
                 return (
-                  <PrivateRoute key={i} path={route.path} >
+                  <PrivateRoute key={i} path={route.path} meta={route.meta}>
                     <route.component/>
                   </PrivateRoute>
                 )
@@ -158,17 +159,17 @@ function RouteWithSubRoutes(route) {
     />
   );
 }
-/*登录检测路由*/
-function PrivateRoute({children}){
+/*私有路由*/
+function PrivateRoute(props){
   let isLogin = JSON.parse(window.localStorage.getItem('user'));
+  console.log(props);
   return (
     <Route
-      render={props =>
+      render={() =>
         isLogin ? (
-          children
+          props.children
         ) : (
           <Redirect
-            {...props}
             to={{
               pathname: "/login",
             }}
@@ -178,3 +179,5 @@ function PrivateRoute({children}){
     />
   );
 }
+
+
