@@ -524,9 +524,15 @@ class ProjectApply extends Component {
                         actualName:'',
                         actualIdNo:'',
                     })
+                    this.state.objPath = {
+                        certPath:res.data.certPath,
+                        actualPath:'',
+                        legalPath:'',
+                    }
                     this.setState({
                         isEqual:false,
                         curTypeShow:res.data.type,
+                        objPath:this.state.objPath,
                     })
                 }
 			}else{
