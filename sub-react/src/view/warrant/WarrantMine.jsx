@@ -407,10 +407,12 @@ class WarrantMine extends Component {
                 this.$MortgageEdit.getUseUfructOption();
 
                 let contractNoF;
+                let certificateNoF;
                 if(type==2){//编辑
                     contractNoF = res.data.contractNo;
+                    certificateNoF = res.data.certificateNo;
                 }else if(type==3){//重签
-                    contractNoF = '';
+                    certificateNoF = '';
                 }
                 let landProvince = landDetail.landProvince?(TextToCode[landDetail.landProvince]?TextToCode[landDetail.landProvince].code:null):null;
                 let landCity = landDetail.landProvince&&landDetail.landCity?(TextToCode[landDetail.landProvince][landDetail.landCity]?TextToCode[landDetail.landProvince][landDetail.landCity].code:null):null;
@@ -418,7 +420,7 @@ class WarrantMine extends Component {
                 await this.submitFormRef.current.setFieldsValue({
                     projectNo:res.data.projectNo,
                     type:res.data.type,
-                    certificateNo:res.data.certificateNo,
+                    certificateNo:certificateNoF,
                     certificateType:res.data.certificateType,
                     constructionTag:res.data.constructionTag,
                     creditorCustomerNo:res.data.creditorCustomerNo,
