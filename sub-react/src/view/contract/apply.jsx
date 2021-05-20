@@ -123,7 +123,7 @@ class ContractApply extends Component {
             width:100,
             dataIndex: 'applyStatusName',
             key: 'applyStatusName',
-            render:(text,record) =>(<div>{record.applyStatus=='1'?record.processTaskName:record.applyStatusName}</div>)
+            render:(text,record,index)=>this.formatter(record)
           },
           {
             title: '操作',
@@ -137,7 +137,7 @@ class ContractApply extends Component {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                     }
                     {
-                      ishasBtn(this.props.location.state,'移交原件')?<Col>{record.originalTransfer=='0'?<a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a>:''}</Col>:''
+                      ishasBtn(this.props.location.state,'移交原件')?<Col>{(record.applyStatus=='3'&&record.operationTypeName=='移交')?<a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a>:''}</Col>:''
                     }
                 </Row>
               )
@@ -265,6 +265,21 @@ class ContractApply extends Component {
     }
 
 
+    formatter = record =>{
+      if(record.operationTypeName=='移交'){
+        if(record.applyStatus=='1'){
+          //审批中
+          return '移交审批中'
+        }else if(record.applyStatus=='2'){
+          return '已移交'
+        }else if(record.applyStatus=='3'){
+          return '通过'
+        }
+      }else{
+        return record.applyStatusName
+      }
+
+  }
     
   fileChange =(info) =>{
     console.log(info);

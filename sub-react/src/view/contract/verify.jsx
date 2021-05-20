@@ -65,6 +65,7 @@ class ContractVerify extends Component {
             width:100,
             dataIndex: 'contractStatusName',
             key: 'contractStatusName',
+            render:(text,record,index)=>this.formatter(record)
           },
           {
             title: '操作',
@@ -75,10 +76,10 @@ class ContractVerify extends Component {
               return (
                 <Row>
                     {
-                      <Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>
+                       ishasBtn(this.props.location.state,'审批')?<Col> <a className="goldLink" onClick={()=>this.verify(record)}>审批</a></Col>:''
                     }
                     {
-                      <Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>
+                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                     }
                     
                 </Row>
@@ -134,6 +135,7 @@ class ContractVerify extends Component {
             width:100,
             dataIndex: 'contractStatusName',
             key: 'contractStatusName',
+            render:(text,record,index)=>this.formatter(record)
           },
           {
             title: '操作',
@@ -199,6 +201,14 @@ class ContractVerify extends Component {
       })
     }
 
+    formatter = record =>{
+      if(record.operationTypeName=='移交'){
+        return '移交审批'
+      }else{
+        return '合同审批'
+      }
+
+  }
 
     getRange=()=>{
       API.GET('/znd/v1/contract/projectRangeType').then((res)=>{
