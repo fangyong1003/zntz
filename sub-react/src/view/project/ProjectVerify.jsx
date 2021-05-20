@@ -270,7 +270,12 @@ class ProjectVerify extends Component {
         const verifyData = await this.$WorkflowVerify.submitForm();
         verifyData.projectApplyId = this.state.rowData.id;
         if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-            const values = await this.reportFormRef.current.validateFields();
+            var values;
+            if(verifyData.operationType=='NOT_PASS'||verifyData.operationType=='GO_BACK'){//退回、不通过
+                values = await this.reportFormRef.current.getFieldsValue();
+            }else{
+                values = await this.reportFormRef.current.validateFields();
+            }
             let fileArr = [];
             (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
                 if(element&&element.response&&element.response.data&&element.response.data.url){
