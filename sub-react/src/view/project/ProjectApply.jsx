@@ -98,7 +98,7 @@ class ProjectApply extends Component {
                             </>:null
                         }
                         {
-                             record.applyStatus=='2'|| (record.status=='1'&&record.applyStatus!='1')?<>
+                            record.status=='1'&&record.applyStatus!='1'?<>
                             {
                                 ishasBtn(this.props.location.state,'结束')?<Button type="link" className="goldLink" size="small" onClick={()=>this.finish(record)}>结束</Button>:null
                             }
