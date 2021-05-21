@@ -137,7 +137,7 @@ class ContractApply extends Component {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                     }
                     {
-                      ishasBtn(this.props.location.state,'移交原件')?<Col>{(record.applyStatus=='3'&&record.operationTypeName=='移交')?<a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a>:''}</Col>:''
+                      ishasBtn(this.props.location.state,'移交原件')?<Col>{record.applyStatus=='3'?<a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a>:''}</Col>:''
                     }
                 </Row>
               )
@@ -200,6 +200,7 @@ class ContractApply extends Component {
         relateOption:[],
         fileList:[],
         customList:[],
+        customList1:[],
         selectList:[],
         selectList1:[],
         flag:false
@@ -792,20 +793,38 @@ class ContractApply extends Component {
     }
   };
 
-  handleSearchCust = value=> {
-    if (value) {
-      API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value}).then((res)=>{
-        if(res.code === '000000'){
-          let item = res.data.listSearchDTOList;
-          this.setState({
-            customList:item
-          })
-        }else{
-          message.error(res.msg);
-        }
-      })
-    } else {
-      this.setState({ customList: [] });
+  handleSearchCust = (value,type)=> {
+    if(type=='EXTERNAL'){
+      //外部
+      if (value) {
+        API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value,nature:type}).then((res)=>{
+          if(res.code === '000000'){
+            let item = res.data.listSearchDTOList;
+            this.setState({
+              customList1:item
+            })
+          }else{
+            message.error(res.msg);
+          }
+        })
+      } else {
+        this.setState({ customList1: [] });
+      }
+    }else{
+      if (value) {
+        API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value,nature:type}).then((res)=>{
+          if(res.code === '000000'){
+            let item = res.data.listSearchDTOList;
+            this.setState({
+              customList:item
+            })
+          }else{
+            message.error(res.msg);
+          }
+        })
+      } else {
+        this.setState({ customList: [] });
+      }
     }
   };
 
@@ -863,10 +882,10 @@ class ContractApply extends Component {
   }
 
   handleCust1 =(value) =>{
-    for(var i in this.state.customList){
-      if(value ==this.state.customList[i].customerNo){
+    for(var i in this.state.customList1){
+      if(value ==this.state.customList1[i].customerNo){
           let pps = this.state.selectList1;  
-          pps.push({'customerNo':this.state.customList[i].customerNo,'name':this.state.customList[i].name})
+          pps.push({'customerNo':this.state.customList1[i].customerNo,'name':this.state.customList1[i].name})
           this.setState({
             selectList1:pps
           })
@@ -968,6 +987,13 @@ class ContractApply extends Component {
         ));
       }
 
+      let Custom1 =[];
+      if(this.state.customList1){
+        this.state.customList1.map((d,i) => Custom1.push(
+          <Select.Option key={d.customerNo}>{d.name}</Select.Option>
+        ));
+      }
+
       let selt=[]
       if(this.state.selectList){
         this.state.selectList.map((d,i) => selt.push(
@@ -1056,7 +1082,7 @@ class ContractApply extends Component {
                           filterOption={false}
                           style={{marginTop:'3px'}}
                           // className={styles.selrt}
-                          onSearch={this.handleSearchCust}
+                          onSearch={(...arg) => this.handleSearchCust(...arg,'INTERNAL')}
                           onChange={(...arg) =>this.handleCust(...arg)}
                           >
                           {Custom}
@@ -1075,10 +1101,10 @@ class ContractApply extends Component {
                         filterOption={false}
                         style={{marginTop:'3px'}}
                         // className={styles.selrt}
-                        onSearch={this.handleSearchCust}
+                        onSearch={(...arg) => this.handleSearchCust(...arg,'EXTERNAL')}
                         onChange={(...arg) =>this.handleCust1(...arg)}
                         >
-                        {Custom}
+                        {Custom1}
                     </Select>
                   <div className="tip"> 未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</div>
                 </Form.Item>

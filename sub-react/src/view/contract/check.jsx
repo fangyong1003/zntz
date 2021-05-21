@@ -212,6 +212,7 @@ class TransferCrmVerify extends Component {
         selectList:[],
         selectList1:[],
         customList:[],
+        customList1:[],
         typeOption:[],
         remindList:[],
         remindOption:[]
@@ -614,20 +615,38 @@ class TransferCrmVerify extends Component {
     }
 }
 
-handleSearchCust = value=> {
-  if (value) {
-    API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value}).then((res)=>{
-      if(res.code === '000000'){
-        let item = res.data.listSearchDTOList;
-        this.setState({
-          customList:item
-        })
-      }else{
-        message.error(res.msg);
-      }
-    })
-  } else {
-    this.setState({ customList: [] });
+handleSearchCust = (value,type)=> {
+  if(type=='EXTERNAL'){
+    //外部
+    if (value) {
+      API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value,nature:type}).then((res)=>{
+        if(res.code === '000000'){
+          let item = res.data.listSearchDTOList;
+          this.setState({
+            customList1:item
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    } else {
+      this.setState({ customList1: [] });
+    }
+  }else{
+    if (value) {
+      API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value,nature:type}).then((res)=>{
+        if(res.code === '000000'){
+          let item = res.data.listSearchDTOList;
+          this.setState({
+            customList:item
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    } else {
+      this.setState({ customList: [] });
+    }
   }
 };
 
@@ -644,10 +663,10 @@ handleCust =(value) =>{
 }
 
 handleCust1 =(value) =>{
-  for(var i in this.state.customList){
-    if(value ==this.state.customList[i].customerNo){
+  for(var i in this.state.customList1){
+    if(value ==this.state.customList1[i].customerNo){
         let pps = this.state.selectList1;  
-        pps.push({'customerNo':this.state.customList[i].customerNo,name:this.state.customList[i].name})
+        pps.push({'customerNo':this.state.customList1[i].customerNo,name:this.state.customList1[i].name})
         this.setState({
           selectList1:pps
         })
@@ -827,6 +846,13 @@ del=(id)=>{
       ));
     }
 
+    let Custom1 =[];
+    if(this.state.customList1){
+      this.state.customList1.map((d,i) => Custom1.push(
+        <Select.Option key={d.customerNo}>{d.name}</Select.Option>
+      ));
+    }
+
     const types=[];
     if(this.state.typeOption.length>0){
       this.state.typeOption.map((d,j) =>{
@@ -957,7 +983,7 @@ del=(id)=>{
                           filterOption={false}
                           style={{marginTop:'3px'}}
                           className={styles.noneBorder}
-                          onSearch={this.handleSearchCust}
+                          onSearch={(...arg) => this.handleSearchCust(...arg,'INTERNAL')}
                           onChange={(...arg) =>this.handleCust(...arg)}
                           >
                           {Custom}
@@ -976,10 +1002,10 @@ del=(id)=>{
                         filterOption={false}
                         style={{marginTop:'3px'}}
                         className={styles.noneBorder}
-                        onSearch={this.handleSearchCust}
+                        onSearch={(...arg) => this.handleSearchCust(...arg,'EXTERNAL')}
                         onChange={(...arg) =>this.handleCust1(...arg)}
                         >
-                        {Custom}
+                        {Custom1}
                     </Select><span className="tip">未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
               </Form.Item>
               <div className="tagbox"> {selt1}</div>
