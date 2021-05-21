@@ -137,7 +137,7 @@ class ContractApply extends Component {
                       ishasBtn(this.props.location.state,'查看')?<Col><a className="goldLink" onClick={()=>this.show(record)}>查看</a></Col>:''
                     }
                     {
-                      ishasBtn(this.props.location.state,'移交原件')?<Col>{record.applyStatus=='3'?<a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a>:''}</Col>:''
+                      ishasBtn(this.props.location.state,'移交原件')?<Col>{(record.applyStatus=='3'&&record.operationTypeName=='移交')||(record.operationTypeName=='新增'&&record.applyStatusName=='通过')?<a className="goldLink" onClick={()=>this.tranfer(record)}>移交原件</a>:''}</Col>:''
                     }
                 </Row>
               )
@@ -1180,7 +1180,7 @@ class ContractApply extends Component {
      						</Spin>
      				</Row>
            </TabPane>
-           <TabPane tab="已结束" key="2">
+           <TabPane tab="已审批" key="2">
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline"  className={styles.filterForm}>
                  <Col>
