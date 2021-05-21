@@ -95,6 +95,10 @@ class ProjectApply extends Component {
                             {
                                 ishasBtn(this.props.location.state,'还款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.repay(record)}>还款</Button>:null
                             }
+                            </>:null
+                        }
+                        {
+                             record.applyStatus=='2'|| (record.status=='1'&&record.applyStatus!='1')?<>
                             {
                                 ishasBtn(this.props.location.state,'结束')?<Button type="link" className="goldLink" size="small" onClick={()=>this.finish(record)}>结束</Button>:null
                             }
