@@ -81,7 +81,7 @@ class ProjectApply extends Component {
                     <div>
                         {
                             
-                            (record.applyStatus=='1'&&record.operationType!='ADD_UPDATE')||record.applyStatus=='2'||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')||record.status==1?<>
+                            (record.applyStatus=='1'&&record.operationType!='ADD_UPDATE')||(record.applyStatus=='2'&&record.status!='2')||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')||record.status==1?<>
                                 {
                                     ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
                                 }
@@ -91,7 +91,7 @@ class ProjectApply extends Component {
                             </>:null
                         }
                         {
-                            record.applyStatus=='2'?<>
+                            (record.applyStatus=='2'&&record.status!='2')?<>
                             {
                                 ishasBtn(this.props.location.state,'还款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.repay(record)}>还款</Button>:null
                             }
