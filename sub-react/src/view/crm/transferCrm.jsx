@@ -264,6 +264,7 @@ class transferCrm extends Component {
           let item = res.data;
           let pp = item.customerIds.split(",")||[];
           item.batchId = obj.batchId;
+          item.acceptName = obj.targetOperatorName;
           this.setState({
             forms:item,
             data1:item.pageWrapper.batchList,
