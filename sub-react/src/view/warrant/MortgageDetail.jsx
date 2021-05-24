@@ -136,7 +136,7 @@ export default class MortgageDetail extends Component {
                 <Divider orientation="left" style={{fontWeight:'bold'}}>房屋</Divider>
                 {
                     (houses || []).map(element=>
-                        <table className="commonTable">
+                        <table className="commonTable" style={{marginBottom:'20px'}}>
                             <tbody>
                                 <tr>
                                     <td>权利证书号</td>
