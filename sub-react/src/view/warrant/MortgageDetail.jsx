@@ -157,7 +157,7 @@ export default class MortgageDetail extends Component {
                                 <tr>
                                     <td>房屋坐落</td>
                                     {
-                                        element.certificateLandTag=='1'?<td colSpan={3}>{element.landProvince}-{element.landCity}-{element.landCounty}-{element.landAddressDetail}</td>:
+                                        element.certificateLandTag=='1'?<td colSpan={3}>{element.houseProvince}-{element.houseCity}{element.houseCounty}{element.houseAddressDetail}</td>:
                                         <>
                                             <td>{element.houseProvince}-{element.houseCity}-{element.houseCounty}-{element.houseAddressDetail}</td>
                                             <td>权证</td>
