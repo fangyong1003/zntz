@@ -54,9 +54,9 @@ class ProjectApply extends Component {
                 width:100,
             },
             {
-                title: '接收时间',
-                dataIndex: 'createTime',
-                key: 'createTime',
+                title: '发起时间',
+                dataIndex: 'applyTime',
+                key: 'applyTime',
                 width:180,
             },
             {
