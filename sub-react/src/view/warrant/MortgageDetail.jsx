@@ -45,7 +45,7 @@ export default class MortgageDetail extends Component {
                         </tr>
                         <tr>
                             <td>在建建筑抵押</td>
-                            <td>{detailMsg.certificateTypeStr}</td>
+                            <td>{detailMsg.constructionTag=='1'?'是':'否'}</td>
                             <td>抵押权人</td>
                             <td>{detailMsg.creditorCustomerName}</td>
                         </tr>

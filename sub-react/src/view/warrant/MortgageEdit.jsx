@@ -34,7 +34,7 @@ export default class MortgageEdit extends Component{
         houseCustomerOption:[],
         assRequired:false,
         houseRequired:true,
-        isOwnerArr:[true],
+        isOwnerArr:[],
         isSamelandArr:[false],
     }
     componentDidMount(){
@@ -52,7 +52,7 @@ export default class MortgageEdit extends Component{
             houseCustomerOption:[],
             assRequired:false,
             houseRequired:true,
-            isOwnerArr:[true],
+            isOwnerArr:[],
             isSamelandArr:[false],
         })
     }
@@ -518,7 +518,7 @@ export default class MortgageEdit extends Component{
                                     </Col>
                                     <Col span={8}></Col>
                                     {
-                                        this.state.isOwnerArr[index]==true?
+                                        (this.state.isOwnerArr[index]==true&&(this.state.isOwnerArr[index]!=undefined&&this.state.isOwnerArr[index]!=false)&&(this.state.isOwnerArr[index]!=''&&this.state.isOwnerArr[index]!=false))?
                                         <Col span={24}>
                                             <Form.Item label="共有人名称："  key={field.key} name={[field.name, 'coOwner']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null} className="multipleSelect">
                                                 <Select showSearch filterOption={false} onSearch={value=>this.getCurOptions(value,index,2)} mode="multiple">

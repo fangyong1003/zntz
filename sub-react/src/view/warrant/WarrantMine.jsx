@@ -319,7 +319,7 @@ class WarrantMine extends Component {
                 let fileNewArr4 = [];
                 let ownerTagArr = [];
                 let sameLandArr = [];
-                if(res.data.houses){
+                if(Object.prototype.toString.call(res.data.houses).includes('Array')&&res.data.houses.length>0){
                     (res.data.houses||[]).forEach((element,outerIndex)=>{
                         if(element.houseCertificateReport){
                             (element.houseCertificateReport.split(',')|| []).forEach(elements=>{
@@ -372,6 +372,20 @@ class WarrantMine extends Component {
                         this.$MortgageEdit.getCurOptions(element.ownerCustomerName,outerIndex,1);
                         this.$MortgageEdit.getCurOptions('',outerIndex,2);
                     })
+                }else{
+                    formatHouse = [{
+                        houseCertificateNo:'',
+                        certificateLandTag:[],
+                        ownerCustomerNo:'',
+                        coOwnerTag:[],
+                        coOwner:[],
+                        housePurpose:'',
+                        houseArea:'',
+                        houserAddress:[],
+                        houseAddressDetail:'',
+                        houseRemark:'',
+                        houseCertificateReport:[],
+                    }]
                 }
                 
                 let booleanVal = false;
@@ -406,10 +420,8 @@ class WarrantMine extends Component {
                 this.$MortgageEdit.getAssessment();
                 this.$MortgageEdit.getUseUfructOption();
 
-                let contractNoF;
                 let certificateNoF;
                 if(type==2){//编辑
-                    contractNoF = res.data.contractNo;
                     certificateNoF = res.data.certificateNo;
                 }else if(type==3){//重签
                     certificateNoF = '';
@@ -427,7 +439,7 @@ class WarrantMine extends Component {
                     customerNo:res.data.customerNo,
                     customerCardNo:res.data.customerIdNo,
                     warrantMethod:res.data.warrantMethod,
-                    contractNo:contractNoF,
+                    contractNo:res.data.contractNo,
                     assessmentMethod:res.data.assessmentMethod,
                     assessmentAmount:res.data.assessmentAmount,
                     amount:res.data.amount,
@@ -996,6 +1008,20 @@ class WarrantMine extends Component {
 			}
 		})
     }
+    objectValueAllEmpty = (object) => {
+        let isEmpty = true;
+        Object.keys(object).forEach(function(objKey){
+            if(objKey!='dataRange'){
+                if(object[objKey] != null && object[objKey] != "" && object[objKey] != undefined){
+                    isEmpty = false;
+                }
+            }
+        });
+        if(isEmpty){//值全为空
+            return true;
+        }
+        return false;
+    }
     mortgageDataFormat = values => {
         let fileArr1 = [];
         let fileArr2 = [];
@@ -1047,21 +1073,23 @@ class WarrantMine extends Component {
                 }else if(element.coOwnerTag[0]==false){
                     coOwnerTagVal = 0;
                 }
-                formatHouse.push({
-                    houseCertificateNo:element.houseCertificateNo,
-                    certificateLandTag:landTagVal,
-                    ownerCustomerNo:element.ownerCustomerNo,
-                    coOwnerTag:coOwnerTagVal,
-                    coOwner:element.coOwner.join(','),
-                    housePurpose:element.housePurpose,
-                    houseArea:element.houseArea,
-                    houseProvince:element.houserAddress&&element.houserAddress[0]?CodeToText[element.houserAddress[0]]:'',
-                    houseCity:element.houserAddress&&element.houserAddress[1]?CodeToText[element.houserAddress[1]]:'',
-                    houseCounty:element.houserAddress&&element.houserAddress[2]?CodeToText[element.houserAddress[2]]:'',
-                    houseAddressDetail:element.houseAddressDetail,
-                    houseRemark:element.houseRemark,
-                    houseCertificateReport:fileArr4[outerIndex]?fileArr4[outerIndex].join(','):'',
-                })
+                if(!this.objectValueAllEmpty(element)){//房屋值全空判断
+                    formatHouse.push({
+                        houseCertificateNo:element.houseCertificateNo,
+                        certificateLandTag:landTagVal,
+                        ownerCustomerNo:element.ownerCustomerNo,
+                        coOwnerTag:coOwnerTagVal,
+                        coOwner:element.coOwner.join(','),
+                        housePurpose:element.housePurpose,
+                        houseArea:element.houseArea,
+                        houseProvince:element.houserAddress&&element.houserAddress[0]?CodeToText[element.houserAddress[0]]:'',
+                        houseCity:element.houserAddress&&element.houserAddress[1]?CodeToText[element.houserAddress[1]]:'',
+                        houseCounty:element.houserAddress&&element.houserAddress[2]?CodeToText[element.houserAddress[2]]:'',
+                        houseAddressDetail:element.houseAddressDetail,
+                        houseRemark:element.houseRemark,
+                        houseCertificateReport:fileArr4[outerIndex]?fileArr4[outerIndex].join(','):'',
+                    })
+                }
             })
         }
         return {
