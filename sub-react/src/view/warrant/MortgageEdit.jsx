@@ -220,12 +220,14 @@ export default class MortgageEdit extends Component{
 			}
 		})
     }
-    updateOption = index => {
-        this.state.houseCurOption.push([]);
-        this.state.houseCustomerOption.push([]);
-        this.state.fileList4.push([]);
-        this.state.isOwnerArr.push(true);
-        this.state.isSamelandArr.push(false);
+    updateOption = async index => {
+        const values = await this.props.setFormVal.current.getFieldsValue()
+        let len = values.houses.length-1;
+        this.state.houseCurOption[len] = [];
+        this.state.houseCustomerOption[len] = [];
+        this.state.fileList4[len] = [];
+        this.state.isOwnerArr[len] = '';
+        this.state.isSamelandArr[len] = '';
         this.setState({
             houseCurOption:this.state.houseCurOption,
             houseCustomerOption:this.state.houseCustomerOption,
