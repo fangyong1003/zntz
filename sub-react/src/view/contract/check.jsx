@@ -65,10 +65,16 @@ class TransferCrmVerify extends Component {
             key: 'statusName',
           },
           {
-            title: '添加时间',
+            title: '签订时间',
             width:150,
             dataIndex: 'signTime',
             key: 'signTime',
+          },
+          {
+            title: '添加时间',
+            width:150,
+            dataIndex: 'createTime',
+            key: 'createTime',
           },
           {
             title: '操作',
@@ -138,10 +144,16 @@ class TransferCrmVerify extends Component {
             key: 'statusName',
           },
           {
-            title: '添加时间',
+            title: '签订日期',
             width:150,
             dataIndex: 'signTime',
             key: 'signTime',
+          },
+          {
+            title: '添加时间',
+            width:150,
+            dataIndex: 'createTime',
+            key: 'createTime',
           },
           {
             title: '操作',
