@@ -1011,10 +1011,8 @@ class WarrantMine extends Component {
     objectValueAllEmpty = (object) => {
         let isEmpty = true;
         Object.keys(object).forEach(function(objKey){
-            if(objKey!='dataRange'){
-                if(object[objKey] != null && object[objKey] != "" && object[objKey] != undefined){
-                    isEmpty = false;
-                }
+            if(object[objKey] != null && object[objKey] != "" && object[objKey] != undefined){
+                isEmpty = false;
             }
         });
         if(isEmpty){//值全为空
@@ -1064,21 +1062,17 @@ class WarrantMine extends Component {
                 let landTagVal = '';
                 if(element.certificateLandTag[0]==true){
                     landTagVal = 1;
-                }else if(element.certificateLandTag[0]==false){
-                    landTagVal = 0;
                 }
                 let coOwnerTagVal = '';
                 if(element.coOwnerTag[0]==true){
                     coOwnerTagVal = 1;
-                }else if(element.coOwnerTag[0]==false){
-                    coOwnerTagVal = 0;
                 }
-                if(!this.objectValueAllEmpty(element)){//房屋值全空判断
+                if(!this.objectValueAllEmpty(element)){//房屋数据不能全空
                     formatHouse.push({
                         houseCertificateNo:element.houseCertificateNo,
-                        certificateLandTag:landTagVal,
+                        certificateLandTag:landTagVal || 0,
                         ownerCustomerNo:element.ownerCustomerNo,
-                        coOwnerTag:coOwnerTagVal,
+                        coOwnerTag:coOwnerTagVal || 0,
                         coOwner:element.coOwner.join(','),
                         housePurpose:element.housePurpose,
                         houseArea:element.houseArea,
