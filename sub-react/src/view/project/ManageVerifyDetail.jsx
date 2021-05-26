@@ -88,38 +88,35 @@ export default class ManageVerifyDetail extends Component {
                 <table className="longTable" style={{marginTop:'20px'}}>
                     <tbody>
                         <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
-                            <td style={{background:'#FAF9F8'}}>评委会委员姓名</td>
-                            <td style={{background:'#FAF9F8'}}>表决意见</td>
+                            <td style={{background:'#FAF9F8',width:'220px'}}>评委会委员姓名</td>
+                            <td style={{background:'#FAF9F8',width:'220px'}}>表决意见</td>
                             <td style={{background:'#FAF9F8'}}>理由或说明</td>
                         </tr>
                         {
                             (countMsg.reviewOperatorList || []).map(element=>
                                 <tr>
-                                    <td>{element.operatorName}</td>
-                                    <td>{element.operationTypeStr}</td>
+                                    <td style={{width:'220px'}}>{element.operatorName}</td>
+                                    <td style={{width:'220px'}}>{element.operationTypeStr}</td>
                                     <td>{element.remark}</td>
                                 </tr>
                                 )
                         }
                     </tbody>
                 </table>
-                <Form className="common_formStyle accountForm projectDetailForm">
-                    <Row>
-                        <Col>
-                            <Form.Item label="表决结果：">{countMsg.voteResult}</Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col>
-                            <Form.Item label="是否上报控股：">{countMsg.projectPermissionRangeStr}</Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col>
-                            <Form.Item label="审批意见：">{countMsg.summaryRemark}</Form.Item>
-                        </Col>
-                    </Row>
-                </Form>
+                <table className="longTable" style={{marginTop:'20px'}}>
+                    <tbody>
+                        <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
+                            <td style={{background:'#FAF9F8',width:'220px'}}>表决结果</td>
+                            <td style={{background:'#FAF9F8',width:'220px'}}>是否上报控股</td>
+                            <td>审批意见</td>
+                        </tr>
+                        <tr>
+                            <td style={{width:'220px'}}>{countMsg.voteResult}</td>
+                            <td style={{width:'220px'}}>{countMsg.projectPermissionRangeStr}</td>
+                            <td>{countMsg.summaryRemark}</td>
+                        </tr>
+                    </tbody>
+                </table>
             </>
         )
     }
