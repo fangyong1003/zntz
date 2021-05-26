@@ -188,7 +188,7 @@ class ContractList extends Component {
   show=(obj)=>{
     this.setState({
       isShow:2,
-      title:'查看客户',
+      title:'查看',
       columns:{},
       processId:obj.processId
     })
