@@ -1233,9 +1233,9 @@ class ContractApply extends Component {
        </div>
 
 
-       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide} rootBox`}>
+       <div className={`${styles.addOredit} ${this.state.isShow==3?styles.is_show:styles.is_hide} rootBox common_cardsStyleForApply`}>
          <div className={styles.titles}>{this.state.title}</div>
-         <Form   ref={this.formRef1} className="common_formStyle accountForm boxs" onFinish={this.onFinish1} >
+         <Form   ref={this.formRef1} className="common_formStyle1 accountForm boxs" onFinish={this.onFinish1} >
          <Row ><div className="bbt">
                 <Form.Item  label="合同预签订日期"className="labelWidth" name="signTime"  rules={[{required: true,message: '请选择合同预签订日期',},]}>
                      <DatePicker placeholder="签订日期" format="YYYY-MM-DD"/>
