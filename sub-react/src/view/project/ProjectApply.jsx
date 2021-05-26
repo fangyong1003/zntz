@@ -195,18 +195,18 @@ class ProjectApply extends Component {
                 label:'全部',
                 value:'',
             },
-            {
-                label:'草稿',
-                value:0,
-            },
-            {
-                label:'审批中',
-                value:1,
-            },
-            {
-                label:'审批不通过',
-                value:2,
-            },
+            // {
+            //     label:'草稿',
+            //     value:0,
+            // },
+            // {
+            //     label:'审批中',
+            //     value:1,
+            // },
+            // {
+            //     label:'审批不通过',
+            //     value:2,
+            // },
             {
                 label:'存续',
                 value:3,
