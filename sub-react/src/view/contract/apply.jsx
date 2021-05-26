@@ -853,7 +853,7 @@ class ContractApply extends Component {
         this.formRef.current.setFieldsValue({
           amount:this.state.projectList[i].amount,
           termNum:this.state.projectList[i].termNum,
-          title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ this.state.projectList[i].relatedInfoName+date
+          title:this.state.projectList[i].relatedInfoName+date
         })
       }
     }
