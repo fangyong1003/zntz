@@ -165,10 +165,10 @@ class WaitDone extends Component {
             searchName:this.state.searchFormValue.searchName,
             type:this.state.searchFormValue.type,
             applyName:this.state.searchFormValue.applyName,
-            startDate:this.state.searchFormValue.startDate?`${moment(this.state.searchFormValue.startDate).format('YYYY-MM-DD')} 23:59:59`:'',
-            endDate:this.state.searchFormValue.endDate?`${moment(this.state.searchFormValue.endDate).format('YYYY-MM-DD')} 00:00:00`:'',
-            handleStartDate:this.state.searchFormValue.handleStartDate?`${moment(this.state.searchFormValue.handleStartDate).format('YYYY-MM-DD')} 23:59:59`:'',
-            handleEndDate:this.state.searchFormValue.handleEndDate?`${moment(this.state.searchFormValue.handleEndDate).format('YYYY-MM-DD')} 00:00:00`:'',
+            startDate:this.state.searchFormValue.startDate?`${moment(this.state.searchFormValue.startDate).format('YYYY-MM-DD')} 00:00:00`:'',
+            endDate:this.state.searchFormValue.endDate?`${moment(this.state.searchFormValue.endDate).format('YYYY-MM-DD')} 23:59:59`:'',
+            handleStartDate:this.state.searchFormValue.handleStartDate?`${moment(this.state.searchFormValue.handleStartDate).format('YYYY-MM-DD')} 00:00:00`:'',
+            handleEndDate:this.state.searchFormValue.handleEndDate?`${moment(this.state.searchFormValue.handleEndDate).format('YYYY-MM-DD')} 23:59:59`:'',
 		}).then(res=>{
             this.setState({
                 loading:false,
