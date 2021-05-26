@@ -723,7 +723,7 @@ class WaitDone extends Component {
                             }
                             {/* 解除查看 */}
                             {
-                                this.state.warrantDetailMsg.relieveDetail?<ReliveDetail detailMsg={this.state.warrantDetailMsg}/>:null
+                                this.state.warrantDetailMsg.relieveDetail&&this.state.detailMsg.relieveDetail.applyTime?<ReliveDetail detailMsg={this.state.warrantDetailMsg}/>:null
                             }
                         </>:null
                     }
