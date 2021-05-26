@@ -195,18 +195,18 @@ class ProjectApply extends Component {
                 label:'全部',
                 value:'',
             },
-            {
-                label:'草稿',
-                value:0,
-            },
-            {
-                label:'审批中',
-                value:1,
-            },
-            {
-                label:'审批不通过',
-                value:2,
-            },
+            // {
+            //     label:'草稿',
+            //     value:0,
+            // },
+            // {
+            //     label:'审批中',
+            //     value:1,
+            // },
+            // {
+            //     label:'审批不通过',
+            //     value:2,
+            // },
             {
                 label:'存续',
                 value:3,
@@ -1306,17 +1306,17 @@ class ProjectApply extends Component {
                                 <Row>
                                     <Col span={24}>
                                         <Form.Item label="投资标的：" name="projectRemark" rules={[{ required: true, message: '投资标的不能为空' }]} className="textareaForm">
-                                            <TextArea placeholder="请输入"/>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
-                                    <Col span={12}>
+                                    <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
                                             <Input placeholder="请输入" suffix="元"/>
                                         </Form.Item>
                                     </Col>
-                                    <Col span={12}>
+                                    <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="投资周期：" name="termNum" rules={[{ required: true, message: '投资周期不能为空' }]}>
                                             <Input placeholder="请输入" suffix="月"/>
                                         </Form.Item>

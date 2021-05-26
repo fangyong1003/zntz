@@ -81,7 +81,7 @@ class CreateWorkflow extends Component {
 						</Card>
 					</Col>
 					<Col span={6}>
-						<Card type="inner" title={<span style={{fontSize:'16px',fontWeight:'bold'}}>项目审批类</span>}>
+						<Card type="inner" title={<span style={{fontSize:'16px',fontWeight:'bold'}}>客户审批类</span>}>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
 								<span onClick={()=>this.routerGo(5)}>客户审批</span>
