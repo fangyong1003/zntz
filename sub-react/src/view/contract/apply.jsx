@@ -237,7 +237,7 @@ class ContractApply extends Component {
               relatedInfoName:tt.relatedInfoName,
               amount:tt.amount,
               termNum:tt.termNum,
-              title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ tt.relatedInfoName+date
+              title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ (tt.relatedInfoName||'')+date
             })
         }
     }
