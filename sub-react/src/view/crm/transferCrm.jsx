@@ -180,8 +180,11 @@ class transferCrm extends Component {
             return '审批中'
             break;
           case '2':
-            return '成功'
+            return '通过'
             break;
+          case '3':
+            return '不通过'
+            break;  
         }
       }
 

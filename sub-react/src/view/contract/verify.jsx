@@ -183,7 +183,7 @@ class ContractVerify extends Component {
       }
   	componentWillMount(){
   		this.getList();
-      this.getList1();
+      // this.getList1();
       this.getType();
       this.getRange();
   	}
@@ -208,6 +208,14 @@ class ContractVerify extends Component {
         return '合同审批'
       }
 
+  }
+
+  callbacks=(key)=>{
+    if(key==1){
+      this.getList();
+    }else{
+      this.getList1();
+    }
   }
 
     getRange=()=>{
@@ -504,7 +512,7 @@ class ContractVerify extends Component {
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
-          <Tabs defaultActiveKey="0"  className="common_tab_card">
+          <Tabs defaultActiveKey="0"  className="common_tab_card"  onChange={this.callbacks}>
            <TabPane tab="审批中" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">

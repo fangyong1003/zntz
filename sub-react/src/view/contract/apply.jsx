@@ -207,7 +207,7 @@ class ContractApply extends Component {
       }
   	componentWillMount(){
   		this.getList();
-      this.getList1();
+      // this.getList1();
       this.getType();//类型
       this.getRange();//范围
       this.getQuery();//关联信息
@@ -264,7 +264,13 @@ class ContractApply extends Component {
         }
       })
     }
-
+    callbacks=(key)=>{
+      if(key==1){
+        this.getList();
+      }else{
+        this.getList1();
+      }
+    }
 
     formatter = record =>{
       if(record.operationTypeName=='移交'){
@@ -794,23 +800,8 @@ class ContractApply extends Component {
   };
 
   handleSearchCust = (value,type)=> {
-    if(type=='EXTERNAL'){
-      //外部
-      if (value) {
-        API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value,nature:type}).then((res)=>{
-          if(res.code === '000000'){
-            let item = res.data.listSearchDTOList;
-            this.setState({
-              customList1:item
-            })
-          }else{
-            message.error(res.msg);
-          }
-        })
-      } else {
-        this.setState({ customList1: [] });
-      }
-    }else{
+    if(type=='INTERNAL'){
+      //内部客户只能选择内部
       if (value) {
         API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value,nature:type}).then((res)=>{
           if(res.code === '000000'){
@@ -825,6 +816,22 @@ class ContractApply extends Component {
       } else {
         this.setState({ customList: [] });
       }
+    }else{
+            //外部客户显示全部
+            if (value) {
+              API.POST('/znd/v1/customer/list',{pageNum:1,pageSize:10,searchName:value,nature:null}).then((res)=>{
+                if(res.code === '000000'){
+                  let item = res.data.listSearchDTOList;
+                  this.setState({
+                    customList1:item
+                  })
+                }else{
+                  message.error(res.msg);
+                }
+              })
+            } else {
+              this.setState({ customList1: [] });
+            }
     }
   };
 
@@ -1101,7 +1108,7 @@ class ContractApply extends Component {
                         filterOption={false}
                         style={{marginTop:'3px'}}
                         // className={styles.selrt}
-                        onSearch={(...arg) => this.handleSearchCust(...arg,'EXTERNAL')}
+                        onSearch={(...arg) => this.handleSearchCust(...arg,)}
                         onChange={(...arg) =>this.handleCust1(...arg)}
                         >
                         {Custom1}
@@ -1117,7 +1124,7 @@ class ContractApply extends Component {
                 <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
                    <Input addonAfter="月"/> 
                 </Form.Item>
-                <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
+                <Form.Item  label="合同预签订日期"className="labelWidth"  name="signTime">
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
              </div>
@@ -1141,7 +1148,7 @@ class ContractApply extends Component {
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
-          <Tabs defaultActiveKey="0"  className="common_tab_card">
+          <Tabs defaultActiveKey="0"  className="common_tab_card" onChange={this.callbacks}>
            <TabPane tab="审批中" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">

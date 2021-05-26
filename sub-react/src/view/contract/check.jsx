@@ -65,10 +65,16 @@ class TransferCrmVerify extends Component {
             key: 'statusName',
           },
           {
-            title: '添加时间',
+            title: '签订时间',
             width:150,
             dataIndex: 'signTime',
             key: 'signTime',
+          },
+          {
+            title: '添加时间',
+            width:150,
+            dataIndex: 'createTime',
+            key: 'createTime',
           },
           {
             title: '操作',
@@ -138,10 +144,16 @@ class TransferCrmVerify extends Component {
             key: 'statusName',
           },
           {
-            title: '添加时间',
+            title: '签订日期',
             width:150,
             dataIndex: 'signTime',
             key: 'signTime',
+          },
+          {
+            title: '添加时间',
+            width:150,
+            dataIndex: 'createTime',
+            key: 'createTime',
           },
           {
             title: '操作',
@@ -219,7 +231,7 @@ class TransferCrmVerify extends Component {
       }
   	componentWillMount(){
   		this.getList();
-      this.getList1();
+      // this.getList1();
       this.getType();//类型
       this.remind();
   	}
@@ -808,6 +820,14 @@ del=(id)=>{
     API.downLoad(`/${API.ApiPath}/v1/contract/book/list/export`,params)
   }
 
+  callbacks=(key)=>{
+    if(key==1){
+      this.getList();
+    }else{
+      this.getList1();
+    }
+  }
+
 	render(){
     let options =[];
     if(this.state.nameList.length>0){
@@ -1055,7 +1075,7 @@ del=(id)=>{
 		return (
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
-          <Tabs defaultActiveKey="0"  className="common_tab_card">
+          <Tabs defaultActiveKey="0"  className="common_tab_card" onChange={this.callbacks}>
            <TabPane tab="履行过程中" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
