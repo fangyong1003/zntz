@@ -8,7 +8,7 @@ class CreateWorkflow extends Component {
 			case 1:// 用款
 				this.props.history.push({
 					pathname:'/finance/financeapply',
-					search:'?visible=show&&type==2'
+					search:'?visible=show&type=2'
 				});
 				break
 			case 2:// 还款
@@ -17,7 +17,7 @@ class CreateWorkflow extends Component {
 			case 3:// 合同
 				this.props.history.push({
 					pathname:'/contract/apply',
-					search:'?visible=show&type==2'
+					search:'?visible=show&type=2'
 				});
 				break
 			case 4:// 项目
