@@ -657,7 +657,7 @@ class PayManage extends Component {
             }
         })
     }
-    isChinese = s => {
+    isChineseStr = s => {
         var patrn= /[\u4E00-\u9FA5]|[\uFE30-\uFFA0]/gi;
         if(!patrn.exec(s)){
             return false;
@@ -708,7 +708,7 @@ class PayManage extends Component {
                                 incomeCustomerAccountTag = false;
                             }
                             let newIncomeBankName = '';
-                            if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)!=true){//OA并且非中文
+                            if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChineseStr(element.incomeBankName)!=true){//OA并且非中文
                                 newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
                             }else{//非OA或中文
                                 newIncomeBankName = element.incomeBankName;
@@ -791,7 +791,7 @@ class PayManage extends Component {
                         incomeCustomerAccountTag = false;
                     }
                     let newIncomeBankName = '';
-                    if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)!=true){//OA并且非中文
+                    if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChineseStr(element.incomeBankName)!=true){//OA并且非中文
                         newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
                     }else{//非OA或中文
                         newIncomeBankName = element.incomeBankName;
