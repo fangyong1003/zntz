@@ -657,6 +657,14 @@ class PayManage extends Component {
             }
         })
     }
+    isChinese = s => {
+        var patrn= /[\u4E00-\u9FA5]|[\uFE30-\uFFA0]/gi;
+        if(!patrn.exec(s)){
+            return false;
+        }else{
+            return true;
+        }
+    }
     submitPay = async () => {//支付
         if(this.state.showToggle==4){
             var values = await this.payFormRef.current.validateFields();
@@ -699,6 +707,12 @@ class PayManage extends Component {
                             }else{
                                 incomeCustomerAccountTag = false;
                             }
+                            let newIncomeBankName = '';
+                            if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)!=true){
+                                newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
+                            }else{
+                                newIncomeBankName = element.incomeBankName;
+                            }
                             arr.push({
                                 processId:verifyData.processId,
                                 executeType:verifyData.executeType,
@@ -712,7 +726,7 @@ class PayManage extends Component {
                                 
                                 expendCustomerAccountTag:expendCustomerAccountTag,
             
-                                incomeBankName:element.incomeBankName,
+                                incomeBankName:newIncomeBankName,
                                 incomeBankNo:element.incomeBankNo,
             
                                 incomeAccountName:element.incomeAccountName,
@@ -776,6 +790,12 @@ class PayManage extends Component {
                     }else{
                         incomeCustomerAccountTag = false;
                     }
+                    let newIncomeBankName = '';
+                    if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)!=true){
+                        newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
+                    }else{
+                        newIncomeBankName = element.incomeBankName;
+                    }
                     arr.push({
                         id:this.state.detail.detailList[index].id,
                         paymentId:this.state.rowData.id,
@@ -785,7 +805,7 @@ class PayManage extends Component {
                         
                         expendCustomerAccountTag:expendCustomerAccountTag,
 
-                        incomeBankName:element.incomeBankName,
+                        incomeBankName:newIncomeBankName,
                         incomeBankNo:element.incomeBankNo,
 
                         incomeAccountName:element.incomeAccountName,
@@ -1228,7 +1248,7 @@ class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']} rules={[{ required: true, message: '不能为空' }]}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
@@ -1487,7 +1507,7 @@ class PayManage extends Component {
                                                                 </Form.Item>
                                                             </div>
                                                             <div>
-                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']}>
+                                                                <Form.Item className="common_disabled" label="银行行号：" name={[field.name, 'incomeBankNo']} fieldKey={[field.fieldKey, 'incomeBankNo']} rules={[{ required: true, message: '不能为空' }]}>
                                                                     <Input disabled style={{width:'100%'}}/>
                                                                 </Form.Item>
                                                             </div>
