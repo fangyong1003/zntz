@@ -567,9 +567,9 @@ $goldColor: #BA9152;//金色
   height: 100vh;
   overflow: auto;
 }
-.site-layout-background::-webkit-scrollbar {
-                display: none;
-            }
+.site-layout-background::-webkit-scrollbar{
+    display: none;
+}
 .ellipsis{
   white-space: nowrap;
   overflow: hidden;
