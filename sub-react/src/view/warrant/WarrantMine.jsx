@@ -1173,7 +1173,8 @@ class WarrantMine extends Component {
 			}
 		})
     }
-    typeChange = value => {
+    typeChange = async value => {
+        await this.submitFormRef.current.setFieldsValue({warrantMethod:''});
         this.setState({
             typeCode:value,
         },()=>{
