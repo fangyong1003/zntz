@@ -115,23 +115,7 @@ $goldColor: #BA9152;//金色
 .paddingR{
   padding-right: 20px !important;
 }
-@media screen and (max-device-width: 1530px) {
-  .rightBtn{
-    display: none
-  }
-  .leftBtn{
-    display: block
-  }
-}
-@media screen and (min-device-width: 1530px) {
-  .rightBtn{
-    display: block;
-    margin-left:auto
-  }
-  .leftBtn{
-      display: none
-  }
-}
+
 .martop{
   margin-top: 15px;  
 }
@@ -318,6 +302,23 @@ $goldColor: #BA9152;//金色
       }
     }
 
+  }
+  @media screen and (max-width: 1510px) {
+    .rightBtn{
+      display: none
+    }
+    .leftBtn{
+      display: block
+    }
+  }
+  @media screen and (min-width: 1510px) {
+    .rightBtn{
+      display: block;
+      margin-left:auto
+    }
+    .leftBtn{
+        display: none
+    }
   }
 }
 
