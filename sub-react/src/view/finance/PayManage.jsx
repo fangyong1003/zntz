@@ -708,9 +708,10 @@ class PayManage extends Component {
                                 incomeCustomerAccountTag = false;
                             }
                             let newIncomeBankName = '';
-                            if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)!=true){
+                            if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)==false){//OA并且非中文
                                 newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
-                            }else{
+                            }
+                            if(this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'||this.isChinese(element.incomeBankName)==true){//非OA或中文
                                 newIncomeBankName = element.incomeBankName;
                             }
                             arr.push({
@@ -791,9 +792,10 @@ class PayManage extends Component {
                         incomeCustomerAccountTag = false;
                     }
                     let newIncomeBankName = '';
-                    if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)!=true){
+                    if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChinese(element.incomeBankName)==false){//OA并且非中文
                         newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
-                    }else{
+                    }
+                    if(this.state.detail.sourceChannel!='OA_FINANCE_EXPENSE'||this.isChinese(element.incomeBankName)==true){//非OA或中文
                         newIncomeBankName = element.incomeBankName;
                     }
                     arr.push({
