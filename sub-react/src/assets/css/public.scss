@@ -611,16 +611,16 @@ $goldColor: #BA9152;//金色
 .mainBox{
   height: 100vh;
   overflow: auto;
-  padding-bottom: 30px;
+  padding-bottom: 80px;
   border-radius: 6px;
 }
 .site-layout-background{
   height: 100vh;
   overflow: auto;
 }
-.site-layout-background::-webkit-scrollbar {
-                display: none;
-            }
+.site-layout-background::-webkit-scrollbar{
+    display: none;
+}
 .ellipsis{
   white-space: nowrap;
   overflow: hidden;
