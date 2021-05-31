@@ -853,7 +853,7 @@ class ContractApply extends Component {
         this.formRef.current.setFieldsValue({
           amount:this.state.projectList[i].amount,
           termNum:this.state.projectList[i].termNum,
-          title:this.state.projectList[i].relatedInfoName+date
+          title:this.state.projectList[i].relatedInfoName+'-'+date
         })
       }
     }
@@ -1256,7 +1256,7 @@ class ContractApply extends Component {
 
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide} common_cardsStyleForApply` }>
         <div className={styles.titles}>{this.state.title}</div>
-        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}/${date}`}} >
+        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}-${date}`}} >
         {qq}
           <Col span={24} className={styles.btns} >
                       <Button className="defaultBtn" onClick={this.hdCancel}>取消</Button>
