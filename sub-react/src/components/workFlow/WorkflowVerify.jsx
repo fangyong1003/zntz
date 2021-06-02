@@ -173,17 +173,20 @@ export default class WorkflowVerify extends Component {
             <div>
                 <div className="titlepp" style={{marginTop:'20px'}}> {workflowData.taskName}</div>
                 <Form {...layout} ref={this.formRef} name="searchform" onFinish={this.submitForm} className="common_formStyle">
-                    <Row>
-                        <Col span={24}>
-                            <Form.Item label="审批意见：" name="operationType" rules={[{ required: true, message: '审批意见不能为空' }]}>
-                                <Radio.Group onChange={this.verifyTypeChange} className="goldRadio">
-                                    {
-                                        (workflowData.executePermissionList || []).map(item=><Radio value={item.code} key={item.id}>{item.name}</Radio>)
-                                    }
-                                </Radio.Group>
-                            </Form.Item>
-                        </Col>
-                    </Row>
+                    {
+                        workflowData.businessCode=='SUMMARY_APPROVAL'?null://表决汇总无需审批意见
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="审批意见：" name="operationType" rules={[{ required: true, message: '审批意见不能为空' }]}>
+                                    <Radio.Group onChange={this.verifyTypeChange} className="goldRadio">
+                                        {
+                                            (workflowData.executePermissionList || []).map(item=><Radio value={item.code} key={item.id}>{item.name}</Radio>)
+                                        }
+                                    </Radio.Group>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    }
                     {
                         (workflowData.executeInfoList || []).map((item,index)=><FileArrRender itemData={item} fatherIndex={index}/>
                         )
