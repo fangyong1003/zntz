@@ -1124,7 +1124,7 @@ class ContractApply extends Component {
                 <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
                    <Input addonAfter="月"/> 
                 </Form.Item>
-                <Form.Item  label="合同预签订日期"className="labelWidth"  name="signTime">
+                <Form.Item  label="合同预签订日期"className="labelWidth"  name="signTime"  rules={[{required: true,message: '请输入合同预签订日期',},]}>
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
              </div>
@@ -1237,7 +1237,7 @@ class ContractApply extends Component {
          <div className={styles.titles}>{this.state.title}</div>
          <Form   ref={this.formRef1} className="common_formStyle1 accountForm boxs" onFinish={this.onFinish1} >
          <Row ><div className="bbt">
-                <Form.Item  label="合同预签订日期"className="labelWidth" name="signTime"  rules={[{required: true,message: '请选择合同预签订日期',},]}>
+                <Form.Item  label="合同签订日期"className="labelWidth" name="signTime"  rules={[{required: true,message: '请选择合同签订日期',},]}>
                      <DatePicker placeholder="签订日期" format="YYYY-MM-DD"/>
                 </Form.Item>
                 <Form.Item  label="移交原件时间"   className="labelWidth" name="transferTime"  rules={[{required: true,message: '请选择移交原件时间',},]}>
