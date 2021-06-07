@@ -1216,21 +1216,21 @@ class ProjectApply extends Component {
                                     <Row>
                                         <Col span={24}>
                                             <Form.Item label="风控措施：" name="riskControlMethod" rules={[{ required: true, message: '风控措施不能为空' }]} className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
                                     <Row>
                                         <Col span={24}>
                                             <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
                                     <Row>
                                         <Col span={24}>
                                             <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
@@ -1312,27 +1312,27 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
-                                            <Input placeholder="请输入" suffix="元"/>
+                                        <Form.Item label="投资周期：" name="termNum" rules={[{ required: true, message: '投资周期不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="月"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="投资周期：" name="termNum" rules={[{ required: true, message: '投资周期不能为空' }]}>
-                                            <Input placeholder="请输入" suffix="月"/>
+                                        <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
                                         <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
-                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
                                         <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
-                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
