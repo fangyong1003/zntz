@@ -306,7 +306,7 @@ export default class NewEdit extends Component{
                         <Row>
                             <Col span={12}>
                                 <Form.Item label="流程类型：" name="type" rules={[{required: true,message: '请选择流程类型'}]}>
-                                    <Select  onChange={this.typeChange}>
+                                    <Select onChange={this.typeChange}>
                                         {
                                             this.props.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }

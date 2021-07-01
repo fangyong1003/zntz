@@ -148,7 +148,7 @@ class WorkFlowList extends Component {
 	getTypeList = ()=>{
 		API.GET(`/${API.ApiPath}/v1/approval/model/type`).then(res=>{
             if(res.code=='000000'){
-                let objKeys = Object.keys(res.data);
+                let objKeys = Object.keys(res.data||{});
                 let arr = [];
                 let newArr = [{
                     label:'全部',

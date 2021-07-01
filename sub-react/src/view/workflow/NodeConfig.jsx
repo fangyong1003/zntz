@@ -105,7 +105,7 @@ export default class NodeConfig extends Component{
     }
     objectValueAllEmpty = (object) => {
         let isEmpty = true;
-        Object.keys(object).forEach(function(objKey){
+        (Object.keys(object||{})||[]).forEach(function(objKey){
             if(objKey!='targetTaskId'){
                 if(object[objKey] != null && object[objKey] != "" && object[objKey] != undefined){
                     isEmpty = false;

@@ -79,8 +79,8 @@ export default class AddNewNode extends Component{
 		API.GET(`/${API.ApiPath}/v1/approval/common/use/get/business/code`,{type:type}).then(res=>{
             if(res.code=='000000'){
                 let arr = [];
-                let keyArr = Object.keys(res.data);
-                let valArr = Object.values(res.data);
+                let keyArr = Object.keys(res.data||{});
+                let valArr = Object.values(res.data||{});
                 (keyArr||[]).forEach((element,index) => {
                     arr.push({
                         name:element,
@@ -108,7 +108,7 @@ export default class AddNewNode extends Component{
     getFileTypeList = (index,obj)=>{
 		API.GET(`/${API.ApiPath}/v1/approval/model/execute/info/type`).then(res=>{
             if(res.code=='000000'){                
-                let objKeys = Object.keys(res.data);
+                let objKeys = Object.keys(res.data||{});
                 let arr = [];
                 (objKeys || []).map(item=>{
                     arr.push({
@@ -170,7 +170,7 @@ export default class AddNewNode extends Component{
 	getModelType = ()=>{
 		API.GET(`/${API.ApiPath}/v1/approval/model/node/type`).then(res=>{
             if(res.code=='000000'){  
-                let objKeys = Object.keys(res.data);
+                let objKeys = Object.keys(res.data||{});
                 let newArr = [];
                 (objKeys || []).map(item=>{
                     newArr.push({
@@ -353,7 +353,7 @@ export default class AddNewNode extends Component{
     }
     objectValueAllEmpty = (object) => {
         let isEmpty = true;
-        Object.keys(object).forEach(function(objKey){
+        (Object.keys(object||{})||[]).forEach(function(objKey){
             if(objKey!='dataRange'){
                 if(object[objKey] != null && object[objKey] != "" && object[objKey] != undefined){
                     isEmpty = false;
