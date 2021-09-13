@@ -95,6 +95,10 @@ export default class WorkflowVerify extends Component {
     }
     render(){
         const { workflowData } = this.state;
+        const layout = {
+            labelCol: { span: 2 },
+            wrapperCol: { span: 21 },
+        };
         const fileChange = (info,fatherIndex) => {
             let newFileList = JSON.parse(JSON.stringify(this.state.fileList));
             if(info.file.status === 'error'){
@@ -104,6 +108,7 @@ export default class WorkflowVerify extends Component {
                 if(info.file.response.code!='000000'){
                     message.error(info.file.response.msg)
                     info.fileList.pop();
+                    newFileList[fatherIndex] = info.fileList;
                 }else{
                     newFileList[fatherIndex] = info.fileList;
                 }
@@ -112,10 +117,6 @@ export default class WorkflowVerify extends Component {
             }
             this.setState({fileList:[...newFileList]});
         }
-        const layout = {
-            labelCol: { span: 2 },
-            wrapperCol: { span: 21 },
-        };
         return(
             <div>
                 <div className="titlepp" style={{marginTop:'20px'}}> {workflowData.taskName}</div>
@@ -190,8 +191,7 @@ export default class WorkflowVerify extends Component {
                                         </Row>
                                     )
                             }
-                        }
-                        )
+                        })
                     }
                     {
                         this.state.verifyTypeValue=='GO_BACK'?
