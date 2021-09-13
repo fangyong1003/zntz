@@ -162,7 +162,6 @@ function RouteWithSubRoutes(route) {
 /*私有路由*/
 function PrivateRoute(props){
   let isLogin = JSON.parse(window.localStorage.getItem('user'));
-  console.log(props);
   return (
     <Route
       render={() =>

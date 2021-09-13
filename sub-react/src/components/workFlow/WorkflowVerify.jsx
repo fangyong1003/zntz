@@ -94,19 +94,23 @@ export default class WorkflowVerify extends Component {
         })
     }
     render(){
-        const { workflowData, fileList } = this.state;
+        const { workflowData } = this.state;
         const fileChange = (info,fatherIndex) => {
+            let newFileList = JSON.parse(JSON.stringify(this.state.fileList));
             if(info.file.status === 'error'){
                 message.error('上传失败')
                 info.fileList.pop();
-            }
-            let newFileList = fileList;
-            if(info.file.status != 'uploading'){
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }else{
+                    newFileList[fatherIndex] = info.fileList;
+                }
+            }else if(info.file.status === 'removed'){
                 newFileList[fatherIndex] = info.fileList;
             }
-            this.setState({
-                fileList:newFileList,
-            })
+            this.setState({fileList:[...newFileList]});
         }
         const layout = {
             labelCol: { span: 2 },

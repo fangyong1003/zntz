@@ -42,7 +42,6 @@ class System extends Component {
 		this.setState({
 			menuTreeNode: menuTreeNode
 		});
-		console.log(this.props.location.pathname);
 	}
   componentDidUpdate(){
     if(this.state.flag){
@@ -120,7 +119,6 @@ class System extends Component {
 		for(var j in tt[i].children){
 			if(tt[i].children[j].href == e.key){
 				pp = tt[i].children[j].meta||[];
-				console.log(pp);
 			}
 		}
 	}
@@ -192,7 +190,6 @@ class System extends Component {
 	}
 
   setOpen=(openKeys)=>{
-    console.log(openKeys,1111);
     if(openKeys.length===1||openKeys.lenght==0){
       this.setState({
         openKeys
@@ -225,7 +222,6 @@ class System extends Component {
 		};
 		const userInfo = JSON.parse(window.localStorage.getItem('user'));
 		const {openKeys} =this.state;
-		console.log(openKeys);
 		const path = this.props.location.pathname;
 		if(path!=''&&openKeys.length==0){
 			//刷新回显
@@ -236,7 +232,6 @@ class System extends Component {
 					}
 				}
 			}
-			console.log(openKeys);
 		}
 
 		// 渲染菜单是需要树状路由结构
