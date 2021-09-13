@@ -182,7 +182,6 @@ export default class WorkflowVerify extends Component {
                                                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                                     </Upload>
                                                 </Form.Item>
-                                                {JSON.stringify(this.state.fileList)}
                                             </Col>
                                         </Row>
                                     )
