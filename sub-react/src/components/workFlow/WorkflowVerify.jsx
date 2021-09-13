@@ -108,63 +108,6 @@ export default class WorkflowVerify extends Component {
                 fileList:newFileList,
             })
         }
-        const FileArrRender = function(props){
-            const { itemData,fatherIndex } = props
-            switch(itemData.dataType){
-                case 'TXT':
-                    return(
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                                    <Input/>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        )
-                case 'SELECT':
-                    return(
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                                    <Select allowClear={true}>
-                                        {   
-                                            itemData.dataRange?
-                                            (itemData.dataRange.split(',') || []).map(item=><Option value={item} key={item}>{item}</Option>):null
-                                        }
-                                    </Select> 
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                    )
-                case 'CHECKBOX':
-                    return(
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                                    <Checkbox.Group className="goldCheckBox">
-                                    {
-                                        itemData.dataRange?
-                                        (itemData.dataRange.split(',') || []).map(item=><Checkbox value={item} key={item}>{item}</Checkbox>):null
-                                    }
-                                    </Checkbox.Group>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                    )
-                case 'FILE':
-                    return(
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,fatherIndex)}} fileList={fileList[fatherIndex]}>
-                                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                                    </Upload>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                    )
-            }
-        }
         const layout = {
             labelCol: { span: 2 },
             wrapperCol: { span: 21 },
@@ -188,7 +131,63 @@ export default class WorkflowVerify extends Component {
                         </Row>
                     }
                     {
-                        (workflowData.executeInfoList || []).map((item,index)=><FileArrRender itemData={item} fatherIndex={index}/>
+                        (workflowData.executeInfoList || []).map((itemData,fatherIndex)=>{
+                            switch(itemData.dataType){
+                                case 'TXT':
+                                    return(
+                                        <Row>
+                                            <Col span={24}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                    <Input/>
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                        )
+                                case 'SELECT':
+                                    return(
+                                        <Row>
+                                            <Col span={24}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                    <Select allowClear={true}>
+                                                        {   
+                                                            itemData.dataRange?
+                                                            (itemData.dataRange.split(',') || []).map(item=><Option value={item} key={item}>{item}</Option>):null
+                                                        }
+                                                    </Select> 
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    )
+                                case 'CHECKBOX':
+                                    return(
+                                        <Row>
+                                            <Col span={24}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                    <Checkbox.Group className="goldCheckBox">
+                                                    {
+                                                        itemData.dataRange?
+                                                        (itemData.dataRange.split(',') || []).map(item=><Checkbox value={item} key={item}>{item}</Checkbox>):null
+                                                    }
+                                                    </Checkbox.Group>
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    )
+                                case 'FILE':
+                                    return(
+                                        <Row>
+                                            <Col span={24}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,fatherIndex)}} fileList={this.state.fileList[fatherIndex]}>
+                                                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                                    </Upload>
+                                                </Form.Item>
+                                                {JSON.stringify(this.state.fileList)}
+                                            </Col>
+                                        </Row>
+                                    )
+                            }
+                        }
                         )
                     }
                     {
