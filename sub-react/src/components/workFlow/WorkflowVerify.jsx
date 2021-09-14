@@ -114,6 +114,8 @@ export default class WorkflowVerify extends Component {
                 }
             }else if(info.file.status === 'removed'){
                 newFileList[fatherIndex] = info.fileList;
+            }else if(info.file.status === 'uploading'){
+                newFileList[fatherIndex] = info.fileList;
             }
             this.setState({fileList:[...newFileList]});
         }
