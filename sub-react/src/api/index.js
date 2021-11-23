@@ -12,7 +12,7 @@ axios.interceptors.request.use(function (config) {
 // 添加一个响应拦截器
 axios.interceptors.response.use(function(response){
   if (response.data && response.data.code){
-    if(response.data.code=='201003'){//session过期
+    if(response.data.code=='8001003'){//session过期
       window.localStorage.removeItem('user');
       window.localStorage.removeItem('mockroute');
       window.location.hash="/login"
@@ -39,6 +39,10 @@ axios.interceptors.response.use(function(response){
         case 505: err.message = 'HTTP版本不受支持(505)'; break;
         default: err.message = `连接出错(${err.response.status})!`;
       }
+    }else{
+      window.localStorage.removeItem('user');
+      window.localStorage.removeItem('mockroute');
+      window.location.hash="/login"
     }
     return Promise.reject(err);
 });
