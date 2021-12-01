@@ -12,7 +12,7 @@ axios.interceptors.request.use(function (config) {
 // 添加一个响应拦截器
 axios.interceptors.response.use(function(response){
   if (response.data && response.data.code){
-    if(response.data.code=='8001003'){//session过期
+    if(response.data.code=='201003'){//session过期
       window.localStorage.removeItem('user');
       window.localStorage.removeItem('mockroute');
       window.location.hash="/login"
