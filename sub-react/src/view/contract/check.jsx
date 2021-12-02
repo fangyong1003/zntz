@@ -7,8 +7,6 @@ import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
 import ContractShowcheck from '@/components/contract/contractShowcheck.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
-import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun,filterQueryString } from '@public/'
@@ -910,23 +908,27 @@ del=(id)=>{
 
     const bb =[];
     bb.push(
-      <Row >
-              <div className="bbt">
-                <Form.Item  label="提醒时间" name="remindTime"  className="labelWidth"  rules={[{required: true,message: '请选择提醒时间',},]}>
-                      <DatePicker placeholder="提醒时间" />
-                </Form.Item>
-                <Form.Item  label="提醒方式"className="labelWidth"  name="remindType"  rules={[{required: true,message: '请选择提醒方式',},]}>
-                      <Select>
-                       {remind}
-                    </Select>
-                  </Form.Item>
-          </div>
-          <div className="bbts">
-              <Form.Item  label="提醒内容"   name="remindRemark"  rules={[{required: true,message: '请输入提醒内容',},]}>
-                  <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入提醒内容" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入提醒内容',},]}/>
-              </Form.Item>
-          </div>
-      </Row>
+		<>
+			<Row>
+				<Col span={12}>
+					<Form.Item  label="提醒时间" name="remindTime"  className="labelWidth"  rules={[{required: true,message: '请选择提醒时间',}]}>
+						<DatePicker placeholder="提醒时间" />
+					</Form.Item>
+				</Col>
+				<Col span="12">
+					<Form.Item  label="提醒方式"className="labelWidth"  name="remindType"  rules={[{required: true,message: '请选择提醒方式',}]}>
+						<Select>{remind}</Select>
+					</Form.Item>
+				</Col>
+			</Row>
+			<Row>
+				<Col span={24}>
+					<Form.Item  label="提醒内容"   name="remindRemark"  rules={[{required: true,message: '请输入提醒内容',}]}>
+						<TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入提醒内容" className="fillTextarea" maxLength={500} showCount   rules={[{required: true,message: '请输入提醒内容',},]}/>
+					</Form.Item>
+				</Col>
+			</Row>
+		</>
     )
 
 
