@@ -238,32 +238,6 @@ export default class CountVerifyDetail extends Component {
                     </tbody>
                 </table>
                 }
-                <p className="fullScreenTitle" style={{marginTop:'20px'}}>评审意见统计</p>
-                <table className="longTable" style={{marginTop:'20px'}}>
-                    <tbody>
-                        <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
-                            <td style={{background:'#FAF9F8',width:'220px'}}>评委会委员姓名</td>
-                            <td style={{background:'#FAF9F8',width:'220px'}}>表决意见</td>
-                            <td style={{background:'#FAF9F8'}}>理由或说明</td>
-                        </tr>
-                        {
-                            (countMsg.reviewOperatorList || []).map(element=>
-                                <tr>
-                                    <td style={{width:'220px'}}>{element.operatorName}</td>
-                                    <td style={{width:'220px'}}>{element.operationTypeStr}</td>
-                                    <td>{element.remark}</td>
-                                </tr>
-                                )
-                        }
-                    </tbody>
-                </table>
-                <Form className="common_formStyle accountForm projectDetailForm">
-                    <Row>
-                        <Col>
-                            <Form.Item label="表决结果：">{countMsg.voteResult}</Form.Item>
-                        </Col>
-                    </Row>
-                </Form>
             </>
         )
     }

@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
 import moment from 'moment';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -17,6 +17,7 @@ class ProjectApply extends Component {
     searchFormRef = React.createRef()
     finishFormRef = React.createRef()
     repayFormRef = React.createRef()
+    suppleFormRef = React.createRef()
     state = {
         list: [
             {
@@ -32,26 +33,28 @@ class ProjectApply extends Component {
                 width:150,
             },
             {
-                title: '类型',
-                dataIndex: 'type',
-                key: 'type',
+                title: '金融业务类型',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
-                render:(text,record,index)=>this.formatterType(text)
             },
             {
-                title: '融资金额/投资金额（元）',
+                title: '二级细分业务',
+                dataIndex: 'typeDetailStr',
+                key: 'typeDetailStr',
+                width:150,
+            },
+            {
+                title: '金额（元）',
                 dataIndex: 'amount',
                 key: 'amount',
                 width:180,
             },
             {
-                title: '融资期限/投资周期',
-                dataIndex: 'termUnit',
-                key: 'termUnit',
+                title: '周期',
+                dataIndex: 'termStr',
+                key: 'termStr',
                 width:180,
-                render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
-                }</>
             },
             {
                 title: '发起人',
@@ -73,8 +76,8 @@ class ProjectApply extends Component {
             },
             {
                 title: '操作',
-                dataIndex: 'projectNo',
-                key: 'projectNo',
+                dataIndex: '',
+                key: '',
                 width:200,
                 fixed: 'right',
                 render:(text,record,index)=>
@@ -126,7 +129,7 @@ class ProjectApply extends Component {
                                 </>
                             :null
                         }
-                        <Button type="link" className="goldLink" size="small">补充</Button>
+                        <Button type="link" className="goldLink" size="small" onClick={()=>this.supplementFun(record)}>补充</Button>
                     </div>
             },
         ],
@@ -145,25 +148,21 @@ class ProjectApply extends Component {
         dialogTitle:'项目申请',
         typeOptions:[
             {
-                label:'权益类-可转债',
-                value:'EQUITY_KZZ',
+                label:'类固收',
+                value:'LSG',
             },
             {
-                label:'权益类-可交债',
-                value:'EQUITY_KJZ',
+                label:'股权投资业务',
+                value:'GQ',
             },
             {
-                label:'权益类-股票',
-                value:'EQUITY_GP',
+                label:'证券投资业务',
+                value:'ZQ',
             },
             {
-                label:'债项类-房产类',
-                value:'DEBT_HOUSE',
+                label:'基金投资业务',
+                value:'JJ',
             },
-            {
-                label:'债项类-非房产类',
-                value:'DEBT_NOT_HOUSE',
-            }
         ],
         typeOption:[
             {
@@ -171,43 +170,63 @@ class ProjectApply extends Component {
                 value:'',
             },
             {
-                label:'权益类-可转债',
-                value:'EQUITY_KZZ',
+                label:'类固收',
+                value:'LSG',
             },
             {
-                label:'权益类-可交债',
-                value:'EQUITY_KJZ',
+                label:'股权投资业务',
+                value:'GQ',
             },
             {
-                label:'权益类-股票',
-                value:'EQUITY_GP',
+                label:'证券投资业务',
+                value:'ZQ',
             },
             {
-                label:'债项类-房产类',
-                value:'DEBT_HOUSE',
+                label:'基金投资业务',
+                value:'JJ',
+            },
+        ],
+        lsgTypeDetailOptions:[
+            {
+                label:'委托贷款、明股实债',
+                value:'LSG_DEBT'
             },
             {
-                label:'债项类-非房产类',
-                value:'DEBT_NOT_HOUSE',
-            }
+                label:'可转债',
+                value:'LSG_CB'
+            },
+            {
+                label:'可交债',
+                value:'LSG_EB'
+            },
+        ],
+        gqTypeDetailOptions:[
+            {
+                label:'非上市股权直投',
+                value:'GQ_DIRECT'
+            },
+            {
+                label:'二级市场定增',
+                value:'GQ_STOCK_INCREASE'
+            },
+        ],
+        zqTypeDetailOptions:[
+            {
+                label:'二级市场股票交易',
+                value:'ZQ_STOCK_TRANS'
+            },
+        ],
+        jjTypeDetailOptions:[
+            {
+                label:'证券投资基金',
+                value:'JJ_FUND'
+            },
         ],
         statusOption:[
             {
                 label:'全部',
                 value:'',
             },
-            // {
-            //     label:'草稿',
-            //     value:0,
-            // },
-            // {
-            //     label:'审批中',
-            //     value:1,
-            // },
-            // {
-            //     label:'审批不通过',
-            //     value:2,
-            // },
             {
                 label:'存续',
                 value:3,
@@ -217,20 +236,14 @@ class ProjectApply extends Component {
                 value:4,
             },
         ],
-        financeOption:[
-            {
-                label:'委托贷款',
-                value:'ENTRUSTED_LOAN',
-            },
-            {
-                label:'明股实债',
-                value:'STOCK_DEBT',
-            },
-        ],
         repayOption:[
             {
                 label:'按季付息，到期还本',
                 value:'AJFX_DQHB',
+            },
+            {
+                label:'到期一次性还本付息',
+                value:'YCX',
             },
             {
                 label:'按月付息，到期还本',
@@ -245,12 +258,33 @@ class ProjectApply extends Component {
                 value:'DEBX',
             },
             {
-                label:'一次性还本付息',
-                value:'YCX',
+                label:'按月付息到期还本(20日结息)',
+                value:'XXHB_TWENTY_DAYS',
+            },
+            {
+                label:'分期还款',
+                value:'FQHK',
+            },
+            {
+                label:'随借随还',
+                value:'SJSH',
+            },
+            {
+                label:'组合贷款',
+                value:'ZHDK',
+            },
+            {
+                label:'到期一次性还本付息（当日计息）',
+                value:'YCX_DAY',
+            },
+            {
+                label:'等额本息(首期按持有天数计息)',
+                value:'DEBX_DAY',
             },
         ],
         curOption:[],
-        typeShow:true,
+        typeShow:'',
+        typeDetailShow:'',
         dueDiligenceFileList:[],
         materialFileList:[],
         isEqual:false,
@@ -267,6 +301,63 @@ class ProjectApply extends Component {
         contractMsg:'',
         overMsg:'',
         parentState:'',
+        suppleFileList:[],
+        stockPlaceOption:[
+            {
+                label:'上海',
+                value:'SHANG_HAI',
+            },
+            {
+                label:'深圳',
+                value:'SHEN_ZHEN',
+            },
+            {
+                label:'北京',
+                value:'BEI_JING',
+            },
+        ],
+        stockPlateOption:[
+            {
+                label:'主板',
+                value:'MAIN',
+            },
+            {
+                label:'中小板',
+                value:'SME',
+            },
+            {
+                label:'创业板',
+                value:'GEM',
+            },
+            {
+                label:'科创板',
+                value:'STAR',
+            },
+            {
+                label:'新三板',
+                value:'NEW_OTC',
+            },
+        ],
+        isPubulicOption:[
+            {
+                label:'公开发行',
+                value:'PUBLIC',
+            },
+            {
+                label:'非公开发行',
+                value:'PRIVATE',
+            },
+        ],
+        normalOption:[
+            {
+                label:'否',
+                value:'0',
+            },
+            {
+                label:'是',
+                value:'1',
+            },
+        ]
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -278,6 +369,34 @@ class ProjectApply extends Component {
         if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
             await this.addItem(1);
         }
+    }
+    suppleChange = info => {
+        if(info.file.status === 'error'){
+            message.error('上传失败')
+            info.fileList.pop();
+        }else if(info.file.status === 'done'){
+            if(info.file.response.code!='000000'){
+                message.error(info.file.response.msg)
+                info.fileList.pop();
+            }
+        }
+        this.setState({
+            suppleFileList:info.fileList,
+        })
+    }
+    submitsupple = async () => {
+        const values = await this.suppleFormRef.current.validateFields();
+        console.log(111,values);
+        this.setState({
+            showToggle:1,
+        })
+    }
+    supplementFun = async record => {
+        await this.suppleFormRef.current.resetFields();
+        this.setState({
+            showToggle:6,
+            rowData:record,
+        })
     }
     getQueryStr = () =>{
         let str = this.props.location.search;
@@ -337,22 +456,6 @@ class ProjectApply extends Component {
             }
         })
     }
-    formatterType = str =>{
-        switch(str){
-            case 'EQUITY_KZZ':
-                return '权益类-可转债'
-            case 'EQUITY_KJZ':
-                return '权益类-可交债'
-            case 'EQUITY_GP':
-                return '权益类-股票'
-            case 'DEBT_HOUSE':
-                return '债项类-房产类'
-            case 'DEBT_NOT_HOUSE':
-                return '债项类-非房产类'
-            default:
-                return ''
-        }
-    }
     formatterData = values => {
         let dueDiligenceReport=[];
         let projectMaterialReport=[];
@@ -377,7 +480,6 @@ class ProjectApply extends Component {
             processRemark:values.processRemark,
             dueDiligenceReport:dueDiligenceReport.join(','),
             projectMaterialReport:projectMaterialReport.join(','),
-            projectRemark:values.projectRemark,
             specialRemark:values.specialRemark,
             projectDebtDetailApply:{
                 projectApplyId:values.id,
@@ -387,11 +489,9 @@ class ProjectApply extends Component {
                 repaymentMethod:values.repaymentMethod,
                 yearRate:values.yearRate,
                 financingPurpose:values.financingPurpose,
-                managementYearRate:values.managementYearRate,
                 managementAmount:values.managementAmount,
                 managementAmountUnit:'YUAN_MONTH',
                 repaymentSource:values.repaymentSource,
-                riskControlMethod:values.riskControlMethod,
             },
         }
     }
@@ -465,14 +565,9 @@ class ProjectApply extends Component {
             name:values.name,
             type:values.type,
         })
-        let typeIsShow;
-        if(value=='DEBT_HOUSE'||value=='DEBT_NOT_HOUSE'){//债项
-            typeIsShow=true;
-        }else if(value=='EQUITY_KZZ'||value=='EQUITY_KJZ'||value=='EQUITY_GP'){//权益
-            typeIsShow=false;
-        }
         this.setState({
-            typeShow:typeIsShow,
+            typeShow:value,
+            typeDetailShow:'',
             dueDiligenceFileList:[],
             materialFileList:[],
             isEqual:false,
@@ -485,6 +580,9 @@ class ProjectApply extends Component {
             },
             totalAmount:0,
         })
+    }
+    typeDetailChange = async value => {
+        this.setState({typeDetailShow:value})
     }
     curChange = async value => {
         API.GET(`/${API.ApiPath}/v1/customer/view`,{customerNo:value}).then(async res=>{
@@ -721,7 +819,8 @@ class ProjectApply extends Component {
             isEqual:false,
             curTypeShow:'COMPANY',
             curOption:[],
-            typeShow:true,
+            typeShow:'',
+            typeDetailShow:'',
             objPath:{
                 certPath:'',
                 actualPath:'',
@@ -779,15 +878,12 @@ class ProjectApply extends Component {
                         repaymentMethod:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.repaymentMethod:'',
                         yearRate:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.yearRate:'',
                         financingPurpose:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.financingPurpose:'',
-                        managementYearRate:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.managementYearRate:'',
                         managementAmount:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.managementAmount:'',
                         repaymentSource:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.repaymentSource:'',
-                        riskControlMethod:res.data.projectDebtDetailApply?res.data.projectDebtDetailApply.riskControlMethod:'',
                         specialRemark:res.data.specialRemark,
                         processRemark:res.data.processRemark,
                         dueDiligenceReport:{fileList:fileNewArr},
                         projectMaterialReport:{fileList:fileNewArrs},
-                        projectRemark:res.data.projectRemark,
                     })
                     this.setState({
                         dueDiligenceFileList:fileNewArr,
@@ -807,7 +903,7 @@ class ProjectApply extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/apply/list`,{
+		API.POST(`/${API.ApiPath}/v2/project/apply/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             projectName:this.state.searchFormValue.name,
@@ -1017,7 +1113,7 @@ class ProjectApply extends Component {
                                     </Form.Item>
                                 </Col>
                                 <Col>
-                                    <Form.Item name="type" label="类型">
+                                    <Form.Item name="type" label="金融业务类型">
                                         <Select>
                                             {
                                                 (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
@@ -1091,7 +1187,7 @@ class ProjectApply extends Component {
                                 </Form.Item>
                             </Col>
                             <Col xl={{span:8}} lg={{span:12}}>
-                                <Form.Item label="业务类型：" name="type" rules={[{ required: true, message: '业务类型不能为空' }]}>
+                                <Form.Item label="金融业务分类：" name="type" rules={[{ required: true, message: '金融业务分类不能为空' }]}>
                                     <Select onChange={this.typeChange}>
                                         {
                                             (this.state.typeOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
@@ -1099,23 +1195,45 @@ class ProjectApply extends Component {
                                     </Select>
                                 </Form.Item>
                             </Col>
-                            <Col xl={{span:8}} lg={{span:12}}></Col>
+                            <Col xl={{span:8}} lg={{span:12}}>
+                                <Form.Item label="二级细分业务：" name="typeDetail" rules={[{ required: true, message: '二级细分业务不能为空' }]}>
+                                    <Select onChange={this.typeDetailChange}>
+                                        {
+                                            // 类固收
+                                            this.state.typeShow=='LSG'?(this.state.lsgTypeDetailOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>):null
+                                        }
+                                        {
+                                            // 股权投资
+                                            this.state.typeShow=='GQ'?(this.state.gqTypeDetailOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>):null
+                                        }
+                                        {
+                                            // 证券投资
+                                            this.state.typeShow=='ZQ'?(this.state.zqTypeDetailOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>):null
+                                        }
+                                        {
+                                            // 基金投资
+                                            this.state.typeShow=='JJ'?(this.state.jjTypeDetailOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>):null
+                                        }
+                                    </Select>
+                                </Form.Item>
+                            </Col>
                         </Row>
                         {
-                            this.state.typeShow?
+                            // 委托贷款、明股实债
+                            this.state.typeDetailShow=='LSG_DEBT'?
                                 <>
                                     <Row>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="融资方名称：" name="customerNo" rules={[{ required: true, message: '融资方名称不能为空' }]}>
+                                            <Form.Item label="融资人名称：" name="financingCustomerName" rules={[{ required: true, message: '融资人名称不能为空' }]}>
                                                 <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
                                                     {
                                                         (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
                                                     }
-                                                </Select>                               
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="融资方证件号：" name="certNumber" rules={[{ required: true, message: '融资方证件号不能为空' }]}>
+                                            <Form.Item label="融资人证件号：" name="financingCustomerNo" rules={[{ required: true, message: '融资人证件号不能为空' }]}>
                                                 <Input disabled/>
                                             </Form.Item>
                                         </Col>
@@ -1136,8 +1254,9 @@ class ProjectApply extends Component {
                                                 <Col xl={{span:8}} lg={{span:12}}>
                                                     <Form.Item label="法人是否实控人：" name="legalActualConsistent" rules={[{ required: true, message: '不能为空' }]}>
                                                         <Select disabled showArrow={false}>
-                                                            <Option value="0">否</Option>
-                                                            <Option value="1">是</Option>
+                                                            {
+                                                                (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                            }
                                                         </Select>    
                                                     </Form.Item>
                                                 </Col>
@@ -1159,22 +1278,19 @@ class ProjectApply extends Component {
                                             </>:null
                                         }
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="融资金额：" name="amount" rules={[{ required: true, message: '融资金额不能为空' }]}>
+                                            <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
                                                 <Input placeholder="请输入" suffix="元"/>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="融资期限：" name="termNum" rules={[{ required: true, message: '融资期限不能为空' }]}>
-                                                <Input placeholder="请输入" suffix="月"/>
-                                            </Form.Item>
-                                        </Col>
-                                        <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="融资方式：" name="financingType" rules={[{ required: true, message: '融资方式不能为空' }]}>
-                                                <Select>
-                                                    {
-                                                        (this.state.financeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                                    }
-                                                </Select>                                
+                                            <Form.Item label="投资期限：" name="term" rules={[{ required: true, message: '投资期限不能为空' }]}>
+                                                <Input.Group>
+                                                    <Input placeholder="请输入"/>
+                                                    <Select defaultValue="月">
+                                                        <Option value="月">月</Option>
+                                                        <Option value="年">年</Option>
+                                                    </Select>
+                                                </Input.Group>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
@@ -1187,134 +1303,847 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="年化收益率：" name="yearRate" rules={[{ required: true, message: '年化收益率不能为空' }]}>
+                                            <Form.Item label="年利率：" name="interestRate" rules={[{ required: true, message: '年利率不能为空' }]}>
                                                 <Input placeholder="请输入" suffix="%"/>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="融资用途：" name="financingPurpose" rules={[{ required: true, message: '融资用途不能为空' }]}>
+                                            <Form.Item label="年计息天数：" name="rateYearDays" rules={[{ required: true, message: '年计息天数不能为空' }]}>
+                                                <Select>
+                                                    <Option value="360" key="rateYearDays360">360天</Option>
+                                                    <Option value="365" key="rateYearDays365">365天</Option>
+                                                </Select>  
+                                            </Form.Item>
+                                        </Col>
+                                        <Col xl={{span:8}} lg={{span:12}}>
+                                            <Form.Item label="融资用途：" name="purpose" rules={[{ required: true, message: '融资用途不能为空' }]}>
                                                 <Input placeholder="请输入"/>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="管理费率：" name="managementYearRate">
-                                                <Input placeholder="请输入" suffix="%"/>
+                                            <Form.Item label="管理费用" name="serviceFee">
+                                                <Input.Group>
+                                                    <Input placeholder="请输入"/>
+                                                    <Select defaultValue="YUAN">
+                                                        <Option value="YUAN">元</Option>
+                                                        <Option value="MONTH">元/月</Option>
+                                                        <Option value="QUARTER">元/季</Option>
+                                                        <Option value="YEAR">元/年</Option>
+                                                    </Select>
+                                                </Input.Group>
                                             </Form.Item>
                                         </Col>
-                                        <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="管理费用" name="managementAmount">
-                                                <Input placeholder="请输入" suffix="元/月"/>
+                                    </Row>
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="资金用途：" name="purpose" rules={[{ required: true, message: '资金用途不能为空' }]} className="textareaForm">
+                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
                                     <Row>
                                         <Col span={24}>
                                             <Form.Item label="还款来源：" name="repaymentSource" rules={[{ required: true, message: '还款来源不能为空' }]} className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
+                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
                                     <Row>
                                         <Col span={24}>
-                                            <Form.Item label="风控措施：" name="riskControlMethod" rules={[{ required: true, message: '风控措施不能为空' }]} className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
-                                    <Row>
-                                        <Col span={24}>
-                                            <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
-                                    <Row>
-                                        <Col span={24}>
-                                            <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
-                                    {
-                                        this.state.objPath.certPath?
-                                        <Row>
-                                            <Col span={24}>
-                                                <Form.Item label="营业执照：" >
-                                                    {
-                                                        (this.state.objPath.certPath.split(',') || []).map(element=>
-                                                            <Image width={200} src={element} key={element}/>
-                                                        )
-                                                    }
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
-                                        :null
-                                    }
-                                    {
-                                        this.state.curTypeShow=='COMPANY'?<>
-                                            {
-                                                this.state.objPath.legalPath?
-                                                <Row>
-                                                    <Col span={24}>
-                                                        <Form.Item label="法人身份证：">
-                                                            {
-                                                                (this.state.objPath.legalPath.split(',') || []).map(element=>
-                                                                    <Image width={200} src={element} key={element}/>
-                                                                )
-                                                            }
-                                                        </Form.Item>
-                                                    </Col>
-                                                </Row>
-                                                :null
-                                            }
-                                            {
-                                                this.state.objPath.actualPath&&!this.state.isEqual?
-                                                <Row>
-                                                    <Col span={24}>
-                                                        <Form.Item label="实控人身份证：">
-                                                            {
-                                                                (this.state.objPath.actualPath.split(',') || []).map(element=>
-                                                                    <Image width={200} src={element} key={element}/>
-                                                                )
-                                                            }
-                                                        </Form.Item>
-                                                    </Col>
-                                                </Row>
-                                                :null
-                                            }
-                                        </>:null
-                                    }
-                                    <Row>
-                                        <Col span={24}>
-                                            <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple listType="picture-card">
-                                                    {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
-                                                </Upload>
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
-                                    <Row>
-                                        <Col span={24}>
-                                            <Form.Item label="项目材料：" name="projectMaterialReport">
-                                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
-                                                    {this.state.materialFileList.length >= 10 ? null : <PlusOutlined/>}
-                                                </Upload>
+                                            <Form.Item label="增信措施：" name="creditMethod" rules={[{ required: true, message: '增信措施不能为空' }]} className="textareaForm">
+                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
                                 </>
-                            :<>
+                            :null
+                        }
+                        {
+                            // 可转债
+                            this.state.typeDetailShow=='LSG_CB'?
+                            <>
+                                <Row>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="申报类型：" name="declareType" rules={[{ required: true, message: '申报类型不能为空' }]}>
+                                            <Select>
+                                                <Option value="ORDINARY" key="ORDINARY">普通申报</Option>
+                                                <Option value="POOL_ENTRY" key="POOL_ENTRY">入池申报</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行人名称：" name="financingCustomerName" rules={[{ required: true, message: '债券发行人名称不能为空' }]}>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票简称：" name="stockName" rules={[{ required: true, message: '股票简称不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票代码：" name="stockNo" rules={[{ required: true, message: '股票代码不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col><Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票上市场所：" name="stockPlace" rules={[{ required: true, message: '股票上市场所不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>  
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票上市板块：" name="stockPlate" rules={[{ required: true, message: '股票上市板块不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlateOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行方式：" name="bondIssueMethod" rules={[{ required: true, message: '债券发行方式不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.isPubulicOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行时间：" name="bondIssueDate" rules={[{ required: true, message: '债券发行时间不能为空' }]}>
+                                            <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行规模：" name="bondIssueScale" rules={[{ required: true, message: '债券发行规模不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行期限：" name="" rules={[{ required: true, message: '债券发行期限不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="年"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="初始转股价格：" name="bondIssueTerm" rules={[{ required: true, message: '初始转股价格不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元/股"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="最新转股价格：" name="conversionPriceInit" rules={[{ required: true, message: '最新转股价格不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元/股"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资方式：" name="investMethod" rules={[{ required: true, message: '投资方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="STOCK" key="STOCK">二级市场交易</Option>
+                                                <Option value="BLOCK_TRADE" key="BLOCK_TRADE">大宗交易</Option>
+                                                <Option value="OFFLINE" key="OFFLINE">网下申购</Option>
+                                                <Option value="ONLINE" key="ONLINE">网上申购</Option>
+                                                <Option value="OTHER" key="OTHER">其他申购</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="转股期限：" name="conversionPriceTerm" rules={[{ required: true, message: '转股期限不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="月"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="计息方式：" name="interestMethod" rules={[{ required: true, message: '计息方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="FIXED" key="FIXED">固定利息</Option>
+                                                <Option value="LADDER" key="LADDER">阶梯利率</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券票面利率：" name="bondInterestRate" rules={[{ required: true, message: '债券票面利率不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="到期补偿利率：" name="expireCompensateRate" rules={[{ required: true, message: '到期补偿利率不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="投资标的：" name="projectRemark" rules={[{ required: true, message: '投资标的不能为空' }]} className="textareaForm">
+                                        <Form.Item label="赎回条款：" name="redemptionClause" className="textareaForm" rules={[{ required: true, message: '赎回条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="回售条款：" name="resaleClause" className="textareaForm" rules={[{ required: true, message: '回售条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="下修条款：" name="revisedClause" className="textareaForm" rules={[{ required: true, message: '下修条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm" rules={[{ required: true, message: '其他条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                            </>
+                            :null
+                        }
+                        {
+                            // 可交债
+                            this.state.typeDetailShow=='LSG_EB'?
+                            <>
+                                <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="投资周期：" name="termNum" rules={[{ required: true, message: '投资周期不能为空' }]}>
+                                        <Form.Item label="债券发行人名称：" name="financingCustomerName" rules={[{ required: true, message: '债券发行人名称不能为空' }]}>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="标的公司名称：" name="targetCustomerNo" rules={[{ required: true, message: '标的公司名称不能为空' }]}>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="标的股票简称：" name="stockName" rules={[{ required: true, message: '标的股票简称不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="标的股票代码：" name="stockNo" rules={[{ required: true, message: '标的股票代码不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="标的股票上市场所：" name="stockPlace" rules={[{ required: true, message: '标的股票上市场所不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>  
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="标的股票上市板块：" name="stockPlate" rules={[{ required: true, message: '标的股票上市板块不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlateOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行方式：" name="bondIssueMethod" rules={[{ required: true, message: '债券发行方式不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.isPubulicOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行时间：" name="bondIssueDate">
+                                            <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行规模：" name="" rules={[{ required: true, message: '债券发行规模不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="万元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资金额：" name="bondIssueScale" rules={[{ required: true, message: '投资金额不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="万元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资方式：" name="interestMethod" rules={[{ required: true, message: '投资方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="STOCK" key="STOCK">二级市场交易</Option>
+                                                <Option value="BLOCK_TRADE" key="BLOCK_TRADE">大宗交易</Option>
+                                                <Option value="OFFLINE" key="OFFLINE">网下申购</Option>
+                                                <Option value="ONLINE" key="ONLINE">网上申购</Option>
+                                                <Option value="OTHER" key="OTHER">其他申购</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="初始转股价格：" name="conversionPriceInit">
+                                            <Input placeholder="请输入" suffix="元/股"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="转股期限：" name="" rules={[{ required: true, message: '转股期限不能为空' }]}>
                                             <Input placeholder="请输入" suffix="月"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券发行期限：" name="conversionPriceTerm" rules={[{ required: true, message: '债券发行期限不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="年"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="计息方式：" name="investMethod" rules={[{ required: true, message: '计息方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="FIXED" key="FIXED">固定利息</Option>
+                                                <Option value="LADDER" key="LADDER">阶梯利率</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="债券票面利率：" name="bondInterestRate">
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="到期补偿利率：" name="expireCompensateRate">
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="担保条款：" name="guaranteeClause" className="textareaForm" rules={[{ required: true, message: '担保条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="赎回条款：" name="redemptionClause" className="textareaForm" rules={[{ required: true, message: '赎回条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="回售条款：" name="resaleClause" className="textareaForm" rules={[{ required: true, message: '回售条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="下修条款：" name="revisedClause" className="textareaForm" rules={[{ required: true, message: '下修条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm" rules={[{ required: true, message: '其他条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                            </>
+                            :null
+                        }
+                        {
+                            // 非上市股权直投
+                            this.state.typeDetailShow=='GQ_DIRECT'?
+                            <>
+                                <Row>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="融资人名称：" name="customerNo" rules={[{ required: true, message: '融资人名称不能为空' }]}>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>                               
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="融资人证件号：" name="certNumber" rules={[{ required: true, message: '融资人证件号不能为空' }]}>
+                                            <Input disabled/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}></Col>
+                                    {
+                                        this.state.curTypeShow=='COMPANY'?
+                                        <>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label="法人名称：" name="legalName" rules={[{ required: true, message: '法人名称不能为空' }]}>
+                                                    <Input disabled/>
+                                                </Form.Item>
+                                            </Col>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label="法人证件号：" name="legalIdNo" rules={[{ required: true, message: '法人证件号不能为空' }]}>
+                                                    <Input disabled/>
+                                                </Form.Item>
+                                            </Col>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label="法人是否实控人：" name="legalActualConsistent" rules={[{ required: true, message: '不能为空' }]}>
+                                                    <Select disabled showArrow={false}>
+                                                        {
+                                                            (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                        }
+                                                    </Select>    
+                                                </Form.Item>
+                                            </Col>
+                                            {
+                                                this.state.isEqual?null:
+                                                <>
+                                                    <Col xl={{span:8}} lg={{span:12}}>
+                                                        <Form.Item label="实控人名称：" name="actualName">
+                                                        <Input disabled/>
+                                                        </Form.Item>
+                                                    </Col>
+                                                    <Col xl={{span:8}} lg={{span:12}}>
+                                                        <Form.Item label="实控人证件号：" name="actualIdNo">
+                                                            <Input disabled/>
+                                                        </Form.Item>
+                                                    </Col>
+                                                </>
+                                            }
+                                        </>:null
+                                    }
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资轮次：" name="investRounds" rules={[{ required: true, message: '投资轮次不能为空' }]}>
+                                            <Select>
+                                                <Option value="ANGEL" key="ANGEL">天使轮</Option>
+                                                <Option value="PRE_A" key="PRE_A">Pre-A轮</Option>
+                                                <Option value="SERIES_A" key="SERIES_A">A轮</Option>
+                                                <Option value="SERIES_B" key="SERIES_B">B轮</Option>
+                                                <Option value="SERIES_C" key="SERIES_C">C轮</Option>
+                                                <Option value="SERIES_D" key="SERIES_D">D轮</Option>
+                                                <Option value="SERIES_E" key="SERIES_E">E轮</Option>
+                                                <Option value="SERIES_F" key="SERIES_F">F轮</Option>
+                                                <Option value="PRE_IPO" key="PRE_IPO">Pre-IPO轮</Option>
+                                                <Option value="OTHER" key="OTHER">其他</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资股数：" name="investStockNum" rules={[{ required: true, message: '投资股数不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="股"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投后股权占比：" name="stockProportion	" rules={[{ required: true, message: '投后股权占比不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="退出方式：" name="exitMethod" rules={[{ required: true, message: '退出方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="IPO" key="IPO">IPO退出</Option>
+                                                <Option value="BACKDOOR_LISTING" key="BACKDOOR_LISTING">借壳上市退出</Option>
+                                                <Option value="MERGER" key="MERGER">并购退出</Option>
+                                                <Option value="NEW_OTC" key="NEW_OTC">新三板退出</Option>
+                                                <Option value="EQUITY_EXIT" key="EQUITY_EXIT">股权转让</Option>
+                                                <Option value="BUY_BACK" key="BUY_BACK">回购退出</Option>
+                                                <Option value="LIQUIDATION" key="LIQUIDATION">清算退出</Option>
+                                                <Option value="OTHER" key="OTHER">其他</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="交易结构条款：" name="transactionStructureClause" className="textareaForm" rules={[{ required: true, message: '交易结构条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="先决条件条款：" name="conditionsPrecedentClause" className="textareaForm" rules={[{ required: true, message: '先决条件条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="承诺与保证条款：" name="covenantsWarrantiesClause" className="textareaForm" rules={[{ required: true, message: '承诺与保证条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="公司治理条款：" name="corporateGovernanceClause" className="textareaForm" rules={[{ required: true, message: '公司治理条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="反稀释条款：" name="antiDilutionClause" className="textareaForm" rules={[{ required: true, message: '反稀释条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="估值调整条款：" name="valuationAdjustmentClause" className="textareaForm" rules={[{ required: true, message: '估值调整条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="出售权条款：" name="saleClause" className="textareaForm" rules={[{ required: true, message: '出售权条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="清算优先权条款：" name="" className="textareaForm" rules={[{ required: true, message: '清算优先权条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="清算优先权条款：" name="liquidationPreferenceClause" className="textareaForm" rules={[{ required: true, message: '清算优先权条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm" rules={[{ required: true, message: '其他条款不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+
+                            </>
+                            :null
+                        }
+                        {
+                            // 二级市场定增
+                            this.state.typeDetailShow=='GQ_STOCK_INCREASE'?
+                            <>
+                                <Row>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="发行人名称：" name="financingCustomerName" rules={[{ required: true, message: '发行人名称不能为空' }]}>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col> <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票简称：" name="" rules={[{ required: true, message: '股票简称不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票代码：" name="name" rules={[{ required: true, message: '股票代码不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票上市场所：" name="place" rules={[{ required: true, message: '股票上市场所不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>  
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票上市板块：" name="plate" rules={[{ required: true, message: '股票上市板块不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlateOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票总股本：" name="totalEquity" rules={[{ required: true, message: '股票总股本不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="万股"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票总市值：" name="totalValue" rules={[{ required: true, message: '股票总市值不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="万元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="定增发行规模：" name="increaseIssueScale" rules={[{ required: true, message: '定增发行规模不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="万元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="募集资金：" name="amount" rules={[{ required: true, message: '募集资金不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="万元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="限售期限：" name="restrictedTerm" rules={[{ required: true, message: '限售期限不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="月"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="证监会通过公告日：" name="passedDate" rules={[{ required: true, message: '证监会通过公告日不能为空' }]}>
+                                            <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="我司拟参与定增金额：" name="participateAmount" rules={[{ required: true, message: '我司拟参与定增金额不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="万元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="是否有价格上限：" name="priceCapTag" rules={[{ required: true, message: '股票上市板块不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="我司参与定增价格上限：" name="priceCap">
+                                            <Input placeholder="请输入" suffix="元/股"/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="募集用途：" name="purpose" className="textareaForm" rules={[{ required: true, message: '募集用途不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                            </>
+                            :null
+                        }
+                        {
+                            // 二级市场股票交易
+                            this.state.typeDetailShow=='ZQ_STOCK_TRANS'?
+                            <>
+                                <Row>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="申报类型：" name="declareType" rules={[{ required: true, message: '申报类型不能为空' }]}>
+                                            <Select>
+                                                <Option value="POOL_ENTRY" key="POOL_ENTRY">入池申报</Option>
+                                            </Select>  
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="上市公司名称：" name="termNum" rules={[{ required: true, message: '上市公司名称不能为空' }]}>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="上市公司性质：" name="" rules={[{ required: true, message: '上市公司性质不能为空' }]}>
+                                            <Select>
+                                                <Option value="CENTRAL_STATE_OWNED" key="CENTRAL_STATE_OWNED">中央国资</Option>
+                                                <Option value="LOCAL_STATE_OWNED" key="LOCAL_STATE_OWNED">地方国资</Option>
+                                                <Option value="PRIVATE_OWNED" key="PRIVATE_OWNED">民营</Option>
+                                                <Option value="OTHER" key="OTHER">其他</Option>
+                                            </Select>  
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="两高一剩行业：" name="companyExcessTag" rules={[{ required: true, message: '上市公司性质不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>  
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票简称：" name="name" rules={[{ required: true, message: '股票简称不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票代码：" name="no" rules={[{ required: true, message: '股票代码不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票上市场所：" name="place" rules={[{ required: true, message: '股票上市场所不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>  
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="股票上市板块：" name="plate" rules={[{ required: true, message: '股票上市板块不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.stockPlateOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="风险警示或退市整理股票：" name="warningStock" rules={[{ required: true, message: '风险警示或退市整理股票不能为空' }]}>
+                                            <Select>
+                                                {
+                                                    (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                }
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="总股本：" name="totalEquity" rules={[{ required: true, message: '总股本不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="股"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="总市值：" name="totalValue" rules={[{ required: true, message: '总市值不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="流通股：" name="tradableNum" rules={[{ required: true, message: '流通股不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="股"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="流通市值：" name="tradableValue" rules={[{ required: true, message: '流通市值不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资方式：" name="investMethod" rules={[{ required: true, message: '投资方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="STOCK" key="STOCK">二级市场交易</Option>
+                                                <Option value="BLOCK_TRADE" key="BLOCK_TRADE">大宗交易</Option>
+                                                <Option value="OFFLINE" key="OFFLINE">网下申购</Option>
+                                                <Option value="ONLINE" key="ONLINE">网上申购</Option>
+                                                <Option value="OTHER" key="OTHER">其他申购</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="预期买入价格区间：" name="purchaseAmount" rules={[{ required: true, message: '预期买入价格区间不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元/股"/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+
+                            </>
+                            :null
+                        }
+                        {
+                            // 证券投资基金
+                            this.state.typeDetailShow=='JJ_FUND'?
+                            <>
+                                <Row>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金管理人名称：" name="financingCustomerName" rules={[{ required: true, message: '基金管理人名称不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金管理人证件号：" name="financingCustomerNo" rules={[{ required: true, message: '基金管理人证件号不能为空' }]}>
+                                            <Input placeholder="请输入" disabled/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="法人/执行事务合伙人名称：" name="partnerCustomerName" rules={[{ required: true, message: '法人/执行事务合伙人不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="法人/执行事务合伙人证件号：" name="partnerCustomerNo" rules={[{ required: true, message: '法人/执行事务合伙人证件号不能为空' }]}>
+                                            <Input placeholder="请输入" disabled/>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金名称：" name="fundName" rules={[{ required: true, message: '基金名称不能为空' }]}>
+                                            <Input placeholder="请输入"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金募集规模：" name="fundScale" rules={[{ required: true, message: '基金募集规模不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金存续期：" name="fundTerm" rules={[{ required: true, message: '基金存续期不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="年"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金出资方式：" name="investMethod" rules={[{ required: true, message: '基金出资方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="CURRENCY" key="CURRENCY">货币出资</Option>
+                                                <Option value="NOT_CURRENCY" key="NOT_CURRENCY">非货币出资</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金管理方式：" name="managementMethod" rules={[{ required: true, message: '基金管理方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="SELF" key="SELF">自我管理</Option>
+                                                <Option value="MANDATORY" key="MANDATORY">受托管理</Option>
+                                            </Select>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="基金管理费率：" name="serviceRate" rules={[{ required: true, message: '基金管理费率不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="投资方式：" name="investMethod" rules={[{ required: true, message: '投资方式不能为空' }]}>
+                                            <Select>
+                                                <Option value="APPLY" key="APPLY">申购</Option>
+                                                <Option value="SUBSCRIPTION" key="SUBSCRIPTION">认购</Option>
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -1325,38 +2154,126 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
-                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
+                                        <Form.Item label="基金投资范围：" name="investRange" className="textareaForm" rules={[{ required: true, message: '基金投资范围不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
-                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={500} showCount/>
+                                        <Form.Item label="基金投资策略：" name="investStrategy" className="textareaForm" rules={[{ required: true, message: '基金投资策略不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple listType="picture-card">
-                                                {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
-                                            </Upload>
+                                        <Form.Item label="基金投资限制：" name="investLimit" className="textareaForm" rules={[{ required: true, message: '基金投资限制不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="项目材料：" name="projectMaterialReport">
-                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
-                                                {this.state.materialFileList.length >= 3 ? null : <PlusOutlined/>}
-                                            </Upload>
+                                        <Form.Item label="基金收益分配：" name="incomeDistribution" className="textareaForm" rules={[{ required: true, message: '基金收益分配不能为空' }]}>
+                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                             </>
+                            :null
                         }
+                        {/* 公共部分 */}
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        {
+                            this.state.objPath.certPath?
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="营业执照：" >
+                                        {
+                                            (this.state.objPath.certPath.split(',') || []).map(element=>
+                                                <Image width={200} src={element} key={element}/>
+                                            )
+                                        }
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            :null
+                        }
+                        {
+                            this.state.curTypeShow=='COMPANY'?<>
+                                {
+                                    this.state.objPath.legalPath?
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="法人身份证：">
+                                                {
+                                                    (this.state.objPath.legalPath.split(',') || []).map(element=>
+                                                        <Image width={200} src={element} key={element}/>
+                                                    )
+                                                }
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    :null
+                                }
+                                {
+                                    this.state.objPath.actualPath&&!this.state.isEqual?
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="实控人身份证：">
+                                                {
+                                                    (this.state.objPath.actualPath.split(',') || []).map(element=>
+                                                        <Image width={200} src={element} key={element}/>
+                                                    )
+                                                }
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    :null
+                                }
+                            </>:null
+                        }
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple listType="picture-card">
+                                        {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
+                                    </Upload>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="项目材料：" name="projectMaterialReport">
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
+                                        {this.state.materialFileList.length >= 10 ? null : <PlusOutlined/>}
+                                    </Upload>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="其他资料：" name="otherReport">
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={[]} onChange="" onPreview={handlePreview} multiple listType="picture-card">
+                                        {[].length >= 10 ? null : <PlusOutlined/>}
+                                    </Upload>
+                                </Form.Item>
+                            </Col>
+                        </Row>
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={()=>this.cancelModal(1)}>取 消</Button>
@@ -1464,6 +2381,35 @@ class ProjectApply extends Component {
                         </>
                         :null
                     }
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==6?'':'none'}`}}>
+                    <p className="fullScreenTitle">补充资料</p>
+                    <Form ref={this.suppleFormRef} name="suppleForm" onFinish={this.submitsupple} className="common_formStyle accountForm">
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="项目名称：">
+                                    <span style={{lineHeight:'40px'}}>{this.state.rowData.name}</span>
+                                </Form.Item>
+                            </Col>
+                            <Col span={24}>
+                                <Form.Item label="补充附件：" name="" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.suppleFileList} onChange={this.fileChange} onPreview={this.handlePreview}>
+                                        <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                                    </Upload>
+                                </Form.Item>
+                            </Col>
+                            
+                            <Col span={24}>
+                                <Form.Item label="申请说明：" name="" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" maxLength={500} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="goldBtn" onClick={this.submitsupple}>提 交</Button>
+                    </div>
                 </div>
 			</div>
 		)
