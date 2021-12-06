@@ -144,7 +144,7 @@ class ProjectApply extends Component {
             status:'',
         },
         showToggle:1,
-        rowData:'',
+        rowData:{},
         dialogTitle:'项目申请',
         typeOptions:[
             {
@@ -357,7 +357,11 @@ class ProjectApply extends Component {
                 label:'是',
                 value:'1',
             },
-        ]
+        ],
+        declareTypeVal:'',
+        interestMethodVal:'',
+        bondIssueTermVal:[],
+        priceCapTagVal:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -369,6 +373,39 @@ class ProjectApply extends Component {
         if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
             await this.addItem(1);
         }
+    }
+    bondIssueTermBlur = async e => {//可转债 债券发行期限改变
+        let arr = [];
+        var r = /^[0-9]*[1-9][0-9]*$/　　//正整数
+        if(r.test(Number(e.target.value))){
+            if(Number(e.target.value)>0&&Number(e.target.value)<=20){
+                for (let index=0;index<Number(e.target.value);index++){
+                    arr.push(index);
+                }
+            }else{
+                message.warning('请输入1-10的正整数');
+                await this.submitformRef.current.setFieldsValue({
+                    bondIssueTerm:''
+                })
+                arr = [];
+            }
+        }else{
+            message.warning('请输入正整数');
+            await this.submitformRef.current.setFieldsValue({
+                bondIssueTerm:''
+            })
+            arr = [];
+        }
+        this.setState({bondIssueTermVal:[...arr]})
+    }
+    interestMethodChange = val => {//可转债 计息方式改变
+        this.setState({interestMethodVal:val})
+    }
+    declareTypeChange = val => {//可转债 申报类型改变
+        this.setState({declareTypeVal:val})
+    }
+    priceCapTagChange = val => {//股权投资业务 二级市场定增
+        this.setState({priceCapTagVal:val})
     }
     suppleChange = info => {
         if(info.file.status === 'error'){
@@ -686,7 +723,7 @@ class ProjectApply extends Component {
         }
         this.setState({
             totalAmount:resData,
-            rowData:record,
+            rowData:record||{},
             showToggle:5,
         },()=>{
             if(record.processTaskType=='START_NODE'){
@@ -1365,7 +1402,7 @@ class ProjectApply extends Component {
                                 <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="申报类型：" name="declareType" rules={[{ required: true, message: '申报类型不能为空' }]}>
-                                            <Select>
+                                            <Select onChange={this.declareTypeChange}>
                                                 <Option value="ORDINARY" key="ORDINARY">普通申报</Option>
                                                 <Option value="POOL_ENTRY" key="POOL_ENTRY">入池申报</Option>
                                             </Select>
@@ -1417,7 +1454,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="债券发行时间：" name="bondIssueDate" rules={[{ required: true, message: '债券发行时间不能为空' }]}>
+                                        <Form.Item label="债券发行时间：" name="bondIssueDate" rules={this.state.declareTypeVal=='POOL_ENTRY'?[{ required: true, message: '债券发行时间不能为空' }]:null}>
                                             <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
                                         </Form.Item>
                                     </Col>
@@ -1427,17 +1464,17 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="债券发行期限：" name="" rules={[{ required: true, message: '债券发行期限不能为空' }]}>
-                                            <Input placeholder="请输入" suffix="年"/>
+                                        <Form.Item label="债券发行期限：" name="bondIssueTerm" rules={[{ required: true, message: '债券发行期限不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="年" onBlur={this.bondIssueTermBlur}/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="初始转股价格：" name="bondIssueTerm" rules={[{ required: true, message: '初始转股价格不能为空' }]}>
+                                        <Form.Item label="初始转股价格：" name="conversionPriceInit" rules={this.state.declareTypeVal=='POOL_ENTRY'?[{ required: true, message: '初始转股价格不能为空' }]:null}>
                                             <Input placeholder="请输入" suffix="元/股"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="最新转股价格：" name="conversionPriceInit" rules={[{ required: true, message: '最新转股价格不能为空' }]}>
+                                        <Form.Item label="最新转股价格：" name="conversionPriceInit" rules={this.state.declareTypeVal=='POOL_ENTRY'?[{ required: true, message: '最新转股价格不能为空' }]:null}>
                                             <Input placeholder="请输入" suffix="元/股"/>
                                         </Form.Item>
                                     </Col>
@@ -1464,17 +1501,29 @@ class ProjectApply extends Component {
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="计息方式：" name="interestMethod" rules={[{ required: true, message: '计息方式不能为空' }]}>
-                                            <Select>
+                                            <Select onChange={this.interestMethodChange}>
                                                 <Option value="FIXED" key="FIXED">固定利息</Option>
                                                 <Option value="LADDER" key="LADDER">阶梯利率</Option>
                                             </Select>
                                         </Form.Item>
                                     </Col>
-                                    <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="债券票面利率：" name="bondInterestRate" rules={[{ required: true, message: '债券票面利率不能为空' }]}>
-                                            <Input placeholder="请输入" suffix="%"/>
-                                        </Form.Item>
-                                    </Col>
+                                    {
+                                        this.state.interestMethodVal=='FIXED'?
+                                        <Col xl={{span:8}} lg={{span:12}}>
+                                            <Form.Item label="债券票面利率：" name="bondInterestRate" rules={[{ required: true, message: '债券票面利率不能为空' }]}>
+                                                <Input placeholder="请输入" suffix="%"/>
+                                            </Form.Item>
+                                        </Col>:null
+                                    }
+                                    {
+                                        this.state.interestMethodVal=='LADDER'?
+                                        this.state.bondIssueTermVal.map((item,index)=>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label={`第${index+1}年票面利率`} name="bondInterestRate" rules={[{ required: true, message: '债券票面利率不能为空' }]}>
+                                                    <Input placeholder="请输入" suffix="%"/>
+                                                </Form.Item>
+                                            </Col>):null
+                                    }
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="到期补偿利率：" name="expireCompensateRate" rules={[{ required: true, message: '到期补偿利率不能为空' }]}>
                                             <Input placeholder="请输入" suffix="%"/>
@@ -1927,18 +1976,21 @@ class ProjectApply extends Component {
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="是否有价格上限：" name="priceCapTag" rules={[{ required: true, message: '股票上市板块不能为空' }]}>
-                                            <Select>
+                                            <Select onChange={this.priceCapTagChange}>
                                                 {
                                                     (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                 }
                                             </Select>
                                         </Form.Item>
                                     </Col>
-                                    <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="我司参与定增价格上限：" name="priceCap">
-                                            <Input placeholder="请输入" suffix="元/股"/>
-                                        </Form.Item>
-                                    </Col>
+                                    {
+                                        this.state.priceCapTagVal==1?
+                                        <Col xl={{span:8}} lg={{span:12}}>
+                                            <Form.Item label="我司参与定增价格上限：" name="priceCap">
+                                                <Input placeholder="请输入" suffix="元/股"/>
+                                            </Form.Item>
+                                        </Col>:null
+                                    }
                                 </Row>
                                 <Row>
                                     <Col span={24}>
