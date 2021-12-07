@@ -287,6 +287,7 @@ class ProjectApply extends Component {
         typeDetailShow:'',
         dueDiligenceFileList:[],
         materialFileList:[],
+        otherFileList:[],
         isEqual:false,
         curTypeShow:'COMPANY',
         objPath:{
@@ -494,219 +495,223 @@ class ProjectApply extends Component {
         })
     }
     formatterData = values => {
+        let dueDiligenceReportList=[];
+        let projectMaterialReportList=[];
+        let otherReportList=[];
+        (values.dueDiligenceReport?values.dueDiligenceReport.fileList:[]).forEach(element => {
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                dueDiligenceReportList.push(element.response.data.url);
+            }
+        });
+        (values.projectMaterialReport?values.projectMaterialReport.fileList:[]).forEach(element => {
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                projectMaterialReportList.push(element.response.data.url);
+            }
+        });
+        (values.otherReport?values.otherReport.fileList:[]).forEach(element => {
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                otherReportList.push(element.response.data.url);
+            }
+        });
         let newProjectBaseForm = {
-            amount:'',
-            applyId:'',
-            dueDiligenceReport:'',
-            financingCustomerName:'',
-            financingCustomerNo:'',
-            name:'',
-            operationType:'',
-            otherReport:'',
-            processRemark:'',
-            projectMaterialReport:'',
-            projectNo:'',
-            specialRemark:'',
-            type:'',
-            typeDetail:'',
+            amount:values.amount,
+            applyId:this.state.rowData.id||'',
+            financingCustomerName:values.financingCustomerName,
+            financingCustomerNo:values.financingCustomerNo,
+            name:values.name,
+            operationType:'ADD_UPDATE',
+            processRemark:values.processRemark,
+            dueDiligenceReport:dueDiligenceReportList.join(','),//尽调报告
+            projectMaterialReport:projectMaterialReportList.join(','),//项目材料
+            otherReport:otherReportList.join(','),//项目材料
+            projectNo:values.projectNo,
+            specialRemark:values.specialRemark,
+            type:values.type,
+            typeDetail:values.typeDetail,
         };
         switch(values.typeDetail){
             case 'LSG_DEBT'://委托贷款、明股实债
                 return{
-                    controlCustomerNo:'',
-                    creditMethod:'',
-                    interestRate:'',
-                    legalControlTag:'',
-                    legalCustomerNo:'',
-                    purpose:'',
-                    rateYearDays:'',
-                    repaymentMethod:'',
-                    repaymentSource:'',
-                    serviceFee:'',
-                    serviceFeeUnit:'',
-                    term:'',
-                    termUnit:'',
+                    controlCustomerNo:values.actualIdNo,
+                    // creditMethod:values.creditMethod,//暂时写死，后续需要处理
+                    creditMethod:[],
+                    interestRate:values.interestRate,
+                    legalControlTag:values.legalActualConsistent,
+                    legalCustomerNo:values.legalIdNo,
+                    purpose:values.purpose,
+                    rateYearDays:values.rateYearDays,
+                    repaymentMethod:values.repaymentMethod,
+                    repaymentSource:values.repaymentSource,
+                    term:values.serviceFeeObj?values.serviceFeeObj.serviceFee:'',
+                    serviceFeeUnit:values.serviceFeeObj?values.serviceFeeObj.serviceFeeUnit:'',
+                    term:values.termObj?values.termObj.term:'',
+                    termUnit:values.termObj?values.termObj.termUnit:'',
                     projectBaseForm:newProjectBaseForm,
                 }
             case 'LSG_CB'://可转债
                 return{
-                    bondInterestRate:'',
-                    bondIssueDate:'',
-                    bondIssueMethod:'',
-                    bondIssueScale:'',
-                    bondIssueTerm:'',
-                    conversionPriceInit:'',
-                    conversionPriceLatest:'',
-                    conversionPriceTerm:'',
-                    declareType:'',
-                    expireCompensateRate:'',
-                    interestMethod:'',
-                    investMethod:'',
-                    otherClause:'',
-                    redemptionClause:'',
-                    resaleClause:'',
-                    revisedClause:'',
-                    stockName:'',
-                    stockNo:'',
-                    stockPlace:'',
-                    stockPlate:'',
+                    // bondInterestRate:values.bondInterestRate?values.bondInterestRate.join(','):'',
+                    // 暂时写死，需后续处理
+                    bondInterestRate:'11',
+                    bondIssueDate:values.bondIssueDate,
+                    bondIssueMethod:values.bondIssueMethod,
+                    bondIssueScale:values.bondIssueScale,
+                    bondIssueTerm:values.bondIssueTerm,
+                    conversionPriceInit:values.conversionPriceInit,
+                    conversionPriceLatest:values.conversionPriceLatest,
+                    conversionPriceTerm:values.conversionPriceTerm,
+                    declareType:values.declareType,
+                    expireCompensateRate:values.expireCompensateRate,
+                    interestMethod:values.interestMethod,
+                    investMethod:values.investMethod,
+                    otherClause:values.otherClause,
+                    redemptionClause:values.redemptionClause,
+                    resaleClause:values.resaleClause,
+                    revisedClause:values.revisedClause,
+                    stockName:values.stockName,
+                    stockNo:values.stockNo,
+                    stockPlace:values.stockPlace,
+                    stockPlate:values.stockplate,
                     projectBaseForm:newProjectBaseForm,
                 }
             case 'LSG_EB'://可交债
                 return{
-                    bondInterestRate:'',
-                    bondIssueDate:'',
-                    bondIssueMethod:'',
-                    bondIssueScale:'',
-                    bondIssueTerm:'',
-                    conversionPriceInit:'',
-                    conversionPriceLatest:'',
-                    conversionPriceTerm:'',
-                    expireCompensateRate:'',
-                    guaranteeClause:'',
-                    interestMethod:'',
-                    investMethod:'',
-                    otherClause:'',
-                    redemptionClause:'',
-                    resaleClause:'',
-                    revisedClause:'',
-                    stockName:'',
-                    stockNo:'',
-                    stockPlace:'',
-                    stockPlate:'',
-                    targetCustomerNo:'',
+                    // bondInterestRate:values.bondInterestRate?values.bondInterestRate.join(','):'',
+                    // 暂时写死，需后续处理
+                    bondInterestRate:'11',
+                    bondIssueDate:values.bondIssueDate,
+                    bondIssueMethod:values.bondIssueMethod,
+                    bondIssueScale:values.bondIssueScale,
+                    bondIssueTerm:values.bondIssueTerm,
+                    conversionPriceInit:values.conversionPriceInit,
+                    conversionPriceTerm:values.conversionPriceTerm,
+                    expireCompensateRate:values.expireCompensateRate,
+                    guaranteeClause:values.guaranteeClause,
+                    interestMethod:values.interestMethod,
+                    investMethod:values.investMethod,
+                    otherClause:values.otherClause,
+                    redemptionClause:values.redemptionClause,
+                    resaleClause:values.resaleClause,
+                    revisedClause:values.revisedClause,
+                    stockName:values.stockName,
+                    stockNo:values.stockNo,
+                    stockPlace:values.stockPlace,
+                    stockPlate:values.stockPlate,
+                    targetCustomerNo:values.targetCustomerNo,
                     projectBaseForm:newProjectBaseForm,
-
                 }
             case 'GQ_DIRECT'://非上市股权直投
                 return{
-                    antiDilutionClause:'',
-                    conditionsPrecedentClause:'',
+                    antiDilutionClause:values.antiDilutionClause,
+                    conditionsPrecedentClause:values.conditionsPrecedentClause,
                     controlCustomerNo:'',
-                    corporateGovernanceClause:'',
-                    covenantsWarrantiesClause:'',
-                    exitMethod:'',
-                    investRounds:'',
-                    investStockNum:'',
-                    legalControlTag:'',
-                    legalCustomerNo:'',
-                    liquidationPreferenceClause:'',
-                    otherClause:'',
-                    saleClause:'',
-                    stockProportion:'',
-                    transactionStructureClause:'',
-                    valuationAdjustmentClause:'',
+                    corporateGovernanceClause:values.corporateGovernanceClause,
+                    covenantsWarrantiesClause:values.covenantsWarrantiesClause,
+                    exitMethod:values.exitMethod,
+                    investRounds:values.investRounds,
+                    investStockNum:values.investStockNum,
+                    legalControlTag:values.legalActualConsistent,
+                    legalCustomerNo:values.legalIdNo,
+                    liquidationPreferenceClause:values.liquidationPreferenceClause,
+                    otherClause:values.otherClause,
+                    saleClause:values.saleClause,
+                    stockProportion:values.stockProportion,
+                    transactionStructureClause:values.transactionStructureClause,
+                    valuationAdjustmentClause:values.valuationAdjustmentClause,
                     projectBaseForm:newProjectBaseForm,
                 }
             case 'GQ_STOCK_INCREASE'://二级市场定增
                 return{
-                    increaseIssueScale:'',
-                    name:'',
-                    no:'',
-                    noCapRemark:'',
-                    participateAmount:'',
-                    passedDate:'',
-                    place:'',
-                    plate:'',
-                    priceCap:'',
-                    priceCapTag:'',
-                    purpose:'',
-                    restrictedTerm:'',
-                    totalEquity:'',
-                    totalValue:'',
+                    increaseIssueScale:values.increaseIssueScale,
+                    name:values.name,
+                    no:values.no,
+                    noCapRemark:values.noCapRemark,
+                    participateAmount:values.participateAmount,
+                    passedDate:values.passedDate,
+                    place:values.place,
+                    plate:values.plate,
+                    priceCap:values.priceCap,
+                    priceCapTag:values.priceCapTag,
+                    purpose:values.purpose,
+                    restrictedTerm:values.restrictedTerm,
+                    totalEquity:values.totalEquity,
+                    totalValue:values.totalValue,
                     projectBaseForm:newProjectBaseForm,
-
                 }
             case 'ZQ_STOCK_TRANS'://二级市场股票交易
                 return{
-                    companyExcessTag:'',
-                    companyNature:'',
-                    customerNo:'',
-                    declareType:'',
-                    investMethod:'',
-                    name:'',
-                    no:'',
-                    place:'',
-                    plate:'',
-                    purchaseAmount:'',
-                    totalEquity:'',
-                    totalValue:'',
-                    tradableNum:'',
-                    tradableValue:'',
-                    warningStock:'',
+                    companyExcessTag:values.companyExcessTag,
+                    companyNature:values.companyNature,
+                    customerNo:values.customerNo,
+                    declareType:values.declareType,
+                    investMethod:values.investMethod,
+                    name:values.name,
+                    no:values.no,
+                    place:values.place,
+                    plate:values.plate,
+                    purchaseAmount:values.purchaseAmount,
+                    totalEquity:values.totalEquity,
+                    totalValue:values.totalValue,
+                    tradableNum:values.tradableNum,
+                    tradableValue:values.tradableValue,
+                    warningStock:values.warningStock,
                     projectBaseForm:newProjectBaseForm,
-
                 }
             case 'JJ_FUND'://证券投资基金
                 return{
-                    contributionMethod:'',
-                    fundName:'',
-                    fundScale:'',
-                    fundTerm:'',
-                    incomeDistribution:'',
-                    investLimit:'',
-                    investMethod:'',
-                    investRange:'',
-                    investStrategy:'',
-                    managementMethod:'',
-                    partnerCustomerNo:'',
-                    serviceRate:'',
-                    contributionMethod:'',
-                    contributionMethod:'',
-                    contributionMethod:'',
+                    contributionMethod:values.contributionMethod,
+                    fundName:values.fundName,
+                    fundScale:values.fundScale,
+                    fundTerm:values.fundTerm,
+                    incomeDistribution:values.incomeDistribution,
+                    investLimit:values.investLimit,
+                    investMethod:values.investMethod,
+                    investRange:values.investRange,
+                    investStrategy:values.investStrategy,
+                    managementMethod:values.managementMethod,
+                    partnerCustomerNo:values.partnerCustomerNo,
+                    serviceRate:values.serviceRate,
                     projectBaseForm:newProjectBaseForm,
                 }
         }
-        // let dueDiligenceReport=[];
-        // let projectMaterialReport=[];
-        // (values.dueDiligenceReport?values.dueDiligenceReport.fileList:[]).forEach(element => {
-        //     if(element&&element.response&&element.response.data&&element.response.data.url){
-        //         dueDiligenceReport.push(element.response.data.url);
-        //     }
-        // });
-        // (values.projectMaterialReport?values.projectMaterialReport.fileList:[]).forEach(element => {
-        //     if(element&&element.response&&element.response.data&&element.response.data.url){
-        //         projectMaterialReport.push(element.response.data.url);
-        //     }
-        // });
-        // return {
-        //     id:this.state.rowData.id||'',
-        //     projectNo:this.state.rowData.projectNo||'',
-        //     name:values.name,
-        //     type:values.type,
-        //     amount:values.amount,
-        //     termNum:values.termNum,
-        //     termUnit:'MONTH',
-        //     processRemark:values.processRemark,
-        //     dueDiligenceReport:dueDiligenceReport.join(','),
-        //     projectMaterialReport:projectMaterialReport.join(','),
-        //     specialRemark:values.specialRemark,
-        //     projectDebtDetailApply:{
-        //         projectApplyId:values.id,
-        //         projectNo:values.projectNo,
-        //         customerNo:values.customerNo,
-        //         financingType:values.financingType,
-        //         repaymentMethod:values.repaymentMethod,
-        //         yearRate:values.yearRate,
-        //         financingPurpose:values.financingPurpose,
-        //         managementAmount:values.managementAmount,
-        //         managementAmountUnit:'YUAN_MONTH',
-        //         repaymentSource:values.repaymentSource,
-        //     },
-        // }
     }
     saveForm = async () => {
         const values = await this.submitformRef.current.getFieldsValue();
-        console.log(11111111111,values);
-        return
         if(values.name==''||values.name==undefined||values.name==null){
             message.warning('项目名称不能为空');
             return
         }else if(values.type==''||values.type==undefined||values.type==null){
-            message.warning('项目类型不能为空');
+            message.warning('金融业务分类不能为空');
+            return
+        }else if(values.typeDetail==''||values.typeDetail==undefined||values.typeDetail==null){
+            message.warning('二级细分业务不能为空');
             return
         }
-		API.POST(`/${API.ApiPath}/v1/project/save`,this.formatterData(values)).then(res=>{
+        let apiSavePath;
+        switch(values.typeDetail){
+            case 'LSG_DEBT'://委托贷款、明股实债
+                apiSavePath = `/${API.ApiPath}/v1/project/apply/lsg/debt/save`;
+                break
+            case 'LSG_CB'://可转债
+                apiSavePath = `/${API.ApiPath}/v1/project/apply/lsg/cb/save`;
+                break
+            case 'LSG_EB'://可交债
+                apiSavePath = `/${API.ApiPath}/v1/project/apply/lsg/eb/save`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiSavePath = `/${API.ApiPath}/v1/project/apply/gq/direct/save`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiSavePath = `/${API.ApiPath}/v1/project/apply/gq/stock/increase/save`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiSavePath = `/${API.ApiPath}/v1/project/apply/zq/stock/trans/save`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiSavePath = `/${API.ApiPath}/v1/project/apply/jj/fund/save`;
+                break
+        }
+		API.POST(apiSavePath,this.formatterData(values)).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
@@ -724,12 +729,36 @@ class ProjectApply extends Component {
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
         let submitData = this.formatterData(values);
+        let apiSubmitPath;
+        switch(values.typeDetail){
+            case 'LSG_DEBT'://委托贷款、明股实债
+                apiSubmitPath = `/${API.ApiPath}/v1/project/apply/lsg/debt/submit`;
+                break
+            case 'LSG_CB'://可转债
+                apiSubmitPath = `/${API.ApiPath}/v1/project/apply/lsg/cb/submit`;
+                break
+            case 'LSG_EB'://可交债
+                apiSubmitPath = `/${API.ApiPath}/v1/project/apply/lsg/eb/submit`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiSubmitPath = `/${API.ApiPath}/v1/project/apply/gq/direct/submit`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiSubmitPath = `/${API.ApiPath}/v1/project/apply/gq/stock/increase/submit`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiSubmitPath = `/${API.ApiPath}/v1/project/apply/zq/stock/trans/submit`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiSubmitPath = `/${API.ApiPath}/v1/project/apply/jj/fund/submit`;
+                break
+        }
         if(this.state.rowData.processTaskType=='START_NODE'){//退回申请
             API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{
                 processId:this.state.rowData.processId
             }).then(res=>{
                 if(res.code=='000000'){
-                    API.POST(`/${API.ApiPath}/v1/project/submit`,submitData).then(res=>{
+                    API.POST(apiSubmitPath,submitData).then(res=>{
                         if(res.code=='000000'){
                             this.setState({
                                 showToggle:1,
@@ -743,7 +772,7 @@ class ProjectApply extends Component {
                 }
             })
         }else{//正常流程
-            API.POST(`/${API.ApiPath}/v1/project/submit`,submitData).then(res=>{
+            API.POST(apiSubmitPath,submitData).then(res=>{
                 if(res.code=='000000'){
                     // 退回情况需单独处理
                     this.setState({
@@ -845,7 +874,16 @@ class ProjectApply extends Component {
 			}
 		})
     }
-    getCurOption = async value => {//融资方模糊搜索
+    partnerChange = async value => {
+        API.GET(`/${API.ApiPath}/v1/customer/view`,{customerNo:value}).then(async res=>{
+            if(res.code=='000000'){
+                await this.submitformRef.current.setFieldsValue({partnerCustomerNo:res.data.certNumber});
+            }else{
+                message.error(res.msg);
+			}
+		})
+    }
+    getCurOption = async (value,type) => {//融资方模糊搜索
 		API.POST(`/${API.ApiPath}/v1/customer/list`,{
             searchName:value,
             type:'',
@@ -853,13 +891,25 @@ class ProjectApply extends Component {
 			pageNum:1,
 		}).then(res=>{
             if(res.code=='000000'){
+                if(type==1){
+                    this.setState({
+                        partnerOption:res.data.listSearchDTOList||[],
+                    })
+                }else{
                 this.setState({
                     curOption:res.data.listSearchDTOList||[],
                 })
+                }
 			}else{
-                this.setState({
-                    curOption:[],
-                })
+                if(type==1){
+                    this.setState({
+                        partnerOption:[],
+                    })
+                }else{
+                    this.setState({
+                        curOption:[],
+                    })
+                }
                 message.error(res.msg);
 			}
 		})
@@ -1018,6 +1068,7 @@ class ProjectApply extends Component {
             showToggle:3,
             dueDiligenceFileList:[],
             materialFileList:[],
+            otherFileList:[],
             isEqual:false,
             curTypeShow:'COMPANY',
             curOption:[],
@@ -1298,6 +1349,20 @@ class ProjectApply extends Component {
             }
             this.setState({
                 materialFileList:info.fileList,
+            })
+        }
+        const otherChange = info => {
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
+            }
+            this.setState({
+                otherFileList:info.fileList,
             })
         }
         const handlePreview = async file => {
@@ -1795,12 +1860,12 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="债券发行规模：" name="" rules={[{ required: true, message: '债券发行规模不能为空' }]}>
+                                        <Form.Item label="债券发行规模：" name="bondIssueScale" rules={[{ required: true, message: '债券发行规模不能为空' }]}>
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="投资金额：" name="bondIssueScale" rules={[{ required: true, message: '投资金额不能为空' }]}>
+                                        <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
@@ -1821,28 +1886,40 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="转股期限：" name="" rules={[{ required: true, message: '转股期限不能为空' }]}>
+                                        <Form.Item label="转股期限：" name="conversionPriceTerm" rules={[{ required: true, message: '转股期限不能为空' }]}>
                                             <Input placeholder="请输入" suffix="月"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="债券发行期限：" name="conversionPriceTerm" rules={[{ required: true, message: '债券发行期限不能为空' }]}>
+                                        <Form.Item label="债券发行期限：" name="bondIssueTerm" rules={[{ required: true, message: '债券发行期限不能为空' }]}>
                                             <Input placeholder="请输入" suffix="年"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="计息方式：" name="investMethod" rules={[{ required: true, message: '计息方式不能为空' }]}>
-                                            <Select>
+                                        <Form.Item label="计息方式：" name="interestMethod" rules={[{ required: true, message: '计息方式不能为空' }]}>
+                                            <Select onChange={this.interestMethodChange}>
                                                 <Option value="FIXED" key="FIXED">固定利息</Option>
                                                 <Option value="LADDER" key="LADDER">阶梯利率</Option>
                                             </Select>
                                         </Form.Item>
                                     </Col>
-                                    <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="债券票面利率：" name="bondInterestRate">
-                                            <Input placeholder="请输入" suffix="%"/>
-                                        </Form.Item>
-                                    </Col>
+                                    {
+                                        this.state.interestMethodVal=='FIXED'?
+                                        <Col xl={{span:8}} lg={{span:12}}>
+                                            <Form.Item label="债券票面利率：" name="bondInterestRate" rules={[{ required: true, message: '债券票面利率不能为空' }]}>
+                                                <Input placeholder="请输入" suffix="%"/>
+                                            </Form.Item>
+                                        </Col>:null
+                                    }
+                                    {
+                                        this.state.interestMethodVal=='LADDER'?
+                                        this.state.bondIssueTermVal.map((item,index)=>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label={`第${index+1}年票面利率`} name={`bondInterestRate[${index}]`} rules={[{ required: true, message: '债券票面利率不能为空' }]}>
+                                                    <Input placeholder="请输入" suffix="%"/>
+                                                </Form.Item>
+                                            </Col>):null
+                                    }
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="到期补偿利率：" name="expireCompensateRate">
                                             <Input placeholder="请输入" suffix="%"/>
@@ -1893,7 +1970,7 @@ class ProjectApply extends Component {
                             <>
                                 <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="融资人名称：" name="customerNo" rules={[{ required: true, message: '融资人名称不能为空' }]}>
+                                        <Form.Item label="融资人名称：" name="financingCustomerName" rules={[{ required: true, message: '融资人名称不能为空' }]}>
                                             <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
                                                 {
                                                     (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
@@ -2043,13 +2120,6 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="清算优先权条款：" name="" className="textareaForm" rules={[{ required: true, message: '清算优先权条款不能为空' }]}>
-                                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
-                                        </Form.Item>
-                                    </Col>
-                                </Row>
-                                <Row>
-                                    <Col span={24}>
                                         <Form.Item label="清算优先权条款：" name="liquidationPreferenceClause" className="textareaForm" rules={[{ required: true, message: '清算优先权条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
@@ -2156,6 +2226,14 @@ class ProjectApply extends Component {
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="我司参与定增价格上限：" name="priceCap">
                                                 <Input placeholder="请输入" suffix="元/股"/>
+                                            </Form.Item>
+                                        </Col>:null
+                                    }
+                                    {
+                                        this.state.priceCapTagVal==0?
+                                        <Col xl={{span:8}} lg={{span:12}}>
+                                            <Form.Item label="我司参与定增价格上限：" name="noCapRemark">
+                                                <Input placeholder="请输入"/>
                                             </Form.Item>
                                         </Col>:null
                                     }
@@ -2300,7 +2378,11 @@ class ProjectApply extends Component {
                                 <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="基金管理人名称：" name="financingCustomerName" rules={[{ required: true, message: '基金管理人名称不能为空' }]}>
-                                            <Input placeholder="请输入"/>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value)} onChange={value=>this.curChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2312,7 +2394,11 @@ class ProjectApply extends Component {
                                 <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="法人/执行事务合伙人名称：" name="partnerCustomerName" rules={[{ required: true, message: '法人/执行事务合伙人不能为空' }]}>
-                                            <Input placeholder="请输入"/>
+                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)} onChange={value=>this.partnerChange(value)}>
+                                                {
+                                                    (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
+                                                }
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2338,7 +2424,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="基金出资方式：" name="investMethod" rules={[{ required: true, message: '基金出资方式不能为空' }]}>
+                                        <Form.Item label="基金出资方式：" name="contributionMethod" rules={[{ required: true, message: '基金出资方式不能为空' }]}>
                                             <Select>
                                                 <Option value="CURRENCY" key="CURRENCY">货币出资</Option>
                                                 <Option value="NOT_CURRENCY" key="NOT_CURRENCY">非货币出资</Option>
@@ -2488,8 +2574,8 @@ class ProjectApply extends Component {
                         <Row>
                             <Col span={24}>
                                 <Form.Item label="其他资料：" name="otherReport">
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={[]} onChange="" onPreview={handlePreview} multiple listType="picture-card">
-                                        {[].length >= 10 ? null : <PlusOutlined/>}
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.otherFileList} onChange={otherChange} onPreview={handlePreview} multiple listType="picture-card">
+                                        {this.state.otherFileList.length >= 10 ? null : <PlusOutlined/>}
                                     </Upload>
                                 </Form.Item>
                             </Col>
