@@ -3,111 +3,99 @@ import { Space, Image } from 'antd';
 import '@assets/css/public.scss'
 import { filterQueryString } from '@public/'
 export default class ProjectLgsWtdk extends Component {
-    checkActualLegal = detailMsg => {
-        if(detailMsg.projectDebtDetailApply){
-            if(detailMsg.projectDebtDetailApply.legalCustomer&&detailMsg.projectDebtDetailApply.actualCustomer){
-                if(detailMsg.projectDebtDetailApply.legalCustomer.customerNo==detailMsg.projectDebtDetailApply.actualCustomer.customerNo){
-                    return true
-                }else{
-                    return false
-                }
-            }
-        }
-    }
     render(){
-        const detailMsg = this.props.detailMsg;
+        const propsDetail = this.props.details||{};
         return(
             <table className="commonTable" style={{marginTop:'20px'}}>
                 <tbody>
                     <tr>
                         <td>项目名称</td>
-                        <td></td>
+                        <td>{propsDetail.name}</td>
                         <td>金融业务分类</td>
-                        <td></td>
+                        <td>{propsDetail.typeStr}</td>
                     </tr>
                     <tr>
                         <td>二级细分分类</td>
-                        <td></td>
+                        <td>{propsDetail.typeDetailStr}</td>
                         <td>融资人名称</td>
-                        <td></td>
+                        <td>{propsDetail.financingCustomerName}</td>
                     </tr>
                     <tr>
                         <td>融资人证件号</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td colSpan="3">{propsDetail.financingCustomerIdNo}</td>
                     </tr>
                     {
-                        detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?
+                        propsDetail.legalCustomerNo?
                         <>
                             <tr>
                                 <td>法人名称</td>
-                                <td></td>
+                                <td>{propsDetail.legalCustomerName}</td>
                                 <td>法人证件号</td>
-                                <td></td>
+                                <td>{propsDetail.legalCustomerIdNo}</td>
                             </tr>
                             <tr>
                                 <td>法人是否实控人</td>
-                                <td colSpan="3">{this.checkActualLegal(detailMsg)?'是':'否'}</td>
+                                <td colSpan="3">{propsDetail.legalControlTag==1?'是':'否'}</td>
                             </tr>
                             {
-                                this.checkActualLegal(detailMsg)?null:
+                                propsDetail.legalControlTag==1?null:
                                 <tr>
                                     <td>实控人名称</td>
-                                    <td></td>
+                                    <td>{propsDetail.controlCustomerName}</td>
                                     <td>实控人证件号</td>
-                                    <td></td>
+                                    <td>{propsDetail.controlCustomerIdNo}</td>
                                 </tr>
                             }
                         </>:null
                     }
                     <tr>
                         <td>投资金额</td>
-                        <td>元</td>
+                        <td>{propsDetail.amount}元</td>
                         <td>融资期限</td>
-                        <td>{detailMsg.termNum}{detailMsg.termUnit=='MONTH'?'月':null}</td>
+                        <td>{propsDetail.term}个{propsDetail.termUnit}</td>
                     </tr>
                     <tr>
                         <td>还款方式</td>
-                        <td></td>
+                        <td>{propsDetail.repaymentMethodStr}</td>
                         <td>年利率</td>
-                        <td>%</td>
+                        <td>{propsDetail.interestRate}%</td>
                     </tr>
                     <tr>
                         <td>年计息天数</td>
-                        <td></td>
+                        <td>{propsDetail.rateYearDays}天</td>
                         <td>管理费用</td>
-                        <td></td>
+                        <td>{propsDetail.serviceFee}{propsDetail.serviceFeeUnit}</td>
                     </tr>
                     <tr>
                         <td>资金用途</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{propsDetail.purpose}</td>
                     </tr>
                     <tr>
                         <td>还款来源</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{propsDetail.repaymentSource}</td>
                     </tr>
                     <tr>
                         <td>增信措施</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{propsDetail.creditMethod}</td>
                     </tr>
                     <tr>
+                        {/* 相关证件显示有问题，需后期调整 */}
                         {
-                            detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer?<>
+                            propsDetail&&propsDetail.legalCustomer?<>
                             <td>营业执照</td>
                             <td>
                                 <Space>
                                     {
-                                        (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customer.certPath:'')?
-                                        (detailMsg.projectDebtDetailApply.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        (propsDetail.customer?propsDetail.customer.certPath:'')?
+                                        (propsDetail.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                     }
                                 </Space>
                             </td>
                             <td>法人身份证</td>
                             <td>
                                 <Space>
-                                    {   ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer)?detailMsg.projectDebtDetailApply.legalCustomer.certPath:'')?
-                                        (detailMsg.projectDebtDetailApply.legalCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                    {   (propsDetail.legalCustomer?propsDetail.legalCustomer.certPath:'')?
+                                        (propsDetail.legalCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                     }
                                 </Space>
                             </td>
@@ -116,8 +104,8 @@ export default class ProjectLgsWtdk extends Component {
                             <td colSpan="3">
                                 <Space>
                                     {
-                                        (detailMsg.projectDebtDetailApply?detailMsg.projectDebtDetailApply.customer.certPath:'')?
-                                        (detailMsg.projectDebtDetailApply.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        (propsDetail.customer?propsDetail.customer.certPath:'')?
+                                        (propsDetail.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                     }
                                 </Space>
                             </td>
@@ -127,13 +115,13 @@ export default class ProjectLgsWtdk extends Component {
                     <tr>
                         {
                             
-                            detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.legalCustomer&&!this.checkActualLegal(detailMsg)?<>
+                            propsDetail.legalCustomer&&!this.checkActualLegal(propsDetail)?<>
                                 <td>实控人身份证</td>
                                 <td>
                                     <Space>
                                         {
-                                        ((detailMsg.projectDebtDetailApply&&detailMsg.projectDebtDetailApply.actualCustomer)?detailMsg.projectDebtDetailApply.actualCustomer.certPath:'')?
-                                            (detailMsg.projectDebtDetailApply.actualCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        (propsDetail.actualCustomer?propsDetail.actualCustomer.certPath:'')?
+                                            (propsDetail.actualCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                         }
                                     </Space>
                                 </td>
@@ -141,8 +129,8 @@ export default class ProjectLgsWtdk extends Component {
                                 <td>
                                     <Space>
                                         {
-                                            detailMsg.dueDiligenceReport?
-                                            (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
+                                            propsDetail.dueDiligenceReport?
+                                            (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
                                         }
                                     </Space>
                                 </td>
@@ -151,8 +139,8 @@ export default class ProjectLgsWtdk extends Component {
                                 <td colSpan="3">
                                     <Space>
                                         {
-                                            detailMsg.dueDiligenceReport?
-                                            (detailMsg.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                            propsDetail.dueDiligenceReport?
+                                            (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                         }
                                     </Space>
                                 </td>
@@ -164,39 +152,46 @@ export default class ProjectLgsWtdk extends Component {
                         <td colSpan="3">
                             <Space>
                                 {
-                                    detailMsg.projectMaterialReport?
-                                    (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    propsDetail.projectMaterialReport?
+                                    (propsDetail.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                 }
                             </Space>
                         </td>
                     </tr>
                     <tr>
                         <td>特殊事项</td>
-                        <td colSpan="3">{detailMsg.specialRemark}</td>
+                        <td colSpan="3">{propsDetail.specialRemark}</td>
                     </tr>
                     <tr>
                         <td>申请说明</td>
-                        <td colSpan="3">{detailMsg.processRemark}</td>
+                        <td colSpan="3">{propsDetail.processRemark}</td>
                     </tr>
                     <tr>
                         <td>项目资料</td>
                         <td colSpan="3"></td>
                     </tr>
                     {
-                        detailMsg.approvalGroupReport?
+                        propsDetail.approvalGroupReport?
                         <tr>
                             <td>项目审批表（签字版）：</td>
                             <td colSpan="3">
                                 {
                                     
-                                    (detailMsg.approvalGroupReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>)
+                                    (propsDetail.approvalGroupReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>)
                                 }
                             </td>
                         </tr>:null
                     }
                     <tr>
                         <td>其他附件</td>
-                        <td colSpan="3">{detailMsg.processRemark}</td>
+                        <td colSpan="3">
+                            <Space>
+                                {
+                                    propsDetail.otherReport?
+                                    (propsDetail.otherReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                }
+                            </Space>
+                        </td>
                     </tr>
                     <tr>
                         <td>审查报告</td>

@@ -4,124 +4,142 @@ import '@assets/css/public.scss'
 import { filterQueryString } from '@public/'
 export default class ProjectLgsKzz extends Component {
     render(){
-        const detailMsg = this.props.detailMsg;
+        const propsDetail = this.props.details||{};
         return(
             <table className="commonTable" style={{marginTop:'20px'}}>
                 <tbody>
                     <tr>
                         <td>项目名称</td>
-                        <td></td>
+                        <td>{propsDetail.name}</td>
                         <td>金融业务分类</td>
-                        <td></td>
+                        <td>{propsDetail.typeStr}</td>
                     </tr>
                     <tr>
                         <td>二级细分分类</td>
-                        <td></td>
+                        <td>{propsDetail.typeDetailStr}</td>
                         <td>申报类型</td>
-                        <td></td>
+                        <td>{propsDetail.declareTypeStr}</td>
                     </tr>
                     <tr>
                         <td>债券发行人名称</td>
-                        <td></td>
+                        <td>{propsDetail.financingCustomerName}</td>
                         <td>股票简称</td>
-                        <td></td>
+                        <td>{propsDetail.stockName}</td>
                     </tr>
                     <tr>
                         <td>股票代码</td>
-                        <td></td>
+                        <td>{propsDetail.stockNo}</td>
                         <td>股票上市场所</td>
-                        <td></td>
+                        <td>{propsDetail.stockPlaceStr}</td>
                     </tr>
                     <tr>
                         <td>股票上市板块</td>
-                        <td></td>
+                        <td>{propsDetail.stockPlateStr}</td>
                         <td>债券发行方式</td>
-                        <td></td>
+                        <td>{propsDetail.bondIssueMethodStr}</td>
                     </tr>
                     <tr>
                         <td>债券发行时间</td>
-                        <td></td>
+                        <td>{propsDetail.bondIssueDate}</td>
                         <td>债券发行规模</td>
-                        <td></td>
+                        <td>{propsDetail.bondIssueScale}元</td>
                     </tr>
                     <tr>
                         <td>债券发行期限</td>
-                        <td></td>
+                        <td>{propsDetail.bondIssueTerm}年</td>
                         <td>初始转股价格</td>
-                        <td></td>
+                        <td>{propsDetail.conversionPriceInit}元</td>
                     </tr>
                     <tr>
+                        <td>最新转股价格</td>
+                        <td>{propsDetail.conversionPriceLatest}元</td>
                         <td>投资金额</td>
-                        <td>元</td>
+                        <td>{propsDetail.amount}元</td>
+                    </tr>
+                    <tr>
                         <td>投资方式</td>
-                        <td></td>
-                    </tr>
-                    <tr>
+                        <td>{propsDetail.investMethodStr}</td>
                         <td>转股期限</td>
-                        <td></td>
-                        <td>计息方式</td>
-                        <td></td>
+                        <td>{propsDetail.conversionPriceTerm}月</td>
                     </tr>
                     <tr>
+                        <td>计息方式</td>
+                        <td>{propsDetail.interestMethodStr}</td>
                         <td>债券票面利率</td>
-                        <td></td>
+                        <td>{propsDetail.interestMethodStr}</td>
+                    </tr>
+                    <tr>
                         <td>到期补偿利率</td>
-                        <td></td>
+                        <td colSpan="3">{propsDetail.expireCompensateRate}%</td>
                     </tr>
                     <tr>
                         <td>赎回条款</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{propsDetail.redemptionClause}</td>
                     </tr>
                     <tr>
                         <td>回售条款</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{propsDetail.resaleClause}</td>
                     </tr>
                     <tr>
                         <td>下修条款</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{propsDetail.revisedClause}</td>
                     </tr>
                     <tr>
                         <td>其他条款</td>
-                        <td colSpan="3"></td>
+                        <td colSpan="3">{propsDetail.otherClause}</td>
                     </tr>
                     <tr>
                         <td>特殊事项</td>
-                        <td colSpan="3">{detailMsg.specialRemark}</td>
+                        <td colSpan="3">{propsDetail.specialRemark}</td>
                     </tr>
                     <tr>
                         <td>申请说明</td>
-                        <td colSpan="3">{detailMsg.processRemark}</td>
+                        <td colSpan="3">{propsDetail.processRemark}</td>
                     </tr>
                     <tr>
                         <td>尽调报告</td>
-                        <td colSpan="3">{detailMsg.processRemark}</td>
+                        <td colSpan="3">
+                            <Space>
+                                {
+                                    propsDetail.dueDiligenceReport?
+                                    (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                }
+                            </Space>
+                        </td>
                     </tr>
                     <tr>
                         <td>项目资料</td>
                         <td colSpan="3">
                             <Space>
                                 {
-                                    detailMsg.projectMaterialReport?
-                                    (detailMsg.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    propsDetail.projectMaterialReport?
+                                    (propsDetail.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
                                 }
                             </Space>
                         </td>
                     </tr>
                     {
-                        detailMsg.approvalGroupReport?
+                        propsDetail.approvalGroupReport?
                         <tr>
                             <td>项目审批表（签字版）：</td>
                             <td colSpan="3">
                                 {
                                     
-                                    (detailMsg.approvalGroupReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>)
+                                    (propsDetail.approvalGroupReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>)
                                 }
                             </td>
                         </tr>:null
                     }
                     <tr>
                         <td>其他附件</td>
-                        <td colSpan="3">{detailMsg.processRemark}</td>
+                        <td colSpan="3">
+                            <Space>
+                                {
+                                    propsDetail.otherReport?
+                                    (propsDetail.otherReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                }
+                            </Space>
+                        </td>
                     </tr>
                     <tr>
                         <td>审查报告</td>

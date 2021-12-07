@@ -547,7 +547,7 @@ class ProjectApply extends Component {
             case 'LSG_DEBT'://委托贷款、明股实债
                 return{
                     // creditMethod:values.creditMethod,//暂时写死，后续需要处理
-                    creditMethod:[],
+                    creditMethod:['水电费'],
                     interestRate:values.interestRate,
                     legalControlTag:values.legalActualConsistent,
                     controlCustomerNo:this.state.curUserDetail.actualCustomerNo,
@@ -1399,6 +1399,7 @@ class ProjectApply extends Component {
                                 investStrategy:res.data.investStrategy,
                                 managementMethod:res.data.managementMethod,
                                 partnerCustomerNo:res.data.partnerCustomerNo,
+                                partnerCustomeridNo:res.data.partnerCustomerIdNo,
                                 serviceRate:res.data.serviceRate,
                             }
                             break
@@ -1490,20 +1491,40 @@ class ProjectApply extends Component {
         })
     }  
     getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-			projectApplyId:record.id,
-		}).then(res=>{
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT'://委托贷款、明股实债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                break
+        }
+        API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
             if(res.code=='000000'){
                 this.$Recordss.getList(res.data.processId);
                 this.setState({
                     detailMsg:res.data,
                 })
-			}else{
-                this.setState({
-                    detailMsg:'',
-                })
-			}
-		})
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     getRepayDetail = record => {//还款信息
         let url,obj;

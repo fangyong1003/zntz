@@ -154,9 +154,6 @@ export default class ProjectDetail extends Component {
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
-        if(detailMsg.projectDebtDetailApply==undefined){
-            detailMsg.projectDebtDetailApply = detailMsg.projectDebtDetail || {};
-        }
         const repayMsg = this.props.repayMsg || [];
         const financeMsg = this.props.financeMsg || [];
         const contractMsg = this.props.contractMsg || [];
@@ -208,33 +205,32 @@ export default class ProjectDetail extends Component {
                     <TabPane tab="项目信息" key="0">
                         {
                             // 委托贷款、明股实债
-                            detailMsg.typeDetail=='LSG_DEBT'?<ProjectLgsWtdk/>:null
+                            detailMsg.typeDetail=='LSG_DEBT'?<ProjectLgsWtdk details={detailMsg}/>:null
                         }
                         {
                             // 可交债
-                            detailMsg.typeDetail=='LSG_EB'?<ProjectLgsKjz/>:null
+                            detailMsg.typeDetail=='LSG_EB'?<ProjectLgsKjz details={detailMsg}/>:null
                         }
                         {
                             // 可转债
-                            detailMsg.typeDetail=='LSG_CB'?<ProjectLgsKzz/>:null
+                            detailMsg.typeDetail=='LSG_CB'?<ProjectLgsKzz details={detailMsg}/>:null
                         }
                         {
                             // 非上市股权直投
-                            detailMsg.typeDetail=='GQ_DIRECT'?<ProjectGqFss/>:null
+                            detailMsg.typeDetail=='GQ_DIRECT'?<ProjectGqFss details={detailMsg}/>:null
                         }
                         {
                             // 二级市场定增
-                            detailMsg.typeDetail=='GQ_STOCK_INCREASE'?<ProjectGqEjdt/>:null
+                            detailMsg.typeDetail=='GQ_STOCK_INCREASE'?<ProjectGqEjdt details={detailMsg}/>:null
                         }
                         {
                             // 二级市场股票交易
-                            detailMsg.typeDetail=='ZQ_STOCK_TRANS'?<ProjectZqEjtz/>:null
+                            detailMsg.typeDetail=='ZQ_STOCK_TRANS'?<ProjectZqEjtz details={detailMsg}/>:null
                         }
                         {
                             // 证券投资基金
-                            detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz/>:null
+                            detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg}/>:null
                         }
-                        
                         <p className="fullScreenTitle" style={{marginTop:'20px'}}>评审意见统计</p>
                         <table className="longTable" style={{marginTop:'20px'}}>
                             <tbody>
