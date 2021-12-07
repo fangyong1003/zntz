@@ -363,6 +363,7 @@ class ProjectApply extends Component {
         interestMethodVal:'',
         bondIssueTermVal:[],
         priceCapTagVal:'',
+        partnerOption:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -801,19 +802,53 @@ class ProjectApply extends Component {
             typeDetailShow:'',
             dueDiligenceFileList:[],
             materialFileList:[],
+            otherFileList:[],
             isEqual:false,
             curTypeShow:'COMPANY',
-            curOption:[],
             objPath:{
                 certPath:'',
                 actualPath:'',
                 legalPath:'',
             },
             totalAmount:0,
+            curOption:[],
+            partnerOption:[],
+            declareTypeVal:'',
+            interestMethodVal:'',
+            bondIssueTermVal:[],
+            priceCapTagVal:'',
         })
     }
     typeDetailChange = async value => {
-        this.setState({typeDetailShow:value})
+        const values = await this.submitformRef.current.getFieldsValue();
+        await this.submitformRef.current.resetFields();
+        this.submitformRef.current.setFieldsValue({
+            name:values.name,
+            type:values.type,
+            typeDetail:values.typeDetail,
+        })
+        this.setState({
+            typeDetailShow:value,
+            typeShow:value,
+            typeDetailShow:'',
+            dueDiligenceFileList:[],
+            materialFileList:[],
+            otherFileList:[],
+            isEqual:false,
+            curTypeShow:'COMPANY',
+            objPath:{
+                certPath:'',
+                actualPath:'',
+                legalPath:'',
+            },
+            totalAmount:0,
+            curOption:[],
+            partnerOption:[],
+            declareTypeVal:'',
+            interestMethodVal:'',
+            bondIssueTermVal:[],
+            priceCapTagVal:'',
+        })
     }
     curChange = async value => {
         API.GET(`/${API.ApiPath}/v1/customer/view`,{customerNo:value}).then(async res=>{
@@ -1071,14 +1106,19 @@ class ProjectApply extends Component {
             otherFileList:[],
             isEqual:false,
             curTypeShow:'COMPANY',
-            curOption:[],
             typeShow:'',
             typeDetailShow:'',
             objPath:{
                 certPath:'',
                 actualPath:'',
                 legalPath:'',
-            }
+            },
+            curOption:[],
+            partnerOption:[],
+            declareTypeVal:'',
+            interestMethodVal:'',
+            bondIssueTermVal:[],
+            priceCapTagVal:'',
         })
         if(type==2){
             API.GET(`/${API.ApiPath}/v1/project/apply/view`,{projectApplyId:record.id}).then(async res=>{
