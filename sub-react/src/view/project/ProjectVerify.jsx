@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Upload, Select } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
@@ -12,15 +12,11 @@ import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun, dateTime } from '@public/'
 import * as API from '@api/index'
-import { UploadOutlined } from '@ant-design/icons';
 import '@assets/css/public.scss'
 import '@assets/css/projectApply.scss'
 const { TabPane } = Tabs;
-const { Option } = Select;
 class ProjectVerify extends Component {
     searchFormRef = React.createRef()
-    reportFormRef = React.createRef()
-    permissionFormRef = React.createRef()
     state = {
         list: [
             {
@@ -115,7 +111,6 @@ class ProjectVerify extends Component {
         parentState:'',
         workflowData:'',
         countMsg:'',
-        reportFileList:[],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -168,15 +163,7 @@ class ProjectVerify extends Component {
     getWorkflow = record => {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
              if(res.code=='000000'){
-                this.setState({
-                    workflowData:res.data,
-                },async ()=>{
-                    if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-                        await this.reportFormRef.current.resetFields();
-                    }else if(res.data.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-                        await this.permissionFormRef.current.resetFields();
-                    }
-                })
+                this.setState({workflowData:res.data})
                 API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
                    if(res.code=='000000'){
                        this.setState({
@@ -237,37 +224,18 @@ class ProjectVerify extends Component {
         this.setState({
             rowData:record,
             showToggle:3,
-            reportFileList:[],
         })
     }
     submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
-        verifyData.projectApplyId = this.state.rowData.id;
-        if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-            var values;
-            if(verifyData.operationType=='NOT_PASS'||verifyData.operationType=='GO_BACK'){//退回、不通过
-                values = await this.reportFormRef.current.getFieldsValue();
-            }else{
-                values = await this.reportFormRef.current.validateFields();
-            }
-            let fileArr = [];
-            (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
-                if(element&&element.response&&element.response.data&&element.response.data.url){
-                    fileArr.push(element.response.data.url);
-                }
-            });
-            verifyData.approvalGroupReport = fileArr.join(',');
-        }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-            const values = await this.permissionFormRef.current.validateFields();
-            verifyData.projectPermissionRange = values.projectPermissionRange;
-        }
+        verifyData.projectApplyId = this.state.rowData.id||'';
         let url = '';
         if(this.state.rowData.operationType=='REPAYMENT'){
             url = `/${API.ApiPath}/v1/project/repayment/approval`;
         }else if(this.state.rowData.operationType=='OVER'){
             url = `/${API.ApiPath}/v1/project/over/approval`;
         }else if(this.state.rowData.operationType=='ADD_UPDATE'){
-            url = `/${API.ApiPath}/v1/project/approval`;
+            url = `/${API.ApiPath}/v1/project/approval/execute`;
         }
 		API.POST(url,verifyData).then(res=>{
             if(res.code=='000000'){
@@ -478,23 +446,6 @@ class ProjectVerify extends Component {
     }
     
 	render(){
-        const reportChange = info => {
-            if(info.file.status === 'error'){
-                message.error('上传失败')
-                info.fileList.pop();
-            }else if(info.file.status === 'done'){
-                if(info.file.response.code!='000000'){
-                    message.error(info.file.response.msg)
-                    info.fileList.pop();
-                }
-            }
-            this.setState({
-                reportFileList:info.fileList,
-            })
-        }
-        const handlePreview = async file => {
-            window.open(file.response.data.url)
-        };
 		return (
 			<div className="projectVerify">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -609,42 +560,6 @@ class ProjectVerify extends Component {
                     }
                     {
                         this.state.rowData.operationType=='REPAYMENT'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
-                    }
-                    {
-                        this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
-                        <Form ref={this.reportFormRef} name="reportForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表：">
-                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表（签字版）：" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
-                                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                                        </Upload>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
-                    }
-                    {
-                        this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?
-                        <Form ref={this.permissionFormRef} name="permissionForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Select placeholder="请选择">
-                                            <Option value="TZ_RANGE" key="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
-                                            <Option value="JT_RANGE" key="JT_RANGE">控股集团前置审批后报股东会审议</Option>
-                                        </Select>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
                     }
                     <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
