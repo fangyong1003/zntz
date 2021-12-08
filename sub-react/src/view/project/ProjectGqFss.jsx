@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import { Space } from 'antd';
+import { Space, Image } from 'antd';
 import '@assets/css/public.scss'
 import { filterQueryString } from '@public/'
 export default class ProjectGqFss extends Component {

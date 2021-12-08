@@ -17,7 +17,7 @@ class ProjectApply extends Component {
                 title: '项目编号',
                 dataIndex: 'projectNo',
                 key: 'projectNo',
-                width:180,
+                width:200,
             },
             {
                 title: '项目名称',
@@ -26,26 +26,28 @@ class ProjectApply extends Component {
                 width:150,
             },
             {
-                title: '类型',
-                dataIndex: 'type',
-                key: 'type',
+                title: '金融业务类型',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
-                render:(text,record,index)=>this.formatterType(text)
             },
             {
-                title: '融资金额/投资金额（元）',
+                title: '二级细分业务',
+                dataIndex: 'typeDetailStr',
+                key: 'typeDetailStr',
+                width:150,
+            },
+            {
+                title: '金额（万元）',
                 dataIndex: 'amount',
                 key: 'amount',
-                width:180,
+                width:150,
             },
             {
-                title: '融资期限/投资周期',
-                dataIndex: 'termUnit',
-                key: 'termUnit',
-                width:180,
-                render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
-                }</>
+                title: '期限',
+                dataIndex: 'termStr',
+                key: 'termStr',
+                width:150,
             },
             {
                 title: '发起人',
@@ -54,16 +56,10 @@ class ProjectApply extends Component {
                 width:100,
             },
             {
-                title: '发起时间',
+                title: '申请时间',
                 dataIndex: 'applyTime',
                 key: 'applyTime',
                 width:180,
-            },
-            {
-                title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr',
-                width:100,
             },
             {
                 title: '操作',
@@ -84,7 +80,6 @@ class ProjectApply extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
-            type:'',
             projectName:'',
         },
         showToggle:1,
@@ -96,51 +91,9 @@ class ProjectApply extends Component {
         contractMsg:'',
         overMsg:'',
         parentState:'',
-        typeOption:[
-            {
-                label:'全部',
-                value:'',
-            },
-            {
-                label:'权益类-可转债',
-                value:'EQUITY_KZZ',
-            },
-            {
-                label:'权益类-可交债',
-                value:'EQUITY_KJZ',
-            },
-            {
-                label:'权益类-股票',
-                value:'EQUITY_GP',
-            },
-            {
-                label:'债项类-房产类',
-                value:'DEBT_HOUSE',
-            },
-            {
-                label:'债项类-非房产类',
-                value:'DEBT_NOT_HOUSE',
-            }
-        ],
     }
 	UNSAFE_componentWillMount(){
         this.getList();
-    }
-    formatterType = str =>{
-        switch(str){
-            case 'EQUITY_KZZ':
-                return '权益类-可转债'
-            case 'EQUITY_KJZ':
-                return '权益类-可交债'
-            case 'EQUITY_GP':
-                return '权益类-股票'
-            case 'DEBT_HOUSE':
-                return '债项类-房产类'
-            case 'DEBT_NOT_HOUSE':
-                return '债项类-非房产类'
-            default:
-                return ''
-        }
     }
     componentDidMount(){
         this.setState({
@@ -189,7 +142,6 @@ class ProjectApply extends Component {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            type:this.state.searchFormValue.type,
             projectName:this.state.searchFormValue.name,
             projectTabTag:this.state.tabKey,
             enablePaging:true,
@@ -225,7 +177,6 @@ class ProjectApply extends Component {
     }
     reset = () => {
         let clearForm = {
-            type:'',
             projectName:'',
         }
         this.searchFormRef.current.resetFields();
@@ -241,26 +192,46 @@ class ProjectApply extends Component {
         this.getFinanceDetail(record);
         this.getContractDetail(record);
         this.getOverDetail(record);
+        this.$Recordss.getList(record.processId);
         this.setState({
             showToggle:2,
             rowData:record,
         })
     }
     getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/view`,{
-			projectNo:record.projectNo,
-		}).then(res=>{
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT'://委托贷款、明股实债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/securities/fund`;
+                break
+        }
+        API.GET(apiDetailPath,{projectNo:record.projectNo}).then(async res=>{
             if(res.code=='000000'){
-                this.$Recordss.getList(res.data.processId);
                 this.setState({
                     detailMsg:res.data,
                 })
-			}else{
-                this.setState({
-                    detailMsg:'',
-                })
-			}
-		})
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     getRepayDetail = record => {//还款信息
 		API.GET(`/${API.ApiPath}/v1/project/repayment/view`,{
@@ -334,7 +305,6 @@ class ProjectApply extends Component {
     }
     tabCallBack = async (key) => {
         let clearForm = {
-            type:'',
             projectName:'',
         }
         await this.searchFormRef.current.resetFields();
@@ -355,19 +325,10 @@ class ProjectApply extends Component {
                         <TabPane tab="存续项目" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="name">
                                                 <Input placeholder="请输入项目名称查询"/>
-                                            </Form.Item>
-                                        </Col>
-                                        <Col>
-                                            <Form.Item name="type" label="类型">
-                                                <Select>
-                                                    {
-                                                        (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                                    }
-                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>
@@ -395,19 +356,10 @@ class ProjectApply extends Component {
                         <TabPane tab="已结束项目" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
                                         <Col>
                                             <Form.Item name="name">
                                                 <Input placeholder="请输入项目名称查询"/>
-                                            </Form.Item>
-                                        </Col>
-                                        <Col>
-                                            <Form.Item name="type" label="类型">
-                                                <Select>
-                                                    {
-                                                        (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
-                                                    }
-                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col>

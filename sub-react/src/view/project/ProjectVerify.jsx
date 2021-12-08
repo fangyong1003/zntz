@@ -10,7 +10,7 @@ import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import { tableStyleFun } from '@public/'
+import { tableStyleFun, dateTime } from '@public/'
 import * as API from '@api/index'
 import { UploadOutlined } from '@ant-design/icons';
 import '@assets/css/public.scss'
@@ -27,7 +27,7 @@ class ProjectVerify extends Component {
                 title: '项目编号',
                 dataIndex: 'projectNo',
                 key: 'projectNo',
-                width:180,
+                width:200,
             },
             {
                 title: '项目名称',
@@ -36,26 +36,28 @@ class ProjectVerify extends Component {
                 width:150,
             },
             {
-                title: '类型',
-                dataIndex: 'type',
-                key: 'type',
+                title: '金融业务分类',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
-                render:(text,record,index)=>this.formatterType(text)
             },
             {
-                title: '融资金额/投资金额（元）',
+                title: '二级细分业务',
+                dataIndex: 'typeDetailStr',
+                key: 'typeDetailStr',
+                width:150,
+            },
+            {
+                title: '金额（万元）',
                 dataIndex: 'amount',
                 key: 'amount',
                 width:180,
             },
             {
-                title: '融资期限/投资周期',
-                dataIndex: 'termUnit',
-                key: 'termUnit',
-                width:180,
-                render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
-                }</>
+                title: '期限',
+                dataIndex: 'termStr',
+                key: 'termStr',
+                width:150,
             },
             {
                 title: '发起人',
@@ -65,19 +67,20 @@ class ProjectVerify extends Component {
             },
             {
                 title: '接收时间',
-                dataIndex: 'createTime',
-                key: 'createTime',
+                dataIndex: 'taskStartTime',
+                key: 'taskStartTime',
                 width:180,
+                render:(text,record,index)=>dateTime(record.taskStartTime)
             },
             {
-                title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr',
-                width:100,
+                title: '审批类型',
+                dataIndex: 'operationTypeStr',
+                key: 'operationTypeStr',
+                width:150,
             },
             {
                 title: '操作',
-                width:100,
+                width:150,
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
@@ -162,22 +165,6 @@ class ProjectVerify extends Component {
             }
         })
     }
-    formatterType = str =>{
-        switch(str){
-            case 'EQUITY_KZZ':
-                return '权益类-可转债'
-            case 'EQUITY_KJZ':
-                return '权益类-可交债'
-            case 'EQUITY_GP':
-                return '权益类-股票'
-            case 'DEBT_HOUSE':
-                return '债项类-房产类'
-            case 'DEBT_NOT_HOUSE':
-                return '债项类-非房产类'
-            default:
-                return ''
-        }
-    }
     getWorkflow = record => {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
              if(res.code=='000000'){
@@ -215,20 +202,7 @@ class ProjectVerify extends Component {
         this.$WorkflowVerify.getWorkflowData(record);
         this.getWorkflow(record);
         if(record.operationType=='ADD_UPDATE'){
-            API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
+            this.getProjectDetail(record);
         }else if(record.operationType=='OVER'){
             API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
                 projectApplyId: record.id,
@@ -311,10 +285,10 @@ class ProjectVerify extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/approval/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/approval/query/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            projectName:this.state.searchFormValue.name,
+            searchName:this.state.searchFormValue.name,
             projectApprovalTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
@@ -323,8 +297,8 @@ class ProjectVerify extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    listData:res.data.list||[],
-                    total:res.data.total || 0,
+                    listData:res.data?res.data.list:[],
+                    total:res.data?res.data.total:0,
                 })
 			}else{
                 message.error(res.msg);
@@ -364,26 +338,46 @@ class ProjectVerify extends Component {
         this.getFinanceDetail(record);
         this.getContractDetail(record);
         this.getOverDetail(record);
+        this.$Records.getList(record.processId);
         this.setState({
             showToggle:2,
             rowData:record,
         })
     }  
     getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-			projectApplyId:record.id,
-		}).then(res=>{
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT'://委托贷款、明股实债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                break
+        }
+        API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
             if(res.code=='000000'){
-                this.$Records.getList(res.data.processId);
                 this.setState({
                     detailMsg:res.data,
                 })
-			}else{
-                this.setState({
-                    detailMsg:'',
-                })
-			}
-		})
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     getRepayDetail = record => {//还款信息
         let url,obj;

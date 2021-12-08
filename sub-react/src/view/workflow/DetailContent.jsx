@@ -3,7 +3,7 @@ import {Row, Col , Form, Divider, Table, Button, Card } from 'antd';
 import { tableStyleFun } from '@public/'
 import NodeDetail from '@view/workflow/NodeDetail.jsx'
 import '@assets/css/public.scss'
-export default class DetailMsg extends Component{
+export default class DetailContent extends Component{
     formRef = React.createRef()
     state={
         list: [

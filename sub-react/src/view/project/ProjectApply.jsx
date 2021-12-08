@@ -24,7 +24,7 @@ class ProjectApply extends Component {
                 title: '项目编号',
                 dataIndex: 'projectNo',
                 key: 'projectNo',
-                width:180,
+                width:200,
             },
             {
                 title: '项目名称',
@@ -45,16 +45,16 @@ class ProjectApply extends Component {
                 width:150,
             },
             {
-                title: '金额（元）',
+                title: '金额（万元）',
                 dataIndex: 'amount',
                 key: 'amount',
-                width:180,
+                width:150,
             },
             {
                 title: '周期',
                 dataIndex: 'termStr',
                 key: 'termStr',
-                width:180,
+                width:150,
             },
             {
                 title: '发起人',
@@ -1441,8 +1441,8 @@ class ProjectApply extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    listData:res.data.list||[],
-                    total:res.data.total || 0,
+                    listData:res.data?res.data.list:[],
+                    total:res.data?res.data.total:0,
                 })
 			}else{
                 message.error(res.msg);
@@ -1485,6 +1485,7 @@ class ProjectApply extends Component {
         this.getFinanceDetail(record);
         this.getContractDetail(record);
         this.getOverDetail(record);
+        this.$Recordss.getList(record.processId);
         this.setState({
             showToggle:2,
             rowData:record,
@@ -1517,7 +1518,6 @@ class ProjectApply extends Component {
         }
         API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
             if(res.code=='000000'){
-                this.$Recordss.getList(res.data.processId);
                 this.setState({
                     detailMsg:res.data,
                 })

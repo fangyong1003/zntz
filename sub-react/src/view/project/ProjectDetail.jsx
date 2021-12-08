@@ -78,22 +78,6 @@ export default class ProjectDetail extends Component {
             visibles:false
         })
     }
-    formatterType = str =>{
-        switch(str){
-            case 'EQUITY_KZZ':
-                return '权益类-可转债'
-            case 'EQUITY_KJZ':
-                return '权益类-可交债'
-            case 'EQUITY_GP':
-                return '权益类-股票'
-            case 'DEBT_HOUSE':
-                return '债项类-房产类'
-            case 'DEBT_NOT_HOUSE':
-                return '债项类-非房产类'
-            default:
-                return ''
-        }
-    }
     tabCallBack = val => {
         this.props.parentFun(val);
         this.setState({
