@@ -1,8 +1,6 @@
 import React, {Component} from 'react'
 import '@assets/css/public.scss'
 
-import SpicialNode from '@view/project/SpicialNode.jsx'
-
 import ProjectLgsWtdk from '@view/project/ProjectLgsWtdk.jsx'
 import ProjectLgsKzz from '@view/project/ProjectLgsKzz.jsx'
 import ProjectLgsKjz from '@view/project/ProjectLgsKjz.jsx'
