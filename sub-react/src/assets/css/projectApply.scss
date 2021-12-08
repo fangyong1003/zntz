@@ -13,3 +13,21 @@
         width: 130px;
     }
 }
+.unitFormItem{
+    .ant-form-item{
+        display: inline-block;
+        .ant-form-item-control-input-content>input{
+            width: 180px;
+        }
+        .ant-form-item-control-input-content>.ant-select{
+            width: 80px;
+            position: relative;
+            bottom: 1px;
+        }
+        
+        .ant-form-item-control-input-content>.ant-select,
+        .ant-form-item-control-input-content>input{
+            vertical-align: middle;
+        }
+    }
+}

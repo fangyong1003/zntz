@@ -1842,7 +1842,7 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="投资期限：" name="termObj">
+                                            <Form.Item label="投资期限：" name="termObj" className="unitFormItem">
                                                 <Input.Group>
                                                     <Form.Item name={['termObj','term']} rules={[{ required: true, message: '投资期限不能为空' }]}>
                                                         <Input placeholder="请输入"/>
@@ -1879,7 +1879,7 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="管理费用" name="serviceFeeObj">
+                                            <Form.Item label="管理费用" name="serviceFeeObj" className="unitFormItem">
                                                 <Input.Group>
                                                     <Form.Item name={['serviceFeeObj','serviceFee']} rules={[{ required: true, message: '管理费用不能为空' }]}>
                                                         <Input placeholder="请输入"/>
