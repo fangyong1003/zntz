@@ -2,6 +2,7 @@ import React, {Component} from 'react'
 import { Space } from 'antd';
 import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
+import SpicialNode from '@view/project/SpicialNode.jsx'
 export default class ProjectjjZqtz extends Component {
     render(){
         const propsDetail = this.props.details||{};
@@ -125,18 +126,7 @@ export default class ProjectjjZqtz extends Component {
                             </Space>
                         </td>
                     </tr>
-                    <tr>
-                        <td>审查报告</td>
-                        <td colSpan="3"></td>
-                    </tr>
-                    <tr>
-                        <td>会议纪要</td>
-                        <td colSpan="3"></td>
-                    </tr>
-                    <tr>
-                        <td>是否上报控股</td>
-                        <td colSpan="3"></td>
-                    </tr>
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.workflowData}/>
                 </tbody>
             </table>
         )
