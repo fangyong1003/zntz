@@ -103,23 +103,22 @@ export default class ProjectLgsWtdk extends Component {
                         <td colSpan="3">{propsDetail.creditMethod}</td>
                     </tr>
                     <tr>
-                        {/* 相关证件显示有问题，需后期调整 */}
                         {
-                            propsDetail&&propsDetail.legalCustomer?<>
+                            propsDetail.legalCustomerName?<>
                             <td>营业执照</td>
                             <td>
                                 <Space>
                                     {
-                                        (propsDetail.customer?propsDetail.customer.certPath:'')?
-                                        (propsDetail.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        propsDetail.financingCustomerIdPath?
+                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                     }
                                 </Space>
                             </td>
                             <td>法人身份证</td>
                             <td>
                                 <Space>
-                                    {   (propsDetail.legalCustomer?propsDetail.legalCustomer.certPath:'')?
-                                        (propsDetail.legalCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                {       propsDetail.legalCustomerIdPath?
+                                        (propsDetail.legalCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                     }
                                 </Space>
                             </td>
@@ -128,8 +127,8 @@ export default class ProjectLgsWtdk extends Component {
                             <td colSpan="3">
                                 <Space>
                                     {
-                                        (propsDetail.customer?propsDetail.customer.certPath:'')?
-                                        (propsDetail.customer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        propsDetail.financingCustomerIdPath?
+                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                     }
                                 </Space>
                             </td>
@@ -139,13 +138,13 @@ export default class ProjectLgsWtdk extends Component {
                     <tr>
                         {
                             
-                            propsDetail.legalCustomer&&!this.checkActualLegal(propsDetail)?<>
+                            propsDetail.legalControlTag==0?<>
                                 <td>实控人身份证</td>
                                 <td>
                                     <Space>
                                         {
-                                        (propsDetail.actualCustomer?propsDetail.actualCustomer.certPath:'')?
-                                            (propsDetail.actualCustomer.certPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        propsDetail.controlCustomerIdPath?
+                                            (propsDetail.controlCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
                                         }
                                     </Space>
                                 </td>
