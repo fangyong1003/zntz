@@ -142,7 +142,7 @@ export default class ProjectLgsKjz extends Component {
                             </Space>
                         </td>
                     </tr>
-                    <SpicialNode listType={this.props.listType} workflowData={this.props.workflowData}/>
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.workflowData} countMsg={this.props.countMsg} detailMsg={propsDetail}/>
                 </tbody>
             </table>
         )

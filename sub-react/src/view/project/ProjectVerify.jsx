@@ -550,7 +550,7 @@ class ProjectVerify extends Component {
                                 this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
                             }
                             {
-                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
+                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
                             }
                         </>
                         :null
