@@ -46,7 +46,7 @@ export default class ProjectGqFss extends Component {
                     </tr>
                     <tr>
                         <td>限售期限</td>
-                        <td>{propsDetail.restrictedTerm}月</td>
+                        <td>{propsDetail.restrictedTerm}个月</td>
                         <td>证监会通过公告日</td>
                         <td>{propsDetail.passedDate}</td>
                     </tr>

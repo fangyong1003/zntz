@@ -54,7 +54,7 @@ export default class ProjectLgsKjz extends Component {
                         <td>初始转股价格</td>
                         <td>{propsDetail.conversionPriceInit}元/股</td>
                         <td>转股期限</td>
-                        <td>{propsDetail.conversionPriceTerm}月</td>
+                        <td>{propsDetail.conversionPriceTerm}个月</td>
                     </tr>
                     <tr>
                         <td>债券发行期限</td>

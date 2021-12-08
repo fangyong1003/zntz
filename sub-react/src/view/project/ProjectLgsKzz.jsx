@@ -60,7 +60,7 @@ export default class ProjectLgsKzz extends Component {
                         <td>投资方式</td>
                         <td>{propsDetail.investMethodStr}</td>
                         <td>转股期限</td>
-                        <td>{propsDetail.conversionPriceTerm}月</td>
+                        <td>{propsDetail.conversionPriceTerm}个月</td>
                     </tr>
                     <tr>
                         <td>计息方式</td>

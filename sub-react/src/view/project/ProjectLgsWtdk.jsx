@@ -5,6 +5,30 @@ import { filterQueryString } from '@public/'
 export default class ProjectLgsWtdk extends Component {
     render(){
         const propsDetail = this.props.details||{};
+        const serviceUnitStr = val => {//管理费用单位
+            switch(val){
+                case 'YUAN':
+                    return '元'
+                case 'MONTH':
+                    return '元/月'
+                case 'QUARTER':
+                    return '元/季'
+                case 'YEAR':
+                    return '元/年'
+                default:
+                    return ''
+            }
+        }
+        const termUnitStr = val => {//投资期限单位
+            switch(val){
+                case '月':
+                    return '个月'
+                case '年':
+                    return '年'
+                default:
+                    return ''
+            }
+        }
         return(
             <table className="commonTable" style={{marginTop:'20px'}}>
                 <tbody>
@@ -51,8 +75,8 @@ export default class ProjectLgsWtdk extends Component {
                     <tr>
                         <td>投资金额</td>
                         <td>{propsDetail.amount}元</td>
-                        <td>融资期限</td>
-                        <td>{propsDetail.term}个{propsDetail.termUnit}</td>
+                        <td>投资期限</td>
+                        <td>{propsDetail.term}{termUnitStr(propsDetail.termUnit)}</td>
                     </tr>
                     <tr>
                         <td>还款方式</td>
@@ -64,7 +88,7 @@ export default class ProjectLgsWtdk extends Component {
                         <td>年计息天数</td>
                         <td>{propsDetail.rateYearDays}天</td>
                         <td>管理费用</td>
-                        <td>{propsDetail.serviceFee}{propsDetail.serviceFeeUnit}</td>
+                        <td>{propsDetail.serviceFee}{serviceUnitStr(propsDetail.serviceFeeUnit)}</td>
                     </tr>
                     <tr>
                         <td>资金用途</td>
