@@ -98,10 +98,13 @@ export default class ProjectLgsWtdk extends Component {
                         <td>还款来源</td>
                         <td colSpan="3">{propsDetail.repaymentSource}</td>
                     </tr>
-                    <tr>
-                        <td>增信措施</td>
-                        <td colSpan="3">{propsDetail.creditMethod}</td>
-                    </tr>
+                    {
+                        (propsDetail.creditMethod||[]).map((item,index)=>
+                            <tr>
+                                <td>增信措施{index+1}</td>
+                                <td colSpan="3">{item}</td>
+                            </tr>)
+                    }
                     <tr>
                         {
                             propsDetail.legalCustomerName?<>
