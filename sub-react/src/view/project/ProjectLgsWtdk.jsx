@@ -100,7 +100,7 @@ export default class ProjectLgsWtdk extends Component {
                     </tr>
                     {
                         (propsDetail.creditMethod||[]).map((item,index)=>
-                            <tr>
+                            <tr key={`zxcs${index}`}>
                                 <td>增信措施{index+1}</td>
                                 <td colSpan="3">{item}</td>
                             </tr>)
