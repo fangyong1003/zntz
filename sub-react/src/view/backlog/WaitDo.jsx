@@ -7,12 +7,11 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import CrmShow from '@/components/crm/crmShow.jsx'//客户信息
 import CrmTrans from '@/components/crm/crmShowTrans.jsx'//移交客户信息
 
-// 项目相关定制化审批页面
+// 项目相关以及定制化审批页面
+import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
-import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
-import CountVerifyDetail from '@view/project/CountVerifyDetail.jsx'
 
 // 担保品相关信息
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
@@ -898,13 +897,9 @@ class WaitDone extends Component {
                     {
                         this.state.rowData.type=='PROJECT_APPROVAL'?
                         <>
-                            {/* 董事长审批 */}
+                            {/* 董事长审批、风控总监 */}
                             {
-                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.projectDetailMsg} countMsg={this.state.countMsg}/>:null
-                            }
-                            {/* 表决汇总 */}
-                            {
-                                this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.projectDetailMsg} countMsg={this.state.countMsg}/>:null
+                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.projectDetailMsg}/>:null
                             }
                             {
                                 this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.projectDetailMsg}/>:null

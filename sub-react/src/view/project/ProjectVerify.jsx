@@ -5,7 +5,6 @@ import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
-import CountVerifyDetail from '@view/project/CountVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -541,13 +540,9 @@ class ProjectVerify extends Component {
                     {
                         this.state.rowData.operationType=='ADD_UPDATE'?
                         <>
-                            {/* 董事长审批 */}
+                            {/* 董事长审批、风控总监 */}
                             {
-                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
-                            }
-                            {/* 表决汇总 */}
-                            {
-                                this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
+                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.detailMsg}/>:null
                             }
                             {
                                 this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
