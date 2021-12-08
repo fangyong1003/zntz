@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
+import {Row, Col, Table, message, Spin, Space, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
 import moment from 'moment';
 import { PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
@@ -545,9 +545,12 @@ class ProjectApply extends Component {
         };
         switch(values.typeDetail){
             case 'LSG_DEBT'://委托贷款、明股实债
+                let newCreditMethodArr = [];
+                for (const item of values.creditMethodArr){
+                    newCreditMethodArr.push(item.creditMethod);
+                }
                 return{
-                    // creditMethod:values.creditMethod,//暂时写死，后续需要处理
-                    creditMethod:['水电费'],
+                    creditMethod:newCreditMethodArr,
                     interestRate:values.interestRate,
                     legalControlTag:values.legalActualConsistent,
                     controlCustomerNo:this.state.curUserDetail.actualCustomerNo,
@@ -1250,9 +1253,12 @@ class ProjectApply extends Component {
                     var detailFormData;
                     switch(res.data.typeDetail){
                         case 'LSG_DEBT'://委托贷款、明股实债
+                            let newCreditMethodArr=[];
+                            for(const item of res.data.creditMethod){
+                                newCreditMethodArr.push({creditMethod:item})
+                            }
                             detailFormData = {
-                                // creditMethod:res.data.creditMethod,//暂时写死，后续需要处理
-                                creditMethod:[],
+                                creditMethodArr:newCreditMethodArr,
                                 interestRate:res.data.interestRate,
                                 legalControlTag:res.data.legalActualConsistent,
                                 purpose:res.data.purpose,
@@ -1738,7 +1744,11 @@ class ProjectApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.dialogTitle}</p>
-                    <Form ref={this.submitformRef} name="submitform" onFinish={this.submitForm} className="common_formStyle accountForm">
+                    <Form ref={this.submitformRef} name="submitform" onFinish={this.submitForm} className="common_formStyle accountForm"
+                        initialValues={{
+                            'creditMethodArr':[{creditMethodArr:''}]
+                        }}
+                    >
                         <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="项目名称：" name="name" rules={[{ required: true, message: '项目名称不能为空' }]}>
@@ -1910,13 +1920,31 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>
                                     </Row>
-                                    <Row>
-                                        <Col span={24}>
-                                            <Form.Item label="增信措施：" name="creditMethod" rules={[{ required: true, message: '增信措施不能为空' }]} className="textareaForm">
-                                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
+                                    <Form.List name="creditMethodArr">
+                                        {(fields, { add, remove }) => (
+                                            <div>
+                                                {fields.map((filed, index) => (
+                                                    <Row key={filed.key}>
+                                                        <Col span={24}>
+                                                            <Form.Item {...filed} fieldKey={[filed.fieldKey, 'creditMethod']} className="textareaFormProject">
+                                                                <Form.Item name={[filed.name, 'creditMethod']} label={index==0?'增信措施':' '} colon={index==0?true:false}>
+                                                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200}/>
+                                                                </Form.Item>
+                                                                <Space style={{position:'absolute',top:'37px',right:'0px'}}>
+                                                                    <Button className="circleBtn" onClick={() => add({creditMethod:''})} shape="circle">+</Button>
+                                                                    {
+                                                                        index>0?
+                                                                        (<Button className="circleBtn" onClick={() => remove(filed.name)} shape="circle">-</Button>):
+                                                                        null
+                                                                    }
+                                                                </Space>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </Row>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </Form.List>
                                 </>
                             :null
                         }
