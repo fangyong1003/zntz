@@ -19,25 +19,29 @@ import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
 export default class downVerifyReport extends Component {
     submitformRef = React.createRef();
     state = {
-        editorState:'',
         fileList:[],
     }
-    submitContent = async () => {
-        // 在编辑器获得焦点时按下ctrl+s会执行此方法
-        // 编辑器内容提交到服务端之前，可直接调用editorState.toHTML()来获取HTML格式的内容
-        const htmlContent = this.state.editorState.toHTML()
-        // const result = await saveEditorContent(htmlContent)
-        console.log(htmlContent);
-    }
-    handleEditorChange = (editorState) => {
-        this.setState({ editorState })
+    componentDidMount(){
+        this.props.onRef(this);
+        this.submitformRef.current.setFieldsValue({
+            reviewRemark: BraftEditor.createEditorState(this.props.detailMsg?this.props.detailMsg.review_remark:'')
+        });
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-        console.log(values);
+        return {
+            ...values,
+            reviewRemark:values.reviewRemark.toHTML(),
+        }
     }
     cancelSubmit = async () => {
+        this.setState({fileList:[]})
         await this.submitformRef.current.resetFields();
+    }
+    lookModel = () => {
+        let params = new URLSearchParams();
+        params.append("projectApplyId",this.props.detailMsg.id);
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
@@ -89,20 +93,20 @@ export default class downVerifyReport extends Component {
                     // 证券投资基金
                     detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg}/>:null
                 }
-                <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm">
+                <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {
                         // 上传（下载）控股审批单
                         parWorkflowData=='UPLOAD_GROUP_REPORT_APPROVAL'?<>
                             <Row>
                                 <Col span={24}>
-                                    <Form.Item label="控股审批单下载">
-                                        <Button type="link" target="blank" href="">下载</Button>
+                                    <Form.Item label="下载控股审批单">
+                                        <Button type="link" target="blank" onClick={this.lookModel}>下载</Button>
                                     </Form.Item>
                                 </Col>
                             </Row>
                             <Row>
                                 <Col span={24}>
-                                    <Form.Item label="控股审批单上传">
+                                    <Form.Item label="上传控股审批单" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
                                         <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple listType="picture-card">
                                             {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
                                         </Upload>
@@ -113,8 +117,8 @@ export default class downVerifyReport extends Component {
                     }
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="批复内容">
-                                <BraftEditor value={this.state.editorState} onChange={this.handleEditorChange} onSave={this.submitContent}/>
+                            <Form.Item label="批复内容" name="reviewRemark" rules={[{ required: true, message: '不能为空' }]}>
+                                <BraftEditor placeholder="请输入内容"/>
                             </Form.Item>
                         </Col>
                     </Row>

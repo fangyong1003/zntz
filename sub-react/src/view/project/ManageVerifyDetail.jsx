@@ -5,22 +5,18 @@ import 'braft-editor/dist/index.css'
 import '@assets/css/public.scss'
 export default class ManageVerifyDetail extends Component {
     submitformRef = React.createRef();
-    state = {
-        editorState:'',
-    }
-    submitContent = async () => {
-        // 在编辑器获得焦点时按下ctrl+s会执行此方法
-        // 编辑器内容提交到服务端之前，可直接调用editorState.toHTML()来获取HTML格式的内容
-        const htmlContent = this.state.editorState.toHTML()
-        // const result = await saveEditorContent(htmlContent)
-        console.log(htmlContent);
-    }
-    handleEditorChange = (editorState) => {
-        this.setState({ editorState })
+    componentDidMount(){
+        this.props.onRef(this);
+        this.submitformRef.current.setFieldsValue({
+            reviewRemark: BraftEditor.createEditorState(this.props.detailMsg?this.props.detailMsg.review_remark:'')
+        })
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
-        console.log(values);
+        return {
+            ...values,
+            reviewRemark:values.reviewRemark.toHTML(),
+        }
     }
     cancelSubmit = async () => {
         await this.submitformRef.current.resetFields();
@@ -29,14 +25,14 @@ export default class ManageVerifyDetail extends Component {
         const parWorkflowData = this.props.workflowData || {};
         return(
             <div>
-                <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm">
+                <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {
                         // 风控总复核控股批单、董事长复核控股批单
                         (parWorkflowData=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||parWorkflowData=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<>
                             <Row>
                                 <Col span={24}>
                                     <Form.Item label="控股审批单">
-                                        <Button type="link" target="blank" href="">下载</Button>
+                                        <Button type="link" target="blank" href={this.props.detailMsg?this.props.detailMsg.review_report:''}>下载</Button>
                                     </Form.Item>
                                 </Col>
                             </Row>
@@ -44,8 +40,8 @@ export default class ManageVerifyDetail extends Component {
                     }
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="批复内容">
-                                <BraftEditor value={this.state.editorState} onChange={this.handleEditorChange} onSave={this.submitContent}/>
+                            <Form.Item label="批复内容" name="reviewRemark" rules={[{ required: true, message: '不能为空' }]}>
+                                <BraftEditor  placeholder="请输入内容"/>
                             </Form.Item>
                         </Col>
                     </Row>

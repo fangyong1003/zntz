@@ -120,11 +120,6 @@ class ProjectVerify extends Component {
             parentState:this.$ProjectDetail.state
         })
     }
-    lookModel = () => {
-        let params = new URLSearchParams();
-        params.append("projectApplyId",this.state.rowData.id);
-        API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
-    }
     downRecord = () => {
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
             projectNo: this.state.rowData.projectNo,
@@ -190,6 +185,17 @@ class ProjectVerify extends Component {
         this.getWorkflow(record);
         if(record.operationType=='ADD_UPDATE'){
             this.getProjectDetail(record);
+            // 定制化页面处理
+            if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+            this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+                await this.$downVerifyReportRef.cancelSubmit();
+            }
+            if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+            this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+            this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+            this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+                await this.$manageVerifyDetailRef.cancelSubmit();
+            }
         }else if(record.operationType=='OVER'){
             API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
                 projectApplyId: record.id,
@@ -236,6 +242,26 @@ class ProjectVerify extends Component {
             url = `/${API.ApiPath}/v1/project/over/approval`;
         }else if(this.state.rowData.operationType=='ADD_UPDATE'){
             url = `/${API.ApiPath}/v1/project/approval/execute`;
+        }
+        // 上传批单和生成批单节点
+        if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+            var uploadReportValues = await this.$downVerifyReportRef.submitForm();
+            verifyData.reviewRemark = uploadReportValues.reviewRemark;
+            let reportList=[];
+            (uploadReportValues.approvalGroupReport?uploadReportValues.approvalGroupReport.fileList:[]).forEach(element => {
+                if(element&&element.response&&element.response.data&&element.response.data.url){
+                    reportList.push(element.response.data.url);
+                }
+            });
+            verifyData.approvalGroupReport = reportList?reportList.join(','):'';
+        }
+        if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+        this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+            var manageReportValues = await this.$manageVerifyDetailRef.submitForm();
+            verifyData.reviewRemark = manageReportValues.reviewRemark;
         }
 		API.POST(url,verifyData).then(res=>{
             if(res.code=='000000'){
@@ -545,7 +571,7 @@ class ProjectVerify extends Component {
                                 // 下载控股审批单、生成审批通知书
                                 (this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
                                 this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL')?
-                                <DownVerifyReport detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
+                                <DownVerifyReport onRef={(ref)=> {this.$downVerifyReportRef=ref}} detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
                             }
                             {
                                 // 风控总监复核控股批单、董事长复核控股批单、风控总监审批批单、董事长审批批单
@@ -553,7 +579,7 @@ class ProjectVerify extends Component {
                                 this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
                                 this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
                                 this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL')?
-                                <ManageVerifyDetail detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
+                                <ManageVerifyDetail onRef={(ref)=> {this.$manageVerifyDetailRef=ref}} detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
                             }
                             {
                                 (this.state.workflowData.businessCode!='UPLOAD_GROUP_REPORT_APPROVAL'&&
