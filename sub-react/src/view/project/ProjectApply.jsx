@@ -1788,7 +1788,7 @@ class ProjectApply extends Component {
                             </Col>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="金融业务分类：" name="type" rules={[{ required: true, message: '金融业务分类不能为空' }]}>
-                                    <Select onChange={this.typeChange}>
+                                    <Select onChange={this.typeChange} disabled={this.state.rowData.processTaskType=='START_NODE'}>
                                         {
                                             (this.state.typeOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
@@ -1797,7 +1797,7 @@ class ProjectApply extends Component {
                             </Col>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="二级细分业务：" name="typeDetail" rules={[{ required: true, message: '二级细分业务不能为空' }]}>
-                                    <Select onChange={this.typeDetailChange}>
+                                    <Select onChange={this.typeDetailChange} disabled={this.state.rowData.processTaskType=='START_NODE'}>
                                         {
                                             // 类固收
                                             this.state.typeShow=='LSG'?(this.state.lsgTypeDetailOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>):null
