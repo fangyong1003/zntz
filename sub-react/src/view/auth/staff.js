@@ -208,10 +208,12 @@ class Staff extends Component {
       loading:true,
     })
     API.POST('/sys/v1/operator/list',{nameOrPhoneNum:this.state.nameOrPhoneNum,pageNum:this.state.page,pageSize:10}).then((res)=>{
+      this.setState({
+        loading:false,
+      })
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
-          loading:false,
           total:res.data.total
         })
       }else{
