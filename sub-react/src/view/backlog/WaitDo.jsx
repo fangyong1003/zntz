@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination, Card, Select, DatePicker, Upload } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination, Card, Select, DatePicker } from 'antd';
 import { tableStyleFun,authUrl } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -8,6 +8,7 @@ import CrmShow from '@/components/crm/crmShow.jsx'//客户信息
 import CrmTrans from '@/components/crm/crmShowTrans.jsx'//移交客户信息
 
 // 项目相关以及定制化审批页面
+import DownVerifyReport from '@view/project/DownVerifyReport.jsx'
 import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
@@ -34,7 +35,7 @@ import Records from '@/components/workFlow/Records.jsx'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import Crmstyles from '@assets/css/apply.module.scss';
-import { CaretDownOutlined, CaretUpOutlined, UploadOutlined } from '@ant-design/icons';
+import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import md5 from 'js-md5'
 const { Option } = Select;
@@ -95,7 +96,6 @@ class WaitDone extends Component {
                     {
                         ishasBtn(this.props.location.state,'立即处理')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>立即处理</Button>:null
                     }
-                    <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>立即处理</Button>
                 </>
             },
         ],
@@ -127,7 +127,6 @@ class WaitDone extends Component {
         contractDetail:'',
         workflowData:'',
         countMsg:'',
-        reportFileList:[],
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -239,11 +238,19 @@ class WaitDone extends Component {
             if(record.taskType=='START_NODE'){//退回申请特殊处理
                 authUrl('/project/apply',this.props)
             }else{
-                this.getProjectWorkflow(record);
-                this.getProjectDetail(record);            
-                this.setState({
-                    reportFileList:[],
-                })
+                await this.getProjectWorkflow(record);
+                this.getProjectDetail(record);
+                // 定制化页面处理
+                if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+                    await this.$downVerifyReportRef.cancelSubmit();
+                }
+                if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+                    await this.$manageVerifyDetailRef.cancelSubmit();
+                }
             }
                 break;
             case 'PROJECT_OVER_APPROVAL': // 项目结束信息
@@ -358,19 +365,6 @@ class WaitDone extends Component {
     submitProjectVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
         verifyData.projectApplyId = this.state.rowData.businessPrimaryKey;
-        if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-            const values = await this.reportFormRef.current.validateFields();
-            let fileArr = [];
-            (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
-                if(element&&element.response&&element.response.data&&element.response.data.url){
-                    fileArr.push(element.response.data.url);
-                }
-            });
-            verifyData.approvalGroupReport = fileArr.join(',');
-        }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-            const values = await this.permissionFormRef.current.validateFields();
-            verifyData.projectPermissionRange = values.projectPermissionRange;
-        }
         let url = '';
         if(this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'){
             url = `/${API.ApiPath}/v1/project/repayment/approval`;
@@ -378,6 +372,26 @@ class WaitDone extends Component {
             url = `/${API.ApiPath}/v1/project/over/approval`;
         }else if(this.state.rowData.type=='PROJECT_APPROVAL'){
             url = `/${API.ApiPath}/v1/project/approval`;
+        }
+        // 上传批单和生成批单节点
+        if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+            var uploadReportValues = await this.$downVerifyReportRef.submitForm();
+            verifyData.reviewRemark = uploadReportValues.reviewRemark;
+            let reportList=[];
+            (uploadReportValues.approvalGroupReport?uploadReportValues.approvalGroupReport.fileList:[]).forEach(element => {
+                if(element&&element.response&&element.response.data&&element.response.data.url){
+                    reportList.push(element.response.data.url);
+                }
+            });
+            verifyData.approvalGroupReport = reportList?reportList.join(','):'';
+        }
+        if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+        this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+            var manageReportValues = await this.$manageVerifyDetailRef.submitForm();
+            verifyData.reviewRemark = manageReportValues.reviewRemark;
         }
 		API.POST(url,verifyData).then(res=>{
             if(res.code=='000000'){
@@ -590,7 +604,7 @@ class WaitDone extends Component {
 			}
 		})
     }
-    getProjectWorkflow = record => {
+    getProjectWorkflow = async record => {
         API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
             if(res.code=='000000'){
                this.setState({
@@ -787,23 +801,6 @@ class WaitDone extends Component {
         }else{
             recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
         }
-        const reportChange = info => {
-            if(info.file.status === 'error'){
-                message.error('上传失败')
-                info.fileList.pop();
-            }else if(info.file.status === 'done'){
-                if(info.file.response.code!='000000'){
-                    message.error(info.file.response.msg)
-                    info.fileList.pop();
-                }
-            }
-            this.setState({
-                reportFileList:info.fileList,
-            })
-        }
-        const handlePreview = async file => {
-            window.open(file.response.data.url)
-        };
         const layout = {
             wrapperCol:{ span: 0 },
         };
@@ -897,12 +894,27 @@ class WaitDone extends Component {
                     {
                         this.state.rowData.type=='PROJECT_APPROVAL'?
                         <>
-                            {/* 董事长审批、风控总监 */}
                             {
-                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.projectDetailMsg}/>:null
+                                // 下载控股审批单、生成审批通知书
+                                (this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL')?
+                                <DownVerifyReport onRef={(ref)=> {this.$downVerifyReportRef=ref}} detailMsg={this.state.projectDetailMsg} workflowData={this.state.workflowData}/>:null
                             }
                             {
-                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.projectDetailMsg}/>:null
+                                // 风控总监复核控股批单、董事长复核控股批单、风控总监审批批单、董事长审批批单
+                                (this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL')?
+                                <ManageVerifyDetail onRef={(ref)=> {this.$manageVerifyDetailRef=ref}} detailMsg={this.state.projectDetailMsg} workflowData={this.state.workflowData}/>:null
+                            }
+                            {
+                                (this.state.workflowData.businessCode!='UPLOAD_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='GENERATE_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
                             }
                         </>
                         :null
@@ -914,42 +926,6 @@ class WaitDone extends Component {
                     {/* 项目还款审批 */}
                     {
                         this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'?<RepayDetail detailMsg={this.state.projectRepayMsg}/>:null
-                    }
-                    {
-                        this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
-                        <Form ref={this.reportFormRef} name="reportForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表：">
-                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表（签字版）：" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
-                                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                                        </Upload>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
-                    }
-                    {
-                        this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?
-                        <Form ref={this.permissionFormRef} name="permissionForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Select placeholder="请选择">
-                                            <Option value="TZ_RANGE" key="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
-                                            <Option value="JT_RANGE" key="JT_RANGE">控股集团前置审批后报股东会审议</Option>
-                                        </Select>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
                     }
                     {
                         // 担保信息、担保解除信息
