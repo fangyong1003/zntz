@@ -129,7 +129,10 @@ class ProjectApply extends Component {
                                 </>
                             :null
                         }
-                        <Button type="link" className="goldLink" size="small" onClick={()=>this.supplementFun(record)}>补充</Button>
+                        {
+                            record.applyStatus!='0'?<Button type="link" className="goldLink" size="small" onClick={()=>this.supplementFun(record)}>补充</Button>:null
+                        }
+                        
                     </div>
             },
         ],
