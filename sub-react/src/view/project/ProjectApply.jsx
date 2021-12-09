@@ -919,7 +919,7 @@ class ProjectApply extends Component {
                 }else if(res.data.type=='PERSON'){//个人
                     await this.submitformRef.current.setFieldsValue({
                         // 客户证件号
-                        certNumber:res.data.certNumber,
+                        financingCustomeridNo:res.data.certNumber,
                         // 法人
                         legalName:'',
                         legalIdNo:'',
