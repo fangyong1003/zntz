@@ -46,28 +46,33 @@ export default class VerifyDetail extends Component {
                     // 证券投资基金
                     detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
-                <p className="fullScreenTitle" style={{marginTop:'20px'}}>补充信息</p>
-                <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
-                    <tbody>
-                        <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
-                            <td style={{background:'#FAF9F8',width:'220px'}}>补充日期</td>
-                            <td style={{background:'#FAF9F8',width:'220px'}}>补充人</td>
-                            <td style={{background:'#FAF9F8'}}>补充说明</td>
-                            <td style={{background:'#FAF9F8'}}>补充附件</td>
-                        </tr>
-                        {
-                            (countMsg.reviewOperatorList || []).map(element=>
-                                <tr>
-                                    <td style={{width:'220px'}}>{element.operatorName}</td>
-                                    <td style={{width:'220px'}}>{element.operationTypeStr}</td>
-                                    <td>{element.remark}</td>
-                                </tr>
-                            )
-                        }
-                    </tbody>
-                </table>
                 {
-                    parWorkflowData.businessCode!=''?<>
+                    detailMsg.supplementList?<>
+                        <p className="fullScreenTitle" style={{marginTop:'20px'}}>补充信息</p>
+                        <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
+                            <tbody>
+                                <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
+                                    <td style={{background:'#FAF9F8',width:'220px'}}>补充日期</td>
+                                    <td style={{background:'#FAF9F8',width:'220px'}}>补充人</td>
+                                    <td style={{background:'#FAF9F8'}}>补充说明</td>
+                                    <td style={{background:'#FAF9F8'}}>补充附件</td>
+                                </tr>
+                                {
+                                    (detailMsg.supplementList || []).map(element=>
+                                        <tr>
+                                            <td style={{width:'220px'}}>{element.operatorName}</td>
+                                            <td style={{width:'220px'}}>{element.operationTypeStr}</td>
+                                            <td>{element.remark}</td>
+                                        </tr>
+                                    )
+                                }
+                            </tbody>
+                        </table>
+                    </>:null
+                }
+                {
+                    // 表决汇总
+                    parWorkflowData.businessCode=='SUMMARY_APPROVAL'?<>
                         <p className="fullScreenTitle" style={{marginTop:'20px'}}>评审意见统计</p>
                         <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
                             <tbody>
