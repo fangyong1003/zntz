@@ -26,6 +26,7 @@ export default class ManageVerifyDetail extends Component {
         await this.submitformRef.current.resetFields();
     }
     render(){
+        const parWorkflowData = this.props.workflowData || {};
         return(
             <div>
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm">

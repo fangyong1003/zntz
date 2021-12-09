@@ -1,8 +1,10 @@
 import React, {Component} from 'react'
-import {Row, Col, message, Button, Form} from 'antd';
+import {Row, Col, message, Button, Form, Upload } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import BraftEditor from 'braft-editor'
 import 'braft-editor/dist/index.css'
 import '@assets/css/public.scss'
+import * as API from '@api/index'
 
 import ProjectLgsWtdk from '@view/project/ProjectLgsWtdk.jsx'
 import ProjectLgsKzz from '@view/project/ProjectLgsKzz.jsx'
