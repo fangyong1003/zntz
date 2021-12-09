@@ -47,7 +47,7 @@ export default class VerifyDetail extends Component {
                     detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
-                    detailMsg.supplementList?<>
+                    detailMsg.supplementList&&detailMsg.supplementList.length>0?<>
                         <p className="fullScreenTitle" style={{marginTop:'20px'}}>补充信息</p>
                         <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
                             <tbody>

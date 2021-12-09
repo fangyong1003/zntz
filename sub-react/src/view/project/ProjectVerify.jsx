@@ -4,6 +4,7 @@ import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import DownVerifyReport from '@view/project/DownVerifyReport.jsx'
 import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
@@ -108,7 +109,7 @@ class ProjectVerify extends Component {
         contractMsg:'',
         overMsg:'',
         parentState:'',
-        workflowData:'',
+        workflowData:{},
         countMsg:'',
     }
 	UNSAFE_componentWillMount(){
@@ -162,7 +163,7 @@ class ProjectVerify extends Component {
     getWorkflow = record => {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
              if(res.code=='000000'){
-                this.setState({workflowData:res.data})
+                this.setState({workflowData:res.data||{}})
                 API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
                    if(res.code=='000000'){
                        this.setState({
@@ -170,14 +171,14 @@ class ProjectVerify extends Component {
                        })
                    }else{
                        this.setState({
-                           countMsg:'',
+                           countMsg:{},
                        })
                        message.error(res.msg)
                    }
                })
              }else{
                  this.setState({
-                     workflowData:'',
+                     workflowData:{},
                  })
                  message.error(res.msg)
              }
@@ -540,12 +541,27 @@ class ProjectVerify extends Component {
                     {
                         this.state.rowData.operationType=='ADD_UPDATE'?
                         <>
-                            {/* 董事长审批、风控总监 */}
                             {
-                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.detailMsg}/>:null
+                                // 下载控股审批单、生成审批通知书
+                                (this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL')?
+                                <DownVerifyReport detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
                             }
                             {
-                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
+                                // 风控总监复核控股批单、董事长复核控股批单、风控总监审批批单、董事长审批批单
+                                (this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL')?
+                                <ManageVerifyDetail detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
+                            }
+                            {
+                                (this.state.workflowData.businessCode!='UPLOAD_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='GENERATE_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
                             }
                         </>
                         :null

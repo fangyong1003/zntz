@@ -20,12 +20,12 @@ export default class downVerifyReport extends Component {
         editorState:'',
         fileList:[],
     }
-
     submitContent = async () => {
         // 在编辑器获得焦点时按下ctrl+s会执行此方法
         // 编辑器内容提交到服务端之前，可直接调用editorState.toHTML()来获取HTML格式的内容
         const htmlContent = this.state.editorState.toHTML()
-        const result = await saveEditorContent(htmlContent)
+        // const result = await saveEditorContent(htmlContent)
+        console.log(htmlContent);
     }
     handleEditorChange = (editorState) => {
         this.setState({ editorState })
@@ -39,7 +39,7 @@ export default class downVerifyReport extends Component {
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
-        const parWorkflowData = this.props.parWorkflowData || {};
+        const parWorkflowData = this.props.workflowData || {};
         const fileChange = info => {
             if(info.file.status === 'error'){
                 message.error('上传失败')
@@ -88,26 +88,31 @@ export default class downVerifyReport extends Component {
                     detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg}/>:null
                 }
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm">
-                    <Row>
-                        <Col span={24}>
-                            <Form.Item label="控股审批单下载">
-                                <Button type="link" target="blank" href="">下载</Button>
-                            </Form.Item>
-                        </Col>
-                    </Row>
-                    <Row>
-                        <Col span={24}>
-                            <Form.Item label="控股审批单上传">
-                                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple listType="picture-card">
-                                    {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
-                                </Upload>
-                            </Form.Item>
-                        </Col>
-                    </Row>
+                    {
+                        // 上传（下载）控股审批单
+                        parWorkflowData=='UPLOAD_GROUP_REPORT_APPROVAL'?<>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="控股审批单下载">
+                                        <Button type="link" target="blank" href="">下载</Button>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="控股审批单上传">
+                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                                            {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
+                                        </Upload>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </>:null
+                    }
                     <Row>
                         <Col span={24}>
                             <Form.Item label="批复内容">
-                                <BraftEditor value={editorState} onChange={this.handleEditorChange} onSave={this.submitContent}/>
+                                <BraftEditor value={this.state.editorState} onChange={this.handleEditorChange} onSave={this.submitContent}/>
                             </Form.Item>
                         </Col>
                     </Row>
