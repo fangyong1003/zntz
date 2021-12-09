@@ -428,9 +428,26 @@ class ProjectApply extends Component {
     }
     submitsupple = async () => {
         const values = await this.suppleFormRef.current.validateFields();
-        console.log(111,values);
-        this.setState({
-            showToggle:1,
+        let suppleFileList=[];
+        (values.supplementReport?values.supplementReport.fileList:[]).forEach(element => {
+            if(element&&element.response&&element.response.data&&element.response.data.url){
+                suppleFileList.push(element.response.data.url);
+            }
+        });
+        API.POST(`/${API.ApiPath}/v1/project/apply/supplement/save`,{
+            projectNo: this.state.rowData.projectNo,
+            remark:values.remark,
+            supplementReport:suppleFileList?suppleFileList.join(','):'',
+        }).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+            }else{
+                message.error(res.msg);
+            }
         })
     }
     supplementFun = async record => {
@@ -1661,6 +1678,20 @@ class ProjectApply extends Component {
             }
             this.setState({
                 otherFileList:info.fileList,
+            })
+        }
+        const fileChangeSupple = info => {
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
+            }
+            this.setState({
+                suppleFileList:info.fileList,
             })
         }
         const handlePreview = async file => {
@@ -3018,15 +3049,15 @@ class ProjectApply extends Component {
                                 </Form.Item>
                             </Col>
                             <Col span={24}>
-                                <Form.Item label="补充附件：" name="" rules={[{ required: true, message: '不能为空' }]}>
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.suppleFileList} onChange={this.fileChange} onPreview={this.handlePreview}>
+                                <Form.Item label="补充附件：" name="supplementReport" rules={[{ required: true, message: '不能为空' }]}>
+                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.suppleFileList} onChange={fileChangeSupple} onPreview={this.handlePreview}>
                                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                     </Upload>
                                 </Form.Item>
                             </Col>
                             
                             <Col span={24}>
-                                <Form.Item label="申请说明：" name="" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                <Form.Item label="申请说明：" name="remark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
                                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" maxLength={500} showCount/>
                                 </Form.Item>
                             </Col>

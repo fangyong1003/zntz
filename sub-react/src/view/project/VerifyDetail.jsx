@@ -66,7 +66,6 @@ export default class VerifyDetail extends Component {
                         }
                     </tbody>
                 </table>
-                
                 {
                     parWorkflowData.businessCode!=''?<>
                         <p className="fullScreenTitle" style={{marginTop:'20px'}}>评审意见统计</p>

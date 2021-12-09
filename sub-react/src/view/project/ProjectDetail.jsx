@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import { Tabs, Modal, Collapse, Button, message, Col, Form, Row } from 'antd';
+import { Tabs, Modal, Collapse, Button, message} from 'antd';
 import Records from '@/components/workFlow/Records.jsx'
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
@@ -17,7 +17,7 @@ import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
 
 import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
 
-
+import { filterQueryString } from '@public/'
 
 import * as API from '@api/index'
 import { dateTime } from '@public/'
@@ -142,7 +142,6 @@ export default class ProjectDetail extends Component {
         const financeMsg = this.props.financeMsg || [];
         const contractMsg = this.props.contractMsg || [];
         const overMsg = this.props.overMsg || [];
-        const countMsg = '';
         const HeaderLoan = props => {
             return (
                 <table className="commonTable" style={{marginTop:0}}>
@@ -366,6 +365,38 @@ export default class ProjectDetail extends Component {
                                         }
                                     </tbody>
                                 </table>
+                        </TabPane>:null
+                    }
+                    {
+                        this.isEmpty(detailMsg.supplementList)?
+                        <TabPane tab="补充信息" key="5">
+                            <p className="fullScreenTitle" style={{marginTop:'20px'}}>补充信息</p>
+                            <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
+                                <tbody>
+                                    <tr style={{color:'#5B5B5B!important',fontSize:'16px!important',fontWeight:'500!important'}}>
+                                        <td style={{background:'#FAF9F8',width:'220px'}}>补充日期</td>
+                                        <td style={{background:'#FAF9F8',width:'220px'}}>补充人</td>
+                                        <td style={{background:'#FAF9F8'}}>补充说明</td>
+                                        <td style={{background:'#FAF9F8'}}>补充附件</td>
+                                    </tr>
+                                    {
+                                        (detailMsg.supplementList || []).map(element=>
+                                            <tr>
+                                                <td style={{width:'220px'}}>{element.updateTime}</td>
+                                                <td style={{width:'220px'}}>{element.operatorName}</td>
+                                                <td style={{width:'220px'}}>{element.remark}</td>
+                                                <td style={{width:'220px'}}>
+                                                    {
+                                                        (element?element.supplementReport.split(','):[]).map(item=>
+                                                            <p><Button type="link" target="blank" href={item}>{filterQueryString(item)}</Button></p>
+                                                        )
+                                                    }
+                                                </td>
+                                            </tr>
+                                        )
+                                    }
+                                </tbody>
+                            </table>
                         </TabPane>:null
                     }
                     {
