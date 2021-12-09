@@ -72,7 +72,7 @@ export default class VerifyDetail extends Component {
                 }
                 {
                     // 表决汇总
-                    parWorkflowData.businessCode=='SUMMARY_APPROVAL'?<>
+                    (parWorkflowData.businessCode=='SUMMARY_APPROVAL'||parWorkflowData.businessCode=='CHAIRMAN_REVIEW_APPROVAL')?<>
                         <p className="fullScreenTitle" style={{marginTop:'20px'}}>评审意见统计</p>
                         <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
                             <tbody>
