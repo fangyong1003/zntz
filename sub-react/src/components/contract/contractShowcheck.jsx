@@ -28,7 +28,11 @@ class ContractShowcheck extends Component {
          </tr>
          <tr>
            <td className={styles.oddNum}>合同期限</td>
-           <td className={styles.contentTd}>{ot.termNum}{ot.termUnitName}</td>
+           {
+             ot.termTag==1?
+            <td className={styles.contentTd}>{ot.termNum}{ot.termUnitName}</td>:
+            <td className={styles.contentTd}>{ot.noTermRemark}</td>
+            }
            <td className={styles.oddNum}>合同附件</td>
            <td className={styles.contentTd}>
 			   {

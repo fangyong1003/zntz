@@ -328,3 +328,19 @@ $goldColor: #BA9152;//金色
     margin-top: -45px;
   }
 }
+.unitFormItem{
+  .ant-form-item{
+      display: inline-block;
+      .ant-form-item-control-input-content>input{
+          width: 160px;
+      }
+      .ant-form-item-control-input-content>.ant-select{
+          width: 60px;
+      }
+      
+      .ant-form-item-control-input-content>.ant-select,
+      .ant-form-item-control-input-content>input{
+          vertical-align: middle;
+      }
+  }
+}

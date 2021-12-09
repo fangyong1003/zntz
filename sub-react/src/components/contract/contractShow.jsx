@@ -78,8 +78,12 @@ class ContractShow extends Component {
            <td className={styles.oddNum}>金额</td>
            <td className={styles.contentTd}>{ot.amount}</td>
            <td className={styles.oddNum}>合同期限</td>
-           <td className={styles.contentTd}>{ot.termNum}月</td>
-         </tr>		
+            {
+             ot.termTag==1?
+            <td className={styles.contentTd}>{ot.termNum}{ot.termUnitName}</td>:
+            <td className={styles.contentTd}>{ot.noTermRemark}</td>
+            }
+         </tr>
 		 <tr>
            <td className={styles.oddNum}>合同预签订日期</td>
            <td className={styles.contentTd}>{ot.signTime}</td>

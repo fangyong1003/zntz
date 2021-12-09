@@ -225,7 +225,8 @@ class TransferCrmVerify extends Component {
         customList1:[],
         typeOption:[],
         remindList:[],
-        remindOption:[]
+        remindOption:[],
+		termTagVal:'',
       }
   	componentWillMount(){
   		this.getList();
@@ -537,11 +538,15 @@ class TransferCrmVerify extends Component {
       this.resets2();
       this.handleSearch();
       this.setState({
+		termTagVal:'',
         isShow:4,
         title:'新增合同台账'
       })
     }
 
+	isHaveTermTag = val => {
+		this.setState({termTagVal:val})
+	}
 
     edit=(obj)=>{
       this.formRef.current.resetFields();
@@ -576,8 +581,8 @@ class TransferCrmVerify extends Component {
             }
   
 
-            console.log(forms);
             this.setState({
+			  termTagVal:forms.termTag,
               forms:forms,
               fileList:fileNewArr,
               selectList1:forms.otherCustomerList,
@@ -586,7 +591,12 @@ class TransferCrmVerify extends Component {
   
              this.formRef.current.setFieldsValue({
               amount:forms.amount,
-              termNum:forms.termNum,
+			  termTag:forms.termTag,
+			  termObj:{
+				  termNum:forms.termNum,
+				  termUnit:forms.termUnit,
+			  },
+			  noTermRemark:forms.noTermRemark,
               signTime:moment(forms.signTime),
               contractContent:forms.contractContent,
               type:forms.type,
@@ -717,8 +727,8 @@ handleClose1=(i)=>{
 }
 
 
-onFinish = () => {
-  const fieldsValue =  this.formRef.current.validateFields();
+onFinish = async () => {
+const fieldsValue =  await this.formRef.current.validateFields();
   let my =[];
   let dui =[];
 
@@ -733,10 +743,12 @@ onFinish = () => {
   console.log(dui);
   let params ={
     ...this.formRef.current.getFieldsValue(),
+	termNum:fieldsValue.termObj.termNum,
+	termUnit:fieldsValue.termObj.termUnit,
     weCustomerNoList:my,
     otherCustomerNoList:dui,
-
   }
+  delete params.termObj;
   let contractFile =[]
   if(this.state.fileList){
     for(var i in this.state.fileList){
@@ -744,8 +756,6 @@ onFinish = () => {
     }
     params.contractFile = contractFile.join(',');
   }
-  params.termUnit= 'MONTH';
-  console.log(params);
   API.POST('/znd/v1/contract/book/save',params).then((res)=>{
     console.log(res);
     if(res.code === '000000'){
@@ -762,7 +772,6 @@ onFinish = () => {
 
 
 onFinish1 = () => {
-  const fieldsValue =  this.formRef1.current.validateFields();
   let params ={
     ...this.formRef1.current.getFieldsValue(),
     contractNo:this.state.contractNo
@@ -986,15 +995,39 @@ del=(id)=>{
                 </Form.Item>
           </div>
           <div className="FromRow">
-                <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
-                   <Input addonAfter="月"/> 
-                </Form.Item>
-                <Form.Item  label="合同类别"   className="labelWidth" name="type"  rules={[{required: true,message: '请选择合同类别',},]}>
-                   <Select >
-                        {types}
-                  </Select>           
-                </Form.Item>
+			<Form.Item  label="是否有合同期限" className="labelWidth"  name="termTag"  rules={[{required: true,message: '请选择是否有合同期限',},]}>
+				<Select onChange={this.isHaveTermTag}>
+					<Option value="1">是</Option>
+					<Option value="0">否</Option>
+				</Select>
+			</Form.Item>
+			{
+				this.state.termTagVal==1?
+				<Form.Item  label="合同期限"   className="labelWidth" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} className="unitFormItem">
+					<Input.Group>
+						<Form.Item name={['termObj','termNum']} rules={[{ required: true, message: '合同期限不能为空' }]}>
+							<Input placeholder="请输入"/>
+						</Form.Item>
+						<Form.Item name={['termObj','termUnit']} rules={[{ required: true, message: '合同期限单位不能为空' }]}>
+							<Select>
+								<Option value="MONTH">月</Option>
+								<Option value="QUARTER">季</Option>
+								<Option value="YEAR">年</Option>
+							</Select>
+						</Form.Item>
+					</Input.Group>
+				</Form.Item>:
+				<Form.Item  label="合同期限" className="labelWidth"  name="noTermRemark">
+					<Input placeholder="请输入"/> 
+				</Form.Item>
+			}
+			<Form.Item  label="合同类别"   className="labelWidth" name="type"  rules={[{required: true,message: '请选择合同类别',},]}>
+				<Select >
+						{types}
+				</Select>           
+			</Form.Item>
           </div>
+
           <div className="ppt">
               <Form.Item  label="我方单位"className="labelWidth"  >
                     <Select
