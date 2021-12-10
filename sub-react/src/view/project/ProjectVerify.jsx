@@ -98,7 +98,7 @@ class ProjectVerify extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
-            projectName:'',
+            name:'',
         },
         showToggle:1,
         rowData:'',
@@ -317,7 +317,7 @@ class ProjectVerify extends Component {
     }
     reset = () => {
         let clearForm = {
-            projectName:'',
+            name:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -458,7 +458,7 @@ class ProjectVerify extends Component {
     }
     tabCallBack = async key => {
         let clearForm = {
-            projectName:'',
+            name:'',
         }
         await this.searchFormRef.current.resetFields();
         this.setState({
