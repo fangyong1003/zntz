@@ -12,6 +12,7 @@ import { withRouter } from 'react-router-dom'
 import {tableStyleFun,filterQueryString } from '@public/'
 const { TabPane } = Tabs;
 const { TextArea } = Input;
+const { Option } = Select;
 class TransferCrmVerify extends Component {
   formRef = React.createRef();
   formRef1 = React.createRef();

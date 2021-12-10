@@ -12,7 +12,9 @@ import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import { filterQueryString, tableStyleFun,authUrl } from '@public/'
 const { TabPane } = Tabs;
+
 const { TextArea } = Input;
+const { Option } = Select;
 class ContractApply extends Component {
   formRef = React.createRef();
   formRef1 =React.createRef();

@@ -100,10 +100,8 @@ class ProjectApply extends Component {
             parentState:this.$ProjectDetail.state
         })
     }
-    downRecord = () => {
-        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
-            projectNo: this.state.rowData.projectNo,
-        }).then(res=>{
+    downRecord = () => {//审批记录
+        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{
@@ -111,10 +109,17 @@ class ProjectApply extends Component {
             }
         })
     }
-    downReport = () => {
-        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
-            projectNo: this.state.rowData.projectNo,
-        }).then(res=>{
+    downReport = () => {//项目审批表（控股）
+        API.GET(`/${API.ApiPath}/v1/project/group/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
+    downNote = () => {//审批通知书
+        API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{
@@ -393,12 +398,13 @@ class ProjectApply extends Component {
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     {
-                        this.state.parentState.tabsVal=='0'||this.state.parentState.tabsVal=='5'?<>
+                        this.state.parentState.tabsVal=='0'&&this.state.rowData.status==1?<>
                             <p className="fullScreenTitle">
                                 <span>审批记录</span>
                                 <span style={{float:'right'}}>
-                                    <a className="goldLink" onClick={this.downRecord}>下载</a>
-                                    <a className="goldLink" onClick={this.downReport}>批单</a>
+                                    <a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>
+                                    <a className="goldLink" onClick={this.downRecord}>审批记录 |</a>
+                                    <a className="goldLink" onClick={this.downNote}>审批通知书</a>
                                 </span>
                             </p>
                             <Records onRef={ref => this.$Recordss=ref}/>

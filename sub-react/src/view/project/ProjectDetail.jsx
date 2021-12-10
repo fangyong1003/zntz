@@ -17,10 +17,9 @@ import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
 
 import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
 
-import { filterQueryString } from '@public/'
+import { filterQueryString, dateTime } from '@public/'
 
 import * as API from '@api/index'
-import { dateTime } from '@public/'
 import '@assets/css/public.scss'
 import '@assets/css/projectDetail.scss'
 const { TabPane } = Tabs;
@@ -369,7 +368,7 @@ export default class ProjectDetail extends Component {
                     }
                     {
                         this.isEmpty(detailMsg.supplementList)?
-                        <TabPane tab="补充信息" key="5">
+                        <TabPane tab="补充信息" key="6">
                             <p className="fullScreenTitle" style={{marginTop:'20px'}}>补充信息</p>
                             <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
                                 <tbody>
@@ -382,14 +381,15 @@ export default class ProjectDetail extends Component {
                                     {
                                         (detailMsg.supplementList || []).map(element=>
                                             <tr>
-                                                <td style={{width:'220px'}}>{element.updateTime}</td>
+                                                <td style={{width:'220px'}}>{dateTime(element.updateTime)}</td>
                                                 <td style={{width:'220px'}}>{element.operatorName}</td>
                                                 <td style={{width:'220px'}}>{element.remark}</td>
                                                 <td style={{width:'220px'}}>
                                                     {
-                                                        (element?element.supplementReport.split(','):[]).map(item=>
-                                                            <p><Button type="link" target="blank" href={item}>{filterQueryString(item)}</Button></p>
-                                                        )
+                                                        (element.supplementReport?element.supplementReport.split(','):[]).map(item=>
+                                                        <p>
+                                                            <Button type="link" target="blank" href={item}>{filterQueryString(item)}</Button>
+                                                        </p>)
                                                     }
                                                 </td>
                                             </tr>

@@ -1,4 +1,5 @@
 import React, {Component} from 'react'
+import { Button } from 'antd';
 import '@assets/css/public.scss'
 
 import ProjectLgsWtdk from '@view/project/ProjectLgsWtdk.jsx'
@@ -11,6 +12,8 @@ import ProjectGqEjdt from '@view/project/ProjectGqEjdt.jsx'
 import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
 
 import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
+
+import { filterQueryString, dateTime } from '@public/'
 export default class VerifyDetail extends Component {
     render(){
         const detailMsg = this.props.detailMsg || {};
@@ -60,9 +63,17 @@ export default class VerifyDetail extends Component {
                                 {
                                     (detailMsg.supplementList || []).map(element=>
                                         <tr>
+                                            <td style={{width:'220px'}}>{dateTime(element.updateTime)}</td>
                                             <td style={{width:'220px'}}>{element.operatorName}</td>
-                                            <td style={{width:'220px'}}>{element.operationTypeStr}</td>
-                                            <td>{element.remark}</td>
+                                            <td style={{width:'220px'}}>{element.remark}</td>
+                                            <td style={{width:'220px'}}>
+                                                {
+                                                    (element.supplementReport?element.supplementReport.split(','):[]).map(item=>
+                                                    <p>
+                                                        <Button type="link" target="blank" href={item}>{filterQueryString(item)}</Button>
+                                                    </p>)
+                                                }
+                                            </td>
                                         </tr>
                                     )
                                 }
