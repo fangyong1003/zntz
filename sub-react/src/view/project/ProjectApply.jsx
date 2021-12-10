@@ -586,10 +586,18 @@ class ProjectApply extends Component {
                     projectBaseForm:newProjectBaseForm,
                 }
             case 'LSG_CB'://可转债
+                var newBondInterestRateStr = '';
+                if(values.interestMethod=='LADDER'){
+                    let rateArr = []
+                    values.bondInterestRateArr.forEach(item=>{
+                        rateArr.push(item.bondInterestRate)
+                    })
+                    newBondInterestRateStr = rateArr?rateArr.join(','):'';
+                }else if(values.interestMethod=='FIXED'){
+                    newBondInterestRateStr = values.bondInterestRateArr;
+                }
                 return{
-                    // bondInterestRate:values.bondInterestRate?values.bondInterestRate.join(','):'',
-                    // 暂时写死，需后续处理
-                    bondInterestRate:'11',
+                    bondInterestRate:newBondInterestRateStr,
                     bondIssueDate:moment(values.bondIssueDate).format('YYYY-MM-DD'),
                     bondIssueMethod:values.bondIssueMethod,
                     bondIssueScale:values.bondIssueScale,
@@ -612,10 +620,18 @@ class ProjectApply extends Component {
                     projectBaseForm:newProjectBaseForm,
                 }
             case 'LSG_EB'://可交债
+                var newBondInterestRateStr = '';
+                if(values.interestMethod=='LADDER'){
+                    let rateArr = []
+                    values.bondInterestRateArr.forEach(item=>{
+                        rateArr.push(item.bondInterestRate)
+                    })
+                    newBondInterestRateStr = rateArr?rateArr.join(','):'';
+                }else if(values.interestMethod=='FIXED'){
+                    newBondInterestRateStr = values.bondInterestRateArr;
+                }
                 return{
-                    // bondInterestRate:values.bondInterestRate?values.bondInterestRate.join(','):'',
-                    // 暂时写死，需后续处理
-                    bondInterestRate:'11',
+                    bondInterestRate:newBondInterestRateStr,
                     bondIssueDate:moment(values.bondIssueDate).format('YYYY-MM-DD'),
                     bondIssueMethod:values.bondIssueMethod,
                     bondIssueScale:values.bondIssueScale,
@@ -1296,10 +1312,23 @@ class ProjectApply extends Component {
                             }
                             break
                         case 'LSG_CB'://可转债
+                            var newBondInterestRate=[];
+                            var arrNum = [];
+                            if(res.data.interestMethod=='LADDER'){
+                                (res.data.bondInterestRates||[]).forEach((item,index) => {
+                                    newBondInterestRate.push({bondInterestRate:item});
+                                    arrNum.push(index);
+                                });
+                            }else if(res.data.interestMethod=='FIXED'){
+                                newBondInterestRate = res.data.bondInterestRates;
+                            }
+                            this.setState({
+                                bondIssueTermVal:arrNum,
+                                interestMethodVal:res.data.interestMethod,
+                            });
                             detailFormData = {
-                                // bondInterestRate:values.bondInterestRate?values.bondInterestRate.join(','):'',
-                                // 暂时写死，需后续处理
-                                bondInterestRate:'11',
+                                bondInterestRateArr:newBondInterestRate,
+                                bondInterestRate:newBondInterestRate,
                                 bondIssueDate:res.data.bondIssueDate?moment(formatDate(res.data.bondIssueDate)):'',
                                 bondIssueMethod:res.data.bondIssueMethod,
                                 bondIssueScale:res.data.bondIssueScale,
@@ -1322,13 +1351,26 @@ class ProjectApply extends Component {
                             }
                             break
                         case 'LSG_EB'://可交债
+                            var newBondInterestRate=[];
+                            var arrNum = [];
+                            if(res.data.interestMethod=='LADDER'){
+                                (res.data.bondInterestRates||[]).forEach((item,index) => {
+                                    newBondInterestRate.push({bondInterestRate:item});
+                                    arrNum.push(index);
+                                });
+                            }else if(res.data.interestMethod=='FIXED'){
+                                newBondInterestRate = res.data.bondInterestRates;
+                            }
+                            this.setState({
+                                bondIssueTermVal:arrNum,
+                                interestMethodVal:res.data.interestMethod,
+                            });
                             if(res.data.targetCustomerNo){
                                 await this.getCurOption(res.data.targetCustomerName,2);
                             }
                             detailFormData = {
-                                // bondInterestRate:values.bondInterestRate?values.bondInterestRate.join(','):'',
-                                // 暂时写死，需后续处理
-                                bondInterestRate:'11',
+                                bondInterestRateArr:newBondInterestRate,
+                                bondInterestRate:newBondInterestRate,
                                 bondIssueDate:res.data.bondIssueDate?moment(formatDate(res.data.bondIssueDate)):'',
                                 bondIssueMethod:res.data.bondIssueMethod,
                                 bondIssueScale:res.data.bondIssueScale,
@@ -1868,7 +1910,7 @@ class ProjectApply extends Component {
                                                     <>
                                                         <Col xl={{span:8}} lg={{span:12}}>
                                                             <Form.Item label="实控人名称：" name="actualName">
-                                                            <Input disabled/>
+                                                                <Input disabled/>
                                                             </Form.Item>
                                                         </Col>
                                                         <Col xl={{span:8}} lg={{span:12}}>
@@ -2102,12 +2144,14 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>:null
                                     }
+                                    -----{this.state.interestMethodVal}------
+                                    -----{this.state.bondIssueTermVal}------
                                     {
                                         this.state.interestMethodVal=='LADDER'?
                                         this.state.bondIssueTermVal.map((item,index)=>
-                                            <Col xl={{span:8}} lg={{span:12}}>
-                                                <Form.Item label={`第${index+1}年票面利率`} name={`bondInterestRate[${index}]`} rules={[{ required: true, message: '债券票面利率不能为空' }]}>
-                                                    <Input placeholder="请输入" suffix="%"/>
+                                            <Col xl={{span:8}} lg={{span:12}} key={`bondInterestRate${item}`}>
+                                                <Form.Item label={`第${index+1}年票面利率`} name={['bondInterestRateArr',index,'bondInterestRate']} rules={[{ required: true, message: '债券票面利率不能为空' }]} key={`bondInterestRate${item}`}>
+                                                    <Input placeholder="请输入" suffix="%" key={`bondInterestRate${item}`}/>
                                                 </Form.Item>
                                             </Col>):null
                                     }
@@ -2268,9 +2312,9 @@ class ProjectApply extends Component {
                                     {
                                         this.state.interestMethodVal=='LADDER'?
                                         this.state.bondIssueTermVal.map((item,index)=>
-                                            <Col xl={{span:8}} lg={{span:12}}>
-                                                <Form.Item label={`第${index+1}年票面利率`} name={`bondInterestRate[${index}]`} rules={[{ required: true, message: '债券票面利率不能为空' }]}>
-                                                    <Input placeholder="请输入" suffix="%"/>
+                                            <Col xl={{span:8}} lg={{span:12}} key={`bondInterestRate${item}`}>
+                                                <Form.Item label={`第${index+1}年票面利率`} name={['bondInterestRateArr',index,'bondInterestRate']} rules={[{ required: true, message: '债券票面利率不能为空' }]} key={`bondInterestRate${item}`}>
+                                                    <Input placeholder="请输入" suffix="%" key={`bondInterestRate${item}`}/>
                                                 </Form.Item>
                                             </Col>):null
                                     }
