@@ -406,7 +406,13 @@ class ProjectApply extends Component {
         }
         this.setState({bondIssueTermVal:[...arr]})
     }
-    interestMethodChange = val => {//可转债 计息方式改变
+    interestMethodChange = async val => {//可转债 计息方式改变
+        const values = await this.submitformRef.current.getFieldsValue();
+        await this.submitformRef.current.setFieldsValue({
+            bondInterestRateArr:[],
+            bondInterestRate:'',
+        })
+        this.bondIssueTermBlur({target:{value:values.bondIssueTerm}});
         this.setState({interestMethodVal:val})
     }
     declareTypeChange = val => {//可转债 申报类型改变
@@ -1322,7 +1328,7 @@ class ProjectApply extends Component {
                                     arrNum.push(index);
                                 });
                             }else if(res.data.interestMethod=='FIXED'){
-                                newBondInterestRate = res.data.bondInterestRates;
+                                newBondInterestRate = res.data.bondInterestRates?res.data.bondInterestRates.join(','):'';
                             }
                             detailFormData = {
                                 bondInterestRateArr:newBondInterestRate,
@@ -1357,7 +1363,7 @@ class ProjectApply extends Component {
                                     arrNum.push(index);
                                 });
                             }else if(res.data.interestMethod=='FIXED'){
-                                newBondInterestRate = res.data.bondInterestRates;
+                                newBondInterestRate = res.data.bondInterestRates?res.data.bondInterestRates.join(','):'';
                             }
                             if(res.data.targetCustomerNo){
                                 await this.getCurOption(res.data.targetCustomerName,2);
