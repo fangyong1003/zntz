@@ -99,13 +99,14 @@ export default class ProjectLgsWtdk extends Component {
                         <td>还款来源</td>
                         <td colSpan="3">{propsDetail.repaymentSource}</td>
                     </tr>
-                    {
-                        (propsDetail.creditMethod||[]).map((item,index)=>
-                            <tr key={`zxcs${index}`}>
-                                <td>增信措施{index+1}</td>
-                                <td colSpan="3">{item}</td>
-                            </tr>)
-                    }
+                    <tr>
+                        <td>增信措施</td>
+                        <td colSpan="3">
+                            {
+                                (propsDetail.creditMethod||[]).map((item,index)=><p colSpan="3">{index+1}、 {item}</p>)
+                            }
+                        </td>
+                    </tr>
                     <tr>
                         {
                             propsDetail.legalCustomerName?<>
@@ -197,7 +198,7 @@ export default class ProjectLgsWtdk extends Component {
                         <td>项目资料</td>
                         <td colSpan="3"></td>
                     </tr>
-                    {
+                    {/* {
                         propsDetail.approvalGroupReport?
                         <tr>
                             <td>项目审批表（签字版）：</td>
@@ -208,7 +209,7 @@ export default class ProjectLgsWtdk extends Component {
                                 }
                             </td>
                         </tr>:null
-                    }
+                    } */}
                     <tr>
                         <td>其他附件</td>
                         <td colSpan="3">

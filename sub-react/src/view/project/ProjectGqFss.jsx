@@ -190,7 +190,7 @@ export default class ProjectGqFss extends Component {
                             </Space>
                         </td>
                     </tr>
-                    {
+                    {/* {
                         propsDetail.approvalGroupReport?
                         <tr>
                             <td>项目审批表（签字版）：</td>
@@ -201,7 +201,7 @@ export default class ProjectGqFss extends Component {
                                 }
                             </td>
                         </tr>:null
-                    }
+                    } */}
                     <tr>
                         <td>其他附件</td>
                         <td colSpan="3">
