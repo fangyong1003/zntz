@@ -567,12 +567,14 @@ class ProjectApply extends Component {
             case 'LSG_DEBT'://委托贷款、明股实债
                 let newCreditMethodArr = [];
                 for (const item of values.creditMethodArr){
-                    newCreditMethodArr.push(item.creditMethod);
+                    if(item.creditMethod!=''&&item.creditMethod!=null&&item.creditMethod!=undefined){
+                        newCreditMethodArr.push(item.creditMethod);
+                    }
                 }
                 return{
                     creditMethod:newCreditMethodArr,
                     interestRate:values.interestRate,
-                    legalControlTag:values.legalActualConsistent,
+                    legalControlTag:values.legalActualConsistent||'',
                     controlCustomerNo:this.state.curUserDetail.actualCustomerNo,
                     legalCustomerNo:this.state.curUserDetail.legalCustomerNo,
                     purpose:values.purpose,
@@ -588,13 +590,13 @@ class ProjectApply extends Component {
             case 'LSG_CB'://可转债
                 var newBondInterestRateStr = '';
                 if(values.interestMethod=='LADDER'){
-                    let rateArr = []
-                    values.bondInterestRateArr.forEach(item=>{
-                        rateArr.push(item.bondInterestRate)
+                    var rateArr = [];
+                    (values.bondInterestRateArr||[]).forEach(item=>{
+                        rateArr.push(item.bondInterestRate);
                     })
                     newBondInterestRateStr = rateArr?rateArr.join(','):'';
                 }else if(values.interestMethod=='FIXED'){
-                    newBondInterestRateStr = values.bondInterestRateArr;
+                    newBondInterestRateStr = values.bondInterestRate;
                 }
                 return{
                     bondInterestRate:newBondInterestRateStr,
@@ -622,13 +624,13 @@ class ProjectApply extends Component {
             case 'LSG_EB'://可交债
                 var newBondInterestRateStr = '';
                 if(values.interestMethod=='LADDER'){
-                    let rateArr = []
-                    values.bondInterestRateArr.forEach(item=>{
-                        rateArr.push(item.bondInterestRate)
+                    var rateArr = [];
+                    (values.bondInterestRateArr||[]).forEach(item=>{
+                        rateArr.push(item.bondInterestRate);
                     })
                     newBondInterestRateStr = rateArr?rateArr.join(','):'';
                 }else if(values.interestMethod=='FIXED'){
-                    newBondInterestRateStr = values.bondInterestRateArr;
+                    newBondInterestRateStr = values.bondInterestRate;
                 }
                 return{
                     bondInterestRate:newBondInterestRateStr,
@@ -1322,10 +1324,6 @@ class ProjectApply extends Component {
                             }else if(res.data.interestMethod=='FIXED'){
                                 newBondInterestRate = res.data.bondInterestRates;
                             }
-                            this.setState({
-                                bondIssueTermVal:arrNum,
-                                interestMethodVal:res.data.interestMethod,
-                            });
                             detailFormData = {
                                 bondInterestRateArr:newBondInterestRate,
                                 bondInterestRate:newBondInterestRate,
@@ -1361,10 +1359,6 @@ class ProjectApply extends Component {
                             }else if(res.data.interestMethod=='FIXED'){
                                 newBondInterestRate = res.data.bondInterestRates;
                             }
-                            this.setState({
-                                bondIssueTermVal:arrNum,
-                                interestMethodVal:res.data.interestMethod,
-                            });
                             if(res.data.targetCustomerNo){
                                 await this.getCurOption(res.data.targetCustomerName,2);
                             }
@@ -1473,6 +1467,12 @@ class ProjectApply extends Component {
                             break
                     }
                     await this.typeDetailChange(res.data.typeDetail);
+                    if(res.data.typeDetail=='LSG_CB'||res.data.typeDetail=='LSG_EB'){
+                        this.setState({
+                            bondIssueTermVal:arrNum,
+                            interestMethodVal:res.data.interestMethod,
+                        });
+                    }
                     await this.submitformRef.current.setFieldsValue({
                         ...detailFormData,
                         ...publicFormData,
@@ -2144,11 +2144,9 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>:null
                                     }
-                                    -----{this.state.interestMethodVal}------
-                                    -----{this.state.bondIssueTermVal}------
                                     {
                                         this.state.interestMethodVal=='LADDER'?
-                                        this.state.bondIssueTermVal.map((item,index)=>
+                                        (this.state.bondIssueTermVal||[]).map((item,index)=>
                                             <Col xl={{span:8}} lg={{span:12}} key={`bondInterestRate${item}`}>
                                                 <Form.Item label={`第${index+1}年票面利率`} name={['bondInterestRateArr',index,'bondInterestRate']} rules={[{ required: true, message: '债券票面利率不能为空' }]} key={`bondInterestRate${item}`}>
                                                     <Input placeholder="请输入" suffix="%" key={`bondInterestRate${item}`}/>
@@ -2311,7 +2309,7 @@ class ProjectApply extends Component {
                                     }
                                     {
                                         this.state.interestMethodVal=='LADDER'?
-                                        this.state.bondIssueTermVal.map((item,index)=>
+                                        (this.state.bondIssueTermVal||[]).map((item,index)=>
                                             <Col xl={{span:8}} lg={{span:12}} key={`bondInterestRate${item}`}>
                                                 <Form.Item label={`第${index+1}年票面利率`} name={['bondInterestRateArr',index,'bondInterestRate']} rules={[{ required: true, message: '债券票面利率不能为空' }]} key={`bondInterestRate${item}`}>
                                                     <Input placeholder="请输入" suffix="%" key={`bondInterestRate${item}`}/>
