@@ -2272,7 +2272,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="投资方式：" name="interestMethod" rules={[{ required: true, message: '投资方式不能为空' }]}>
+                                        <Form.Item label="投资方式：" name="investMethod" rules={[{ required: true, message: '投资方式不能为空' }]}>
                                             <Select>
                                                 <Option value="STOCK" key="STOCK">二级市场交易</Option>
                                                 <Option value="BLOCK_TRADE" key="BLOCK_TRADE">大宗交易</Option>
@@ -2294,7 +2294,7 @@ class ProjectApply extends Component {
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="债券发行期限：" name="bondIssueTerm" rules={[{ required: true, message: '债券发行期限不能为空' }]}>
-                                            <Input placeholder="请输入" suffix="年"/>
+                                            <Input placeholder="请输入" suffix="年" onBlur={this.bondIssueTermBlur}/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>

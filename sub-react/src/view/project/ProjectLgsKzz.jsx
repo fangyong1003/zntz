@@ -63,12 +63,33 @@ export default class ProjectLgsKzz extends Component {
                         <td>转股期限</td>
                         <td>{propsDetail.conversionPriceTerm}个月</td>
                     </tr>
-                    <tr>
-                        <td>计息方式</td>
-                        <td>{propsDetail.interestMethodStr}</td>
-                        <td>债券票面利率</td>
-                        <td>{propsDetail.interestMethodStr}</td>
-                    </tr>
+                    {
+                       propsDetail.interestMethod=='FIXED'?
+                       <tr>
+                           <td>计息方式</td>
+                           <td>{propsDetail.interestMethodStr}</td>
+                           <td>债券票面利率</td>
+                           <td>{propsDetail.bondInterestRates?propsDetail.bondInterestRates[0]:''}%</td>
+                       </tr>:null
+                    }
+                    {
+                       propsDetail.interestMethod=='LADDER'?
+                       <>
+                        <tr>
+                            <td>计息方式</td>
+                            <td colSpan={3}>{propsDetail.interestMethodStr}</td>
+                        </tr>
+                        {
+                            (propsDetail.bondInterestRates||[]).map((item,index)=>
+                                <tr key={`kzz${index}`}>
+                                    <td>第{index+1}年债券票面利率</td>
+                                    <td colSpan="3">{item}%</td>
+                                </tr>
+                            )
+                        }
+                       </>
+                       :null
+                    }
                     <tr>
                         <td>到期补偿利率</td>
                         <td colSpan="3">{propsDetail.expireCompensateRate}%</td>

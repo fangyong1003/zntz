@@ -63,12 +63,34 @@ export default class ProjectLgsKjz extends Component {
                         <td>计息方式</td>
                         <td>{propsDetail.interestMethodStr}</td>
                     </tr>
-                    <tr>
-                        <td>债券票面利率</td>
-                        <td>{propsDetail.bondInterestRate}%</td>
-                        <td>到期补偿利率</td>
-                        <td>{propsDetail.expireCompensateRate}%</td>
-                    </tr>
+                    {
+                       propsDetail.interestMethod=='FIXED'?
+                       <tr>
+                           <td>债券票面利率</td>
+                           <td>{propsDetail.bondInterestRates?propsDetail.bondInterestRates[0]:''}%</td>
+                            <td>到期补偿利率</td>
+                            <td>{propsDetail.expireCompensateRate}%</td>
+                       </tr>:null
+                    }
+                    {
+                       propsDetail.interestMethod=='LADDER'?
+                       <>
+                            {
+                                
+                                    (propsDetail.bondInterestRates||[]).map((item,index)=>
+                                        <tr key={`kzz${index}`}>
+                                            <td>第{index+1}年债券票面利率</td>
+                                            <td colSpan="3">{item}%</td>
+                                        </tr>
+                                    )
+                            }
+                            <tr>
+                                <td>到期补偿利率</td>
+                                <td colSpan="3">{propsDetail.expireCompensateRate}%</td>
+                            </tr>
+                       </>
+                       :null
+                    }
                     <tr>
                         <td>担保条款</td>
                         <td colSpan="3">{propsDetail.guaranteeClause}</td>
