@@ -10,7 +10,7 @@ import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import { tableStyleFun, dateTime } from '@public/'
+import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import '@assets/css/projectApply.scss'
@@ -66,7 +66,6 @@ class ProjectVerify extends Component {
                 dataIndex: 'taskStartTime',
                 key: 'taskStartTime',
                 width:180,
-                render:(text,record,index)=>dateTime(record.taskStartTime)
             },
             {
                 title: '审批类型',
@@ -186,14 +185,14 @@ class ProjectVerify extends Component {
         if(record.operationType=='ADD_UPDATE'){
             this.getProjectDetail(record);
             // 定制化页面处理
-            if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-            this.state.workflowData.businesscode=='GENERATE_GROUP_REPORT_APPROVAL'){
+            if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+            this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
                 await this.$downVerifyReportRef.cancelSubmit();
             }
-            if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
-            this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
-            this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
-            this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+            if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+            this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+            this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+            this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
                 await this.$manageVerifyDetailRef.cancelSubmit();
             }
         }else if(record.operationType=='OVER'){
@@ -244,8 +243,8 @@ class ProjectVerify extends Component {
             url = `/${API.ApiPath}/v1/project/approval/execute`;
         }
         // 上传批单和生成批单节点
-        if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='GENERATE_GROUP_REPORT_APPROVAL'){
+        if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
             var uploadReportValues = await this.$downVerifyReportRef.submitForm();
             verifyData.reviewRemark = uploadReportValues.reviewRemark;
             let reportList=[];
@@ -256,10 +255,10 @@ class ProjectVerify extends Component {
             });
             verifyData.approvalGroupReport = reportList?reportList.join(','):'';
         }
-        if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
-        this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+        if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
             var manageReportValues = await this.$manageVerifyDetailRef.submitForm();
             verifyData.reviewRemark = manageReportValues.reviewRemark;
         }
