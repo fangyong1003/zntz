@@ -130,7 +130,7 @@ class ProjectApply extends Component {
                             :null
                         }
                         {
-                            record.applyStatus!='0'?<Button type="link" className="goldLink" size="small" onClick={()=>this.supplementFun(record)}>补充</Button>:null
+                            (record.applyStatus!='0'&&record.status!='2')?<Button type="link" className="goldLink" size="small" onClick={()=>this.supplementFun(record)}>补充</Button>:null
                         }
                         
                     </div>
@@ -2263,12 +2263,12 @@ class ProjectApply extends Component {
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="债券发行规模：" name="bondIssueScale" rules={[{ required: true, message: '债券发行规模不能为空' }]}>
-                                            <Input placeholder="请输入" suffix="万元"/>
+                                            <Input placeholder="请输入" suffix="元"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
-                                            <Input placeholder="请输入" suffix="万元"/>
+                                            <Input placeholder="请输入" suffix="元"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>

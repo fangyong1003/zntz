@@ -38,7 +38,6 @@ class Records extends Component {
   }
 
 	render(){
-    
     const isHaveReportAuth = authNameStr => {
       const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
       let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;

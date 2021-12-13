@@ -43,11 +43,11 @@ export default class ProjectLgsKjz extends Component {
                         <td>债券发行时间</td>
                         <td>{propsDetail.bondIssueDate}</td>
                         <td>债券发行规模</td>
-                        <td>{propsDetail.bondIssueScale}万元</td>
+                        <td>{propsDetail.bondIssueScale}元</td>
                     </tr>
                     <tr>
                         <td>投资金额</td>
-                        <td>{propsDetail.amount}万元</td>
+                        <td>{propsDetail.amount}元</td>
                         <td>投资方式</td>
                         <td>{propsDetail.interestMethodStr}</td>
                     </tr>
