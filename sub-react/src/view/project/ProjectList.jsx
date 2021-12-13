@@ -155,8 +155,8 @@ class ProjectApply extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    listData:res.data.list||[],
-                    total:res.data.total || 0,
+                    listData:res.data?res.data.list:[],
+                    total:res.data?res.data.total:0,
                 })
 			}else{
                 message.error(res.msg);

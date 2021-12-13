@@ -1,5 +1,4 @@
 import React, {Component} from 'react'
-import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import '@assets/css/public.scss'
 import { filterQueryString } from '@public/'
 export default class SpicialNode extends Component {
