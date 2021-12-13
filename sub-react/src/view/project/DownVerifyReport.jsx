@@ -67,27 +67,27 @@ export default class downVerifyReport extends Component {
             <div>
                 {
                     // 委托贷款、明股实债
-                    detailMsg.typeDetail=='LSG_DEBT'?<ProjectLgsWtdk details={detailMsg}/>:null
+                    detailMsg.typeDetail=='LSG_DEBT'?<ProjectLgsWtdk details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
                     // 可交债
-                    detailMsg.typeDetail=='LSG_EB'?<ProjectLgsKjz details={detailMsg}/>:null
+                    detailMsg.typeDetail=='LSG_EB'?<ProjectLgsKjz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
                     // 可转债
-                    detailMsg.typeDetail=='LSG_CB'?<ProjectLgsKzz details={detailMsg}/>:null
+                    detailMsg.typeDetail=='LSG_CB'?<ProjectLgsKzz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
                     // 非上市股权直投
-                    detailMsg.typeDetail=='GQ_DIRECT'?<ProjectGqFss details={detailMsg}/>:null
+                    detailMsg.typeDetail=='GQ_DIRECT'?<ProjectGqFss details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
                     // 二级市场定增
-                    detailMsg.typeDetail=='GQ_STOCK_INCREASE'?<ProjectGqEjdt details={detailMsg}/>:null
+                    detailMsg.typeDetail=='GQ_STOCK_INCREASE'?<ProjectGqEjdt details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
                     // 二级市场股票交易
-                    detailMsg.typeDetail=='ZQ_STOCK_TRANS'?<ProjectZqEjtz details={detailMsg}/>:null
+                    detailMsg.typeDetail=='ZQ_STOCK_TRANS'?<ProjectZqEjtz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
                     // 证券投资基金
@@ -96,7 +96,7 @@ export default class downVerifyReport extends Component {
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {
                         // 上传（下载）控股审批单
-                        parWorkflowData=='UPLOAD_GROUP_REPORT_APPROVAL'?<>
+                        parWorkflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'?<>
                             <Row>
                                 <Col span={24}>
                                     <Form.Item label="下载控股审批单">

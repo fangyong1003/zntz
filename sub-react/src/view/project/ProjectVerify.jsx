@@ -155,7 +155,7 @@ class ProjectVerify extends Component {
             }
         })
     }
-    getWorkflow = record => {
+    getWorkflow = async record => {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
              if(res.code=='000000'){
                 this.setState({workflowData:res.data||{}})
@@ -182,12 +182,12 @@ class ProjectVerify extends Component {
     toVerify = async record =>{
         this.$Recordss.getList(record.processId);
         this.$WorkflowVerify.getWorkflowData(record);
-        this.getWorkflow(record);
+        await this.getWorkflow(record);
         if(record.operationType=='ADD_UPDATE'){
             this.getProjectDetail(record);
             // 定制化页面处理
             if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-            this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+            this.state.workflowData.businesscode=='GENERATE_GROUP_REPORT_APPROVAL'){
                 await this.$downVerifyReportRef.cancelSubmit();
             }
             if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
@@ -245,7 +245,7 @@ class ProjectVerify extends Component {
         }
         // 上传批单和生成批单节点
         if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+        this.state.workflowData.businesscode=='GENERATE_GROUP_REPORT_APPROVAL'){
             var uploadReportValues = await this.$downVerifyReportRef.submitForm();
             verifyData.reviewRemark = uploadReportValues.reviewRemark;
             let reportList=[];

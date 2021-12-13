@@ -28,7 +28,7 @@ export default class ManageVerifyDetail extends Component {
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {
                         // 风控总复核控股批单、董事长复核控股批单
-                        (parWorkflowData=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||parWorkflowData=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<>
+                        (parWorkflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||parWorkflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<>
                             <Row>
                                 <Col span={24}>
                                     <Form.Item label="控股审批单">
