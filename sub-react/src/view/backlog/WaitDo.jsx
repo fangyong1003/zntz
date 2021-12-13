@@ -375,7 +375,7 @@ class WaitDone extends Component {
         }
         // 上传批单和生成批单节点
         if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+        this.state.workflowData.businesscode=='GENERATE_GROUP_REPORT_APPROVAL'){
             var uploadReportValues = await this.$downVerifyReportRef.submitForm();
             verifyData.reviewRemark = uploadReportValues.reviewRemark;
             let reportList=[];
