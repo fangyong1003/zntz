@@ -17,7 +17,7 @@ export default class SpicialNode extends Component {
                     (workflowData.businessCode=='DIRECTOR_REVIEW_REPORT_APPROVAL'||//风控总复核审查报告
                     workflowData.businessCode=='CHAIRMAN_REVIEW_APPROVAL'||//主任委员复核审查报告
                     workflowData.businessCode=='UPLOAD_MEETING_REPORT_APPROVAL'||//秘书上传会议纪要
-                    workflowData.executeType=='VOTING_SUMMARY'||//集体投票
+                    workflowData.executeType=='COLLECTIVE_APPROVAL'||//集体投票
                     workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
                     workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
                     workflowData.businessCode=='SECRETARY_APPROVAL'||//秘书是否上报控股
@@ -41,7 +41,8 @@ export default class SpicialNode extends Component {
                 }
                 {
                     this.props.listType=='verifyType'&&
-                    (workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
+                    (workflowData.executeType=='COLLECTIVE_APPROVAL'||//集体投票
+                    workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
                     workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
                     workflowData.businessCode=='SECRETARY_APPROVAL'||//秘书是否上报控股
                     workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股

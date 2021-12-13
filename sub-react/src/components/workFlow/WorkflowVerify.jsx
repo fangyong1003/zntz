@@ -42,6 +42,7 @@ export default class WorkflowVerify extends Component {
         const values = await this.formRef.current.validateFields();
         //组装数据
         let formData={
+            projectPermissionRange:values.projectPermissionRange,
             executeId:workflowData.executeId,
             goBackTaskId:values.goBackTaskId,
             operationType:values.operationType,
@@ -136,6 +137,20 @@ export default class WorkflowVerify extends Component {
                                 </Form.Item>
                             </Col>
                         </Row>
+                    }
+                    {/* 项目审批且是否上报控股 特殊节点处理 */}
+                    {
+                        workflowData.type=='PROJECT_APPROVAL'&&workflowData.businessCode=='SECRETARY_APPROVAL'?
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '是否上报控股不能为空' }]}>
+                                    <Select >
+                                        <Option value="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
+                                        <Option value="JT_RANGE">控股集团前置审批后报股东会审议</Option>
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                        </Row>:null
                     }
                     {
                         (workflowData.executeInfoList || []).map((itemData,fatherIndex)=>{
