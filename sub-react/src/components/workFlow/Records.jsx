@@ -38,6 +38,12 @@ class Records extends Component {
   }
 
 	render(){
+    
+    const isHaveReportAuth = authNameStr => {
+      const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+      let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+      return isAuth;
+    }
     let pp =[]
     this.state.data.map((item,index) =>{
       pp.push(
@@ -67,14 +73,28 @@ class Records extends Component {
               {
               item.operationExecuteInfoRecordList?item.operationExecuteInfoRecordList.map((column,j) =>{
                   if(column.dataType=='FILE'){
-                    return (<div key={j} className={`${styles.contentBox1}`}>
-                    <div className={`${styles.left}`}>{column.dataName}:</div>
-                    <div>
-                      {
-                        column.dataVal!=''?column.dataVal.split(',').map((third,x)=><a target="blank" className="goldLink" href={third} key={x}>{filterQueryString(third)}</a>):''
-                      }
+                    if(column.dataName.includes('审查报告')){
+                        return ( isHaveReportAuth('审查报告')?
+                        <div key={j} className={`${styles.contentBox1}`}>
+                        <div className={`${styles.left}`}>{column.dataName}:</div>
+                        <div>
+                          {
+                            column.dataVal!=''?column.dataVal.split(',').map((third,x)=><a target="blank" className="goldLink" href={third} key={x}>{filterQueryString(third)}</a>):''
+                          }
+                        </div>
+                      </div>:null
+                      )
+                    }else{
+                      return (<div key={j} className={`${styles.contentBox1}`}>
+                      <div className={`${styles.left}`}>{column.dataName}:</div>
+                      <div>
+                        {
+                          column.dataVal!=''?column.dataVal.split(',').map((third,x)=><a target="blank" className="goldLink" href={third} key={x}>{filterQueryString(third)}</a>):''
+                        }
+                      </div>
                     </div>
-                  </div>)
+                    )
+                    }
                   }else{
                   return(
                     <div key={j} className={`${styles.contentBox1}`}>
