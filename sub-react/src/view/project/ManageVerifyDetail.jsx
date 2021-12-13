@@ -32,7 +32,7 @@ export default class ManageVerifyDetail extends Component {
                             <Row>
                                 <Col span={24}>
                                     <Form.Item label="控股审批单">
-                                        <Button type="link" target="blank" href={this.props.detailMsg?this.props.detailMsg.review_report:''}>下载</Button>
+                                        <Button type="link" target="blank" href={this.props.detailMsg?this.props.detailMsg.reviewReport:''}>下载</Button>
                                     </Form.Item>
                                 </Col>
                             </Row>
