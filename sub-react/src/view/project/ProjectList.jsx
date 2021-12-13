@@ -419,8 +419,11 @@ class ProjectApply extends Component {
                                     }
                                 </span>
                             </p>
-                            <Records onRef={ref => this.$Recordss=ref}/>
                         </>:null
+                    }
+                    {
+                        this.state.parentState.tabsVal=='0'||this.state.parentState.tabsVal=='5'?
+                        <Records onRef={ref => this.$Recordss=ref}/>:null
                     }
                 </div>
 			</div>
