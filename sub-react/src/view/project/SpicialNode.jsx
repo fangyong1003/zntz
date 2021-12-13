@@ -9,25 +9,26 @@ export default class SpicialNode extends Component {
             let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
             return isAuth;
         }
+        const workflowData = this.props.workflowData||{};
         return(
             <>
                 {
                     this.props.listType=='verifyType'&&isHaveReportAuth('审查报告')&&
-                    (this.props.workflowData.businessCode=='DIRECTOR_REVIEW_REPORT_APPROVAL'||//风控总复核审查报告
-                    this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_APPROVAL'||//主任委员复核审查报告
-                    this.props.workflowData.businessCode=='UPLOAD_MEETING_REPORT_APPROVAL'||//秘书上传会议纪要
-                    this.props.workflowData.executeType=='VOTING_SUMMARY'||//集体投票
-                    this.props.workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
-                    this.props.workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
-                    this.props.workflowData.businessCode=='SECRETARY_APPROVAL'||//秘书是否上报控股
-                    this.props.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
-                    this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
-                    this.props.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单
-                    this.props.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'||//生成控股审批单
-                    this.props.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||//风控总监复核控股审批单
-                    this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
-                    this.props.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
-                    this.props.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
+                    (workflowData.businessCode=='DIRECTOR_REVIEW_REPORT_APPROVAL'||//风控总复核审查报告
+                    workflowData.businessCode=='CHAIRMAN_REVIEW_APPROVAL'||//主任委员复核审查报告
+                    workflowData.businessCode=='UPLOAD_MEETING_REPORT_APPROVAL'||//秘书上传会议纪要
+                    workflowData.executeType=='VOTING_SUMMARY'||//集体投票
+                    workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
+                    workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
+                    workflowData.businessCode=='SECRETARY_APPROVAL'||//秘书是否上报控股
+                    workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
+                    workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
+                    workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单
+                    workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'||//生成控股审批单
+                    workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||//风控总监复核控股审批单
+                    workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
+                    workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
+                    workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
                     )?
                     <tr>
                         <td>审查报告</td>
@@ -40,17 +41,17 @@ export default class SpicialNode extends Component {
                 }
                 {
                     this.props.listType=='verifyType'&&
-                    (this.props.workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
-                    this.props.workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
-                    this.props.workflowData.businessCode=='SECRETARY_APPROVAL'||//秘书是否上报控股
-                    this.props.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
-                    this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
-                    this.props.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单
-                    this.props.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'||//生成控股审批单
-                    this.props.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||//风控总监复核控股审批单
-                    this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
-                    this.props.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
-                    this.props.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
+                    (workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
+                    workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
+                    workflowData.businessCode=='SECRETARY_APPROVAL'||//秘书是否上报控股
+                    workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
+                    workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
+                    workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单
+                    workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'||//生成控股审批单
+                    workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||//风控总监复核控股审批单
+                    workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
+                    workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
+                    workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
                     )?
                     <tr>
                         <td>会议纪要</td>
@@ -63,14 +64,14 @@ export default class SpicialNode extends Component {
                 }
                 {
                     this.props.listType=='verifyType'&&
-                    (this.props.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
-                    this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
-                    this.props.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单
-                    this.props.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'||//生成控股审批单
-                    this.props.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||//风控总监复核控股审批单
-                    this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
-                    this.props.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
-                    this.props.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
+                    (workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
+                    workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
+                    workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单
+                    workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'||//生成控股审批单
+                    workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||//风控总监复核控股审批单
+                    workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
+                    workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
+                    workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
                     )?
                     <tr>
                         <td>是否上报控股</td>
