@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Select } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
@@ -8,7 +8,6 @@ import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
-const { Option } = Select;
 class ProjectApply extends Component {
     searchFormRef = React.createRef()
     state = {
@@ -197,7 +196,9 @@ class ProjectApply extends Component {
         this.getFinanceDetail(record);
         this.getContractDetail(record);
         this.getOverDetail(record);
-        this.$Recordss.getList(record.processId);
+        if(this.$Recordss){
+            this.$Recordss.getList(record.processId);
+        }
         this.setState({
             showToggle:2,
             rowData:record,
@@ -323,6 +324,11 @@ class ProjectApply extends Component {
         },()=>this.getList())
     }
 	render(){
+        const isHaveReportAuth = authNameStr => {
+            const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+            let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+            return isAuth;
+        }
 		return (
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -402,9 +408,15 @@ class ProjectApply extends Component {
                             <p className="fullScreenTitle">
                                 <span>审批记录</span>
                                 <span style={{float:'right'}}>
-                                    <a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>
-                                    <a className="goldLink" onClick={this.downRecord}>审批记录 |</a>
-                                    <a className="goldLink" onClick={this.downNote}>审批通知书</a>
+                                    {
+                                        isHaveReportAuth('项目审批表（控股）')?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
+                                    }
+                                    {
+                                        isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 |</a>:null
+                                    }
+                                    {
+                                        isHaveReportAuth('审批通知书')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                    }
                                 </span>
                             </p>
                             <Records onRef={ref => this.$Recordss=ref}/>

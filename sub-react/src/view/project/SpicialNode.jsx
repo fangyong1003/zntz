@@ -5,12 +5,15 @@ import { filterQueryString } from '@public/'
 export default class SpicialNode extends Component {
     render(){
         const detailMsg = this.props.detailMsg||{};
+        const isHaveReportAuth = authNameStr => {
+            const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+            let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+            return isAuth;
+        }
         return(
             <>
                 {
-                    // 按钮权限存在问题
-                    this.props.listType=='verifyType'&&
-                    // this.props.listType=='verifyType'&&ishasBtn(this.props.location.state,'审查报告')&&
+                    this.props.listType=='verifyType'&&isHaveReportAuth('审查报告')&&
                     (this.props.workflowData.businessCode=='DIRECTOR_REVIEW_REPORT_APPROVAL'||//风控总复核审查报告
                     this.props.workflowData.businessCode=='CHAIRMAN_REVIEW_APPROVAL'||//主任委员复核审查报告
                     this.props.workflowData.businessCode=='UPLOAD_MEETING_REPORT_APPROVAL'||//秘书上传会议纪要
