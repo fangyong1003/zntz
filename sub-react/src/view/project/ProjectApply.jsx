@@ -2009,7 +2009,7 @@ class ProjectApply extends Component {
                                                     <Row key={filed.key}>
                                                         <Col span={24}>
                                                             <Form.Item {...filed} fieldKey={[filed.fieldKey, 'creditMethod']} className="textareaFormProject">
-                                                                <Form.Item name={[filed.name, 'creditMethod']} label={index==0?'增信措施':' '} colon={index==0?true:false}>
+                                                                <Form.Item name={[filed.name, 'creditMethod']} label={index==0?'增信措施':' '} colon={index==0?true:false} rules={[{ required: true, message: '增信措施不能为空' }]}>
                                                                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200}/>
                                                                 </Form.Item>
                                                                 <Space style={{position:'absolute',top:'37px',right:'0px'}}>
