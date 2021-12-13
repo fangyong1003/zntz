@@ -1,0 +1,129 @@
+import React, {Component} from 'react'
+import {Row, Col, message, Button, Form, Upload } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
+import BraftEditor from 'braft-editor'
+import 'braft-editor/dist/index.css'
+import '@assets/css/public.scss'
+import * as API from '@api/index'
+
+import ProjectLgsWtdk from '@view/project/ProjectLgsWtdk.jsx'
+import ProjectLgsKzz from '@view/project/ProjectLgsKzz.jsx'
+import ProjectLgsKjz from '@view/project/ProjectLgsKjz.jsx'
+
+import ProjectGqFss from '@view/project/ProjectGqFss.jsx'
+import ProjectGqEjdt from '@view/project/ProjectGqEjdt.jsx'
+
+import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
+
+import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
+export default class downVerifyReport extends Component {
+    submitformRef = React.createRef();
+    state = {
+        fileList:[],
+    }
+    componentDidMount(){
+        this.props.onRef(this);
+        this.submitformRef.current.setFieldsValue({
+            reviewRemark: BraftEditor.createEditorState(this.props.detailMsg?this.props.detailMsg.review_remark:'')
+        });
+    }
+    submitForm = async () => {
+        const values = await this.submitformRef.current.validateFields();
+        return {
+            ...values,
+            reviewRemark:values.reviewRemark.toHTML(),
+        }
+    }
+    cancelSubmit = async () => {
+        this.setState({fileList:[]})
+        await this.submitformRef.current.resetFields();
+    }
+    lookModel = () => {
+        let params = new URLSearchParams();
+        params.append("projectApplyId",this.props.detailMsg.id);
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
+    }
+    render(){
+        const detailMsg = this.props.detailMsg || {};
+        const parWorkflowData = this.props.workflowData || {};
+        const fileChange = info => {
+            if(info.file.status === 'error'){
+                message.error('上传失败')
+                info.fileList.pop();
+            }else if(info.file.status === 'done'){
+                if(info.file.response.code!='000000'){
+                    message.error(info.file.response.msg)
+                    info.fileList.pop();
+                }
+            }
+            this.setState({
+                fileList:info.fileList,
+            })
+        }
+        const handlePreview = async file => {
+            window.open(file.response.data.url)
+        };
+        return(
+            <div>
+                {
+                    // 委托贷款、明股实债
+                    detailMsg.typeDetail=='LSG_DEBT'?<ProjectLgsWtdk details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                }
+                {
+                    // 可交债
+                    detailMsg.typeDetail=='LSG_EB'?<ProjectLgsKjz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                }
+                {
+                    // 可转债
+                    detailMsg.typeDetail=='LSG_CB'?<ProjectLgsKzz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                }
+                {
+                    // 非上市股权直投
+                    detailMsg.typeDetail=='GQ_DIRECT'?<ProjectGqFss details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                }
+                {
+                    // 二级市场定增
+                    detailMsg.typeDetail=='GQ_STOCK_INCREASE'?<ProjectGqEjdt details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                }
+                {
+                    // 二级市场股票交易
+                    detailMsg.typeDetail=='ZQ_STOCK_TRANS'?<ProjectZqEjtz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                }
+                {
+                    // 证券投资基金
+                    detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg}/>:null
+                }
+                <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
+                    {
+                        // 上传（下载）控股审批单
+                        parWorkflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'?<>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="下载控股审批单">
+                                        <Button type="link" target="blank" onClick={this.lookModel}>下载</Button>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="上传控股审批单" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
+                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                                            {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
+                                        </Upload>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </>:null
+                    }
+                    <Row>
+                        <Col span={24}>
+                            <Form.Item label="批复内容" name="reviewRemark" rules={[{ required: true, message: '不能为空' }]}>
+                                <BraftEditor placeholder="请输入内容"/>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                </Form>
+            </div>
+        )
+    }
+}
