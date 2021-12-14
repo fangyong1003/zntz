@@ -23,9 +23,11 @@ export default class downVerifyReport extends Component {
     }
     componentDidMount(){
         this.props.onRef(this);
+    }
+    setReviewRemark = objVal => {
         this.submitformRef.current.setFieldsValue({
-            reviewRemark: BraftEditor.createEditorState(this.props.detailMsg?this.props.detailMsg.reviewRemark:'')
-        });
+            reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
+        })
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();

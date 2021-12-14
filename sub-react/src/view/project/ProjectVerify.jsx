@@ -155,10 +155,44 @@ class ProjectVerify extends Component {
             }
         })
     }
-    getWorkflow = async record => {
+    getWorkflow = record => {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
              if(res.code=='000000'){
-                this.setState({workflowData:res.data||{}})
+                this.setState({workflowData:res.data||{}},()=>{
+                    if(record.operationType=='ADD_UPDATE'){
+                        this.getProjectDetail(record,2);
+                    }else if(record.operationType=='OVER'){
+                        API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                            projectApplyId: record.id,
+                        }).then(res=>{
+                            if(res.code=='000000'){
+                                this.setState({
+                                    detailMsg:res.data
+                                })
+                            }else{
+                                this.setState({
+                                    detailMsg:''
+                                })
+                                message.error(res.msg);
+                            }
+                        })
+                    }else if(record.operationType=='REPAYMENT'){
+                        API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                            projectApplyId: record.id,
+                        }).then(res=>{
+                            if(res.code=='000000'){
+                                this.setState({
+                                    detailMsg:res.data
+                                })
+                            }else{
+                                this.setState({
+                                    detailMsg:''
+                                })
+                                message.error(res.msg);
+                            }
+                        })
+                    }
+                });
                 API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
                    if(res.code=='000000'){
                        this.setState({
@@ -181,52 +215,8 @@ class ProjectVerify extends Component {
      }
     toVerify = async record =>{
         this.$Recordss.getList(record.processId);
-        this.$WorkflowVerify.getWorkflowData(record);
-        await this.getWorkflow(record);
-        if(record.operationType=='ADD_UPDATE'){
-            this.getProjectDetail(record);
-            // 定制化页面处理
-            if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-            this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
-                await this.$downVerifyReportRef.cancelSubmit();
-            }
-            if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
-            this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
-            this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
-            this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
-                await this.$manageVerifyDetailRef.cancelSubmit();
-            }
-        }else if(record.operationType=='OVER'){
-            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }else if(record.operationType=='REPAYMENT'){
-            API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }
+        await this.$WorkflowVerify.getWorkflowData(record);
+        this.getWorkflow(record);
         this.setState({
             rowData:record,
             showToggle:3,
@@ -340,7 +330,7 @@ class ProjectVerify extends Component {
             rowData:record,
         })
     }  
-    getProjectDetail = record => {//项目信息
+    getProjectDetail = (record,type) => {//项目信息
         let apiDetailPath;
         switch(record.typeDetail){
             case 'LSG_DEBT'://委托贷款、明股实债
@@ -367,8 +357,22 @@ class ProjectVerify extends Component {
         }
         API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
             if(res.code=='000000'){
-                this.setState({
-                    detailMsg:res.data,
+                this.setState({detailMsg:res.data},async ()=>{
+                    if(type==2){
+                        // 定制化页面处理
+                        if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                        this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
+                            await this.$downVerifyReportRef.cancelSubmit();
+                            this.$downVerifyReportRef.setReviewRemark(this.state.detailMsg);
+                        }
+                        if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                        this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                        this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                        this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+                            await this.$manageVerifyDetailRef.cancelSubmit();
+                            this.$manageVerifyDetailRef.setReviewRemark(this.state.detailMsg);
+                        }
+                    }
                 })
             }else{
                 message.error(res.msg);

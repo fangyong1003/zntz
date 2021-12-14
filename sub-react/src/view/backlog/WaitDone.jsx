@@ -336,7 +336,7 @@ class WaitDone extends Component {
             }
         })
     }
-    downRecord = () => {
+    downRecord = () => {//审批记录
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
             projectNo: this.state.rowData.businessNo,
         }).then(res=>{
@@ -347,7 +347,7 @@ class WaitDone extends Component {
             }
         })
     }
-    downReport = () => {
+    downReport = () => {//项目审批表（控股）
         API.GET(`/${API.ApiPath}/v1/project/group/report`,{
             projectNo: this.state.rowData.businessNo,
         }).then(res=>{
@@ -358,8 +358,43 @@ class WaitDone extends Component {
             }
         })
     }
+    downNote = () => {//审批通知书
+        API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{
+            projectNo: this.state.rowData.businessNo
+        }).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
     getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT'://委托贷款、明股实债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                break
+        }
+		API.GET(apiDetailPath,{
 			projectApplyId:record.businessPrimaryKey,
 		}).then(res=>{
             if(res.code=='000000'){
@@ -603,6 +638,11 @@ class WaitDone extends Component {
         }else{
             recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
         }
+        const isHaveReportAuth = authNameStr => {
+            const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+            let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+            return isAuth;
+        }
 		return (
 			<div className={`${Crmstyles.applyList}`}>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -752,8 +792,15 @@ class WaitDone extends Component {
                         {
                             this.state.rowData.type=='PROJECT_APPROVAL'?
                             <span style={{float:'right'}} >
-                                <a className="goldLink" onClick={this.downRecord}>下载</a>
-                                <a className="goldLink" onClick={this.downReport}>批单</a>
+                                {
+                                    isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
+                                }
+                                {
+                                    isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 |</a>:null
+                                }
+                                {
+                                    isHaveReportAuth('审批通知书')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                }
                             </span>:null
                         }
                     </p>

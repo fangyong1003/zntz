@@ -7,8 +7,10 @@ export default class ManageVerifyDetail extends Component {
     submitformRef = React.createRef();
     componentDidMount(){
         this.props.onRef(this);
+    }
+    setReviewRemark = objVal => {
         this.submitformRef.current.setFieldsValue({
-            reviewRemark: BraftEditor.createEditorState(this.props.detailMsg?this.props.detailMsg.reviewRemark:'')
+            reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
         })
     }
     submitForm = async () => {

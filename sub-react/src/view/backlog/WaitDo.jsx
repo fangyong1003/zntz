@@ -238,19 +238,7 @@ class WaitDone extends Component {
             if(record.taskType=='START_NODE'){//退回申请特殊处理
                 authUrl('/project/apply',this.props)
             }else{
-                await this.getProjectWorkflow(record);
-                this.getProjectDetail(record);
-                // 定制化页面处理
-                if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-                this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'){
-                    await this.$downVerifyReportRef.cancelSubmit();
-                }
-                if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
-                this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
-                this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
-                this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
-                    await this.$manageVerifyDetailRef.cancelSubmit();
-                }
+                this.getProjectWorkflow(record,2);
             }
                 break;
             case 'PROJECT_OVER_APPROVAL': // 项目结束信息
@@ -374,8 +362,8 @@ class WaitDone extends Component {
             url = `/${API.ApiPath}/v1/project/approval`;
         }
         // 上传批单和生成批单节点
-        if(this.state.workflowData.businesscode=='UPLOAD_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='GENERATE_GROUP_REPORT_APPROVAL'){
+        if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
             var uploadReportValues = await this.$downVerifyReportRef.submitForm();
             verifyData.reviewRemark = uploadReportValues.reviewRemark;
             let reportList=[];
@@ -386,10 +374,10 @@ class WaitDone extends Component {
             });
             verifyData.approvalGroupReport = reportList?reportList.join(','):'';
         }
-        if(this.state.workflowData.businesscode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
-        this.state.workflowData.businesscode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
-        this.state.workflowData.businesscode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+        if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
             var manageReportValues = await this.$manageVerifyDetailRef.submitForm();
             verifyData.reviewRemark = manageReportValues.reviewRemark;
         }
@@ -559,12 +547,46 @@ class WaitDone extends Component {
         })
     }
     getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-			projectApplyId:record.businessPrimaryKey,
-		}).then(res=>{
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT'://委托贷款、明股实债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                break
+        }
+		API.GET(apiDetailPath,{projectApplyId:record.businessPrimaryKey}).then(res=>{
             if(res.code=='000000'){
-                this.setState({
-                    projectDetailMsg:res.data,
+                this.setState({projectDetailMsg:res.data},async ()=>{
+                    // 定制化页面处理
+                    if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                    this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+                        await this.$downVerifyReportRef.cancelSubmit();
+                        this.$downVerifyReportRef.setReviewRemark(this.state.projectDetailMsg);
+                    }
+                    if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                    this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                    this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                    this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+                        await this.$manageVerifyDetailRef.cancelSubmit();
+                        this.$manageVerifyDetailRef.setReviewRemark(this.state.projectDetailMsg);
+                    }
                 })
 			}else{
                 this.setState({
@@ -604,30 +626,26 @@ class WaitDone extends Component {
 			}
 		})
     }
-    getProjectWorkflow = async record => {
+    getProjectWorkflow = (record,type) => {
         API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
             if(res.code=='000000'){
-               this.setState({
-                   workflowData:res.data,
-               },async ()=>{
-                   if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-                       await this.reportFormRef.current.resetFields();
-                   }else if(res.data.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-                       await this.permissionFormRef.current.resetFields();
-                   }
-               })
-               API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.businessPrimaryKey}).then(res=>{
-                  if(res.code=='000000'){
-                      this.setState({
-                          countMsg:res.data,
-                      })
-                  }else{
-                      this.setState({
-                          countMsg:'',
-                      })
-                      message.error(res.msg)
-                  }
-              })
+                this.setState({workflowData:res.data},async ()=>{
+                    if(type==2){
+                        this.getProjectDetail(record);
+                    }
+                })
+                API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.businessPrimaryKey}).then(res=>{
+                    if(res.code=='000000'){
+                        this.setState({
+                            countMsg:res.data,
+                        })
+                    }else{
+                        this.setState({
+                            countMsg:'',
+                        })
+                        message.error(res.msg)
+                    }
+                })
             }else{
                 this.setState({
                     workflowData:'',
