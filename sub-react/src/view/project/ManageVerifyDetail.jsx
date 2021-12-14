@@ -1,6 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Button, Form, Input} from 'antd';
 // import BraftEditor from 'braft-editor'
+import * as API from '@api/index'
 import 'braft-editor/dist/index.css'
 import '@assets/css/public.scss'
 const { TextArea } = Input;
@@ -26,6 +27,15 @@ export default class ManageVerifyDetail extends Component {
     cancelSubmit = async () => {
         await this.submitformRef.current.resetFields();
     }
+    downGroupReports = () => {
+        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: this.props.detailMsg.projectNo}).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
     render(){
         const parWorkflowData = this.props.workflowData || {};
         return(
@@ -37,7 +47,7 @@ export default class ManageVerifyDetail extends Component {
                             <Row>
                                 <Col span={24}>
                                     <Form.Item label="控股审批单">
-                                        <Button type="link" target="blank" href={this.props.detailMsg?this.props.detailMsg.reviewReport:''}>下载</Button>
+                                        <Button type="link" onClick={this.downGroupReports}>下载</Button>
                                     </Form.Item>
                                 </Col>
                             </Row>

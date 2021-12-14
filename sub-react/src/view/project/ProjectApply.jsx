@@ -501,7 +501,7 @@ class ProjectApply extends Component {
         })
     }
     downReport = () => {
-        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{
+        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
             projectNo: this.state.rowData.projectNo,
         }).then(res=>{
             if(res.code=='000000'){
