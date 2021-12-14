@@ -703,7 +703,7 @@ class WaitDone extends Component {
                     {
                         // 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
                         this.state.rowData.type=='PROJECT_APPROVAL'||this.state.rowData.type=='PROJECT_OVER_APPROVAL'||this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'?
-                        <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.projectDetailMsg} repayMsg={this.state.projectRepayMsg} financeMsg={this.state.projectFinanceMsg} contractMsg={this.state.ProjectContractMsg} overMsg={this.state.projectOverMsg}/>:null
+                        <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.projectDetailMsg} repayMsg={this.state.projectRepayMsg} financeMsg={this.state.projectFinanceMsg} contractMsg={this.state.ProjectContractMsg} overMsg={this.state.projectOverMsg} listType="projectList"/>:null
                     }
                     {
                         // 担保信息、担保解除信息
