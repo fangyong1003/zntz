@@ -606,7 +606,7 @@ class ProjectApply extends Component {
                 }
                 return{
                     bondInterestRate:newBondInterestRateStr,
-                    bondIssueDate:moment(values.bondIssueDate).format('YYYY-MM-DD'),
+                    bondIssueDate:values.bondIssueDate?moment(values.bondIssueDate).format('YYYY-MM-DD'):'',
                     bondIssueMethod:values.bondIssueMethod,
                     bondIssueScale:values.bondIssueScale,
                     bondIssueTerm:values.bondIssueTerm,
@@ -640,7 +640,7 @@ class ProjectApply extends Component {
                 }
                 return{
                     bondInterestRate:newBondInterestRateStr,
-                    bondIssueDate:moment(values.bondIssueDate).format('YYYY-MM-DD'),
+                    bondIssueDate:values.bondIssueDate?moment(values.bondIssueDate).format('YYYY-MM-DD'):'',
                     bondIssueMethod:values.bondIssueMethod,
                     bondIssueScale:values.bondIssueScale,
                     bondIssueTerm:values.bondIssueTerm,
@@ -688,7 +688,7 @@ class ProjectApply extends Component {
                     no:values.no,
                     noCapRemark:values.noCapRemark,
                     participateAmount:values.participateAmount,
-                    passedDate:moment(values.passedDate).format('YYYY-MM-DD'),
+                    passedDate:values.passedDate?moment(values.passedDate).format('YYYY-MM-DD'):'',
                     place:values.place,
                     plate:values.plate,
                     priceCap:values.priceCap,
@@ -1333,7 +1333,7 @@ class ProjectApply extends Component {
                             detailFormData = {
                                 bondInterestRateArr:newBondInterestRate,
                                 bondInterestRate:newBondInterestRate,
-                                bondIssueDate:res.data.bondIssueDate?moment(formatDate(res.data.bondIssueDate)):'',
+                                bondIssueDate:res.data.bondIssueDate?moment(res.data.bondIssueDate):'',
                                 bondIssueMethod:res.data.bondIssueMethod,
                                 bondIssueScale:res.data.bondIssueScale,
                                 bondIssueTerm:res.data.bondIssueTerm,
@@ -1371,7 +1371,7 @@ class ProjectApply extends Component {
                             detailFormData = {
                                 bondInterestRateArr:newBondInterestRate,
                                 bondInterestRate:newBondInterestRate,
-                                bondIssueDate:res.data.bondIssueDate?moment(formatDate(res.data.bondIssueDate)):'',
+                                bondIssueDate:res.data.bondIssueDate?moment(res.data.bondIssueDate):'',
                                 bondIssueMethod:res.data.bondIssueMethod,
                                 bondIssueScale:res.data.bondIssueScale,
                                 bondIssueTerm:res.data.bondIssueTerm,
@@ -1419,7 +1419,7 @@ class ProjectApply extends Component {
                                 no:res.data.stockNo,
                                 noCapRemark:res.data.noCapRemark,
                                 participateAmount:res.data.participateAmount,
-                                passedDate:res.data.passedDate?moment(formatDate(res.data.passedDate)):'',
+                                passedDate:res.data.passedDate?moment(res.data.passedDate):'',
                                 place:res.data.stockPlace,
                                 plate:res.data.stockPlate,
                                 priceCap:res.data.priceCap,
