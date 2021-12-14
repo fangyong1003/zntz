@@ -1953,8 +1953,8 @@ class ProjectApply extends Component {
                                                     </Form.Item>
                                                     <Form.Item name={['termObj','termUnit']} rules={[{ required: true, message: '投资期限单位不能为空' }]}>
                                                         <Select>
-                                                            <Option value="月">月</Option>
-                                                            <Option value="年">年</Option>
+                                                            <Option value="MONTH">月</Option>
+                                                            <Option value="QUARTER">年</Option>
                                                         </Select>
                                                     </Form.Item>
                                                 </Input.Group>
