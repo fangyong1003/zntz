@@ -770,8 +770,6 @@ class WaitDone extends Component {
                 this.setState({
                     contractDetail:res.data
                 })
-            }else{
-                message.error(res.msg);
             }
         })
     }
