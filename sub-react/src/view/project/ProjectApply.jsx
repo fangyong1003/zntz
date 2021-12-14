@@ -6,7 +6,7 @@ import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import Records from '@/components/workFlow/Records.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import { tableStyleFun, filterQueryString, authUrl, formatDate } from '@public/'
+import { tableStyleFun, filterQueryString, authUrl } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import '@assets/css/projectApply.scss'
@@ -1298,8 +1298,13 @@ class ProjectApply extends Component {
                     switch(res.data.typeDetail){
                         case 'LSG_DEBT'://委托贷款、明股实债
                             let newCreditMethodArr=[];
-                            for(const item of res.data.creditMethod){
-                                newCreditMethodArr.push({creditMethod:item})
+                            if(res.data.creditMethod&&res.data.creditMethod.length>0){
+                                for(const item of res.data.creditMethod){
+                                    newCreditMethodArr.push({creditMethod:item});
+                                }
+                            }else{
+                                console.log(111)
+                                newCreditMethodArr=[[{creditMethod:''}]];
                             }
                             detailFormData = {
                                 creditMethodArr:newCreditMethodArr,
