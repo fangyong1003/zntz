@@ -1303,7 +1303,6 @@ class ProjectApply extends Component {
                                     newCreditMethodArr.push({creditMethod:item});
                                 }
                             }else{
-                                console.log(111)
                                 newCreditMethodArr=[[{creditMethod:''}]];
                             }
                             detailFormData = {
