@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Button, Form, Input} from 'antd';
+import {Row, Col, Button, Form, Input, message} from 'antd';
 // import BraftEditor from 'braft-editor'
 import * as API from '@api/index'
 import 'braft-editor/dist/index.css'
