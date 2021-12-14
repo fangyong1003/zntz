@@ -13,7 +13,7 @@ export default class SpicialNode extends Component {
         return(
             <>
                 {
-                    this.props.listType=='verifyType'&&isHaveReportAuth('审查报告')&&
+                    (this.props.listType=='projectList'&&isHaveReportAuth('审查报告'))||(this.props.listType=='verifyType'&&isHaveReportAuth('审查报告')&&
                     (workflowData.businessCode=='DIRECTOR_REVIEW_REPORT_APPROVAL'||//风控总复核审查报告
                     workflowData.businessCode=='CHAIRMAN_REVIEW_APPROVAL'||//主任委员复核审查报告
                     workflowData.businessCode=='UPLOAD_MEETING_REPORT_APPROVAL'||//秘书上传会议纪要
@@ -29,7 +29,7 @@ export default class SpicialNode extends Component {
                     workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
                     workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
                     workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
-                    )?
+                    ))?
                     <tr>
                         <td>审查报告</td>
                         <td colSpan="3">
@@ -40,7 +40,7 @@ export default class SpicialNode extends Component {
                     </tr>:null
                 }
                 {
-                    this.props.listType=='verifyType'&&
+                    this.props.listType=='projectList'||(this.props.listType=='verifyType'&&
                     (workflowData.executeType=='COLLECTIVE_APPROVAL'||//集体投票
                     workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
                     workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
@@ -53,7 +53,7 @@ export default class SpicialNode extends Component {
                     workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
                     workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
                     workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
-                    )?
+                    ))?
                     <tr>
                         <td>会议纪要</td>
                         <td colSpan="3">
@@ -64,7 +64,7 @@ export default class SpicialNode extends Component {
                     </tr>:null
                 }
                 {
-                    this.props.listType=='verifyType'&&
+                    this.props.listType=='projectList'||(this.props.listType=='verifyType'&&
                     (workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
                     workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
                     workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单
@@ -73,7 +73,7 @@ export default class SpicialNode extends Component {
                     workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||//董事长复核控股审批单
                     workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||//风控总监审批批单
                     workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'//董事长审批批单
-                    )?
+                    ))?
                     <tr>
                         <td>是否上报控股</td>
                         <td colSpan="3">
