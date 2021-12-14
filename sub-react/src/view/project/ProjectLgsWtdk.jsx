@@ -194,17 +194,6 @@ export default class ProjectLgsWtdk extends Component {
                         <td>申请说明</td>
                         <td colSpan="3">{propsDetail.processRemark}</td>
                     </tr>
-                    <tr>
-                        <td>项目资料</td>
-                        <td colSpan="3">
-                            <Space>
-                                {
-                                    propsDetail.projectMaterialReport?
-                                    (propsDetail.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
-                                }
-                            </Space>
-                        </td>
-                    </tr>
                     {/* {
                         propsDetail.approvalGroupReport?
                         <tr>

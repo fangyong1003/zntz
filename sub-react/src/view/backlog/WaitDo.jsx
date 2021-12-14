@@ -932,7 +932,7 @@ class WaitDone extends Component {
                                 this.state.workflowData.businessCode!='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'&&
                                 this.state.workflowData.businessCode!='DIRECTOR_ENDORSEMENT_APPROVAL'&&
                                 this.state.workflowData.businessCode!='CHAIRMAN_ENDORSEMENT_APPROVAL'&&
-                                this.state.workflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
+                                this.state.workflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.projectDetailMsg} parWorkflowData={this.state.workflowData}/>:null
                             }
                         </>
                         :null
