@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, message, Button, Form, Upload } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import BraftEditor from 'braft-editor'
+// import BraftEditor from 'braft-editor'
 import 'braft-editor/dist/index.css'
 import '@assets/css/public.scss'
 import * as API from '@api/index'
@@ -26,14 +26,16 @@ export default class downVerifyReport extends Component {
     }
     setReviewRemark = objVal => {
         this.submitformRef.current.setFieldsValue({
-            reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
+            // reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
+            reviewRemark: objVal.reviewRemark
         })
     }
     submitForm = async () => {
         const values = await this.submitformRef.current.validateFields();
         return {
             ...values,
-            reviewRemark:values.reviewRemark.toHTML(),
+            // reviewRemark:values.reviewRemark.toHTML(),
+            reviewRemark:values.reviewRemark,
         }
     }
     cancelSubmit = async () => {
@@ -119,8 +121,9 @@ export default class downVerifyReport extends Component {
                     }
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="批复内容" name="reviewRemark" rules={[{ required: true, message: '不能为空' }]}>
-                                <BraftEditor placeholder="请输入内容"/>
+                            <Form.Item label="批复内容" name="reviewRemark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                {/* <BraftEditor placeholder="请输入内容"/> */}
+                                <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入批复内容" maxLength={500} showCount/>
                             </Form.Item>
                         </Col>
                     </Row>

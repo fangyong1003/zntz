@@ -22,9 +22,9 @@ export default class ProjectLgsWtdk extends Component {
         }
         const termUnitStr = val => {//投资期限单位
             switch(val){
-                case '月':
+                case 'MONTH':
                     return '个月'
-                case '年':
+                case 'YEAR':
                     return '年'
                 default:
                     return ''
