@@ -359,7 +359,7 @@ class WaitDone extends Component {
         }else if(this.state.rowData.type=='PROJECT_OVER_APPROVAL'){
             url = `/${API.ApiPath}/v1/project/over/approval`;
         }else if(this.state.rowData.type=='PROJECT_APPROVAL'){
-            url = `/${API.ApiPath}/v1/project/approval`;
+            url = `/${API.ApiPath}/v1/project/approval/execute`;
         }
         // 上传批单和生成批单节点
         if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
