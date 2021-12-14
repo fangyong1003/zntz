@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, message, Button, Form, Upload } from 'antd';
+import {Row, Col, message, Button, Form, Upload, Input } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 // import BraftEditor from 'braft-editor'
 import 'braft-editor/dist/index.css'
@@ -16,6 +16,7 @@ import ProjectGqEjdt from '@view/project/ProjectGqEjdt.jsx'
 import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
 
 import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
+const { TextArea } = Input;
 export default class downVerifyReport extends Component {
     submitformRef = React.createRef();
     state = {

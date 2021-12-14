@@ -1,8 +1,9 @@
 import React, {Component} from 'react'
-import {Row, Col, Button, Form} from 'antd';
+import {Row, Col, Button, Form, Input} from 'antd';
 // import BraftEditor from 'braft-editor'
 import 'braft-editor/dist/index.css'
 import '@assets/css/public.scss'
+const { TextArea } = Input;
 export default class ManageVerifyDetail extends Component {
     submitformRef = React.createRef();
     componentDidMount(){
