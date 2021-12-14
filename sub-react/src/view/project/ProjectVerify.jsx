@@ -120,10 +120,8 @@ class ProjectVerify extends Component {
             parentState:this.$ProjectDetail.state
         })
     }
-    downRecord = () => {
-        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
-            projectNo: this.state.rowData.projectNo,
-        }).then(res=>{
+    downRecord = () => {//审批记录
+        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{
@@ -131,10 +129,17 @@ class ProjectVerify extends Component {
             }
         })
     }
-    downReport = () => {
-        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
-            projectNo: this.state.rowData.projectNo,
-        }).then(res=>{
+    downReport = () => {//项目审批表（控股）
+        API.GET(`/${API.ApiPath}/v1/project/group/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
+    downNote = () => {//审批通知书
+        API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{
@@ -478,6 +483,11 @@ class ProjectVerify extends Component {
     }
     
 	render(){
+        const isHaveReportAuth = authNameStr => {
+            const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+            let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+            return isAuth;
+        }
 		return (
 			<div className="projectVerify">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -559,8 +569,15 @@ class ProjectVerify extends Component {
                                     {
                                         this.state.tabKey=='1'&&this.state.rowData.applyStatus=='2'?
                                         <span style={{float:'right'}}>
-                                            <a className="goldLink" onClick={this.downRecord}>下载</a>
-                                            <a className="goldLink" onClick={this.downReport}>批单</a>
+                                            {
+                                                isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
+                                            }
+                                            {
+                                                isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 |</a>:null
+                                            }
+                                            {
+                                                isHaveReportAuth('审批通知书')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                            }
                                         </span>:null
                                     }
                             </p>
