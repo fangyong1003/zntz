@@ -109,7 +109,7 @@ class ProjectApply extends Component {
         })
     }
     downReport = () => {//项目审批表（控股）
-        API.GET(`/${API.ApiPath}/v1/project/group/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
+        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{

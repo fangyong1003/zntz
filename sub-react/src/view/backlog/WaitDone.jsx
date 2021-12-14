@@ -348,7 +348,7 @@ class WaitDone extends Component {
         })
     }
     downReport = () => {//项目审批表（控股）
-        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
+        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{
             projectNo: this.state.rowData.businessNo,
         }).then(res=>{
             if(res.code=='000000'){
