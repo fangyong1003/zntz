@@ -110,6 +110,7 @@ class ProjectVerify extends Component {
         parentState:'',
         workflowData:{},
         countMsg:'',
+        btnLoading:false,
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -262,11 +263,13 @@ class ProjectVerify extends Component {
             var manageReportValues = await this.$manageVerifyDetailRef.submitForm();
             verifyData.reviewRemark = manageReportValues.reviewRemark;
         }
+        this.setState({btnLoading:true});
 		API.POST(url,verifyData).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    btnLoading:false,
                 },()=>this.getList())
 				message.success(res.msg)
 			}else{
@@ -601,7 +604,7 @@ class ProjectVerify extends Component {
                     <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
+                        <Button className="goldBtn" onClick={this.submitVerify} loading={this.state.btnLoading}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <Records onRef={ref => this.$Recordss=ref}/>
