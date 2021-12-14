@@ -491,7 +491,7 @@ class ProjectApply extends Component {
     }
     downRecord = () => {//审批记录
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
-            projectNo: this.state.rowData.businessNo,
+            projectNo: this.state.rowData.projectNo,
         }).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
@@ -502,7 +502,7 @@ class ProjectApply extends Component {
     }
     downReport = () => {//项目审批表（控股）
         API.GET(`/${API.ApiPath}/v1/project/group/report`,{
-            projectNo: this.state.rowData.businessNo,
+            projectNo: this.state.rowData.projectNo,
         }).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
@@ -513,7 +513,7 @@ class ProjectApply extends Component {
     }
     downNote = () => {//审批通知书
         API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{
-            projectNo: this.state.rowData.businessNo
+            projectNo: this.state.rowData.projectNo
         }).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
