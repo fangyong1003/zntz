@@ -1748,6 +1748,11 @@ class ProjectApply extends Component {
         const handlePreview = async file => {
             window.open(file.response.data.url)
         };
+        const isHaveReportAuth = authNameStr => {
+            const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+            let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+            return isAuth;
+        }
 		return (
 			<div className="projectApply">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
@@ -1813,10 +1818,17 @@ class ProjectApply extends Component {
                             <p className="fullScreenTitle">
                                 <span>审批记录</span>
                                     {
-                                        this.state.rowData.applyStatus=='2'?
+                                        this.state.rowData.processTaskType=='END_NODE'?
                                         <span style={{float:'right'}}>
-                                            <a className="goldLink" onClick={this.downRecord}>下载</a>
-                                            <a className="goldLink" onClick={this.downReport}>批单</a>
+                                            {
+                                                isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
+                                            }
+                                            {
+                                                isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 |</a>:null
+                                            }
+                                            {
+                                                isHaveReportAuth('审批通知书')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                            }
                                         </span>:null
                                     }
                             </p>

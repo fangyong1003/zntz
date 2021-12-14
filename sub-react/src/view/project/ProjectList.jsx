@@ -409,7 +409,7 @@ class ProjectApply extends Component {
                                 <span>审批记录</span>
                                 <span style={{float:'right'}}>
                                     {
-                                        isHaveReportAuth('项目审批表（控股）')?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
+                                        isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
                                     }
                                     {
                                         isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 |</a>:null
