@@ -30,7 +30,7 @@ import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
 
 
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 
 import * as API from '@api/index'
 import '@assets/css/public.scss'
@@ -1000,7 +1000,7 @@ class WaitDone extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$VerifyRecords=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$VerifyRecords=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">修订记录</p>
@@ -1023,7 +1023,7 @@ class WaitDone extends Component {
                 <Modal title="审批记录" forceRender width={960} visible={this.state.modalVisible}  onCancel={this.closeVisible} footer={[
                     <Button className="goldBtn" onClick={this.closeVisible}>关闭</Button>
                 ]}>
-                    <Records onRef={ref => this.$WorkFlowRd=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$WorkFlowRd=ref}/>
                 </Modal>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant} zIndex={1001}
                     footer={[

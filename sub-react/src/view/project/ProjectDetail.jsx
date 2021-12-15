@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import { Tabs, Modal, Collapse, Button, message} from 'antd';
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
@@ -423,7 +423,7 @@ export default class ProjectDetail extends Component {
                     footer={[
                         <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
                     ]}>
-                    <Records onRef={ref => this.$RecordDetail=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$RecordDetail=ref}/>
                 </Modal>
                 <Modal title="查看担保品" forceRender visible={this.state.visible} style={{minWidth:'960px'}} onCancel={this.closeWarrantModal}
                     footer={[

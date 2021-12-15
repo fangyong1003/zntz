@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm, Modal } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
@@ -873,7 +873,7 @@ class FinanceApply extends Component {
                     {
                         this.state.rowData.status==1||this.state.rowData.status==2?<>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$Records=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                         </>:null
                     }
                 </div>

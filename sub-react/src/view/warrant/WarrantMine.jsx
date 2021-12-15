@@ -5,7 +5,7 @@ import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import PledgeEdit from '@/view/warrant/PledgeEdit.jsx'//质押
 import MortgageEdit from '@/view/warrant/MortgageEdit.jsx'//抵押
 import WarrantEdit from '@/view/warrant/WarrantEdit.jsx'//保证
@@ -1395,7 +1395,7 @@ class WarrantMine extends Component {
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.titleStr}担保品</p>                   
@@ -1462,7 +1462,7 @@ class WarrantMine extends Component {
                         this.state.rowData.processTaskType=='START_NODE'?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$RecordBack=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$RecordBack=ref}/>
                         </>
                         :null
                     }
@@ -1496,7 +1496,7 @@ class WarrantMine extends Component {
                         this.state.rowData.processTaskType=='START_NODE'?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$RecordRelive=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$RecordRelive=ref}/>
                         </>
                         :null
                     }

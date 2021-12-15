@@ -1,18 +1,13 @@
 import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,Tag,Upload,DatePicker} from 'antd';
-import { UploadOutlined,PlusOutlined} from '@ant-design/icons';
+import {Row, Col,Table,Card,message, Spin, Button, Form, Input,Select} from 'antd';
 import * as API from '../../api/index'
-import moment from 'moment';
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/crmVerify.scss'
 import '@assets/css/crmapply.scss'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
-import { filterQueryString, tableStyleFun } from '@public/'
-const { TabPane } = Tabs;
-const { TextArea } = Input;
 class ContractList extends Component {
   formRef = React.createRef();
   formRef1 =React.createRef();

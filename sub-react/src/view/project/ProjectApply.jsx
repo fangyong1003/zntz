@@ -3,7 +3,7 @@ import {Row, Col, Table, message, Spin, Space, Button, Form, Input, Pagination, 
 import moment from 'moment';
 import { PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun, filterQueryString, authUrl } from '@public/'
@@ -1847,7 +1847,7 @@ class ProjectApply extends Component {
                                         </span>:null
                                     }
                             </p>
-                            <Records onRef={ref => this.$Recordss=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                         </>:null
                     }
                 </div>
@@ -3021,7 +3021,7 @@ class ProjectApply extends Component {
                         this.state.rowData.processTaskType=='START_NODE'?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$RecordBack=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$RecordBack=ref}/>
                         </>
                         :null
                     }
@@ -3055,7 +3055,7 @@ class ProjectApply extends Component {
                         this.state.rowData.processTaskType=='START_NODE'?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$RecordFinish=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$RecordFinish=ref}/>
                         </>
                         :null
                     }
@@ -3112,7 +3112,7 @@ class ProjectApply extends Component {
                         this.state.rowData.processTaskType=='START_NODE'?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$RecordRepay=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$RecordRepay=ref}/>
                         </>
                         :null
                     }

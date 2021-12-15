@@ -7,7 +7,7 @@ import '@assets/css/crmapply.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import { filterQueryString, tableStyleFun, isChinese, authUrl } from '@public/'
 const { TextArea } = Input;
 class Apply extends Component {

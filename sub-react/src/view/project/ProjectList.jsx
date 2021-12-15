@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun } from '@public/'
@@ -423,7 +423,7 @@ class ProjectApply extends Component {
                     }
                     {
                         this.state.parentState.tabsVal=='0'||this.state.parentState.tabsVal=='5'?
-                        <Records onRef={ref => this.$Recordss=ref}/>:null
+                        <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>:null
                     }
                 </div>
 			</div>

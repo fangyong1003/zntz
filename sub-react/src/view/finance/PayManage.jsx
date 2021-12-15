@@ -3,7 +3,7 @@ import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, DatePic
 import PayDetail from '@view/finance/PayDetail.jsx'
 import PayVerifyDetail from '@view/finance/PayVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import PayRecord from '@view/finance/PayRecord.jsx'
 import moment from 'moment';
 import md5 from 'js-md5'
@@ -1081,7 +1081,7 @@ class PayManage extends Component {
                         this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$Records=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                         </>
                         :null
                     }
@@ -1107,7 +1107,7 @@ class PayManage extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
                 {/* 正常支付 */}
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==4?'':'none'}`}}>
@@ -1361,7 +1361,7 @@ class PayManage extends Component {
                         this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$Recordsss=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Recordsss=ref}/>
                         </>
                         :null
                     }
@@ -1638,7 +1638,7 @@ class PayManage extends Component {
                         this.state.rowData.processId!=''&&this.state.rowData.processId!=undefined?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$Recordssss=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Recordssss=ref}/>
                         </>
                         :null
                     }
@@ -1664,7 +1664,7 @@ class PayManage extends Component {
                     footer={[
                         <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
                     ]}>
-                    <Records onRef={ref => this.$RecordDetail=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$RecordDetail=ref}/>
                 </Modal>
             </div>
 		)

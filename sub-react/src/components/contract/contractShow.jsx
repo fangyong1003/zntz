@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Button, Modal} from 'antd';
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 class ContractShow extends Component {
   state={
     model:false

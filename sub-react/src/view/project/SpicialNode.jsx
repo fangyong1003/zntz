@@ -15,6 +15,7 @@ export default class SpicialNode extends Component {
                 {
                     (this.props.listType=='projectList'&&isHaveReportAuth('审查报告'))||(this.props.listType=='verifyType'&&isHaveReportAuth('审查报告')&&
                     (workflowData.businessCode=='DIRECTOR_REVIEW_REPORT_APPROVAL'||//风控总复核审查报告
+                    workflowData.businessCode=='CHARGE_LEADER_APPROVAL'||//业务分管领导审批
                     workflowData.businessCode=='CHAIRMAN_REVIEW_APPROVAL'||//主任委员复核审查报告
                     workflowData.businessCode=='UPLOAD_MEETING_REPORT_APPROVAL'||//秘书上传会议纪要
                     workflowData.executeType=='COLLECTIVE_APPROVAL'||//集体投票

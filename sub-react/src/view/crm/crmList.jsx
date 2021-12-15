@@ -7,7 +7,7 @@ import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import {tableStyleFun } from '@public/'
 class CrmList extends Component {
   formRef = React.createRef();

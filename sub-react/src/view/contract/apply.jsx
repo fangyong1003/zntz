@@ -8,7 +8,7 @@ import '@assets/css/crmVerify.scss'
 import '@assets/css/crmapply.scss'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import { filterQueryString, tableStyleFun,authUrl } from '@public/'
 const { TabPane } = Tabs;

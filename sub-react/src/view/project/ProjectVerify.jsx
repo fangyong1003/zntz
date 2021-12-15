@@ -7,7 +7,7 @@ import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import DownVerifyReport from '@view/project/DownVerifyReport.jsx'
 import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun } from '@public/'
@@ -581,7 +581,7 @@ class ProjectVerify extends Component {
                                         </span>:null
                                     }
                             </p>
-                            <Records onRef={ref => this.$Records=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                         </>:null
                     }
                 </div>
@@ -627,7 +627,7 @@ class ProjectVerify extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify} loading={this.state.btnLoading}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
 			</div>
 		)
