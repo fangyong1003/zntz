@@ -207,7 +207,6 @@ class ProjectVerify extends Component {
                        this.setState({
                            countMsg:{},
                        })
-                       message.error(res.msg)
                    }
                })
              }else{
