@@ -43,7 +43,7 @@ export default class ProjectGqFss extends Component {
                         <td>定增发行规模</td>
                         <td>{propsDetail.increaseIssueScale}万元</td>
                         <td>募集金额</td>
-                        <td>{propsDetail.amount}万元</td>
+                        <td>{propsDetail.raisedAmount}万元</td>
                     </tr>
                     <tr>
                         <td>限售期限</td>
@@ -53,7 +53,7 @@ export default class ProjectGqFss extends Component {
                     </tr>
                     <tr>
                         <td>我司拟参与定增金额</td>
-                        <td>{propsDetail.participateAmount}万元</td>
+                        <td>{propsDetail.amount}万元</td>
                         <td>是否有价格上限</td>
                         <td>{propsDetail.priceCapTag==1?'是':'否'}</td>
                     </tr>

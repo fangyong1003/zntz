@@ -486,7 +486,7 @@ class ProjectApply extends Component {
     goContract = record => {
         this.props.history.push({
             pathname : '/contract/apply',
-            search : `?visible=show&relatedType=project&projectName=${record.name}&projectNo=${record.projectNo}&projectId=${record.id}&termNum=${record.termNum}&amount=${record.amount}`
+            search : `?visible=show&relatedType=project&projectName=${record.name}&projectNo=${record.projectNo}&projectId=${record.id}&termNum=${record.termNum}&amount=${Number(record.amount)*10000}`
         })
     }
     downRecord = () => {//审批记录
@@ -698,7 +698,7 @@ class ProjectApply extends Component {
                     name:values.stockName,
                     no:values.no,
                     noCapRemark:values.noCapRemark,
-                    participateAmount:values.participateAmount,
+                    raisedAmount:values.raisedAmount,
                     passedDate:values.passedDate?moment(values.passedDate).format('YYYY-MM-DD'):'',
                     place:values.place,
                     plate:values.plate,
@@ -1433,7 +1433,7 @@ class ProjectApply extends Component {
                                 stockName:res.data.stockName,
                                 no:res.data.stockNo,
                                 noCapRemark:res.data.noCapRemark,
-                                participateAmount:res.data.participateAmount,
+                                raisedAmount:res.data.raisedAmount,
                                 passedDate:res.data.passedDate?moment(res.data.passedDate):'',
                                 place:res.data.stockPlace,
                                 plate:res.data.stockPlate,
@@ -2622,7 +2622,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="募集资金：" name="amount" rules={[{ required: true, message: '募集资金不能为空' }]}>
+                                        <Form.Item label="募集资金：" name="raisedAmount" rules={[{ required: true, message: '募集资金不能为空' }]}>
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
@@ -2637,7 +2637,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="我司拟参与定增金额：" name="participateAmount" rules={[{ required: true, message: '我司拟参与定增金额不能为空' }]}>
+                                        <Form.Item label="我司拟参与定增金额：" name="amount" rules={[{ required: true, message: '我司拟参与定增金额不能为空' }]}>
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
