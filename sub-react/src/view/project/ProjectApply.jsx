@@ -370,6 +370,7 @@ class ProjectApply extends Component {
         curUserDetail:{},
         curCompanyOption:[],
         curCompanyOption:[],
+        JTreport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -505,9 +506,11 @@ class ProjectApply extends Component {
             projectNo: this.state.rowData.projectNo,
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({JTreport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({JTreport:''});
             }
         })
     }
@@ -1568,6 +1571,10 @@ class ProjectApply extends Component {
     }
 
     lookDetail = record =>{
+        this.setState({
+            showToggle:2,
+            rowData:record,
+        },()=>{this.downReport()})
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
         this.getRepayDetail(record);
@@ -1575,10 +1582,6 @@ class ProjectApply extends Component {
         this.getContractDetail(record);
         this.getOverDetail(record);
         this.$Recordss.getList(record.processId);
-        this.setState({
-            showToggle:2,
-            rowData:record,
-        })
     }  
     getProjectDetail = record => {//项目信息
         let apiDetailPath;
@@ -1836,7 +1839,7 @@ class ProjectApply extends Component {
                                         this.state.rowData.processTaskType=='END_NODE'?
                                         <span style={{float:'right'}}>
                                             {
-                                                isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） </a>:null
+                                                (isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
                                             }
                                             {
                                                 isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null
@@ -3133,7 +3136,6 @@ class ProjectApply extends Component {
                                     </Upload>
                                 </Form.Item>
                             </Col>
-                            
                             <Col span={24}>
                                 <Form.Item label="申请说明：" name="remark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
                                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" maxLength={500} showCount/>

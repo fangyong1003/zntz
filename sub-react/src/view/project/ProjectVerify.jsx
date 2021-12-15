@@ -111,6 +111,7 @@ class ProjectVerify extends Component {
         workflowData:{},
         countMsg:'',
         btnLoading:false,
+        JTreport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -132,9 +133,11 @@ class ProjectVerify extends Component {
     downReport = () => {//项目审批表（控股）
         API.GET(`/${API.ApiPath}/v1/project/group/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({JTreport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({JTreport:''});
             }
         })
     }
@@ -322,6 +325,11 @@ class ProjectVerify extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
+        this.setState({
+            showToggle:2,
+            rowData:record,
+            JTreport:'',
+        },()=>{this.downReport()})
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
         this.getRepayDetail(record);
@@ -329,10 +337,6 @@ class ProjectVerify extends Component {
         this.getContractDetail(record);
         this.getOverDetail(record);
         this.$Records.getList(record.processId);
-        this.setState({
-            showToggle:2,
-            rowData:record,
-        })
     }  
     getProjectDetail = (record,type) => {//项目信息
         let apiDetailPath;
@@ -569,7 +573,7 @@ class ProjectVerify extends Component {
                                         this.state.tabKey=='1'&&this.state.detailMsg.processTaskType=='END_NODE'?
                                         <span style={{float:'right'}}>
                                             {
-                                                (isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE')?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） </a>:null
+                                                (isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
                                             }
                                             {
                                                 isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null

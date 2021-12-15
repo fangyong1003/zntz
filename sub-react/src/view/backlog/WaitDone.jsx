@@ -2,7 +2,6 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination, Card, Select, DatePicker } from 'antd';
 import { tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
-import {ishasBtn} from '@/utils/verifyBtn.jsx'
 
 import CrmShow from '@/components/crm/crmShow.jsx'//客户信息
 import CrmTrans from '@/components/crm/crmShowTrans.jsx'//移交客户信息
@@ -86,12 +85,7 @@ class WaitDone extends Component {
                 title: '操作',
                 width:120,
                 fixed: 'right',
-                render:(text,record,index) => <>
-                    {
-                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
-                    }
-                    <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
-                </>
+                render:(text,record,index) =><Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
             },
         ],
         loading:false,
@@ -128,6 +122,7 @@ class WaitDone extends Component {
         payDetail:'',
         verifyPayDetail:'',
         contractDetail:'',
+        JTreport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -222,12 +217,16 @@ class WaitDone extends Component {
         this.setState({
             rowData:record,
             showToggle:2,
+            JTreport:'',
         },async ()=>{
             if(record.type=='PROJECT_APPROVAL'||record.type=='PROJECT_OVER_APPROVAL'||record.type=='PROJECT_REPAYMENT_APPROVAL'){// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
                 await this.$ProjectDetail.resetTabKey();
                 this.setState({
                     parentState:this.$ProjectDetail.state
                 })
+                if(record.type=='PROJECT_APPROVAL'){
+                    this.downReport();
+                }
             }
         })
         switch(record.type){
@@ -352,9 +351,11 @@ class WaitDone extends Component {
             projectNo: this.state.rowData.businessNo,
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({JTreport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({JTreport:''});
             }
         })
     }
@@ -791,7 +792,7 @@ class WaitDone extends Component {
                             this.state.rowData.type=='PROJECT_APPROVAL'&&this.state.projectDetailMsg.processTaskType=='END_NODE'?
                             <span style={{float:'right'}} >
                                 {
-                                    isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） </a>:null
+                                    (isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
                                 }
                                 {
                                     isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null

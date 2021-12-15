@@ -241,7 +241,7 @@ export default class NodeConfig extends Component{
         const targetNodeOption = this.props.nodeDataCount || [];
         return(
             <div>
-                <Modal className="moDalF4bg AddNewNode"  title="出口条件" maskClosable={false} forceRender visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
+                <Modal className="moDalF4bg AddNewNode" title="出口条件" maskClosable={false} forceRender visible={this.state.visible} onOk={this.formSubmits} onCancel={this.closeDialogs} style={{minWidth:'960px'}}
                     footer={[
                         <Button className="defaultBtn" onClick={this.closeDialogs}>取消</Button>,
                         <Button className="goldBtn" onClick={this.formSubmits}>确定</Button>,
