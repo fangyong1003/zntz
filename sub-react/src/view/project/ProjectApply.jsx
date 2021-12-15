@@ -2622,7 +2622,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="募集资金：" name="amount" rules={[{ required: true, message: '募集资金不能为空' }]}>
+                                        <Form.Item label="募集资金：" name="raisedAmount" rules={[{ required: true, message: '募集资金不能为空' }]}>
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
@@ -2637,7 +2637,7 @@ class ProjectApply extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="我司拟参与定增金额：" name="raisedAmount" rules={[{ required: true, message: '我司拟参与定增金额不能为空' }]}>
+                                        <Form.Item label="我司拟参与定增金额：" name="amount" rules={[{ required: true, message: '我司拟参与定增金额不能为空' }]}>
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
