@@ -41,7 +41,7 @@ export default class SpicialNode extends Component {
                     </tr>:null
                 }
                 {
-                    this.props.listType=='projectList'||(this.props.listType=='verifyType'&&
+                    (this.props.listType=='projectList'&&detailMsg.declareType!='POOL_ENTRY')||(detailMsg.declareType!='POOL_ENTRY'&&this.props.listType=='verifyType'&&
                     (workflowData.executeType=='COLLECTIVE_APPROVAL'||//集体投票
                     workflowData.businessCode=='SUMMARY_APPROVAL'||//表决汇总
                     workflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||//主任委员意见
@@ -65,7 +65,7 @@ export default class SpicialNode extends Component {
                     </tr>:null
                 }
                 {
-                    this.props.listType=='projectList'||(this.props.listType=='verifyType'&&
+                    (this.props.listType=='projectList'&&detailMsg.declareType!='POOL_ENTRY')||(detailMsg.declareType!='POOL_ENTRY'&&this.props.listType=='verifyType'&&
                     (workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||//风控总复核是否上报控股
                     workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL'||//董事长审批是否上报控股
                     workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||//上传控股审批单

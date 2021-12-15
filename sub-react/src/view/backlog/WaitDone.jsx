@@ -459,8 +459,8 @@ class WaitDone extends Component {
 		})
     }
     getOverDetail = record => {//结束信息
-		API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
-			projectApplyId:record.businessPrimaryKey,
+		API.GET(`/${API.ApiPath}/v1/project/over/view`,{
+			projectNo:record.businessNo,
 		}).then(res=>{
             if(res.code=='000000'){
                 this.$DetailRecords.getList(res.data.processId);
@@ -788,16 +788,16 @@ class WaitDone extends Component {
                     <p className="fullScreenTitle">
                         <span>审批记录</span>
                         {
-                            this.state.rowData.type=='PROJECT_APPROVAL'?
+                            this.state.rowData.type=='PROJECT_APPROVAL'&&this.state.projectDetailMsg.processTaskType=='END_NODE'?
                             <span style={{float:'right'}} >
                                 {
-                                    isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
+                                    isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） </a>:null
                                 }
                                 {
-                                    isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 |</a>:null
+                                    isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null
                                 }
                                 {
-                                    isHaveReportAuth('审批通知书')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                    (isHaveReportAuth('审批通知书')&&this.state.projectDetailMsg.declareType!='POOL_ENTRY')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
                                 }
                             </span>:null
                         }

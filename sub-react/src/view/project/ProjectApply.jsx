@@ -1836,13 +1836,13 @@ class ProjectApply extends Component {
                                         this.state.rowData.processTaskType=='END_NODE'?
                                         <span style={{float:'right'}}>
                                             {
-                                                isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） |</a>:null
+                                                isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'?<a className="goldLink" onClick={this.downReport}>项目审批表（控股） </a>:null
                                             }
                                             {
-                                                isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 |</a>:null
+                                                isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null
                                             }
                                             {
-                                                isHaveReportAuth('审批通知书')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                                (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
                                             }
                                         </span>:null
                                     }
@@ -2937,7 +2937,7 @@ class ProjectApply extends Component {
                             this.state.objPath.certPath?
                             <Row>
                                 <Col span={24}>
-                                    <Form.Item label="营业执照：" >
+                                    <Form.Item label={this.state.curTypeShow=='COMPANY'?'营业执照':'身份证'} >
                                         {
                                             (this.state.objPath.certPath.split(',') || []).map(element=>
                                                 <Image width={200} src={element} key={element}/>

@@ -170,18 +170,15 @@ class FinanceList extends Component {
             showToggle:2,
             rowData:record,
         },()=>{
-            if(this.state.showToggle==true){
-                this.$Records.getList(record.processId);
-                API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
-                    if(res.code=='000000'){
-                        this.setState({
-                            detail:res.data
-                        })
-                    }else{
-                        message.error(res.msg)
-                    }
-                })
-            }
+            this.$Records.getList(record.processId);
+            API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({detail:res.data})
+                }else{
+                    this.setState({detail:''})
+                    message.error(res.msg)
+                }
+            })
         })
     }
     cancelModal = () => {
@@ -224,7 +221,7 @@ class FinanceList extends Component {
                     </Row>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
-                    <p className="fullScreenTitle">查看担保品</p>
+                    <p className="fullScreenTitle">查看</p>
                     <FinanceDetail detailMsg={this.state.detail} warrantFun={this.lookWarrentDetail}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
