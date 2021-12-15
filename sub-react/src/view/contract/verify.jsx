@@ -1,11 +1,9 @@
 import React, {Component} from 'react'
 import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select} from 'antd';
-import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
-import CrmTrans from '@/components/crm/crmShowTrans.jsx'
 import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
