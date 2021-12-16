@@ -54,7 +54,7 @@ class Transmit extends Component {
     }
 	render(){
 		return (    
-            <Modal title="转发" maskClosable={false} forceRender visible={this.state.dialogVisible} onOk={this.formSubmit} onCancel={this.cancelDialog} width="50%"
+            <Modal title="转发" maskClosable={false} forceRender visible={this.state.dialogVisible} onOk={this.formSubmit} onCancel={this.cancelDialog} width="80%"
             footer={[
                 <Button className="defaultBtn" onClick={this.cancelDialog}>取消</Button>,
                 <Button className="goldBtn" onClick={this.formSubmit}>确定</Button>,
