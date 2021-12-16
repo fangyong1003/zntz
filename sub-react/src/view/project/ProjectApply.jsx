@@ -369,8 +369,9 @@ class ProjectApply extends Component {
         partnerOption:[],
         curUserDetail:{},
         curCompanyOption:[],
-        curCompanyOption:[],
         JTreport:'',
+        recordReport:'',
+        noticeReport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -495,9 +496,11 @@ class ProjectApply extends Component {
             projectNo: this.state.rowData.projectNo,
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({recordReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({recordReport:''});
             }
         })
     }
@@ -519,9 +522,11 @@ class ProjectApply extends Component {
             projectNo: this.state.rowData.projectNo
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({noticeReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({noticeReport:''});
             }
         })
     }
@@ -700,12 +705,12 @@ class ProjectApply extends Component {
                     increaseIssueScale:values.increaseIssueScale,
                     name:values.stockName,
                     no:values.no,
-                    noCapRemark:values.noCapRemark,
                     raisedAmount:values.raisedAmount,
                     passedDate:values.passedDate?moment(values.passedDate).format('YYYY-MM-DD'):'',
                     place:values.place,
                     plate:values.plate,
                     priceCap:values.priceCap,
+                    noCapRemark:values.noCapRemark,
                     priceCapTag:values.priceCapTag,
                     purpose:values.purpose,
                     restrictedTerm:values.restrictedTerm,
@@ -1435,13 +1440,13 @@ class ProjectApply extends Component {
                                 increaseIssueScale:res.data.increaseIssueScale,
                                 stockName:res.data.stockName,
                                 no:res.data.stockNo,
-                                noCapRemark:res.data.noCapRemark,
                                 raisedAmount:res.data.raisedAmount,
                                 passedDate:res.data.passedDate?moment(res.data.passedDate):'',
                                 place:res.data.stockPlace,
                                 plate:res.data.stockPlate,
-                                priceCap:res.data.priceCap,
                                 priceCapTag:res.data.priceCapTag,
+                                priceCap:res.data.priceCap,
+                                noCapRemark:res.data.noCapRemark,
                                 purpose:res.data.purpose,
                                 restrictedTerm:res.data.restrictedTerm,
                                 totalEquity:res.data.totalEquity,
@@ -1496,6 +1501,12 @@ class ProjectApply extends Component {
                             bondIssueTermVal:arrNum,
                             interestMethodVal:res.data.interestMethod,
                         });
+                    }
+                    if(res.data.typeDetail=='LSG_CB'){
+                        this.setState({declareTypeVal:res.data.declareType});
+                    }
+                    if(res.data.typeDetail=='GQ_STOCK_INCREASE'){
+                        this.setState({priceCapTagVal:res.data.priceCapTag});
                     }
                     await this.submitformRef.current.setFieldsValue({
                         ...detailFormData,
@@ -1574,7 +1585,11 @@ class ProjectApply extends Component {
         this.setState({
             showToggle:2,
             rowData:record,
-        },()=>{this.downReport()})
+        },()=>{
+            this.downRecord();
+            this.downReport();
+            this.downNote();
+        })
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
         this.getRepayDetail(record);
@@ -1842,10 +1857,10 @@ class ProjectApply extends Component {
                                                 (isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
                                             }
                                             {
-                                                isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null
+                                                (isHaveReportAuth('审批记录')&&this.state.recordReport)?<a className="goldLink" target="blank" href={this.state.recordReport}>审批记录 </a>:null
                                             }
                                             {
-                                                (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                                (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY'&&this.state.noticeReport)?<a className="goldLink"target="blank" href={this.state.noticeReport}>审批通知书</a>:null
                                             }
                                         </span>:null
                                     }

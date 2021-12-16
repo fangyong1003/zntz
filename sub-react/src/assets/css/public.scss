@@ -155,6 +155,15 @@ $goldColor: #BA9152;//金色
             }
         }
     }
+    .selectForm{
+        .ant-form-item-control-input{
+            width: 100%;
+            .ant-select,
+            .ant-select-selector{
+                width:100%;
+            }
+        }
+    }
     .ant-input-password{
         padding-top: 0;
         padding-bottom: 0;

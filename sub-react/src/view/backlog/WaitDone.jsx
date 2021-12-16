@@ -123,6 +123,8 @@ class WaitDone extends Component {
         verifyPayDetail:'',
         contractDetail:'',
         JTreport:'',
+        recordReport:'',
+        noticeReport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -217,7 +219,9 @@ class WaitDone extends Component {
         this.setState({
             rowData:record,
             showToggle:2,
+            recordReport:'',
             JTreport:'',
+            noticeReport:'',
         },async ()=>{
             if(record.type=='PROJECT_APPROVAL'||record.type=='PROJECT_OVER_APPROVAL'||record.type=='PROJECT_REPAYMENT_APPROVAL'){// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
                 await this.$ProjectDetail.resetTabKey();
@@ -225,7 +229,9 @@ class WaitDone extends Component {
                     parentState:this.$ProjectDetail.state
                 })
                 if(record.type=='PROJECT_APPROVAL'){
+                    this.downRecord();
                     this.downReport();
+                    this.downNote();
                 }
             }
         })
@@ -340,9 +346,11 @@ class WaitDone extends Component {
             projectNo: this.state.rowData.businessNo,
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({recordReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                    this.setState({recordReport:''});
             }
         })
     }
@@ -364,9 +372,11 @@ class WaitDone extends Component {
             projectNo: this.state.rowData.businessNo
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({noticeReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({noticeReport:''});
             }
         })
     }
@@ -795,10 +805,10 @@ class WaitDone extends Component {
                                     (isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
                                 }
                                 {
-                                    isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null
+                                    (isHaveReportAuth('审批记录')&&this.state.recordReport)?<a className="goldLink" target="blank" href={this.state.recordReport}>审批记录 </a>:null
                                 }
                                 {
-                                    (isHaveReportAuth('审批通知书')&&this.state.projectDetailMsg.declareType!='POOL_ENTRY')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                    (isHaveReportAuth('审批通知书')&&this.state.projectDetailMsg.declareType!='POOL_ENTRY'&&this.state.noticeReport)?<a className="goldLink"target="blank" href={this.state.noticeReport}>审批通知书</a>:null
                                 }
                             </span>:null
                         }

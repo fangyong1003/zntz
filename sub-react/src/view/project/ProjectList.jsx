@@ -91,6 +91,8 @@ class ProjectApply extends Component {
         overMsg:'',
         parentState:'',
         JTreport:'',
+        recordReport:'',
+        noticeReport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -103,9 +105,11 @@ class ProjectApply extends Component {
     downRecord = () => {//审批记录
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({recordReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({recordReport:''});
             }
         })
     }
@@ -123,9 +127,11 @@ class ProjectApply extends Component {
     downNote = () => {//审批通知书
         API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({noticeReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({noticeReport:''});
             }
         })
     }
@@ -197,7 +203,11 @@ class ProjectApply extends Component {
             showToggle:2,
             rowData:record,
             JTreport:'',
-        },()=>{this.downReport()})
+        },()=>{
+            this.downRecord();
+            this.downReport();
+            this.downNote();
+        })
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
         this.getRepayDetail(record);
@@ -416,10 +426,10 @@ class ProjectApply extends Component {
                                         (isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
                                     }
                                     {
-                                        isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null
+                                        (isHaveReportAuth('审批记录')&&this.state.recordReport)?<a className="goldLink" target="blank" href={this.state.recordReport}>审批记录 </a>:null
                                     }
                                     {
-                                        (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                        (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY'&&this.state.noticeReport)?<a className="goldLink"target="blank" href={this.state.noticeReport}>审批通知书</a>:null
                                     }
                                 </span>
                             </p>

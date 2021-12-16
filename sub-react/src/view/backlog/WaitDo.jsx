@@ -32,6 +32,10 @@ import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 
+// 转发回复
+import Transmit from '@/components/workFlow/Transmit.jsx'
+import TransmitReply from '@/components/workFlow/TransmitReply.jsx'
+
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import Crmstyles from '@assets/css/apply.module.scss';
@@ -215,9 +219,11 @@ class WaitDone extends Component {
         this.$VerifyRecords.getList(record.processId);//获取审批记录
         this.setState({
             rowData:record,
-            showToggle:2,
             workflowData:'',
         })
+        if(record.type!='PROJECT_APPROVAL'){
+            this.setState({showToggle:2,})
+        }
         switch(record.type){
             case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户审批、客户性质变更审批
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
@@ -629,22 +635,30 @@ class WaitDone extends Component {
     getProjectWorkflow = (record,type) => {
         API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
             if(res.code=='000000'){
-                this.setState({workflowData:res.data},async ()=>{
-                    if(type==2){
-                        this.getProjectDetail(record);
-                    }
-                })
-                API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.businessPrimaryKey}).then(res=>{
-                    if(res.code=='000000'){
-                        this.setState({
-                            countMsg:res.data,
-                        })
-                    }else{
-                        this.setState({
-                            countMsg:'',
-                        })
-                    }
-                })
+                if(res.data.executeType=="RELAY_OPINION"){//转发回复
+                    this.setState({workflowData:res.data||{}});
+                    this.$transmitReplyRef.openDialog();
+                }else{
+                    this.setState({
+                        showToggle:2,
+                        workflowData:res.data
+                    },async ()=>{
+                        if(type==2){
+                            this.getProjectDetail(record);
+                        }
+                    })
+                    API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.businessPrimaryKey}).then(res=>{
+                        if(res.code=='000000'){
+                            this.setState({
+                                countMsg:res.data,
+                            })
+                        }else{
+                            this.setState({
+                                countMsg:'',
+                            })
+                        }
+                    })
+                }
             }else{
                 this.setState({
                     workflowData:'',
@@ -771,6 +785,9 @@ class WaitDone extends Component {
                 })
             }
         })
+    }
+    toTransmit = () => {//转发
+        this.$transmitRef.openDialog();
     }
 	render(){
         //修订记录
@@ -996,6 +1013,10 @@ class WaitDone extends Component {
                     <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closeModal}>取 消</Button>
+                        {
+                            this.state.workflowData.allowForward==1?
+                            <Button className="defaultBtn" onClick={this.toTransmit}>转 发</Button>:null
+                        }
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
@@ -1045,6 +1066,8 @@ class WaitDone extends Component {
                         this.state.loanUseWarrant.relieveDetail&&this.state.loanUseWarrant.relieveDetail.applyTime?<ReliveDetail detailMsg={this.state.loanUseWarrant}/>:null
                     }
                 </Modal>
+                <Transmit onRef={ref => this.$transmitRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.$VerifyRecords.getList(this.state.rowData.processId)}/>
+                <TransmitReply onRef={ref => this.$transmitReplyRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.getList()}/>
 			</div>
 		)
     }

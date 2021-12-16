@@ -387,7 +387,7 @@ class ContractApply extends Component {
   show=(obj)=>{
     this.setState({
       isShow:2,
-      title:'查看客户',
+      title:'查看',
       columns:{},
       processId:obj.processId
     })
@@ -666,7 +666,6 @@ class ContractApply extends Component {
       dui.push(this.state.selectList1[i].customerNo)
     }
 
-    console.log(dui);
     let params ={
       ...this.formRef.current.getFieldsValue(),
       applyOperatorName:JSON.parse(window.localStorage.getItem('user')).name,
@@ -678,8 +677,8 @@ class ContractApply extends Component {
       otherCustomerNoList:dui,
       relatedInfoId:this.state.form.relatedInfoId,
       relatedInfoNo:this.state.form.relatedInfoNo,
-	  termNum:fieldsValue.termObj.termNum,
-	  termUnit:fieldsValue.termObj.termUnit,
+	  termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
+	  termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
     }
     delete params.termObj;
     let contractFile =[]
@@ -735,8 +734,8 @@ class ContractApply extends Component {
       otherCustomerNoList:dui,
       relatedInfoId:this.state.form.relatedInfoId,
       relatedInfoNo:this.state.form.relatedInfoNo,
-	  termNum:fieldsValue.termObj.termNum,
-	  termUnit:fieldsValue.termObj.termUnit,
+	  termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
+	  termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
     }
     delete params.termObj;
     let contractFile =[]

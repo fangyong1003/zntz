@@ -8,6 +8,8 @@ import DownVerifyReport from '@view/project/DownVerifyReport.jsx'
 import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
+import Transmit from '@/components/workFlow/Transmit.jsx'
+import TransmitReply from '@/components/workFlow/TransmitReply.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun } from '@public/'
@@ -112,6 +114,8 @@ class ProjectVerify extends Component {
         countMsg:'',
         btnLoading:false,
         JTreport:'',
+        recordReport:'',
+        noticeReport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -124,9 +128,11 @@ class ProjectVerify extends Component {
     downRecord = () => {//审批记录
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({recordReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({recordReport:''});
             }
         })
     }
@@ -144,9 +150,11 @@ class ProjectVerify extends Component {
     downNote = () => {//审批通知书
         API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({noticeReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({noticeReport:''});
             }
         })
     }
@@ -165,69 +173,74 @@ class ProjectVerify extends Component {
     }
     getWorkflow = record => {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
-             if(res.code=='000000'){
-                this.setState({workflowData:res.data||{}},()=>{
-                    if(record.operationType=='ADD_UPDATE'){
-                        this.getProjectDetail(record,2);
-                    }else if(record.operationType=='OVER'){
-                        API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
-                            projectApplyId: record.id,
-                        }).then(res=>{
-                            if(res.code=='000000'){
-                                this.setState({
-                                    detailMsg:res.data
+                if(res.code=='000000'){
+                    if(res.data.executeType=="RELAY_OPINION"){//转发回复
+                        this.setState({workflowData:res.data||{}});
+                        this.$transmitReplyRef.openDialog();
+                    }else{
+                        this.$Recordss.getList(record.processId);
+                        this.$WorkflowVerify.getWorkflowData(record);
+                        this.setState({
+                            rowData:record,
+                            showToggle:3,
+                            workflowData:res.data||{},
+                        },()=>{
+                            if(record.operationType=='ADD_UPDATE'){
+                                this.getProjectDetail(record,2);
+                            }else if(record.operationType=='OVER'){
+                                API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                                    projectApplyId: record.id,
+                                }).then(res=>{
+                                    if(res.code=='000000'){
+                                        this.setState({
+                                            detailMsg:res.data
+                                        })
+                                    }else{
+                                        this.setState({
+                                            detailMsg:''
+                                        })
+                                        message.error(res.msg);
+                                    }
                                 })
-                            }else{
-                                this.setState({
-                                    detailMsg:''
+                            }else if(record.operationType=='REPAYMENT'){
+                                API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                                    projectApplyId: record.id,
+                                }).then(res=>{
+                                    if(res.code=='000000'){
+                                        this.setState({
+                                            detailMsg:res.data
+                                        })
+                                    }else{
+                                        this.setState({
+                                            detailMsg:''
+                                        })
+                                        message.error(res.msg);
+                                    }
                                 })
-                                message.error(res.msg);
                             }
-                        })
-                    }else if(record.operationType=='REPAYMENT'){
-                        API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
-                            projectApplyId: record.id,
-                        }).then(res=>{
+                        });
+                        API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
                             if(res.code=='000000'){
                                 this.setState({
-                                    detailMsg:res.data
+                                    countMsg:res.data,
                                 })
                             }else{
                                 this.setState({
-                                    detailMsg:''
+                                    countMsg:{},
                                 })
-                                message.error(res.msg);
                             }
                         })
                     }
-                });
-                API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
-                   if(res.code=='000000'){
-                       this.setState({
-                           countMsg:res.data,
-                       })
-                   }else{
-                       this.setState({
-                           countMsg:{},
-                       })
-                   }
-               })
-             }else{
-                 this.setState({
-                     workflowData:{},
-                 })
-                 message.error(res.msg)
-             }
+                }else{
+                    this.setState({
+                        workflowData:{},
+                    })
+                    message.error(res.msg)
+                }
          })
      }
-    toVerify = async record =>{
-        this.$Recordss.getList(record.processId);
-        await this.$WorkflowVerify.getWorkflowData(record);
+    toVerify = record =>{
         this.getWorkflow(record);
-        this.setState({
-            rowData:record,
-            showToggle:3,
-        })
     }
     submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
@@ -329,7 +342,11 @@ class ProjectVerify extends Component {
             showToggle:2,
             rowData:record,
             JTreport:'',
-        },()=>{this.downReport()})
+        },()=>{
+            this.downRecord();
+            this.downReport();
+            this.downNote();
+        })
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
         this.getRepayDetail(record);
@@ -484,7 +501,9 @@ class ProjectVerify extends Component {
             searchFormValue:clearForm,
         },()=>this.getList())
     }
-    
+    toTransmit = () => {//转发
+        this.$transmitRef.openDialog();
+    }
 	render(){
         const isHaveReportAuth = authNameStr => {
             const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
@@ -576,10 +595,10 @@ class ProjectVerify extends Component {
                                                 (isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
                                             }
                                             {
-                                                isHaveReportAuth('审批记录')?<a className="goldLink" onClick={this.downRecord}>审批记录 </a>:null
+                                                (isHaveReportAuth('审批记录')&&this.state.recordReport)?<a className="goldLink" target="blank" href={this.state.recordReport}>审批记录 </a>:null
                                             }
                                             {
-                                                (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY')?<a className="goldLink" onClick={this.downNote}>审批通知书</a>:null
+                                                (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY'&&this.state.noticeReport)?<a className="goldLink"target="blank" href={this.state.noticeReport}>审批通知书</a>:null
                                             }
                                         </span>:null
                                     }
@@ -627,11 +646,17 @@ class ProjectVerify extends Component {
                     <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
+                        {
+                            this.state.workflowData.allowForward==1?
+                            <Button className="defaultBtn" onClick={this.toTransmit}>转 发</Button>:null
+                        }
                         <Button className="goldBtn" onClick={this.submitVerify} loading={this.state.btnLoading}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
                     <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
+                <Transmit onRef={ref => this.$transmitRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.$Recordss.getList(this.state.rowData.processId)}/>
+                <TransmitReply onRef={ref => this.$transmitReplyRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.getList()}/>
 			</div>
 		)
     }

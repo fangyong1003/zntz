@@ -283,7 +283,7 @@ class ContractVerify extends Component {
   show=(obj)=>{
     this.setState({
       isShow:2,
-      title:'查看客户',
+      title:'查看',
       columns:{},
       processId:obj.processId
     })
@@ -295,7 +295,7 @@ class ContractVerify extends Component {
   verify=(obj)=>{
     this.setState({
       isShow:3,
-      title:'审批客户',
+      title:'审批',
       columns:{},
       processId:obj.processId,
       rowData:obj
@@ -432,7 +432,7 @@ class ContractVerify extends Component {
     }else{
       this.setState({
           isShow:3,
-          title:'审批客户'
+          title:'审批'
       })
     }
   }

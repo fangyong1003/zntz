@@ -376,7 +376,7 @@ class TransferCrmVerify extends Component {
   verify=(obj)=>{
     this.setState({
       isShow:3,
-      title:'审批客户',
+      title:'审批',
       columns:{},
       processId:obj.processId,
       rowData:obj
@@ -741,11 +741,10 @@ const fieldsValue =  await this.formRef.current.validateFields();
     dui.push(this.state.selectList1[i].customerNo)
   }
 
-  console.log(dui);
   let params ={
     ...this.formRef.current.getFieldsValue(),
-	termNum:fieldsValue.termObj.termNum,
-	termUnit:fieldsValue.termObj.termUnit,
+	termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
+	termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
     weCustomerNoList:my,
     otherCustomerNoList:dui,
   }

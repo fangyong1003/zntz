@@ -59,7 +59,9 @@ export default class ProjectGqFss extends Component {
                     </tr>
                     <tr>
                         <td>我司参与定增价格上限</td>
-                        <td>{propsDetail.priceCap}元/股</td>
+                        {
+                            propsDetail.priceCapTag==1?<td>{propsDetail.priceCap}元/股</td>:<td>{propsDetail.noCapRemark}</td>
+                        }
                         <td></td>
                         <td></td>
                     </tr>
