@@ -5,6 +5,7 @@ module.exports = function(app) {
   // 172.16.15.210:9600  强
   // 172.16.15.207:9600  伟
   // 172.16.15.208:9600  东
-  app.use('/sys/', createProxyMiddleware({ target: 'http://172.16.0.219:9500/',"changeOrigin": true }));
-  app.use('/znd/', createProxyMiddleware({ target: 'http://172.16.0.219:9502/',"changeOrigin": true }));
+  //http://172.16.15.213:9500  sys  http://172.16.15.213:9502/ znd 蔡
+  app.use('/sys/', createProxyMiddleware({ target: 'http://172.16.15.207:9500/',"changeOrigin": true }));
+  app.use('/znd/', createProxyMiddleware({ target: 'http://172.16.15.207:9502/',"changeOrigin": true }));
 };

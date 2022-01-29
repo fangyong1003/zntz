@@ -41,7 +41,7 @@ class CrmList extends Component {
             dataIndex: 'type',
             width:120,
             key: 'type',
-            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
+            render:(text,record) =>(<div>{this.typeStr(record.type)}</div>)
           },
           {
             title: '联系人姓名',
@@ -120,6 +120,24 @@ class CrmList extends Component {
       }
     })
 	}
+
+  typeStr =(type)=>{
+    switch (type) {
+      case 'PERSON':
+        return '个人'
+        break;
+      case 'COMPANY':
+        return '有限公司'
+        break;
+      case 'PARTNERSHIP':
+        return '合伙企业'
+        break;
+      case 'INDIVIDUAL_BUSINESS':
+        return '个体工商户'
+        break;
+    }
+  }
+
 
   getDetail= async(customerNo,type)=>{
     API.GET('/znd/v1/customer/view',{customerNo:customerNo}).then((res)=>{
@@ -284,8 +302,10 @@ class CrmList extends Component {
                     <Form.Item label="客户类型" >
                         <Select  size="large"  value={this.state.type} onChange={this.handleselect} >
                           <Select.Option  value="">全部</Select.Option>
-                          <Select.Option  value="COMPANY">企业</Select.Option>
                           <Select.Option  value="PERSON">个人</Select.Option>
+                      <Select.Option  value="COMPANY">有限公司</Select.Option>
+                      <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                      <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
                         </Select>
                     </Form.Item>
                 </Col>

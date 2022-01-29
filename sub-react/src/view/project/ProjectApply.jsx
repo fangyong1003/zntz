@@ -191,7 +191,7 @@ class ProjectApply extends Component {
         ],
         lsgTypeDetailOptions:[
             {
-                label:'委托贷款、明股实债',
+                label:'委托贷款、明股实债、信托贷款',
                 value:'LSG_DEBT'
             },
             {

@@ -76,7 +76,7 @@
     ]
   },
   "devDependencies": {
-    "antd": "^4.9.4",
+    "antd": "^4.18.5",
     "axios": "^0.21.1",
     "element-china-area-data": "^5.0.2",
     "mobx": "^6.0.4",
