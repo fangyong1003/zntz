@@ -1105,7 +1105,7 @@ class ContractApply extends Component {
                       </Select>
                       <div className="tip"> 未搜索到我方单位请联系企管法务部新增</div>
                 </Form.Item>
-                <div className={`tagbox ${selt!=''?styles.is_show:styles.is_hide}`}> {selt}</div>
+                <div className={`tagbox ${selt!=''?styles.is_show:styles.is_hide}`}><span style={{color:'#BA9152'}}>已选中：</span> {selt}</div>
             </div>
             <div className="ppt">
                 <Form.Item  label="对方单位"className="labelWidth"  >
@@ -1124,7 +1124,7 @@ class ContractApply extends Component {
                     </Select>
                   <div className="tip"> 未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</div>
                 </Form.Item>
-                <div className={`tagbox ${selt1!=''?styles.is_show:styles.is_hide}`}> {selt1}</div>
+                <div className={`tagbox ${selt1!=''?styles.is_show:styles.is_hide}`}><span style={{color:'#BA9152'}}>已选中：</span> {selt1}</div>
             </div>
             <div className="FromRow">
                 <Form.Item  label="金额" className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>

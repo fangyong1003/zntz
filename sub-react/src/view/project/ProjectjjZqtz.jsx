@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import { Space } from 'antd';
-import { filterQueryString } from '@public/'
+import { filterQueryString,filterThousands } from '@public/'
 import '@assets/css/public.scss'
 import SpicialNode from '@view/project/SpicialNode.jsx'
 export default class ProjectjjZqtz extends Component {
@@ -35,7 +35,7 @@ export default class ProjectjjZqtz extends Component {
                     </tr>
                     <tr>
                         <td>基金募集规模</td>
-                        <td>{propsDetail.fundScale}元</td>
+                        <td>{filterThousands(propsDetail.fundScale)}元</td>
                         <td>基金存续期</td>
                         <td>{propsDetail.fundTerm}年</td>
                     </tr>
@@ -53,7 +53,19 @@ export default class ProjectjjZqtz extends Component {
                     </tr>
                     <tr>
                         <td>投资金额</td>
-                        <td>{propsDetail.amount}元</td>
+                        <td>{filterThousands(propsDetail.subscriptionRate)}元</td>
+                        <td>认购费率</td>
+                        <td>{propsDetail.serviceRate}%</td>
+                    </tr>
+                    <tr>
+                        <td>赎回费率</td>
+                        <td>{propsDetail.redeemRate}%</td>
+                        <td>托管费率</td>
+                        <td>{propsDetail.trusteeshipRate}%</td>
+                    </tr>
+                    <tr>
+                        <td>止损线</td>
+                        <td>{propsDetail.stopRate}%</td>
                         <td></td>
                         <td></td>
                     </tr>

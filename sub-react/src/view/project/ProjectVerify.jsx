@@ -175,7 +175,41 @@ class ProjectVerify extends Component {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
                 if(res.code=='000000'){
                     if(res.data.executeType=="RELAY_OPINION"){//转发回复
-                        this.setState({workflowData:res.data||{}});
+                        //回复显示定制页面
+                        let tt ={};
+                        let apiDetailPath;
+                        switch(record.typeDetail){
+                            case 'LSG_DEBT'://委托贷款、明股实债
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                                break
+                            case 'LSG_CB'://可转债
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                                break
+                            case 'LSG_EB'://可交债
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                                break
+                            case 'GQ_DIRECT'://非上市股权直投
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                                break
+                            case 'GQ_STOCK_INCREASE'://二级市场定增
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                                break
+                            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                                break
+                            case 'JJ_FUND'://证券投资基金
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                                break
+                        }
+                        API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
+                            if(res.code=='000000'){
+                                this.setState({detailMsg:res.data})
+                            }else{
+                                message.error(res.msg);
+                            }
+                        })
+
+                        this.setState({workflowData:res.data||{},detailMsg:tt});
                         this.$transmitReplyRef.openDialog();
                     }else{
                         this.$Recordss.getList(record.processId);
@@ -630,7 +664,6 @@ class ProjectVerify extends Component {
                                 (this.state.workflowData.businessCode!='UPLOAD_GROUP_REPORT_APPROVAL'&&
                                 this.state.workflowData.businessCode!='GENERATE_GROUP_REPORT_APPROVAL'&&
                                 this.state.workflowData.businessCode!='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'&&
-                                this.state.workflowData.businessCode!='DIRECTOR_ENDORSEMENT_APPROVAL'&&
                                 this.state.workflowData.businessCode!='CHAIRMAN_ENDORSEMENT_APPROVAL'&&
                                 this.state.workflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
                             }
@@ -656,7 +689,7 @@ class ProjectVerify extends Component {
                     <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <Transmit onRef={ref => this.$transmitRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.$Recordss.getList(this.state.rowData.processId)}/>
-                <TransmitReply onRef={ref => this.$transmitReplyRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.getList()}/>
+                <TransmitReply onRef={ref => this.$transmitReplyRef=ref} workflowData={this.state.workflowData} detailMsg={this.state.detailMsg} getOuterRecord={()=>this.getList()}/>
 			</div>
 		)
     }

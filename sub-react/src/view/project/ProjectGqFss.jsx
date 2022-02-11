@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import { Space, Image } from 'antd';
 import '@assets/css/public.scss'
-import { filterQueryString } from '@public/'
+import { filterQueryString ,filterThousands} from '@public/'
 import SpicialNode from '@view/project/SpicialNode.jsx'
 export default class ProjectGqFss extends Component {
     render(){
@@ -57,7 +57,7 @@ export default class ProjectGqFss extends Component {
                     </tr>
                     <tr>
                         <td>投资金额</td>
-                        <td>{propsDetail.amount}元</td>
+                        <td>{filterThousands(propsDetail.amount)}元</td>
                         <td>投资股数</td>
                         <td>{propsDetail.investStockNum}股</td>
                     </tr>

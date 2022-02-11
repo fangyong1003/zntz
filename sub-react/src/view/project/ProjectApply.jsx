@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Space, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
+import {Row, Col,InputNumber, Table, message, Spin, Space, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
 import moment from 'moment';
 import { PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
@@ -749,9 +749,13 @@ class ProjectApply extends Component {
                     investRange:values.investRange,
                     investStrategy:values.investStrategy,
                     managementMethod:values.managementMethod,
-                    partnerCustomerNo:values.partnerCustomerNo,
+                    partnerCustomerNo:values.partnerCustomerNo,  
                     serviceRate:values.serviceRate,
                     projectBaseForm:newProjectBaseForm,
+                    subscriptionRate:values.subscriptionRate,
+                    redeemRate:values.redeemRate,
+                    trusteeshipRate:values.trusteeshipRate,
+                    stopRate:values.stopRate,
                 }
         }
     }
@@ -932,7 +936,7 @@ class ProjectApply extends Component {
     curChange = async value => {
         API.GET(`/${API.ApiPath}/v1/customer/view`,{customerNo:value}).then(async res=>{
             if(res.code=='000000'){
-                if(res.data.type=="COMPANY"){//企业
+                if(res.data.type=="COMPANY"||res.data.type=="PARTNERSHIP"){//企业
                     await this.submitformRef.current.setFieldsValue({
                         // 法人是否实控人
                         legalActualConsistent:(res.data.actualIdNo==res.data.legalIdNo&&res.data.actualName==res.data.legalName)?'1':'0',
@@ -944,6 +948,7 @@ class ProjectApply extends Component {
                         // 实控人
                         actualName:res.data.actualName,
                         actualIdNo:res.data.actualIdNo,
+                        partnerCustomerNo:res.data.legalCustomerNo
                     })
                     let isEquals;
                     if(res.data.actualIdNo==res.data.legalIdNo&&res.data.actualName==res.data.legalName){//法人、实控人一致
@@ -1973,6 +1978,45 @@ class ProjectApply extends Component {
                                                 }
                                             </>:null
                                         }
+                                        {
+                                            this.state.curTypeShow=='PARTNERSHIP'?
+                                            <>
+                                                <Col xl={{span:8}} lg={{span:12}}>
+                                                    <Form.Item label="执行事务合伙人：" name="legalName" rules={[{ required: true, message: '法人名称不能为空' }]}>
+                                                        <Input disabled/>
+                                                    </Form.Item>
+                                                </Col>
+                                                <Col xl={{span:8}} lg={{span:12}}>
+                                                    <Form.Item label="执行事务合伙人证件号：" name="legalIdNo" rules={[{ required: true, message: '法人证件号不能为空' }]}>
+                                                        <Input disabled/>
+                                                    </Form.Item>
+                                                </Col>
+                                                <Col xl={{span:8}} lg={{span:12}}>
+                                                    <Form.Item label="执行事务合伙人是委派代表：" name="legalActualConsistent" rules={[{ required: true, message: '不能为空' }]}>
+                                                        <Select disabled showArrow={false}>
+                                                            {
+                                                                (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                            }
+                                                        </Select>    
+                                                    </Form.Item>
+                                                </Col>
+                                                {
+                                                    this.state.isEqual?null:
+                                                    <>
+                                                        <Col xl={{span:8}} lg={{span:12}}>
+                                                            <Form.Item label="委派代表：" name="actualName">
+                                                                <Input disabled/>
+                                                            </Form.Item>
+                                                        </Col>
+                                                        <Col xl={{span:8}} lg={{span:12}}>
+                                                            <Form.Item label="委派代表证件号：" name="actualIdNo">
+                                                                <Input disabled/>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </>
+                                                }
+                                            </>:null
+                                        }
                                         <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
                                                 <Input placeholder="请输入" suffix="元"/>
@@ -2639,18 +2683,18 @@ class ProjectApply extends Component {
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
-                                    <Col xl={{span:8}} lg={{span:12}}>
+                                    {/* <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="募集资金：" name="raisedAmount" rules={[{ required: true, message: '募集资金不能为空' }]}>
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
-                                    </Col>
+                                    </Col> */}
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="限售期限：" name="restrictedTerm" rules={[{ required: true, message: '限售期限不能为空' }]}>
                                             <Input placeholder="请输入" suffix="月"/>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="证监会通过公告日：" name="passedDate" rules={[{ required: true, message: '证监会通过公告日不能为空' }]}>
+                                        <Form.Item label="证监会核准批复时间：" name="passedDate" rules={[{ required: true, message: '证监会通过公告日不能为空' }]}>
                                             <DatePicker placeholder="请选择日期" format="YYYY-MM-DD"/>
                                         </Form.Item>
                                     </Col>
@@ -2659,7 +2703,7 @@ class ProjectApply extends Component {
                                             <Input placeholder="请输入" suffix="万元"/>
                                         </Form.Item>
                                     </Col>
-                                    <Col xl={{span:8}} lg={{span:12}}>
+                                    {/* <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="是否有价格上限：" name="priceCapTag" rules={[{ required: true, message: '股票上市板块不能为空' }]}>
                                             <Select onChange={this.priceCapTagChange}>
                                                 {
@@ -2667,23 +2711,20 @@ class ProjectApply extends Component {
                                                 }
                                             </Select>
                                         </Form.Item>
-                                    </Col>
-                                    {
-                                        this.state.priceCapTagVal==1?
-                                        <Col xl={{span:8}} lg={{span:12}}>
+                                    </Col> */}
+                                    <Col xl={{span:8}} lg={{span:12}}>
                                             <Form.Item label="我司参与定增价格上限：" name="priceCap">
-                                                <Input placeholder="请输入" suffix="元/股"/>
+                                                <InputNumber
+                                                 style={{
+                                                    width: 250,
+                                                    height:40,
+                                                  }}
+                                                    placeholder="请输入" addonAfter="元/股"
+                                                    formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                                    parser={value => value.replace(/\$\s?|(,*)/g, '')}
+                                                />
                                             </Form.Item>
-                                        </Col>:null
-                                    }
-                                    {
-                                        this.state.priceCapTagVal==0?
-                                        <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="我司参与定增价格上限：" name="noCapRemark">
-                                                <Input placeholder="请输入"/>
-                                            </Form.Item>
-                                        </Col>:null
-                                    }
+                                    </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
@@ -2840,16 +2881,24 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="法人/执行事务合伙人名称：" name="partnerCustomerNo" rules={[{ required: true, message: '法人/执行事务合伙人不能为空' }]}>
+                                        {/* <Form.Item label="法人/执行事务合伙人名称：" name="partnerCustomerNo" rules={[{ required: true, message: '法人/执行事务合伙人不能为空' }]}>
                                             <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)} onChange={value=>this.partnerChange(value)}>
                                                 {
                                                     (this.state.partnerOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
                                                 }
                                             </Select>
+                                        </Form.Item> */}
+
+                                        <Form.Item label="法人名称：" name="legalName" rules={[{ required: true, message: '法人不能为空' }]}>
+                                            <Input placeholder="请输入" disabled/>
                                         </Form.Item>
+                                        <Form.Item label="法人名称：" name="partnerCustomerNo"  style={{display:'none'}}>
+                                            <Input placeholder="请输入" disabled/>
+                                        </Form.Item>
+                                        
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="法人/执行事务合伙人证件号：" name="partnerCustomeridNo" rules={[{ required: true, message: '法人/执行事务合伙人证件号不能为空' }]}>
+                                        <Form.Item label="法人证件号：" name="legalIdNo" rules={[{ required: true, message: '法人证件号不能为空' }]}>
                                             <Input placeholder="请输入" disabled/>
                                         </Form.Item>
                                     </Col>
@@ -2902,6 +2951,30 @@ class ProjectApply extends Component {
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="投资金额：" name="amount" rules={[{ required: true, message: '投资金额不能为空' }]}>
                                             <Input placeholder="请输入" suffix="元"/>
+                                        </Form.Item>
+                                    </Col>
+
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="认购费率：" name="subscriptionRate" rules={[{ required: true, message: '认购费率不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="赎回费率：" name="redeemRate" rules={[{ required: true, message: '赎回费率不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="托管费率：" name="trusteeshipRate" rules={[{ required: true, message: '托管费率不能为空' }]}>
+                                            <Input placeholder="请输入" suffix="%"/>
+                                        </Form.Item>
+                                    </Col>
+
+                                    <Col xl={{span:8}} lg={{span:12}}>
+                                        <Form.Item label="止损线：" name="stopRate" >
+                                            <Input placeholder="请输入" suffix="%"/>
                                         </Form.Item>
                                     </Col>
                                 </Row>

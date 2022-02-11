@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import { Space } from 'antd';
-import { filterQueryString } from '@public/'
+import { filterQueryString,filterThousands } from '@public/'
 import '@assets/css/public.scss'
 import SpicialNode from '@view/project/SpicialNode.jsx'
 export default class ProjectZqEtz extends Component {
@@ -47,25 +47,25 @@ export default class ProjectZqEtz extends Component {
                     </tr>
                     <tr>
                         <td>总股本</td>
-                        <td>{propsDetail.totalEquity}股</td>
+                        <td>{filterThousands(propsDetail.totalEquity)}股</td>
                         <td>总市值</td>
-                        <td>{propsDetail.totalValue}元</td>
+                        <td>{filterThousands(propsDetail.totalValue)}元</td>
                     </tr>
                     <tr>
                         <td>流通股</td>
-                        <td>{propsDetail.tradableNum}股</td>
+                        <td>{filterThousands(propsDetail.tradableNum)}股</td>
                         <td>流通市值</td>
-                        <td>{propsDetail.tradableValue}元</td>
+                        <td>{filterThousands(propsDetail.tradableValue)}元</td>
                     </tr>
                     <tr>
                         <td>投资金额</td>
-                        <td>{propsDetail.amount}元</td>
+                        <td>{filterThousands(propsDetail.amount)}元</td>
                         <td>投资方式</td>
                         <td>{propsDetail.investMethodStr}</td>
                     </tr>
                     <tr>
                         <td>预期买入价格区间</td>
-                        <td colSpan="3">{propsDetail.purchaseAmount}元/股</td>
+                        <td colSpan="3">{filterThousands(propsDetail.purchaseAmount)}元/股</td>
                     </tr>
                     <tr>
                         <td>特殊事项</td>

@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import { Space, Image } from 'antd';
 import '@assets/css/public.scss'
-import { filterQueryString } from '@public/'
+import { filterQueryString,filterThousands } from '@public/'
 import SpicialNode from '@view/project/SpicialNode.jsx'
 export default class ProjectLgsWtdk extends Component {
     render(){
@@ -75,7 +75,7 @@ export default class ProjectLgsWtdk extends Component {
                     }
                     <tr>
                         <td>投资金额</td>
-                        <td>{propsDetail.amount}元</td>
+                        <td>{filterThousands(propsDetail.amount)}元</td>
                         <td>投资期限</td>
                         <td>{propsDetail.term}{termUnitStr(propsDetail.termUnit)}</td>
                     </tr>
@@ -89,7 +89,7 @@ export default class ProjectLgsWtdk extends Component {
                         <td>年计息天数</td>
                         <td>{propsDetail.rateYearDays}天</td>
                         <td>管理费用</td>
-                        <td>{propsDetail.serviceFee}{serviceUnitStr(propsDetail.serviceFeeUnit)}</td>
+                        <td>{filterThousands(propsDetail.serviceFee)}{serviceUnitStr(propsDetail.serviceFeeUnit)}</td>
                     </tr>
                     <tr>
                         <td>资金用途</td>

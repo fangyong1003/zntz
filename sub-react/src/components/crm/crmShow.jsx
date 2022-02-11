@@ -108,19 +108,19 @@ class CrmShow extends Component {
 				 <tr>
 				   <td className={styles.oddNum}>证件号</td>
 				   <td className={styles.contentTd}>{ot.certNumber}</td>
-				   <td className={styles.oddNum}>{ot.type=='COMPANY'?法人是否是实控人:执行事务合伙人是委派代表}</td>
+				   <td className={styles.oddNum}>{ot.type=='COMPANY'?'法人是否是实控人':'执行事务合伙人是委派代表'}</td>
 				   <td className={styles.contentTd}>{ot.legalActualConsistent==1?'是':'否'}</td>
 				 </tr>
 				 <tr>
-				   <td className={styles.oddNum}>{ot.type=='COMPANY'?法人姓名:执行事务合伙人}</td>
+				   <td className={styles.oddNum}>{ot.type=='COMPANY'?'法人姓名':'执行事务合伙人'}</td>
 				   <td className={styles.contentTd}>{ot.legalName}</td>
-				   <td className={styles.oddNum}>{ot.type=='COMPANY'?法人身份证号:执行事务合伙人证件号}</td>
+				   <td className={styles.oddNum}>{ot.type=='COMPANY'?'法人身份证号':'执行事务合伙人证件号'}</td>
 				   <td className={styles.contentTd}>{ot.legalIdNo}</td>
 				 </tr>
 				<tr className={`${ot.legalActualConsistent=='1'?styles.is_hide:''}`}>
-					<td className={styles.oddNum}>{ot.type=='COMPANY'?实控人姓名:委派代表}</td>
+					<td className={styles.oddNum}>{ot.type=='COMPANY'?'实控人姓名':'委派代表'}</td>
 					<td className={styles.contentTd}>{ot.actualName}</td>
-					<td className={styles.oddNum}>{ot.type=='COMPANY'?实控人身份证:委派代表证件号}</td>
+					<td className={styles.oddNum}>{ot.type=='COMPANY'?'实控人身份证':'委派代表证件号'}</td>
 					<td className={styles.contentTd}>{ot.actualIdNo}</td>
 				</tr>
 				<tr>
@@ -137,7 +137,7 @@ class CrmShow extends Component {
 							<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>营业执照({ot.name})</a>)):''
 						}
 					</td>
-					<td className={styles.oddNum}>{ot.type=='COMPANY'?法人身份证附件:执行事务合伙人证件附件}</td>
+					<td className={styles.oddNum}>{ot.type=='COMPANY'?'法人身份证附件':'执行事务合伙人证件附件'}</td>
 					<td className={styles.contentTd}>
 						{
 							ot.legalPath?(ot.legalPath.split(',').map((it, i) =>
@@ -146,7 +146,7 @@ class CrmShow extends Component {
 					</td>
 				</tr>
 				<tr>
-					<td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.oddNum}`}>{ot.type=='COMPANY'?实控人身份证附件:委派代表证件附件}</td>
+					<td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.oddNum}`}>{ot.type=='COMPANY'?'实控人身份证附件':'委派代表证件附件'}</td>
 					<td className={`${ot.legalActualConsistent=='1'?styles.is_hide:''} ${styles.contentTd}`}>
 						{
 							ot.actualPath?(ot.actualPath.split(',').map((it, i) =>

@@ -83,7 +83,7 @@ export default class VerifyDetail extends Component {
                 }
                 {
                     // 表决汇总、主任委员复核
-                    (parWorkflowData.businessCode=='SUMMARY_APPROVAL'||parWorkflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL')?<>
+                    (parWorkflowData.businessCode=='SUMMARY_APPROVAL'||parWorkflowData.businessCode=='CHAIRMAN_SUGGESTION_APPROVAL'||parWorkflowData.businessCode=='SECRETARY_APPROVAL'||parWorkflowData.businessCode=='DIRECTOR_REVIEW_GROUP_UP_APPROVAL'||parWorkflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_UP_APPROVAL')?<>
                         <p className="fullScreenTitle" style={{marginTop:'20px'}}>评审意见统计</p>
                         <table className="longTable" style={{marginTop:'20px',width:'100%'}}>
                             <tbody>

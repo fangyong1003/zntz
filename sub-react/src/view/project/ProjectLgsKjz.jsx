@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import { Space } from 'antd';
 import '@assets/css/public.scss'
-import { filterQueryString } from '@public/'
+import { filterQueryString,filterThousands} from '@public/'
 import SpicialNode from '@view/project/SpicialNode.jsx'
 export default class ProjectLgsKjz extends Component {
     render(){
@@ -47,13 +47,13 @@ export default class ProjectLgsKjz extends Component {
                     </tr>
                     <tr>
                         <td>投资金额</td>
-                        <td>{propsDetail.amount}元</td>
+                        <td>{filterThousands(propsDetail.amount)}元</td>
                         <td>投资方式</td>
                         <td>{propsDetail.interestMethodStr}</td>
                     </tr>
                     <tr>
                         <td>初始转股价格</td>
-                        <td>{propsDetail.conversionPriceInit}元/股</td>
+                        <td>{filterThousands(propsDetail.conversionPriceInit)}元/股</td>
                         <td>转股期限</td>
                         <td>{propsDetail.conversionPriceTerm}个月</td>
                     </tr>

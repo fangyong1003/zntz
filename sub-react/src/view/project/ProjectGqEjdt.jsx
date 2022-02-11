@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import { Space } from 'antd';
-import { filterQueryString } from '@public/'
+import { filterQueryString,filterThousands } from '@public/'
 import '@assets/css/public.scss'
 import SpicialNode from '@view/project/SpicialNode.jsx'
 export default class ProjectGqFss extends Component {
@@ -35,33 +35,33 @@ export default class ProjectGqFss extends Component {
                     </tr>
                     <tr>
                         <td>股票总股本</td>
-                        <td>{propsDetail.totalEquity}万股</td>
+                        <td>{filterThousands(propsDetail.totalEquity)}万股</td>
                         <td>股票总市值</td>
-                        <td>{propsDetail.totalValue}万元</td>
+                        <td>{filterThousands(propsDetail.totalValue)}万元</td>
                     </tr>
                     <tr>
                         <td>定增发行规模</td>
-                        <td>{propsDetail.increaseIssueScale}万元</td>
-                        <td>募集金额</td>
-                        <td>{propsDetail.raisedAmount}万元</td>
+                        <td>{filterThousands(propsDetail.increaseIssueScale)}万元</td>
+                        {/* <td>募集金额</td>
+                        <td>{propsDetail.raisedAmount}万元</td> */}
+                         <td>我司拟参与定增金额</td>
+                        <td>{filterThousands(propsDetail.amount)}万元</td>
                     </tr>
                     <tr>
                         <td>限售期限</td>
                         <td>{propsDetail.restrictedTerm}个月</td>
-                        <td>证监会通过公告日</td>
+                        <td>证监会核准批复时间</td>
                         <td>{propsDetail.passedDate}</td>
                     </tr>
                     <tr>
-                        <td>我司拟参与定增金额</td>
-                        <td>{propsDetail.amount}万元</td>
-                        <td>是否有价格上限</td>
-                        <td>{propsDetail.priceCapTag==1?'是':'否'}</td>
+                        {/* <td>我司拟参与定增金额</td>
+                        <td>{propsDetail.amount}万元</td> */}
+                        {/* <td>是否有价格上限</td>
+                        <td>{propsDetail.priceCapTag==1?'是':'否'}</td> */}
                     </tr>
                     <tr>
                         <td>我司参与定增价格上限</td>
-                        {
-                            propsDetail.priceCapTag==1?<td>{propsDetail.priceCap}元/股</td>:<td>{propsDetail.noCapRemark}</td>
-                        }
+                        <td>{filterThousands(propsDetail.priceCap)}元/股</td>
                         <td></td>
                         <td></td>
                     </tr>

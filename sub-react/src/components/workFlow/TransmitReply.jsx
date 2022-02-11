@@ -7,6 +7,7 @@ class TransmitReply extends Component {
     formRef = React.createRef()
     state = {
         dialogVisible:false,
+        fileList:[],
     }
     componentDidMount(){
         this.props.onRef(this)
@@ -35,13 +36,58 @@ class TransmitReply extends Component {
         this.setState({dialogVisible:false});
         this.formRef.current.resetFields();
     }
+    downGroupReports = () => {
+        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: this.props.detailMsg.projectNo}).then(res=>{
+            if(res.code=='000000'){
+                window.open(res.data);
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
+
+    lookModel = () => {
+        let params = new URLSearchParams();
+        params.append("projectApplyId",this.props.detailMsg.id);
+        API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
+    }
+
 	render(){
+        const parWorkflowData = this.props.workflowData || {};
 		return (    
             <Modal title="回复" maskClosable={false} forceRender visible={this.state.dialogVisible} onOk={this.formSubmit} onCancel={this.cancelDialog} width="80%"
             footer={[
                 <Button className="defaultBtn" onClick={this.cancelDialog}>取消</Button>,
                 <Button className="goldBtn" onClick={this.formSubmit}>确定</Button>,
             ]}>
+
+
+                    {
+                        // 风控总复核控股批单、董事长复核控股批单
+                        (parWorkflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||parWorkflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="控股审批单">
+                                        <Button type="link" onClick={this.downGroupReports}>下载</Button>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </>:null
+                    }
+
+                    {
+                        // 上传（下载）控股审批单
+                        parWorkflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'?<>
+                            <Row>
+                                <Col span={24}>
+                                    <Form.Item label="下载控股审批单">
+                                        <Button type="link" target="blank" onClick={this.lookModel}>下载</Button>
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </>:null
+                    }
+
                 <Form ref={this.formRef} name="searchform" className="common_formStyle accountForm">
                     <Row>
                         <Col span={24}>
