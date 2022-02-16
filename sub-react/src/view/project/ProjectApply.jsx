@@ -191,8 +191,16 @@ class ProjectApply extends Component {
         ],
         lsgTypeDetailOptions:[
             {
-                label:'委托贷款、明股实债、信托贷款',
-                value:'LSG_DEBT'
+                label:'委托贷款款',
+                value:'LSG_DEBT_WTDK'
+            },
+            {
+                label:'明股实债',
+                value:'LSG_DEBT_MGSZ'
+            },
+            {
+                label:'信托贷款',
+                value:'LSG_DEBT_XTDK'
             },
             {
                 label:'可转债',
@@ -589,7 +597,9 @@ class ProjectApply extends Component {
             typeDetail:values.typeDetail,
         };
         switch(values.typeDetail){
-            case 'LSG_DEBT'://委托贷款、明股实债
+            case 'LSG_DEBT_WTDK'://委托贷款
+            case 'LSG_DEBT_MGSZ'://明股实债
+            case 'LSG_DEBT_XTDK'://信托贷款
                 let newCreditMethodArr = [];
                 for (const item of values.creditMethodArr){
                     if(item.creditMethod!=''&&item.creditMethod!=null&&item.creditMethod!=undefined){
@@ -773,7 +783,9 @@ class ProjectApply extends Component {
         }
         let apiSavePath;
         switch(values.typeDetail){
-            case 'LSG_DEBT'://委托贷款、明股实债
+            case 'LSG_DEBT_WTDK'://委托贷款
+            case 'LSG_DEBT_MGSZ'://明股实债
+            case 'LSG_DEBT_XTDK'://信托贷款
                 apiSavePath = `/${API.ApiPath}/v1/project/apply/lsg/debt/save`;
                 break
             case 'LSG_CB'://可转债
@@ -815,7 +827,9 @@ class ProjectApply extends Component {
         let submitData = this.formatterData(values);
         let apiSubmitPath;
         switch(values.typeDetail){
-            case 'LSG_DEBT'://委托贷款、明股实债
+            case 'LSG_DEBT_WTDK'://委托贷款
+            case 'LSG_DEBT_MGSZ'://明股实债
+            case 'LSG_DEBT_XTDK'://信托贷款
                 apiSubmitPath = `/${API.ApiPath}/v1/project/apply/lsg/debt/submit`;
                 break
             case 'LSG_CB'://可转债
@@ -1219,7 +1233,9 @@ class ProjectApply extends Component {
         if(type==2){
             let apiDetailPath;
             switch(record.typeDetail){
-                case 'LSG_DEBT'://委托贷款、明股实债
+                case 'LSG_DEBT_WTDK'://委托贷款
+                case 'LSG_DEBT_MGSZ'://明股实债
+                case 'LSG_DEBT_XTDK'://信托贷款
                     apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
                     break
                 case 'LSG_CB'://可转债
@@ -1320,7 +1336,9 @@ class ProjectApply extends Component {
                     }
                     var detailFormData;
                     switch(res.data.typeDetail){
-                        case 'LSG_DEBT'://委托贷款、明股实债
+                        case 'LSG_DEBT_WTDK'://委托贷款
+                        case 'LSG_DEBT_MGSZ'://明股实债
+                        case 'LSG_DEBT_XTDK'://信托贷款
                             let newCreditMethodArr=[];
                             if(res.data.creditMethod&&res.data.creditMethod.length>0){
                                 for(const item of res.data.creditMethod){
@@ -1921,7 +1939,7 @@ class ProjectApply extends Component {
                         </Row>
                         {
                             // 委托贷款、明股实债
-                            this.state.typeDetailShow=='LSG_DEBT'?
+                            this.state.typeDetailShow=='LSG_DEBT_WTDK'||'LSG_DEBT_MGSZ'||'LSG_DEBT_WTDK'?
                                 <>
                                     <Row>
                                         <Col xl={{span:8}} lg={{span:12}}>

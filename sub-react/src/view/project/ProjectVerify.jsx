@@ -179,7 +179,9 @@ class ProjectVerify extends Component {
                         let tt ={};
                         let apiDetailPath;
                         switch(record.typeDetail){
-                            case 'LSG_DEBT'://委托贷款、明股实债
+                            case 'LSG_DEBT_WTDK'://委托贷款
+                            case 'LSG_DEBT_MGSZ'://明股实债
+                            case 'LSG_DEBT_XTDK'://信托贷款
                                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
                                 break
                             case 'LSG_CB'://可转债
@@ -392,7 +394,9 @@ class ProjectVerify extends Component {
     getProjectDetail = (record,type) => {//项目信息
         let apiDetailPath;
         switch(record.typeDetail){
-            case 'LSG_DEBT'://委托贷款、明股实债
+            case 'LSG_DEBT_WTDK'://委托贷款
+            case 'LSG_DEBT_MGSZ'://明股实债
+            case 'LSG_DEBT_XTDK'://信托贷款
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
                 break
             case 'LSG_CB'://可转债
