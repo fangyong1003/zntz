@@ -1939,7 +1939,7 @@ class ProjectApply extends Component {
                         </Row>
                         {
                             // 委托贷款、明股实债
-                            this.state.typeDetailShow=='LSG_DEBT_WTDK'||'LSG_DEBT_MGSZ'||'LSG_DEBT_WTDK'?
+                            this.state.typeDetailShow=='LSG_DEBT_WTDK'||this.state.typeDetailShow=='LSG_DEBT_MGSZ'||this.state.typeDetailShow=='LSG_DEBT_XTDK'?
                                 <>
                                     <Row>
                                         <Col xl={{span:8}} lg={{span:12}}>
