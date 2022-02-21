@@ -191,7 +191,7 @@ class ProjectApply extends Component {
         ],
         lsgTypeDetailOptions:[
             {
-                label:'委托贷款款',
+                label:'委托贷款',
                 value:'LSG_DEBT_WTDK'
             },
             {
