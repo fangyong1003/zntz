@@ -539,7 +539,7 @@ class AccountApply extends Component {
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option)}>
                                                     {
-                                                        (this.state.bankOption || []).map(item=><Option value={item.lineNumber} key={item.lineNumber} name={item.name}>{item.branchAlias}</Option>)
+                                                        (this.state.bankOption || []).map(item=><Option value={item.bankNo} key={item.bankNo} name={item.name}>{item.subbranch}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>

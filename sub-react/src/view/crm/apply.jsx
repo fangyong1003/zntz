@@ -992,10 +992,10 @@ class Apply extends Component {
 
   handleBank =(value,j,a) =>{
     for(var i in this.state.bankOpList){
-        if(value ==this.state.bankOpList[i].lineNumber){
+        if(value ==this.state.bankOpList[i].bankNo){
           let pp =  this.state.bankList;
-          pp[a].bankNo = this.state.bankOpList[i].lineNumber;
-          pp[a].bankName = this.state.bankOpList[i].branchAlias;
+          pp[a].bankNo = this.state.bankOpList[i].bankNo;
+          pp[a].bankName = this.state.bankOpList[i].subbranch;
             this.setState({
               bankList:pp
             })
@@ -1118,7 +1118,7 @@ class Apply extends Component {
     let banKoP =[];
     if(this.state.bankOpList){
       this.state.bankOpList.map((d,i) => banKoP.push(
-        <Select.Option key={d.lineNumber}>{d.branchAlias}</Select.Option>
+        <Select.Option key={d.bankNo}>{d.subbranch}</Select.Option>
       ));
     }
 
