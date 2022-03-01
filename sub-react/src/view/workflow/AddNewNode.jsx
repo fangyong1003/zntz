@@ -320,11 +320,24 @@ export default class AddNewNode extends Component{
         this.formRef.current.setFieldsValue({executeType:values,name:preValue});
     }
     fileTypeChange = (objValue,obj,parentIndex,currentIndex) => {
-        let dataTypeDeep = this.state.dataTypeVerify
+        let dataTypeDeep = this.state.dataTypeVerify;
+        console.log(dataTypeDeep);
         if(objValue=='CHECKBOX'||objValue=='SELECT'){
-            dataTypeDeep[parentIndex].isTrueDataType[currentIndex] = true;
+           if(dataTypeDeep.length==0){
+                let pp =[];
+                pp[currentIndex] = true;
+                dataTypeDeep[parentIndex] = {isTrueDataType:pp};
+           }else{
+                dataTypeDeep[parentIndex].isTrueDataType[currentIndex] = true;
+           }
         }else{
+            if(dataTypeDeep.length==0){
+                let pp =[];
+                pp[currentIndex] = false;
+                dataTypeDeep[parentIndex] = {isTrueDataType:pp};
+           }else{
             dataTypeDeep[parentIndex].isTrueDataType[currentIndex] = false;
+           }
         }
         this.setState({
             dataTypeVerify:dataTypeDeep
