@@ -811,7 +811,8 @@ class ProjectApply extends Component {
                 break
         }
         let tt = this.formatterData(values);
-        tt.financingCustomerType = this.state.financingCustomerType;
+        tt.projectBaseForm.financingCustomerType = this.state.financingCustomerType;
+        console.log(tt,this.state.financingCustomerType);
         this.setState({
             loadings:true
         })
@@ -872,7 +873,7 @@ class ProjectApply extends Component {
                 processId:this.state.rowData.processId
             }).then(res=>{
                 if(res.code=='000000'){
-                    submitData.financingCustomerType = this.state.financingCustomerType;
+                    submitData.projectBaseForm.financingCustomerType = this.state.financingCustomerType;
                     API.POST(apiSubmitPath,submitData).then(res=>{
                         if(res.code=='000000'){
                             this.setState({
@@ -894,7 +895,7 @@ class ProjectApply extends Component {
             this.setState({
                 loadings:true
             })
-            submitData.financingCustomerType = this.state.financingCustomerType;
+            submitData.projectBaseForm.financingCustomerType = this.state.financingCustomerType;
             API.POST(apiSubmitPath,submitData).then(res=>{
                 if(res.code=='000000'){
                     // 退回情况需单独处理
