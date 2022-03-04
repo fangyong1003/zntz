@@ -1501,7 +1501,7 @@ class PayManage extends Component {
                                                                 <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeBankName']} fieldKey={[field.fieldKey, 'incomeBankName']} rules={[{ required: true, message: '不能为空' }]}>
                                                                     <Select showSearch filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'100%'}}>
                                                                         {
-                                                                            (this.state.bankOption[index] || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                                            (this.state.bankOption[index] || []).map(item=><Option value={item.bankNo} key={item.bankNo}>{item.subbranch}</Option>)
                                                                         }
                                                                     </Select>
                                                                 </Form.Item>
