@@ -31,7 +31,7 @@ class CrmShow extends Component {
 				   <td className={styles.oddNum}>客户名称</td>
 				   <td className={styles.contentTd}>{ot.name}</td>
 				   <td className={styles.oddNum}>客户类型</td>
-				   <td className={styles.contentTd}>{this.statusStr(ot.type)}</td>
+				   <td className={styles.contentTd}>{this.typeStr(ot.type)}</td>
 				 </tr>
 				 <tr>
 				   <td className={styles.oddNum}>变更后客户性质</td>

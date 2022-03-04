@@ -772,9 +772,6 @@ class ProjectApply extends Component {
         }
     }
     saveForm = async () => {
-        this.setState({
-            loadings:true
-        })
         const values = await this.submitformRef.current.getFieldsValue();
         if(values.name==''||values.name==undefined||values.name==null){
             message.warning('项目名称不能为空');
@@ -786,6 +783,7 @@ class ProjectApply extends Component {
             message.warning('二级细分业务不能为空');
             return
         }
+        
         let apiSavePath;
         switch(values.typeDetail){
             case 'LSG_DEBT_WTDK'://委托贷款
@@ -814,6 +812,9 @@ class ProjectApply extends Component {
         }
         let tt = this.formatterData(values);
         tt.financingCustomerType = this.state.financingCustomerType;
+        this.setState({
+            loadings:true
+        })
 		API.POST(apiSavePath,tt).then(res=>{
             if(res.code=='000000'){
                 this.setState({
@@ -834,9 +835,7 @@ class ProjectApply extends Component {
         }
     }
     submitForm = async () => {
-        this.setState({
-            loadings:true
-        })
+       
         const values = await this.submitformRef.current.validateFields();
         let submitData = this.formatterData(values);
         let apiSubmitPath;
@@ -865,7 +864,10 @@ class ProjectApply extends Component {
                 apiSubmitPath = `/${API.ApiPath}/v1/project/apply/jj/fund/submit`;
                 break
         }
-        if(this.state.rowData.processTaskType=='START_NODE'){//退回申请
+        if(this.state.rowData.processTaskType=='START_NODE'){
+            this.setState({
+                loadings:true
+            })//退回申请
             API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{
                 processId:this.state.rowData.processId
             }).then(res=>{
@@ -889,17 +891,24 @@ class ProjectApply extends Component {
                 }
             })
         }else{//正常流程
+            this.setState({
+                loadings:true
+            })
             submitData.financingCustomerType = this.state.financingCustomerType;
             API.POST(apiSubmitPath,submitData).then(res=>{
                 if(res.code=='000000'){
                     // 退回情况需单独处理
                     this.setState({
                         showToggle:1,
+                        loadings:false
                     })
                     this.getList();
                     message.success(res.msg);
                 }else{
                     message.error(res.msg);
+                    this.setState({
+                        loadings:false
+                    })
                 }
             })
         }
@@ -2994,6 +3003,12 @@ class ProjectApply extends Component {
                                                     <Input disabled/>
                                                 </Form.Item>
                                             </Col>
+
+                                            <Form.Item  style={{
+                                                   display:'none'
+                                                  }} label="执行事务合伙人证件号：" name="partnerCustomerNo" >
+                                                        <Input disabled/>
+                                            </Form.Item>
                                             <Col xl={{span:8}} lg={{span:12}}>
                                                 <Form.Item label="执行事务合伙人证件号：" name="legalIdNo" rules={[{ required: true, message: '执行事务合伙人不能为空' }]}>
                                                     <Input disabled/>
