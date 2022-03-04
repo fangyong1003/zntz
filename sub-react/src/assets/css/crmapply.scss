@@ -224,6 +224,9 @@ $goldColor: #BA9152;//金色
           line-height: 40px!important;
       }
   }
+  .ant-form-item-label > label{
+    height: 40px;
+  }
   .ant-select-selection-item-content{
     line-height: 22px !important;
 

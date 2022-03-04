@@ -138,6 +138,7 @@ class ProjectApply extends Component {
         ],
         loading:false,
         listData:[],
+        loadings:false,
         total:0,
         pageNum:1,
         pageSize:10,
@@ -146,6 +147,7 @@ class ProjectApply extends Component {
             projectName:'',
             status:'',
         },
+        financingCustomerType:'',
         showToggle:1,
         rowData:{},
         dialogTitle:'项目申请',
@@ -770,6 +772,9 @@ class ProjectApply extends Component {
         }
     }
     saveForm = async () => {
+        this.setState({
+            loadings:true
+        })
         const values = await this.submitformRef.current.getFieldsValue();
         if(values.name==''||values.name==undefined||values.name==null){
             message.warning('项目名称不能为空');
@@ -807,15 +812,21 @@ class ProjectApply extends Component {
                 apiSavePath = `/${API.ApiPath}/v1/project/apply/jj/fund/save`;
                 break
         }
-		API.POST(apiSavePath,this.formatterData(values)).then(res=>{
+        let tt = this.formatterData(values);
+        tt.financingCustomerType = this.state.financingCustomerType;
+		API.POST(apiSavePath,tt).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
+                    loadings:false
                 })
                 this.getList();
                 message.success(res.msg);
 			}else{
                 message.error(res.msg);
+                this.setState({
+                    loadings:false
+                })
 			}
 		})
         if(this.getQueryStr()){
@@ -823,6 +834,9 @@ class ProjectApply extends Component {
         }
     }
     submitForm = async () => {
+        this.setState({
+            loadings:true
+        })
         const values = await this.submitformRef.current.validateFields();
         let submitData = this.formatterData(values);
         let apiSubmitPath;
@@ -856,20 +870,26 @@ class ProjectApply extends Component {
                 processId:this.state.rowData.processId
             }).then(res=>{
                 if(res.code=='000000'){
+                    submitData.financingCustomerType = this.state.financingCustomerType;
                     API.POST(apiSubmitPath,submitData).then(res=>{
                         if(res.code=='000000'){
                             this.setState({
                                 showToggle:1,
+                                loadings:false
                             })
                             this.getList();
                             message.success(res.msg);
                         }else{
                             message.error(res.msg);
+                            this.setState({
+                                loadings:false
+                            })
                         }
                     })
                 }
             })
         }else{//正常流程
+            submitData.financingCustomerType = this.state.financingCustomerType;
             API.POST(apiSubmitPath,submitData).then(res=>{
                 if(res.code=='000000'){
                     // 退回情况需单独处理
@@ -962,7 +982,7 @@ class ProjectApply extends Component {
                         // 实控人
                         actualName:res.data.actualName,
                         actualIdNo:res.data.actualIdNo,
-                        partnerCustomerNo:res.data.legalCustomerNo
+                        partnerCustomerNo:res.data.legalCustomerNo,
                     })
                     let isEquals;
                     if(res.data.actualIdNo==res.data.legalIdNo&&res.data.actualName==res.data.legalName){//法人、实控人一致
@@ -980,6 +1000,7 @@ class ProjectApply extends Component {
                         isEqual:isEquals,
                         curTypeShow:res.data.type,
                         objPath:this.state.objPath,
+                        financingCustomerType:res.data.type
                     })
                 }else if(res.data.type=='PERSON'){//个人
                     await this.submitformRef.current.setFieldsValue({
@@ -1002,7 +1023,10 @@ class ProjectApply extends Component {
                         isEqual:false,
                         curTypeShow:res.data.type,
                         objPath:this.state.objPath,
+                        financingCustomerType:res.data.type
                     })
+                }else{
+                    message.error('不可选择个体工商户');
                 }
 			}else{
                 message.error(res.msg);
@@ -1074,6 +1098,9 @@ class ProjectApply extends Component {
                         penaltyAmount:res.data.penaltyAmount,
                         processRemark:res.data.processRemark,
                     });
+                    this.setState({
+                        financingCustomerType:res.data.financingCustomerType
+                    })
                 }else{
                     message.error(res.msg);
                 }
@@ -1149,6 +1176,9 @@ class ProjectApply extends Component {
                         overTime:res.data.overTime?moment(res.data.overTime):'',
                         processRemark:res.data.processRemark,
                     });
+                    this.setState({
+                        financingCustomerType:res.data.financingCustomerType
+                    })
                 }else{
                     message.error(res.msg);
                 }
@@ -1543,6 +1573,7 @@ class ProjectApply extends Component {
                         dueDiligenceFileList:dueDiligenceFileArr,
                         materialFileList:materialfileArr,
                         otherFileList:otherFileArr,
+                        financingCustomerType:res.data.financingCustomerType
                     })
                 }else{
                     message.error(res.msg);
@@ -1627,7 +1658,7 @@ class ProjectApply extends Component {
             case 'LSG_DEBT_WTDK'://委托贷款
             case 'LSG_DEBT_MGSZ'://明股实债
             case 'LSG_DEBT_XTDK'://信托贷款
-                apiDetailPath = `/${API.ApiPath}/v1/project/details/debt`;
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
                 break
             case 'LSG_CB'://可转债
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
@@ -2534,6 +2565,45 @@ class ProjectApply extends Component {
                                             }
                                         </>:null
                                     }
+                                    {
+                                            this.state.curTypeShow=='PARTNERSHIP'?
+                                            <>
+                                                <Col xl={{span:8}} lg={{span:12}}>
+                                                    <Form.Item label="执行事务合伙人：" name="legalName" rules={[{ required: true, message: '法人名称不能为空' }]}>
+                                                        <Input disabled/>
+                                                    </Form.Item>
+                                                </Col>
+                                                <Col xl={{span:8}} lg={{span:12}}>
+                                                    <Form.Item label="执行事务合伙人证件号：" name="legalIdNo" rules={[{ required: true, message: '法人证件号不能为空' }]}>
+                                                        <Input disabled/>
+                                                    </Form.Item>
+                                                </Col>
+                                                <Col xl={{span:8}} lg={{span:12}}>
+                                                    <Form.Item label="执行事务合伙人是委派代表：" name="legalActualConsistent" rules={[{ required: true, message: '不能为空' }]}>
+                                                        <Select disabled showArrow={false}>
+                                                            {
+                                                                (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                            }
+                                                        </Select>    
+                                                    </Form.Item>
+                                                </Col>
+                                                {
+                                                    this.state.isEqual?null:
+                                                    <>
+                                                        <Col xl={{span:8}} lg={{span:12}}>
+                                                            <Form.Item label="委派代表：" name="actualName">
+                                                                <Input disabled/>
+                                                            </Form.Item>
+                                                        </Col>
+                                                        <Col xl={{span:8}} lg={{span:12}}>
+                                                            <Form.Item label="委派代表证件号：" name="actualIdNo">
+                                                                <Input disabled/>
+                                                            </Form.Item>
+                                                        </Col>
+                                                    </>
+                                                }
+                                            </>:null
+                                        }
                                     <Col xl={{span:8}} lg={{span:12}}>
                                         <Form.Item label="投资轮次：" name="investRounds" rules={[{ required: true, message: '投资轮次不能为空' }]}>
                                             <Select>
@@ -2900,28 +2970,37 @@ class ProjectApply extends Component {
                                     </Col>
                                 </Row>
                                 <Row>
-                                    <Col xl={{span:8}} lg={{span:12}}>
-                                        {/* <Form.Item label="法人/执行事务合伙人名称：" name="partnerCustomerNo" rules={[{ required: true, message: '法人/执行事务合伙人不能为空' }]}>
-                                            <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)} onChange={value=>this.partnerChange(value)}>
-                                                {
-                                                    (this.state.partnerOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
-                                                }
-                                            </Select>
-                                        </Form.Item> */}
+                                    {
+                                        this.state.curTypeShow=='COMPANY'?
+                                        <>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label="法人名称：" name="legalName" rules={[{ required: true, message: '法人名称不能为空' }]}>
+                                                    <Input disabled/>
+                                                </Form.Item>
+                                            </Col>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label="法人证件号：" name="legalIdNo" rules={[{ required: true, message: '法人证件号不能为空' }]}>
+                                                    <Input disabled/>
+                                                </Form.Item>
+                                            </Col>
+                                        </>:null
+                                    }
 
-                                        <Form.Item label="法人名称：" name="legalName" rules={[{ required: true, message: '法人不能为空' }]}>
-                                            <Input placeholder="请输入" disabled/>
-                                        </Form.Item>
-                                        <Form.Item label="法人名称：" name="partnerCustomerNo"  style={{display:'none'}}>
-                                            <Input placeholder="请输入" disabled/>
-                                        </Form.Item>
-                                        
-                                    </Col>
-                                    <Col xl={{span:8}} lg={{span:12}}>
-                                        <Form.Item label="法人证件号：" name="legalIdNo" rules={[{ required: true, message: '法人证件号不能为空' }]}>
-                                            <Input placeholder="请输入" disabled/>
-                                        </Form.Item>
-                                    </Col>
+                                    {
+                                        this.state.curTypeShow=='PARTNERSHIP'?
+                                        <>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label="执行事务合伙人:" name="legalName" rules={[{ required: true, message: '执行事务合伙人不能为空' }]}>
+                                                    <Input disabled/>
+                                                </Form.Item>
+                                            </Col>
+                                            <Col xl={{span:8}} lg={{span:12}}>
+                                                <Form.Item label="执行事务合伙人证件号：" name="legalIdNo" rules={[{ required: true, message: '执行事务合伙人不能为空' }]}>
+                                                    <Input disabled/>
+                                                </Form.Item>
+                                            </Col>
+                                        </>:null
+                                    }
                                 </Row>
                                 <Row>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -3048,7 +3127,7 @@ class ProjectApply extends Component {
                             this.state.objPath.certPath?
                             <Row>
                                 <Col span={24}>
-                                    <Form.Item label={this.state.curTypeShow=='COMPANY'?'营业执照':'身份证'} >
+                                    <Form.Item label={(this.state.curTypeShow=='COMPANY'||this.state.curTypeShow=='PARTNERSHIP')?'营业执照':'身份证'} >
                                         {
                                             (this.state.objPath.certPath.split(',') || []).map(element=>
                                                 <Image width={200} src={element} key={element}/>
@@ -3093,6 +3172,41 @@ class ProjectApply extends Component {
                                 }
                             </>:null
                         }
+
+                        {
+                            this.state.curTypeShow=='PARTNERSHIP'?<>
+                                {
+                                    this.state.objPath.legalPath?
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="执行事务合伙人证件：">
+                                                {
+                                                    (this.state.objPath.legalPath.split(',') || []).map(element=>
+                                                        <Image width={200} src={element} key={element}/>
+                                                    )
+                                                }
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    :null
+                                }
+                                {
+                                    this.state.objPath.actualPath&&!this.state.isEqual?
+                                    <Row>
+                                        <Col span={24}>
+                                            <Form.Item label="委派代表身份证：">
+                                                {
+                                                    (this.state.objPath.actualPath.split(',') || []).map(element=>
+                                                        <Image width={200} src={element} key={element}/>
+                                                    )
+                                                }
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    :null
+                                }
+                            </>:null
+                        }
                         <Row>
                             <Col span={24}>
                                 <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
@@ -3124,9 +3238,9 @@ class ProjectApply extends Component {
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={()=>this.cancelModal(1)}>取 消</Button>
                         {
-                            this.state.rowData.processTaskType!='START_NODE'?<Button className="defaultBtn" onClick={this.saveForm}>保 存</Button>:null
+                            this.state.rowData.processTaskType!='START_NODE'?<Button loading={this.state.loadings} className="defaultBtn" onClick={this.saveForm}>保 存</Button>:null
                         }
-                        <Button className="goldBtn" onClick={this.submitForm}>提 交</Button>
+                        <Button className="goldBtn" loading={this.state.loadings} onClick={this.submitForm}>提 交</Button>
                     </div>
                     {
                         this.state.rowData.processTaskType=='START_NODE'?

@@ -53,9 +53,9 @@ export default class ProjectjjZqtz extends Component {
                     </tr>
                     <tr>
                         <td>投资金额</td>
-                        <td>{filterThousands(propsDetail.subscriptionRate)}元</td>
+                        <td>{filterThousands(propsDetail.amount)}元</td>
                         <td>认购费率</td>
-                        <td>{propsDetail.serviceRate}%</td>
+                        <td>{propsDetail.subscriptionRate}%</td>
                     </tr>
                     <tr>
                         <td>赎回费率</td>

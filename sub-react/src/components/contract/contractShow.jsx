@@ -28,17 +28,33 @@ class ContractShow extends Component {
 
     let we=[];
     if(ot.weCustomerList){
-      ot.weCustomerList.map((it, i) =>we.push(
-        <span>{it.customerName}、</span>
-      )
+      ot.weCustomerList.map((it, i) =>{
+        if(i!=0){
+          we.push(
+            <span>、{it.customerName}</span>
+          )
+        }else{
+          we.push(
+            <span>{it.customerName}</span>
+          )
+        }
+      }
     )
     }
 
     let other=[];
     if(ot.otherCustomerList){
-      ot.otherCustomerList.map((it, i) =>other.push(
-        <span>{it.customerName} 、</span>
-      )
+      ot.otherCustomerList.map((it, i) =>{
+        if(i!=0){
+          other.push(
+            <span>、{it.customerName}</span>
+          )
+        }else{
+          other.push(
+            <span>{it.customerName}</span>
+          )
+        }
+      }
     )
     }
   

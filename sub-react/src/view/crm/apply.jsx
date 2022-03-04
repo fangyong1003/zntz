@@ -926,10 +926,10 @@ class Apply extends Component {
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
       for (var i in info.fileList){
-        if(this.state.type!='COMPANY'){
-          info.fileList[i].name = `身份证(${this.state.accountName})`
-        }else{
+        if(this.state.type=='COMPANY'||this.state.type=='INDIVIDUAL_BUSINESS'||this.state.type=='PARTNERSHIP'){
           info.fileList[i].name = `营业执照(${this.state.accountName})`
+        }else{
+          info.fileList[i].name = `身份证(${this.state.accountName})`
         }
       }
     } else if (info.file.status === 'error') {
@@ -1214,7 +1214,7 @@ class Apply extends Component {
     let legalPath =[]
     if(this.state.legal.certPath){
       this.state.legal.certPath.split(',').map((item,i) =>{
-        legalPath.push(<div key={i}><a  className="goldLink" target="_blank" href={item}>法人身份证</a></div>)
+        legalPath.push(<div key={i}><a  className="goldLink" target="_blank" href={item}>证件</a></div>)
       })
     }
 
@@ -1449,7 +1449,7 @@ class Apply extends Component {
             <Form.Item  label="执行事务合伙人证件号"  className="labelWidth" >
               {this.state.legal?this.state.legal.legalIdNo:''}
             </Form.Item>
-            <Form.Item  label="执行事务合伙人附件"  className="labelWidth">
+            <Form.Item  label="执行事务合伙人证件附件"  className="labelWidth">
                 {legalPath!=''?legalPath:'暂无附件'}
               </Form.Item>
 

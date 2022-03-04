@@ -53,21 +53,21 @@ export default class ProjectLgsWtdk extends Component {
                         propsDetail.legalCustomerNo?
                         <>
                             <tr>
-                                <td>法人名称</td>
+                                <td>{propsDetail.financingCustomerType=='PARTNERSHIP'?'执行事务合伙人':'法人名称'}</td>
                                 <td>{propsDetail.legalCustomerName}</td>
-                                <td>法人证件号</td>
+                                <td>{propsDetail.financingCustomerType=='PARTNERSHIP'?'执行事务合伙人证件号':'法人证件号'}</td>
                                 <td>{propsDetail.legalCustomerIdNo}</td>
                             </tr>
                             <tr>
-                                <td>法人是否实控人</td>
+                                <td>{propsDetail.financingCustomerType=='PARTNERSHIP'?'执行事务合伙人是委派代表':'法人是否实控人'}</td>
                                 <td colSpan="3">{propsDetail.legalControlTag==1?'是':'否'}</td>
                             </tr>
                             {
                                 propsDetail.legalControlTag==1?null:
                                 <tr>
-                                    <td>实控人名称</td>
+                                    <td>{propsDetail.financingCustomerType=='PARTNERSHIP'?'委派代表':'实控人名称'}</td>
                                     <td>{propsDetail.controlCustomerName}</td>
-                                    <td>实控人证件号</td>
+                                    <td>{propsDetail.financingCustomerType=='PARTNERSHIP'?'委派代表证件号':'实控人证件号'}</td>
                                     <td>{propsDetail.controlCustomerIdNo}</td>
                                 </tr>
                             }
