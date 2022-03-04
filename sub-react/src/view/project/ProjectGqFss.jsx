@@ -18,8 +18,8 @@ export default class ProjectGqFss extends Component {
                     <tr>
                         <td>二级细分分类</td>
                         <td>{propsDetail.typeDetailStr}</td>
-                        <td>申报类型</td>
-                        <td>{propsDetail.declareTypeStr}</td>
+                        {/* <td>申报类型</td>
+                        <td>{propsDetail.declareTypeStr}</td> */}
                     </tr>
                     <tr>
                         <td>融资人名称</td>
