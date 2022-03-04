@@ -1554,6 +1554,10 @@ class ProjectApply extends Component {
                                 partnerCustomerNo:res.data.partnerCustomerNo,
                                 partnerCustomeridNo:res.data.partnerCustomerIdNo,
                                 serviceRate:res.data.serviceRate,
+                                subscriptionRate:res.data.subscriptionRate,
+                                redeemRate:res.data.redeemRate,
+                                trusteeshipRate:res.data.trusteeshipRate,
+                                stopRate:res.data.stopRate
                             }
                             break
                     }
