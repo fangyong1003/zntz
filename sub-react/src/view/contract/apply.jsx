@@ -239,7 +239,7 @@ class ContractApply extends Component {
               relatedInfoName:tt.relatedInfoName,
               amount:tt.amount,
               termNum:tt.termNum,
-              title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ (tt.relatedInfoName||'')+date
+              title:'合同审批-'+JSON.parse(window.localStorage.getItem('user')).name+'-'+ (tt.relatedInfoName||'')+date
             })
         }
     }
@@ -485,6 +485,11 @@ class ContractApply extends Component {
       this.setState({
         flag:false
       })
+      let today = new Date();
+            let date = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+            this.formRef.current.setFieldsValue({
+              title:'合同审批-'+JSON.parse(window.localStorage.getItem('user')).name+'-'+date
+            })
     }else{
       this.setState({
         flag:true
@@ -1055,7 +1060,7 @@ class ContractApply extends Component {
          <div className="FromRow">
                 <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
                 <Form.Item  label="标题"className="labelWidth"   name="title">
-                  <Input  placeholder="发起人/项目名称-发起日年月日"  />
+                  <Input  placeholder="合同审批-发起人/项目名称-发起日年月日"  />
                 </Form.Item>
                 <Form.Item  label="发起人"   className="labelWidth" >
                 <div className="contents">{JSON.parse(window.localStorage.getItem('user')).name}</div>
@@ -1288,7 +1293,7 @@ class ContractApply extends Component {
 
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide} common_cardsStyleForApply` }>
         <div className={styles.titles}>{this.state.title}</div>
-        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}-${date}`}} >
+        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} initialValues={{title: `合同审批-${JSON.parse(window.localStorage.getItem('user')).name}-${date}`}} >
         {qq}
           <Col span={24} className={styles.btns} >
                       <Button className="defaultBtn" onClick={this.hdCancel}>取消</Button>

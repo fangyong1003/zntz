@@ -983,14 +983,14 @@ del=(id)=>{
                <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
                    <Input  addonAfter="元"/> 
                 </Form.Item>
-              <Form.Item  label="合同履行情况" name="status"  className="labelWidth" >
+              <Form.Item  label="合同履行情况" name="status"  className="labelWidth"  rules={[{required: true,message: '请选择',},]}>
                     <Select>
                        <Select.Option key={0}>未签约</Select.Option>
                        <Select.Option key={1}>履行过程中</Select.Option>
                        <Select.Option key={2}>已签约</Select.Option>
                   </Select>
               </Form.Item>
-              <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
+              <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime" rules={[{required: true,message: '请选择',},]}>
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
           </div>
@@ -1018,7 +1018,7 @@ del=(id)=>{
 					</Input.Group>
 				</Form.Item>:
 				<Form.Item  label="合同期限" className="labelWidth"  name="noTermRemark">
-					<Input placeholder="请输入"/> 
+				  	<Input placeholder="请输入"/> 
 				</Form.Item>
 			}
 			<Form.Item  label="合同类别"   className="labelWidth" name="type"  rules={[{required: true,message: '请选择合同类别',},]}>
@@ -1029,7 +1029,7 @@ del=(id)=>{
           </div>
 
           <div className="ppt">
-              <Form.Item  label="我方单位"className="labelWidth"  >
+              <Form.Item  label="我方单位"className="labelWidth"  rules={[{required: true,message: '请选择'},]}>
                     <Select
                           showSearch
                           defaultActiveFirstOption={false}
@@ -1045,10 +1045,10 @@ del=(id)=>{
                       </Select>
                       <div className="tip"> 未搜索到我方单位请联系企管法务部新增</div>
               </Form.Item>
-              <div className="tagbox"> {selt}</div>
+              <div className="tagbox"><span style={{color:'#BA9152'}}>已选中：</span> {selt}</div>
           </div>
           <div className="ppt">
-              <Form.Item  label="对方单位"className="labelWidth"  >
+              <Form.Item  label="对方单位"className="labelWidth"  rules={[{required: true,message: '请选择'},]}>
                 <Select
                         showSearch
                         defaultActiveFirstOption={false}
@@ -1063,7 +1063,7 @@ del=(id)=>{
                         {Custom1}
                     </Select><span className="tip">未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
               </Form.Item>
-              <div className="tagbox"> {selt1}</div>
+              <div className="tagbox"> <span style={{color:'#BA9152'}}>已选中：</span>{selt1}</div>
           </div>
           <div className="ppt">
               <Form.Item  label="合同主要内容"className="labelWidth" name="contractContent" rules={[{required: true,message: '请输入合同主要内容',},]}>
