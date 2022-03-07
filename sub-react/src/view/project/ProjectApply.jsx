@@ -2279,7 +2279,7 @@ class ProjectApply extends Component {
                                                 <Option value="BLOCK_TRADE" key="BLOCK_TRADE">大宗交易</Option>
                                                 <Option value="OFFLINE" key="OFFLINE">网下申购</Option>
                                                 <Option value="ONLINE" key="ONLINE">网上申购</Option>
-                                                <Option value="OTHER" key="OTHER">其他申购</Option>
+                                                <Option value="OTHER" key="OTHER">其他</Option>
                                             </Select>
                                         </Form.Item>
                                     </Col>
@@ -2432,7 +2432,7 @@ class ProjectApply extends Component {
                                                 <Option value="BLOCK_TRADE" key="BLOCK_TRADE">大宗交易</Option>
                                                 <Option value="OFFLINE" key="OFFLINE">网下申购</Option>
                                                 <Option value="ONLINE" key="ONLINE">网上申购</Option>
-                                                <Option value="OTHER" key="OTHER">其他申购</Option>
+                                                <Option value="OTHER" key="OTHER">其他</Option>
                                             </Select>
                                         </Form.Item>
                                     </Col>
@@ -2949,7 +2949,7 @@ class ProjectApply extends Component {
                                                 <Option value="BLOCK_TRADE" key="BLOCK_TRADE">大宗交易</Option>
                                                 <Option value="OFFLINE" key="OFFLINE">网下申购</Option>
                                                 <Option value="ONLINE" key="ONLINE">网上申购</Option>
-                                                <Option value="OTHER" key="OTHER">其他申购</Option>
+                                                <Option value="OTHER" key="OTHER">其他</Option>
                                             </Select>
                                         </Form.Item>
                                     </Col>
@@ -2999,7 +2999,11 @@ class ProjectApply extends Component {
                                             </Col>
                                         </>:null
                                     }
-
+                                    <Form.Item  style={{
+                                                   display:'none'
+                                                  }} label="证件号：" name="partnerCustomerNo" >
+                                                        <Input disabled/>
+                                   </Form.Item>
                                     {
                                         this.state.curTypeShow=='PARTNERSHIP'?
                                         <>
@@ -3008,12 +3012,6 @@ class ProjectApply extends Component {
                                                     <Input disabled/>
                                                 </Form.Item>
                                             </Col>
-
-                                            <Form.Item  style={{
-                                                   display:'none'
-                                                  }} label="执行事务合伙人证件号：" name="partnerCustomerNo" >
-                                                        <Input disabled/>
-                                            </Form.Item>
                                             <Col xl={{span:8}} lg={{span:12}}>
                                                 <Form.Item label="执行事务合伙人证件号：" name="legalIdNo" rules={[{ required: true, message: '执行事务合伙人不能为空' }]}>
                                                     <Input disabled/>
