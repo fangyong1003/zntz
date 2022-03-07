@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import { Modal, message, Row, Col, Form, Input, Button } from 'antd';
+import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TextArea } = Input;
@@ -52,6 +53,8 @@ class TransmitReply extends Component {
         API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
     }
 
+
+
 	render(){
         const parWorkflowData = this.props.workflowData || {};
 		return (    
@@ -60,8 +63,14 @@ class TransmitReply extends Component {
                 <Button className="defaultBtn" onClick={this.cancelDialog}>取消</Button>,
                 <Button className="goldBtn" onClick={this.formSubmit}>确定</Button>,
             ]}>
-
-
+                    {
+                                (parWorkflowData.businessCode!='UPLOAD_GROUP_REPORT_APPROVAL'&&
+                                parWorkflowData.businessCode!='DIRECTOR_ENDORSEMENT_APPROVAL'&&
+                                parWorkflowData.businessCode!='GENERATE_GROUP_REPORT_APPROVAL'&&
+                                parWorkflowData.businessCode!='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'&&
+                                parWorkflowData.businessCode!='CHAIRMAN_ENDORSEMENT_APPROVAL'&&
+                                parWorkflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.props.countMsg} detailMsg={this.props.detailMsg} parWorkflowData={parWorkflowData}/>:null
+                   }
                     {
                         // 风控总复核控股批单、董事长复核控股批单
                         (parWorkflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||parWorkflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<>

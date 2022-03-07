@@ -211,6 +211,17 @@ class ProjectVerify extends Component {
                             }
                         })
 
+                        API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
+                            if(res.code=='000000'){
+                                this.setState({
+                                    countMsg:res.data,
+                                })
+                            }else{
+                                this.setState({
+                                    countMsg:{},
+                                })
+                            }
+                        })
                         this.setState({workflowData:res.data||{},detailMsg:tt});
                         this.$transmitReplyRef.openDialog();
                     }else{
