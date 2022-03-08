@@ -822,10 +822,11 @@ class PayManage extends Component {
                 }
             })
             para.detailList = arr;
+            this.setState({
+                btnLoading:true
+            })
             API.POST(`/${API.ApiPath}/v1/finance/payment/submit`,para).then(res=>{
-                this.setState({
-                    btnLoading:true
-                })
+                
                 if(res.code=='000000'){
                     message.success(res.msg);
                     this.setState({

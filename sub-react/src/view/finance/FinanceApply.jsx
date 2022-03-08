@@ -642,10 +642,11 @@ class FinanceApply extends Component {
                         applyRemark:values.applyRemark,
                         detailList:arr
                     }
+                    this.setState({
+                        submitLoading:true
+                    })
                     API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
-                        this.setState({
-                            submitLoading:true
-                        })
+                       
                         if(res.code=='000000'){
                             message.success(res.msg);
                             this.setState({
@@ -744,10 +745,11 @@ class FinanceApply extends Component {
             applyRemark:values.applyRemark,
             detailList:arr
         }
+        this.setState({
+            saveLoading:true,
+        })
 		API.POST(`/${API.ApiPath}/v1/finance/expense/save`,formData).then(res=>{
-            this.setState({
-                saveLoading:true,
-            })
+          
             if(res.code=='000000'){
                 message.success(res.msg);
                 this.setState({
