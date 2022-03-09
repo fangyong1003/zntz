@@ -1143,7 +1143,7 @@ class ProjectApply extends Component {
                     amount = Number(values.principal||0)+Number(values.interest||0)+Number(val)+Number(values.penaltyAmount||0);
                     break;
                 case 4:
-                    amount = Number(values.principal||0)+Number(values.interest||0)+Number(val)+Number(values.penaltyAmount||0);
+                    amount = Number(values.principal||0)+Number(values.interest||0)+Number(values.managementAmount||0)+Number(val);
                     break;
             }
         }
