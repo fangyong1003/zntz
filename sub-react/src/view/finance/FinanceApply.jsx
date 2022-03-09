@@ -683,14 +683,21 @@ class FinanceApply extends Component {
                 applyRemark:values.applyRemark,
                 detailList:arr
             }
+            this.setState({
+                submitLoading:true
+            })
             API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
                 if(res.code=='000000'){
                     message.success(res.msg);
                     this.setState({
                         showToggle:1,
                         pageNum:1,
+                        submitLoading:false
                     },()=>this.getList())
                 }else{
+                    this.setState({
+                        submitLoading:false
+                    })
                     message.error(res.msg)
                 }
             })

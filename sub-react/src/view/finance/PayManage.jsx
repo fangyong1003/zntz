@@ -675,6 +675,7 @@ class PayManage extends Component {
         let arr = [];
         para.id = this.state.rowData.id;
         para.payPassword = md5(values.payPassword);
+     
         if(this.state.rowData.processTaskType=='START_NODE'){//退回
             API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:this.state.rowData.processId}).then(async res=>{
                 if(res.code=='000000'){
@@ -743,10 +744,11 @@ class PayManage extends Component {
                         }
                     })
                     para.detailList = arr;
+                    this.setState({
+                        btnLoading:true
+                    })
                     API.POST(`/${API.ApiPath}/v1/finance/payment/submit`,para).then(res=>{
-                        this.setState({
-                            btnLoading:true
-                        })
+                        
                         if(res.code=='000000'){
                             message.success(res.msg);
                             this.setState({

@@ -386,14 +386,21 @@ class AccountApply extends Component {
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
+        this.setState({
+            loadings:true
+        })
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/submit`,para).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    loadings:false
                 },()=>this.getList())
                 message.success(res.msg);
 			}else{
+                this.setState({
+                    loadings:false
+                })
 				message.error(res.msg)
 			}
 		})
@@ -435,13 +442,20 @@ class AccountApply extends Component {
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
+        this.setState({
+            loadings:true
+        })
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    loadings:false
                 },()=>this.getList())
 			}else{
+                this.setState({
+                    loadings:false
+                })
 				message.error(res.msg)
 			}
 		})
