@@ -318,15 +318,15 @@ class ProjectApply extends Component {
         suppleFileList:[],
         stockPlaceOption:[
             {
-                label:'上海',
+                label:'上海交易所',
                 value:'SHANG_HAI',
             },
             {
-                label:'深圳',
+                label:'深圳交易所',
                 value:'SHEN_ZHEN',
             },
             {
-                label:'北京',
+                label:'北京交易所',
                 value:'BEI_JING',
             },
         ],
@@ -2112,12 +2112,12 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="年利率：" name="interestRate" rules={[{ required: true, message: '年利率不能为空' }]}>
+                                            <Form.Item label="年利率：" className='inpt' name="interestRate" rules={[{ required: true, message: '年利率不能为空' }]}>
                                                 <Input placeholder="请输入" suffix="%"/>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
-                                            <Form.Item label="年计息天数：" name="rateYearDays" rules={[{ required: true, message: '年计息天数不能为空' }]}>
+                                            <Form.Item label="年计息天数：" className='inpt' name="rateYearDays" rules={[{ required: true, message: '年计息天数不能为空' }]}>
                                                 <Select>
                                                     <Option value="360" key="rateYearDays360">360天</Option>
                                                     <Option value="365" key="rateYearDays365">365天</Option>

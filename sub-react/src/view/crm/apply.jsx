@@ -1547,6 +1547,9 @@ class Apply extends Component {
             <Form.Item  label="证件号"  className="labelWidth" name="certNumber" rules={[{required: true,message: '请填写客户名称',},]}>
               <Input />
             </Form.Item>
+            <Form.Item  label="证件号"  className="labelWidth" style={{visibility:'hidden'}}>
+              <Input />
+            </Form.Item>
           </div>
           <div className="FromRow">
             <Form.Item  label="经营者"  className="labelWidth" name="legalName" >
