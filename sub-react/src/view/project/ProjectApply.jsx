@@ -2292,7 +2292,7 @@ class ProjectApply extends Component {
                                         <Form.Item label="计息方式：" name="interestMethod" rules={[{ required: true, message: '计息方式不能为空' }]}>
                                             <Select onChange={this.interestMethodChange}>
                                                 <Option value="FIXED" key="FIXED">固定利息</Option>
-                                                <Option value="LADDER" key="LADDER">阶梯利率</Option>
+                                                <Option value="LADDER" key="LADDER">累进利率</Option>
                                             </Select>
                                         </Form.Item>
                                     </Col>

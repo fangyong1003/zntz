@@ -185,21 +185,20 @@ class ContractList extends Component {
       isShow:2,
       title:'查看',
       columns:{},
-      processId:obj.processId
     })
     console.log(0);
-    this.$WorkFlowRd2.getList(obj.processId);
     this.getDetail(obj.contractNo);
   }
-
 
   getDetail= async(applyId)=>{
     API.GET('/znd/v1/contract/apply/detail',{contractNo:applyId}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({
-          columns:datas
+          columns:datas,
+          processId:datas.processId
         })
+        this.$WorkFlowRd2.getList(datas.processId);
     }else{
         message.error(res.msg);
     }

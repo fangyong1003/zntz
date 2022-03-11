@@ -648,7 +648,7 @@ class WarrantMine extends Component {
     }
     getProjectLists = value => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
-            name:value,
+            projectName:value,
 			pageNum:1,
             pageSize:100,
             projectTabTag:0,

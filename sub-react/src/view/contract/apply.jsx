@@ -306,6 +306,33 @@ class ContractApply extends Component {
     })
   }
 
+  befores =(file) =>{
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+          const img = document.createElement('img');
+          let tt = new Date();
+          img.src = reader.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            ctx.fillStyle = 'red';
+            ctx.textBaseline = 'middle';
+            ctx.font = '33px Arial';
+            ctx.fillText(tt, 20, 20);
+            canvas.toBlob(resolve);
+          };
+          console.log(reader);
+        };
+
+      });
+  }
+
+
 
     getRange=()=>{
       API.GET('/znd/v1/contract/projectRangeType').then((res)=>{
@@ -635,12 +662,12 @@ class ContractApply extends Component {
             range:forms.range,
             type:forms.type,
             id:forms.id,
-			termTag:forms.termTag,
-			termObj:{
-				termNum:forms.termNum,
-				termUnit:forms.termUnit,
-			},
-			noTermRemark:forms.noTermRemark,
+            termTag:forms.termTag,
+            termObj:{
+              termNum:forms.termNum,
+              termUnit:forms.termUnit,
+            },
+		      	noTermRemark:forms.noTermRemark,
             relatedType:forms.relatedType,
             contractFile:forms.contractFile,
             relatedInfoId:forms.relatedInfoId,
@@ -659,7 +686,7 @@ class ContractApply extends Component {
   }
 
   onFinish = async () => {
-    const fieldsValue =  await this.formRef.current.validateFields();
+    const fieldsValue =  await this.formRef.current.getFieldValue();
     let my =[];
     let dui =[];
 
@@ -1167,7 +1194,7 @@ class ContractApply extends Component {
              </div>
              <div className="ppt"> 
                 <Form.Item  label="合同附件"   className="labelWidth" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
-                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} beforeUpload={this.befores} onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
                        {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
                     </Upload>
                 </Form.Item>

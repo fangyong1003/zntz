@@ -268,7 +268,7 @@ class transferCrm extends Component {
           let pp = item.customerIds.split(",")||[];
           item.batchId = obj.batchId;
           item.acceptName = obj.targetOperatorName;
-          item.acceptId = obj.targetOperatorId;
+          item.acceptId = item.targetOperatorId;
           this.setState({
             forms:item,
             data1:item.pageWrapper.batchList,
@@ -279,6 +279,8 @@ class transferCrm extends Component {
             keybox:pp,
             page1:1
           })
+
+          console.log(this.state.forms);
           this.formRef.current.setFieldsValue({
             processRemark:item.processRemark,
             acceptName:item.targetOperatorName

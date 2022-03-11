@@ -20,9 +20,9 @@ class TransferCrmVerify extends Component {
         visibles:false, 
         list: [
           {
-            title: '编号',
-            dataIndex: 'contractNo',
-            key: 'contractNo',
+            title: '标题',
+            dataIndex: 'contractProcessName',
+            key: 'contractProcessName',
             width:190
           },
           {
@@ -99,9 +99,9 @@ class TransferCrmVerify extends Component {
         ],
         list1: [
           {
-            title: '编号',
-            dataIndex: 'contractNo',
-            key: 'contractNo',
+            title: '标题',
+            dataIndex: 'contractProcessName',
+            key: 'contractProcessName',
             width:190
           },
           {
@@ -987,7 +987,7 @@ del=(id)=>{
                     <Select>
                        <Select.Option key={0}>未签约</Select.Option>
                        <Select.Option key={1}>履行过程中</Select.Option>
-                       <Select.Option key={2}>已签约</Select.Option>
+                       <Select.Option key={2}>已结束</Select.Option>
                   </Select>
               </Form.Item>
               <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime" rules={[{required: true,message: '请选择',},]}>
@@ -1151,7 +1151,7 @@ del=(id)=>{
      						</Spin>
      				</Row>
            </TabPane>
-           <TabPane tab="已履行" key="2">
+           <TabPane tab="已结束" key="2">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline"  className={styles.filterForm}>

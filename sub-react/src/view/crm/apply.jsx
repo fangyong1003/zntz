@@ -1221,7 +1221,7 @@ class Apply extends Component {
     let actualPath =[]
     if(this.state.actual.certPath){
       this.state.actual.certPath.split(',').map((item,j) =>{
-        actualPath.push(<div key={j}><a  className="goldLink" target="_blank" href={item}>实控人身份证</a></div>)
+        actualPath.push(<div key={j}><a  className="goldLink" target="_blank" href={item}>证件</a></div>)
       })
     }
 
