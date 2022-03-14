@@ -583,8 +583,9 @@ class TransferCrmVerify extends Component {
   
 
             this.setState({
-			  termTagVal:forms.termTag,
+			        termTagVal:forms.termTag,
               forms:forms,
+              contractNo:obj.contractNo,
               fileList:fileNewArr,
               selectList1:forms.otherCustomerList,
               selectList:forms.weCustomerList,
@@ -743,10 +744,11 @@ const fieldsValue =  await this.formRef.current.validateFields();
 
   let params ={
     ...this.formRef.current.getFieldsValue(),
-	termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
-	termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
+    termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
+    termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
     weCustomerNoList:my,
     otherCustomerNoList:dui,
+    contractNo:this.state.contractNo
   }
   delete params.termObj;
   let contractFile =[]
@@ -1136,12 +1138,12 @@ del=(id)=>{
                  
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
                  </Col>
              </Form>
            </Card>
@@ -1168,11 +1170,11 @@ del=(id)=>{
                  
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button  className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
                  </Col>
              </Form>
            </Card>

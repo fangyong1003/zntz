@@ -645,7 +645,7 @@ class ContractApply extends Component {
 
 
           this.setState({
-			termTagVal:forms.termTag,
+			    termTagVal:forms.termTag,
             form:forms,
             fileList:fileNewArr,
             selectList1:forms.otherCustomerList||[],
@@ -1188,10 +1188,12 @@ class ContractApply extends Component {
 						<Input placeholder="请输入"/> 
 					</Form.Item>
 				}
+          </div>
+          <div className="FromRow">
                 <Form.Item  label="合同预签订日期"className="labelWidth"  name="signTime"  rules={[{required: true,message: '请输入合同预签订日期',},]}>
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
-             </div>
+           </div>
              <div className="ppt"> 
                 <Form.Item  label="合同附件"   className="labelWidth" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
                      <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} beforeUpload={this.befores} onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
@@ -1237,11 +1239,11 @@ class ContractApply extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
                  </Col>
              </Form>
            </Card>
@@ -1274,8 +1276,8 @@ class ContractApply extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button  className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
            </Card>

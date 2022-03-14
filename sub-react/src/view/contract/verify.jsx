@@ -535,8 +535,8 @@ class ContractVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
              </Form>
            </Card>
@@ -569,8 +569,8 @@ class ContractVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button  className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
            </Card>

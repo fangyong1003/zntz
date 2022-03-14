@@ -592,7 +592,7 @@ class transferCrm extends Component {
                                 <Button  shape="round" className={`defaultBtn` } onClick={() =>this.resets()}>重置</Button>
                             </Col>
                             <Col className={`${styles.right}`}>
-                                <Button  shape="round" className={`goldBtn` } onClick={() =>this.add()}>新增</Button>
+                                <Button  shape="round" className={`goldBtn` } onClick={() =>this.add()}>发起移交</Button>
                             </Col>
                         </Form>
                     </Card>

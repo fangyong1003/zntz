@@ -268,7 +268,7 @@ export default class NodeConfig extends Component{
                                 <div>
                                     <Row style={{marginBottom:'20px',textAlign:'right'}}>
                                         <Col span={24} style={{textAlign:'rihgt'}}>
-                                            <Button type="primary" onClick={() => {
+                                            <Button  onClick={() => {
                                                 add({
                                                     code:'',
                                                     conditionTarget:'',

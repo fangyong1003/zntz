@@ -370,8 +370,8 @@ class ContractList extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  {/* <Col style={{marginLeft:'auto'}}>
                      <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>

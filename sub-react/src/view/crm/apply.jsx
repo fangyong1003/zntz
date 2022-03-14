@@ -1246,7 +1246,7 @@ class Apply extends Component {
               </div>
               <div className="FromRow">
               <Form.Item  label="证件类型"  className="labelWidth" >
-                  {this.state.type=='PERSON'?'身份证':'营业执照'}
+                  <div className='disInp'>{this.state.type=='PERSON'?'身份证':'营业执照'}</div>
                 </Form.Item>
 
                 <Form.Item  label="证件号"className="labelWidth"   name="certNumber" rules={[{required: true,message: '请填写证件号',},]}>
@@ -1297,7 +1297,7 @@ class Apply extends Component {
             </div>
             <div className="FromRow">
             <Form.Item  label="证件类型"  className="labelWidth" >
-              {this.state.type=='PERSON'?'身份证':'营业执照'}
+               <div className='disInp'> {this.state.type=='PERSON'?'身份证':'营业执照'}</div>
             </Form.Item>
 
             <Form.Item  label="证件号"  className="labelWidth" name="certNumber" rules={[{required: true,message: '请填写客户名称',},]}>
@@ -1326,7 +1326,7 @@ class Apply extends Component {
             </Form.Item>
 
             <Form.Item  label="法人身份证号"  className="labelWidth" >
-              {this.state.legal?this.state.legal.legalIdNo:''}
+            <div className='disInp'>{this.state.legal?this.state.legal.legalIdNo:''}</div>
             </Form.Item>
             <Form.Item  label="法人身份证附件"  className="labelWidth">
                 {legalPath!=''?legalPath:'暂无附件'}
@@ -1353,7 +1353,7 @@ class Apply extends Component {
             }
             { this.state.isleagle?'':
                   <Form.Item  className="labelWidth" label="实控人身份证号" >
-                      {this.state.actual?this.state.actual.actualIdNo:''}
+                     <div className='disInp'>{this.state.actual?this.state.actual.actualIdNo:''}</div>
                   </Form.Item>
             }
            
@@ -1381,7 +1381,7 @@ class Apply extends Component {
               </Form.Item>
 
               <Form.Item  label="联系人电话"  className="labelWidth" >
-                {this.state.relate?this.state.relate.relatedNumber:''}
+              <div className='disInp'>{this.state.relate?this.state.relate.relatedNumber:''}</div>
               </Form.Item>
               <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
                  <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 
@@ -1447,7 +1447,7 @@ class Apply extends Component {
                 </Select>
             </Form.Item>
             <Form.Item  label="执行事务合伙人证件号"  className="labelWidth" >
-              {this.state.legal?this.state.legal.legalIdNo:''}
+            <div className='disInp'>{this.state.legal?this.state.legal.legalIdNo:''}</div>
             </Form.Item>
             <Form.Item  label="执行事务合伙人证件附件"  className="labelWidth">
                 {legalPath!=''?legalPath:'暂无附件'}
@@ -1474,7 +1474,7 @@ class Apply extends Component {
             }
             { this.state.isleagle?'':
                   <Form.Item  className="labelWidth" label="委派代表证件号" >
-                      {this.state.actual?this.state.actual.actualIdNo:''}
+                       <div className='disInp'>{this.state.actual?this.state.actual.actualIdNo:''}</div>
                   </Form.Item>
             }
            
@@ -1502,7 +1502,7 @@ class Apply extends Component {
               </Form.Item>
 
               <Form.Item  label="联系人电话"  className="labelWidth" >
-                {this.state.relate?this.state.relate.relatedNumber:''}
+              <div className='disInp'>{this.state.relate?this.state.relate.relatedNumber:''}</div>
               </Form.Item>
               <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
                  <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 
@@ -1568,7 +1568,7 @@ class Apply extends Component {
                 </Select>
             </Form.Item>
             <Form.Item  label="经营者证件号"  className="labelWidth" >
-              {this.state.legal?this.state.legal.legalIdNo:''}
+            <div className='disInp'> {this.state.legal?this.state.legal.legalIdNo:''}</div>
             </Form.Item>
             <Form.Item  label="经营者附件"  className="labelWidth">
                 {legalPath!=''?legalPath:'暂无附件'}
@@ -1593,7 +1593,7 @@ class Apply extends Component {
               </Form.Item>
 
               <Form.Item  label="联系人电话"  className="labelWidth" >
-                {this.state.relate?this.state.relate.relatedNumber:''}
+              <div className='disInp'>{this.state.relate?this.state.relate.relatedNumber:''}</div>
               </Form.Item>
               <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
                  <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 

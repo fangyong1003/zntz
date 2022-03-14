@@ -2,6 +2,7 @@ import React, {Component} from 'react'
 import {Button, Modal} from 'antd';
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
+import { filterQueryString } from '@public/'
 import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 class ContractShow extends Component {
   state={
@@ -107,7 +108,7 @@ class ContractShow extends Component {
            <td className={styles.contentTd}>
 			   {
 						ot.contractFile?(ot.contractFile.split(',').map((it, i) =>
-						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>合同附件</a>)):''
+						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>filterQueryString(element)</a>)):''
 				}</td>
          </tr>	
         <tr>

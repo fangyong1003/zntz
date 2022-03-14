@@ -252,7 +252,7 @@ export default class ProjectDetail extends Component {
                                                         <td>
                                                             {
                                                                 element.contractFile?
-                                                                (element.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">合同附件</a>):null
+                                                                (element.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">filterQueryString(element)</a>):null
                                                             }
                                                         </td>
                                                         <td></td>
