@@ -329,7 +329,7 @@ export default class NewEdit extends Component{
                                 </Form.Item>
                             </Col>
                         </Row>
-                        <Divider/>
+                        <Divider style={{marginTop:0}}/>
                         <Row style={{marginBottom:20}}>
                             <Col span={24} style={{textAlign:'right'}}>
                                 <Button onClick={()=>{this.$AddNewNode.openDialog(1)}} className="goldBtn">新增节点</Button>

@@ -108,7 +108,7 @@ class ContractShow extends Component {
            <td className={styles.contentTd}>
 			   {
 						ot.contractFile?(ot.contractFile.split(',').map((it, i) =>
-						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>filterQueryString(element)</a>)):''
+						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>{filterQueryString(it)}</a>)):''
 				}</td>
          </tr>	
         <tr>
@@ -128,7 +128,7 @@ class ContractShow extends Component {
       if(ot.contractTransferApply){
         qq.push(
           <div>
-          <div className={styles.titles} style={{marginTop:20}}>移交原件</div>
+          <div className={styles.titles} style={{marginTop:20,marginBottom:15}}>移交原件</div>
           <table key={3} className={styles.tableStyle} >
           <tbody>
                 <tr>
@@ -139,7 +139,7 @@ class ContractShow extends Component {
                   </tr>
                   <tr>
                     <td className={styles.oddNum}>审批记录：</td>
-                    <td className={styles.contentTd} colSpan="3"><a onClick={this.showCheck}>查看</a></td>
+                    <td className={styles.contentTd} colSpan="3"><a className="goldLink"  onClick={this.showCheck}>查看</a></td>
                   </tr>
             </tbody>
             </table>

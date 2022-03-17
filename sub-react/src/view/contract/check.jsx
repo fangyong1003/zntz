@@ -935,7 +935,7 @@ del=(id)=>{
 			<Row>
 				<Col span={24}>
 					<Form.Item  label="提醒内容"   name="remindRemark"  rules={[{required: true,message: '请输入提醒内容',}]}>
-						<TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入提醒内容" className="fillTextarea" maxLength={500} showCount   rules={[{required: true,message: '请输入提醒内容',},]}/>
+						<TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks fillTextarea' placeholder="请输入提醒内容" maxLength={500} showCount   rules={[{required: true,message: '请输入提醒内容',},]}/>
 					</Form.Item>
 				</Col>
 			</Row>
@@ -1005,7 +1005,7 @@ del=(id)=>{
 			</Form.Item>
 			{
 				this.state.termTagVal==1?
-				<Form.Item  label="合同期限"   className="labelWidth" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} className="unitFormItem">
+				<Form.Item  label="合同期限"   className="labelWidth unitFormItem" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} >
 					<Input.Group>
 						<Form.Item name={['termObj','termNum']} rules={[{ required: true, message: '合同期限不能为空' }]}>
 							<Input placeholder="请输入"/>
@@ -1142,8 +1142,8 @@ del=(id)=>{
                      <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button  className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
-                     <Button  className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
+                     <Button  className={`goldBorderBtn`} onClick={() =>this.addNew()}>新增</Button>
+                     <Button  className={`goldBorderBtn`} onClick={() =>this.download()}>导出</Button>
                  </Col>
              </Form>
            </Card>

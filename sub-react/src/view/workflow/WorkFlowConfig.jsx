@@ -197,7 +197,7 @@ class WorkFlowConfig extends Component {
                 <Row style={{marginBottom:20,padding:'0 20px'}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table rowKey={e => e.id} rowKey={e => e.id} className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
+                            <Table rowKey={e => e.id}  className="common_table" columns={this.state.list} dataSource={this.state.listData} pagination={false} rowClassName={(record, index) => tableStyleFun(index)}/>
                         </Spin>
                     </Col>
 				</Row>
@@ -221,7 +221,7 @@ class WorkFlowConfig extends Component {
                         </Row>       
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="业务编码：" name="conditionType" rules={[{ required: true, message: '业务编码不能为空' }]} scroll={{ x: 1500 }}>
+                                <Form.Item label="业务编码：" style={{marginBottom:0}} name="conditionType" rules={[{ required: true, message: '业务编码不能为空' }]} scroll={{ x: 1500 }}>
                                     <Input/>
                                 </Form.Item>
                             </Col>

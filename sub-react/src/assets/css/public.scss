@@ -125,6 +125,11 @@ $goldColor: #BA9152;//金色
         line-height: 40px!important;
     }
 }
+.pps{
+    .ant-card-body{
+        padding-bottom: 10px;
+    }
+}
 .noHover{
     box-shadow: none!important;
 }
@@ -746,7 +751,7 @@ input:-webkit-autofill:focus {
   }
   .ant-form{
     background: #fff;
-    padding: 20px 0;
+    padding: 20px;
     border-radius: 6px;
   }
   .ant-modal-footer{
@@ -876,4 +881,7 @@ input:-webkit-autofill:focus {
     font-size: 14px;
     line-height: 40px;
     padding-left:5px;
+}
+.marginC{
+    margin-bottom:10px ;
 }

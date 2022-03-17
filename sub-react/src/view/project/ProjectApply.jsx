@@ -1859,7 +1859,7 @@ class ProjectApply extends Component {
 		return (
 			<div className="projectApply">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
+                    <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
                             <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:'',status:''}}>
                                 <Col>
@@ -2144,14 +2144,14 @@ class ProjectApply extends Component {
                                     </Row>
                                     <Row>
                                         <Col span={24}>
-                                            <Form.Item label="资金用途：" name="purpose" rules={[{ required: true, message: '资金用途不能为空' }]} className="textareaForm">
+                                            <Form.Item label="资金用途：" name="purpose" rules={[{ required: true, message: '资金用途不能为空' }]} className="textareaForm marginC">
                                                 <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                             </Form.Item>
                                         </Col>
                                     </Row>
                                     <Row>
                                         <Col span={24}>
-                                            <Form.Item label="还款来源：" name="repaymentSource" rules={[{ required: true, message: '还款来源不能为空' }]} className="textareaForm">
+                                            <Form.Item label="还款来源：" name="repaymentSource" rules={[{ required: true, message: '还款来源不能为空' }]} className="textareaForm marginC">
                                                 <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                             </Form.Item>
                                         </Col>
@@ -2321,28 +2321,28 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="赎回条款：" name="redemptionClause" className="textareaForm" rules={[{ required: true, message: '赎回条款不能为空' }]}>
+                                        <Form.Item label="赎回条款：" name="redemptionClause" className="textareaForm marginC" rules={[{ required: true, message: '赎回条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="回售条款：" name="resaleClause" className="textareaForm" rules={[{ required: true, message: '回售条款不能为空' }]}>
+                                        <Form.Item label="回售条款：" name="resaleClause" className="textareaForm marginC" rules={[{ required: true, message: '回售条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="下修条款：" name="revisedClause" className="textareaForm" rules={[{ required: true, message: '下修条款不能为空' }]}>
+                                        <Form.Item label="下修条款：" name="revisedClause" className="textareaForm marginC" rules={[{ required: true, message: '下修条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm" rules={[{ required: true, message: '其他条款不能为空' }]}>
+                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm marginC" rules={[{ required: true, message: '其他条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
@@ -2455,7 +2455,7 @@ class ProjectApply extends Component {
                                         <Form.Item label="计息方式：" name="interestMethod" rules={[{ required: true, message: '计息方式不能为空' }]}>
                                             <Select onChange={this.interestMethodChange}>
                                                 <Option value="FIXED" key="FIXED">固定利息</Option>
-                                                <Option value="LADDER" key="LADDER">阶梯利率</Option>
+                                                <Option value="LADDER" key="LADDER">累进利率</Option>
                                             </Select>
                                         </Form.Item>
                                     </Col>
@@ -2484,35 +2484,35 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="担保条款：" name="guaranteeClause" className="textareaForm" rules={[{ required: true, message: '担保条款不能为空' }]}>
+                                        <Form.Item label="担保条款：" name="guaranteeClause" className="textareaForm marginC" rules={[{ required: true, message: '担保条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="赎回条款：" name="redemptionClause" className="textareaForm" rules={[{ required: true, message: '赎回条款不能为空' }]}>
+                                        <Form.Item label="赎回条款：" name="redemptionClause" className="textareaForm marginC" rules={[{ required: true, message: '赎回条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="回售条款：" name="resaleClause" className="textareaForm" rules={[{ required: true, message: '回售条款不能为空' }]}>
+                                        <Form.Item label="回售条款：" name="resaleClause" className="textareaForm marginC" rules={[{ required: true, message: '回售条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="下修条款：" name="revisedClause" className="textareaForm" rules={[{ required: true, message: '下修条款不能为空' }]}>
+                                        <Form.Item label="下修条款：" name="revisedClause" className="textareaForm marginC" rules={[{ required: true, message: '下修条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm" rules={[{ required: true, message: '其他条款不能为空' }]}>
+                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm marginC" rules={[{ required: true, message: '其他条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
@@ -2666,63 +2666,63 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="交易结构条款：" name="transactionStructureClause" className="textareaForm" rules={[{ required: true, message: '交易结构条款不能为空' }]}>
+                                        <Form.Item label="交易结构条款：" name="transactionStructureClause" className="textareaForm marginC" rules={[{ required: true, message: '交易结构条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="先决条件条款：" name="conditionsPrecedentClause" className="textareaForm" rules={[{ required: true, message: '先决条件条款不能为空' }]}>
+                                        <Form.Item label="先决条件条款：" name="conditionsPrecedentClause" className="textareaForm marginC" rules={[{ required: true, message: '先决条件条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="承诺与保证条款：" name="covenantsWarrantiesClause" className="textareaForm" rules={[{ required: true, message: '承诺与保证条款不能为空' }]}>
+                                        <Form.Item label="承诺与保证条款：" name="covenantsWarrantiesClause" className="textareaForm marginC" rules={[{ required: true, message: '承诺与保证条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="公司治理条款：" name="corporateGovernanceClause" className="textareaForm" rules={[{ required: true, message: '公司治理条款不能为空' }]}>
+                                        <Form.Item label="公司治理条款：" name="corporateGovernanceClause" className="textareaForm marginC" rules={[{ required: true, message: '公司治理条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="反稀释条款：" name="antiDilutionClause" className="textareaForm" rules={[{ required: true, message: '反稀释条款不能为空' }]}>
+                                        <Form.Item label="反稀释条款：" name="antiDilutionClause" className="textareaForm marginC" rules={[{ required: true, message: '反稀释条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="估值调整条款：" name="valuationAdjustmentClause" className="textareaForm" rules={[{ required: true, message: '估值调整条款不能为空' }]}>
+                                        <Form.Item label="估值调整条款：" name="valuationAdjustmentClause" className="textareaForm marginC" rules={[{ required: true, message: '估值调整条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="出售权条款：" name="saleClause" className="textareaForm" rules={[{ required: true, message: '出售权条款不能为空' }]}>
+                                        <Form.Item label="出售权条款：" name="saleClause" className="textareaForm marginC" rules={[{ required: true, message: '出售权条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="清算优先权条款：" name="liquidationPreferenceClause" className="textareaForm" rules={[{ required: true, message: '清算优先权条款不能为空' }]}>
+                                        <Form.Item label="清算优先权条款：" name="liquidationPreferenceClause" className="textareaForm marginC" rules={[{ required: true, message: '清算优先权条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm" rules={[{ required: true, message: '其他条款不能为空' }]}>
+                                        <Form.Item label="其他条款：" name="otherClause" className="textareaForm marginC" rules={[{ required: true, message: '其他条款不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
@@ -2832,7 +2832,7 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="募集用途：" name="purpose" className="textareaForm" rules={[{ required: true, message: '募集用途不能为空' }]}>
+                                        <Form.Item label="募集用途：" name="purpose" className="textareaForm marginC" rules={[{ required: true, message: '募集用途不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
@@ -3097,28 +3097,28 @@ class ProjectApply extends Component {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="基金投资范围：" name="investRange" className="textareaForm" rules={[{ required: true, message: '基金投资范围不能为空' }]}>
+                                        <Form.Item label="基金投资范围：" name="investRange" className="textareaForm marginC" rules={[{ required: true, message: '基金投资范围不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="基金投资策略：" name="investStrategy" className="textareaForm" rules={[{ required: true, message: '基金投资策略不能为空' }]}>
+                                        <Form.Item label="基金投资策略：" name="investStrategy" className="textareaForm marginC" rules={[{ required: true, message: '基金投资策略不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="基金投资限制：" name="investLimit" className="textareaForm" rules={[{ required: true, message: '基金投资限制不能为空' }]}>
+                                        <Form.Item label="基金投资限制：" name="investLimit" className="textareaForm marginC" rules={[{ required: true, message: '基金投资限制不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="基金收益分配：" name="incomeDistribution" className="textareaForm" rules={[{ required: true, message: '基金收益分配不能为空' }]}>
+                                        <Form.Item label="基金收益分配：" name="incomeDistribution" className="textareaForm marginC" rules={[{ required: true, message: '基金收益分配不能为空' }]}>
                                             <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                         </Form.Item>
                                     </Col>
@@ -3129,14 +3129,14 @@ class ProjectApply extends Component {
                         {/* 公共部分 */}
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
+                                <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm marginC">
                                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                 </Form.Item>
                             </Col>
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm">
+                                <Form.Item label="申请说明：" name="processRemark" rules={[{ required: true, message: '申请说明不能为空' }]} className="textareaForm marginC">
                                     <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入" maxLength={200} showCount/>
                                 </Form.Item>
                             </Col>
@@ -3227,7 +3227,7 @@ class ProjectApply extends Component {
                         }
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="尽调报告：" name="dueDiligenceReport" rules={[{ required: true, message: '尽调报告不能为空' }]}>
+                                <Form.Item label="尽调报告：" name="dueDiligenceReport" className="marginC" style={{marginTop:-10}} rules={[{ required: true, message: '尽调报告不能为空' }]}>
                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple listType="picture-card">
                                         {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
                                     </Upload>
@@ -3236,7 +3236,7 @@ class ProjectApply extends Component {
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="项目材料：" name="projectMaterialReport">
+                                <Form.Item label="项目材料：" name="projectMaterialReport" className="marginC" >
                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
                                         {this.state.materialFileList.length >= 10 ? null : <PlusOutlined/>}
                                     </Upload>
@@ -3245,7 +3245,7 @@ class ProjectApply extends Component {
                         </Row>
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="其他资料：" name="otherReport">
+                                <Form.Item label="其他资料：" name="otherReport" className="marginC" >
                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.otherFileList} onChange={otherChange} onPreview={handlePreview} multiple listType="picture-card">
                                         {this.state.otherFileList.length >= 10 ? null : <PlusOutlined/>}
                                     </Upload>

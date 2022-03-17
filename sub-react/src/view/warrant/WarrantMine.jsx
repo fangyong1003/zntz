@@ -1286,7 +1286,7 @@ class WarrantMine extends Component {
                                         <Col>
                                             <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                         </Col>
-                                        <Col>
+                                        <Col style={{marginLeft:'auto'}}>
                                             <Button onClick={()=>this.addItem(1)} className="goldBorderBtn">新增</Button>
                                         </Col>
                                     </Form>
@@ -1387,7 +1387,7 @@ class WarrantMine extends Component {
                         this.state.rowData.status=='2'?
                         <Row style={{marginTop:'20px'}}>
                             <Col span={24}>
-                                <Button onClick={()=>this.addItem(1)} className="goldBorderBtn" onClick={this.resignUpdate}>重签{this.state.rowData.typeStr}</Button>
+                                <Button  className="goldBorderBtn" onClick={this.resignUpdate}>重签{this.state.rowData.typeStr}</Button>
                             </Col>
                         </Row>:null
                     }

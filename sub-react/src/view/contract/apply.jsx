@@ -306,31 +306,6 @@ class ContractApply extends Component {
     })
   }
 
-  befores =(file) =>{
-      return new Promise(resolve => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => {
-          const img = document.createElement('img');
-          let tt = new Date();
-          img.src = reader.result;
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
-            ctx.fillStyle = 'red';
-            ctx.textBaseline = 'middle';
-            ctx.font = '33px Arial';
-            ctx.fillText(tt, 20, 20);
-            canvas.toBlob(resolve);
-          };
-          console.log(reader);
-        };
-
-      });
-  }
 
 
 
@@ -656,7 +631,7 @@ class ContractApply extends Component {
            this.formRef.current.setFieldsValue({
             amount:forms.amount,
             termNum:forms.termNum,
-            signTime:moment(forms.signTime),
+            signTime:forms.signTime==''?'':moment(forms.signTime),
             processRemark:forms.processRemark,
             title:forms.title,
             range:forms.range,
@@ -689,7 +664,10 @@ class ContractApply extends Component {
     const fieldsValue =  await this.formRef.current.getFieldValue();
     let my =[];
     let dui =[];
-
+    if(!fieldsValue.type){
+      message.error('请选择合同类型');
+      return false
+    }
     for(var i in this.state.selectList){
       my.push(this.state.selectList[i].customerNo)
     }
@@ -1170,7 +1148,7 @@ class ContractApply extends Component {
                 </Form.Item>
 				{
 					this.state.termTagVal==1?
-					<Form.Item  label="合同期限"   className="labelWidth" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} className="unitFormItem">
+					<Form.Item  label="合同期限"   className="labelWidth unitFormItem" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} >
 						<Input.Group>
 							<Form.Item name={['termObj','termNum']} rules={[{ required: true, message: '合同期限不能为空' }]}>
 								<Input placeholder="请输入"/>
@@ -1196,7 +1174,7 @@ class ContractApply extends Component {
            </div>
              <div className="ppt"> 
                 <Form.Item  label="合同附件"   className="labelWidth" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
-                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} beforeUpload={this.befores} onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList}  onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
                        {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
                     </Upload>
                 </Form.Item>
@@ -1243,7 +1221,7 @@ class ContractApply extends Component {
                      <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button  className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
+                     <Button  className={`goldBorderBtn`} onClick={() =>this.addNew()}>新增</Button>
                  </Col>
              </Form>
            </Card>

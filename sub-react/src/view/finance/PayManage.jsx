@@ -1317,7 +1317,7 @@ class PayManage extends Component {
                                                         (
                                                             this.state.typeArr[index]=='E_BANK'?
                                                             <div>
-                                                                <Form.Item className="common_disabled" name="payTime" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                <Form.Item className="common_disabled"  label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
                                                                     <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'120px'}} suffixIcon=""/>
                                                                 </Form.Item>
                                                             </div>:null
@@ -1592,7 +1592,7 @@ class PayManage extends Component {
                                                                 (
                                                                     this.state.typeArr[index]=='E_BANK'?
                                                                     <div>
-                                                                        <Form.Item className="common_disabled" name="payTime" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
+                                                                        <Form.Item className="common_disabled" label="转账时间：" name={[field.name, 'payTime']} fieldKey={[field.fieldKey, 'payTime']} rules={[{ required: true, message: '不能为空' }]}>
                                                                             <DatePicker placeholder="选择日期" format="YYYY-MM-DD" style={{width:'120px'}}/>
                                                                         </Form.Item>
                                                                     </div>:null
@@ -1658,7 +1658,7 @@ class PayManage extends Component {
                         <span>支付审批记录</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayVerifyDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} detailMsg={this.state.verifyDetail} openVerifyDetail={e=>this.openRecords(e)}/>
+                    <PayVerifyDetail  keyStatus={this.state.tabStatus} detailMsg={this.state.verifyDetail} openVerifyDetail={e=>this.openRecords(e)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeVerifyDetail}>关 闭</Button>
                     </div>

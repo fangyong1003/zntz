@@ -554,17 +554,16 @@ export default class AddNewNode extends Component{
                                                 </Form.Item>
                                             </Col>
                                         </Row>
-                                        <Row>
-                                            <Col span={12}>
-                                                <Form.Item>
-                                                    {
-                                                        (this.state.dataTypeVerify[parentIndex]&&this.state.dataTypeVerify[parentIndex].isTrueDataType[index]&&this.state.dataTypeVerify[parentIndex].isTrueDataType[index])?
-                                                        (<div><FileChild faterField={innerField}/></div>):
-                                                        null
-                                                    }
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
+                                        {
+                                            (this.state.dataTypeVerify[parentIndex]&&this.state.dataTypeVerify[parentIndex].isTrueDataType[index]&&this.state.dataTypeVerify[parentIndex].isTrueDataType[index])? <Row >
+                                                <Col span={12}>
+                                                    <Form.Item>
+                                                    <div><FileChild faterField={innerField}/></div>
+                                                    </Form.Item>
+                                                </Col>
+                                         </Row>:null
+                                        }
+                                       
                                     </Col>
                                 </Row>
                             ))}                                                        
@@ -648,7 +647,7 @@ export default class AddNewNode extends Component{
                                         {fields.map((field,index) => (
                                             <Row key={field.key}>
                                                 <Col span={24}>
-                                                    <Divider/>
+                                                    <Divider style={{marginTop:0}}/>
                                                     {
                                                         index==0?null:(
                                                             <Row>

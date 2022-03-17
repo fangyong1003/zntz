@@ -137,10 +137,10 @@ export default class ProjectDetail extends Component {
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
-        const repayMsg = this.props.repayMsg || [];
-        const financeMsg = this.props.financeMsg || [];
-        const contractMsg = this.props.contractMsg || [];
-        const overMsg = this.props.overMsg || [];
+        const repayMsg = this.props.repayMsg || {};
+        const financeMsg = this.props.financeMsg || {};
+        const contractMsg = this.props.contractMsg || {};
+        const overMsg = this.props.overMsg || {};
         const HeaderLoan = props => {
             return (
                 <table className="commonTable" style={{marginTop:0}}>
@@ -219,7 +219,7 @@ export default class ProjectDetail extends Component {
                         <TabPane tab="合同信息" key="1">
                             <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
                                 {
-                                    (contractMsg || []).map(element=>
+                                    contractMsg.map(element=>
                                         <Panel header={<HeaderContract content={element}/>} showArrow={false}>
                                             <table className="commonTable">
                                                 <tbody>
@@ -271,7 +271,7 @@ export default class ProjectDetail extends Component {
                         <TabPane tab="用款信息" key="2">
                             <Collapse defaultActiveKey={['0']} ghost style={{marginTop:'20px'}}>
                                 {
-                                    (financeMsg || []).map(element=>
+                                   financeMsg.map(element=>
                                         <Panel header={<HeaderLoan content={element}/>} showArrow={false}>
                                             <table className="commonTable">
                                                 <tbody>
@@ -347,7 +347,7 @@ export default class ProjectDetail extends Component {
                                             <td>审批记录</td>
                                         </tr>
                                         {
-                                            (repayMsg || []).map(item=>
+                                            repayMsg.map(item=>
                                             <tr key={item.id}>
                                                 <td>{item.payTime}</td>
                                                 <td>{Number(item.principal||0)+Number(item.interest||0)+Number(item.penaltyAmount||0)}元</td>

@@ -657,10 +657,10 @@ class WaitDone extends Component {
 		return (
 			<div className={`${Crmstyles.applyList}`}>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
+                    <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle pps">
                         <Row>
                             <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
-                                <Col>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="流程类型：" name="type">
                                         <Select allowClear={true}>
                                             {
@@ -670,17 +670,17 @@ class WaitDone extends Component {
                                         </Select> 
                                     </Form.Item>
                                 </Col>
-                                <Col>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="流程名称：" name="searchName">
                                         <Input placeholder="请输入流程名称"/>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="申请人：" name="applyName">
                                         <Input placeholder="请输入申请人名称"/>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="申请时间：">
                                         <Form.Item style={{display:"inline-block"}} name="startDate">
                                             <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
@@ -691,7 +691,7 @@ class WaitDone extends Component {
                                         </Form.Item>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="处理时间：">
                                         <Form.Item style={{display:"inline-block"}} name="handleStartDate">
                                             <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
@@ -702,10 +702,10 @@ class WaitDone extends Component {
                                         </Form.Item>
                                     </Form.Item>
                                 </Col>
-                                <Col>
+                                <Col >
                                     <Button onClick={this.search} className="goldBtn">查询</Button>
                                 </Col>
-                                <Col>
+                                <Col >
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
                             </Form>
@@ -830,7 +830,7 @@ class WaitDone extends Component {
                         <span>支付审批记录</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayVerifyDetail detailMsg={this.state.payDetail} keyStatus={2} detailMsg={this.state.verifyPayDetail} openVerifyDetail={e=>this.openRecords(e)}/>
+                    <PayVerifyDetail  keyStatus={2} detailMsg={this.state.verifyPayDetail} openVerifyDetail={e=>this.openRecords(e)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closePayVerifyDetail}>关 闭</Button>
                     </div>
