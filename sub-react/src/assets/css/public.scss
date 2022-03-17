@@ -885,3 +885,15 @@ input:-webkit-autofill:focus {
 .marginC{
     margin-bottom:10px ;
 }
+.modalShow{
+    .ant-modal-body{
+        background: #f4f4f4;
+    }
+    .ant-modal-footer{
+        text-align: center;
+    }
+}
+.oneline{
+    display: flex;
+    align-items: center;
+}

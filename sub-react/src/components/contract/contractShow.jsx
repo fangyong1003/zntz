@@ -152,7 +152,7 @@ class ContractShow extends Component {
 			<div className={`${styles.applyList}`}>
 				{tt}
         {qq}
-        <Modal title="审批记录" forceRender width={960} visible={this.state.model}  onCancel={this.hdCancel} footer={[
+        <Modal title="审批记录" className='modalShow' forceRender width={960} visible={this.state.model}  onCancel={this.hdCancel} footer={[
           <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
       ]}>
         <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>
