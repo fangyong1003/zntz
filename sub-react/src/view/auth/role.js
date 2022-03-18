@@ -601,12 +601,12 @@ class Role extends Component {
           width={960}
         >
         <Form
-            {...layout}
+            // {...layout}
              ref={this.formRef}
-             className="common_cardsStyle paddingR"
+             className="common_cardsStyle paddingR common_formStyle"
             onFinish={this.onFinish}
           >
-            <div className='FromRow'>
+            <Row>
 							<Form.Item
 								label="id"
 								name="id"
@@ -614,16 +614,18 @@ class Role extends Component {
 							>
 							<Input />
 							</Form.Item>
-              <Form.Item
-									label="公司名称"
-                    className="labelWidth pp"
-									>
-								浙江农资集团投资发展有限公司
-							</Form.Item>
+							<Col  lg={{span:12}}>			
+								<Form.Item
+										label="公司名称"
+										>
+									浙江农资集团投资发展有限公司
+								</Form.Item>
+							</Col>
+							<Col  lg={{span:12}}>		
 							<Form.Item
 									label="角色名称"
-                    className="labelWidth"
 									name="name"
+									className='tps'
 									rules={[
 										{
 											required: true,
@@ -633,25 +635,15 @@ class Role extends Component {
 									>
 								<Input/>
 							</Form.Item>
-							{/* <Form.Item
-									label="角色编码"
-                    className="labelWidth"
-									name="code"
-									rules={[
-										{
-											required: true,
-											message: '角色编码',
-										},
-									]}
-									>
-								<Input disabled={this.state.title=='编辑'}/>
-							</Form.Item> */}
-        </div>
-      	<div className='FromRow'>
-					<Form.Item label="角色描述"   className="labelWidth" name="remark" className="textareaForm">
-						<TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入备注" style={{width:'270px'}} maxLength={200} showCount/>
-					</Form.Item>
-        </div>
+							</Col>
+						</Row>
+					<Row>
+                            <Col span={24}>
+								<Form.Item label="角色描述"   className="textareaForm" name="remark">
+									<TextArea autoSize={{ minRows: 3, maxRows: 5 }} placeholder="请输入备注"   maxLength={200} showCount/>
+								</Form.Item>
+                            </Col>
+                        </Row>
 				</Form>
 			</Modal>
 			<Modal
