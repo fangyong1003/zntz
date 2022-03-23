@@ -1,4 +1,5 @@
 import React, {Component} from 'react'
+import { withRouter } from 'react-router-dom'
 import '@assets/css/public.scss'
 class CrmShows extends Component {
 	render(){
