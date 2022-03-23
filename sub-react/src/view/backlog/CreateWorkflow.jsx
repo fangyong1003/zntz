@@ -54,12 +54,12 @@ class CreateWorkflow extends Component {
 						<Card type="inner" title={<span style={{fontSize:'16px',fontWeight:'bold'}}>财务审批类</span>}>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
-								<span onClick={()=>this.routerGo(1)}>用款审批单</span>
+								<span onClick={()=>this.routerGo(1)}>申请用款</span>
 							</p>
 							<Divider dashed/>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
-								<span onClick={()=>this.routerGo(2)}>还款审批单</span>
+								<span onClick={()=>this.routerGo(2)}>发起还款</span>
 							</p>
 				
 						</Card>
@@ -68,7 +68,7 @@ class CreateWorkflow extends Component {
 						<Card type="inner" title={<span style={{fontSize:'16px',fontWeight:'bold'}}>企管审批类</span>}>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
-								<span onClick={()=>this.routerGo(3)}>合同评审单</span>
+								<span onClick={()=>this.routerGo(3)}>合同评审</span>
 							</p>
 						</Card>
 					</Col>
@@ -76,7 +76,7 @@ class CreateWorkflow extends Component {
 						<Card type="inner" title={<span style={{fontSize:'16px',fontWeight:'bold'}}>项目审批类</span>}>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
-								<span onClick={()=>this.routerGo(4)}>项目评审单</span>
+								<span onClick={()=>this.routerGo(4)}>新建项目</span>
 							</p>
 						</Card>
 					</Col>
@@ -84,17 +84,17 @@ class CreateWorkflow extends Component {
 						<Card type="inner" title={<span style={{fontSize:'16px',fontWeight:'bold'}}>客户审批类</span>}>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
-								<span onClick={()=>this.routerGo(5)}>客户审批</span>
+								<span onClick={()=>this.routerGo(5)}>新建客户</span>
 							</p>
 							<Divider dashed/>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
-								<span onClick={()=>this.routerGo(6)}>客户移交审批</span>
+								<span onClick={()=>this.routerGo(6)}>移交客户</span>
 							</p>
 							<Divider dashed/>
 							<p style={{fontSize:'14px',color:'#7B7D86',cursor:'pointer'}}>
 								<span style={{display:'inline-block',width:0,height:0,borderTop:'5px solid transparent',borderBottom:'5px solid transparent',borderLeft:'6px solid #BA9152',marginRight:'10px'}}></span>
-								<span onClick={()=>this.routerGo(7)}>变更客户性质审批</span>
+								<span onClick={()=>this.routerGo(7)}>变更客户性质</span>
 							</p>
 							<Divider dashed/>
 						</Card>
