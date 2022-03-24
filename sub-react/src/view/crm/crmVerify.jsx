@@ -510,7 +510,7 @@ class CrmVerify extends Component {
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card">
-           <TabPane tab="未审批" key="1">
+           <TabPane tab="待审批" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline" className={styles.filterForm}>

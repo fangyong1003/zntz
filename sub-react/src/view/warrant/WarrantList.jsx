@@ -90,6 +90,7 @@ class WarrantList extends Component {
         rowData:'',
         tabKey:1,
         detailMsg:'',
+        projectOption:[],
         typeOption:[
             {
                 label:'全部',
@@ -131,6 +132,7 @@ class WarrantList extends Component {
     }
 	UNSAFE_componentWillMount(){
         this.getList();
+        this.getProjectList();
     }
 	getList = ()=>{
         this.setState({
@@ -142,6 +144,7 @@ class WarrantList extends Component {
             searchName:this.state.searchFormValue.searchName,
             warrantType:this.state.searchFormValue.warrantType,
             status:this.state.searchFormValue.status,
+            projectNo:this.state.searchFormValue.projectNo,
             listType:this.state.tabKey,
             projectNo:'',
             enablePaging:true,
@@ -159,6 +162,29 @@ class WarrantList extends Component {
                 this.setState({
                     listData:[],
                     total:0,
+                })
+			}
+		})
+    }
+    getProjectList = () => {
+		API.POST(`/${API.ApiPath}/v1/project/list`,{
+			pageNum:1,
+            pageSize:100,
+            projectTabTag:0,
+            enablePaging:false,
+		}).then(res=>{
+            if(res.code=='000000'){
+                res.data.list.unshift({
+                    name:'全部',
+                    projectNo:'',
+                })
+                this.setState({
+                    projectOption:res.data.list||[],
+                })
+			}else{
+                message.error(res.msg);
+                this.setState({
+                    projectOption:[],
                 })
 			}
 		})
@@ -259,6 +285,15 @@ class WarrantList extends Component {
                                                 </Select>
                                             </Form.Item>
                                         </Col>
+                                        <Col >
+                                            <Form.Item name="projectNo" label="项目名称：">
+                                                <Select>
+                                                    {
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
+                                                    }
+                                                </Select>
+                                            </Form.Item>
+                                        </Col>
                                         <Col>
                                             <Button onClick={this.search} className="goldBtn">查询</Button>
                                         </Col>
@@ -304,6 +339,15 @@ class WarrantList extends Component {
                                                 <Select>
                                                     {
                                                         (this.state.statusOptions||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                    }
+                                                </Select>
+                                            </Form.Item>
+                                        </Col>
+                                        <Col >
+                                            <Form.Item name="projectNo" label="项目名称：">
+                                                <Select>
+                                                    {
+                                                        (this.state.projectOption||[]).map(item=><Option value={item.projectNo} key={item.projectNo}>{item.name}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>

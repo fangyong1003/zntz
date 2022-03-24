@@ -214,7 +214,7 @@ class AccountVerify extends Component {
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="1" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="待处理" key="1">
+                        <TabPane tab="待审批" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
@@ -255,7 +255,7 @@ class AccountVerify extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已处理" key="2">
+                        <TabPane tab="已审批" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>

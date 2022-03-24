@@ -413,7 +413,7 @@ class ApplyContract extends Component {
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card">
-           <TabPane tab="未审批" key="1">
+           <TabPane tab="待审批" key="1">
               <Row className="DeptList" style={{margin:'20px 20px 20px'}}>
      						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
                    <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>
