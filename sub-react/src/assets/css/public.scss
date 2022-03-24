@@ -900,5 +900,11 @@ input:-webkit-autofill:focus {
 }
 .fornot{
     text-align:center;
-    margin: 40px auto;
+    margin: 200px auto;
+    p{
+        margin-top: 15px;
+    }
+    img{
+        width: 280px;
+    }
 }
