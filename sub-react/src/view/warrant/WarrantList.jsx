@@ -85,6 +85,7 @@ class WarrantList extends Component {
             searchName:'',
             warrantType:'',
             status:'',
+            projectNo:'',
         },
         showToggle:1,
         rowData:'',
@@ -146,7 +147,6 @@ class WarrantList extends Component {
             status:this.state.searchFormValue.status,
             projectNo:this.state.searchFormValue.projectNo,
             listType:this.state.tabKey,
-            projectNo:'',
             enablePaging:true,
 		}).then(res=>{
             this.setState({
@@ -206,6 +206,7 @@ class WarrantList extends Component {
             searchName:'',
             warrantType:'',
             status:'',
+            projectNo:''
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -242,6 +243,7 @@ class WarrantList extends Component {
             searchName:'',
             warrantType:'',
             status:'',
+            projectNo:''
         }
         await this.searchFormRef.current.resetFields();
         this.setState({
