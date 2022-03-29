@@ -75,12 +75,12 @@ class WaitDone extends Component {
                 key: 'taskStartTime',
                 width:180,
             },
-            {
-                title: '当前节点耗时',
-                dataIndex: 'totalTime',
-                key: 'totalTime',
-                width:150,
-            },
+            // {
+            //     title: '当前节点耗时',
+            //     dataIndex: 'totalTime',
+            //     key: 'totalTime',
+            //     width:150,
+            // },
             {
                 title: '操作',
                 width:120,
