@@ -23,6 +23,7 @@ class PayManage extends Component {
     repayFormRef = React.createRef()
     pwdFormRef = React.createRef()
     state = {
+        isShow:false, //查看false  //审批true
         waitPay: [
             {
                 title: '流程名称',
@@ -268,9 +269,18 @@ class PayManage extends Component {
         })
     }
     closeVerifyDetail = ()=> {
-        this.setState({
-            showToggle:2
-        })
+        if(this.state.isShow==false){
+            //查看
+            this.setState({
+                showToggle:2
+            })
+        }else{
+            //审批
+            this.setState({
+                showToggle:3
+            })
+        }
+        
     }
     bankChanges = async (value,option,index) => {
         if(this.state.showToggle==4){
@@ -545,6 +555,7 @@ class PayManage extends Component {
     lookDetail = record =>{
         this.setState({
             showToggle:2,
+            isShow:false,
             rowData:record,
         },()=>{
             if(record.processId!=''&&record.processId!=undefined){
@@ -570,6 +581,7 @@ class PayManage extends Component {
         this.setState({
             rowData:record,
             showToggle:3,
+            isShow:true
         },()=>{
             if(record.processId!=''&&record.processId!=undefined){
                 this.$Recordss.getList(record.processId);
@@ -710,7 +722,7 @@ class PayManage extends Component {
                             }
                             let newIncomeBankName = '';
                             if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChineseStr(element.incomeBankName)!=true){//OA并且非中文
-                                newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
+                                newIncomeBankName = this.state.bankOption[index].find((elements=>elements.bankNo==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.bankNo==element.incomeBankName)).branchAlias:'';
                             }else{//非OA或中文
                                 newIncomeBankName = element.incomeBankName;
                             }
@@ -794,7 +806,7 @@ class PayManage extends Component {
                     }
                     let newIncomeBankName = '';
                     if(this.state.detail.sourceChannel=='OA_FINANCE_EXPENSE'&&this.isChineseStr(element.incomeBankName)!=true){//OA并且非中文
-                        newIncomeBankName = this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.lineNumber==element.incomeBankName)).branchAlias:'';
+                        newIncomeBankName = this.state.bankOption[index].find((elements=>elements.bankNo==element.incomeBankName))?this.state.bankOption[index].find((elements=>elements.bankNo==element.incomeBankName)).branchAlias:'';
                     }else{//非OA或中文
                         newIncomeBankName = element.incomeBankName;
                     }
@@ -1076,7 +1088,7 @@ class PayManage extends Component {
                         <span>查看</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus} open={this.onpenVerify}/>
+                    <PayDetail detailMsg={this.state.detail} keyStatus={this.state.tabStatus}  open={this.onpenVerify}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeLook}>关 闭</Button>
                     </div>
@@ -1094,7 +1106,7 @@ class PayManage extends Component {
                         <span>审批</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayDetail detailMsg={this.state.detail} open={this.onpenVerify}/>
+                    <PayDetail detailMsg={this.state.detail} open={this.onpenVerify} />
                     <Form ref={this.pwdFormRef} {...layout} labelAlign="right" name="pwdForm" onFinish={this.pwdPay} className="common_formStyle" style={{marginTop:'20px'}}>
                         <Row>
                             <Col span={24}>
@@ -1245,7 +1257,7 @@ class PayManage extends Component {
                                                                 <Form.Item className="common_disabled" label="银行名称：" name={[field.name, 'incomeBankName']} fieldKey={[field.fieldKey, 'incomeBankName']} rules={[{ required: true, message: '不能为空' }]}>
                                                                     <Select showSearch filterOption={false} onSearch={value=>this.handleBankSearch(value,index)} value={this.state.searchBankName[index]} onChange={(value,option)=>this.bankChange(value,option,index)} style={{width:'100%'}}>
                                                                         {
-                                                                            (this.state.bankOption[index] || []).map(item=><Option value={item.lineNumber} key={item.lineNumber}>{item.branchAlias}</Option>)
+                                                                            (this.state.bankOption[index] || []).map(item=><Option value={item.bankNo} key={item.bankNo}>{item.subbranch}</Option>)
                                                                         }
                                                                     </Select>
                                                                 </Form.Item>
