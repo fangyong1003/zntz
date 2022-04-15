@@ -1006,7 +1006,7 @@ del=(id)=>{
 			{
 				this.state.termTagVal==1?
 				<Form.Item  label="合同期限"   className="labelWidth unitFormItem" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} >
-					<Input.Group>
+					<Input.Group style={{marginTop:24}}>
 						<Form.Item name={['termObj','termNum']} rules={[{ required: true, message: '合同期限不能为空' }]}>
 							<Input placeholder="请输入"/>
 						</Form.Item>
