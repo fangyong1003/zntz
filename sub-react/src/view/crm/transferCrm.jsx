@@ -4,7 +4,7 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import CrmTrans from '../../components/crm/crmShowTrans'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
