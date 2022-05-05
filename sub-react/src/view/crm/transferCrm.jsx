@@ -4,6 +4,7 @@ import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
+import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
 import CrmTrans from '../../components/crm/crmShowTrans'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
@@ -318,6 +319,7 @@ class transferCrm extends Component {
       isShow:2,
       title:'查看客户',
     })
+   
   }
 
   shows=(obj)=>{
@@ -333,6 +335,7 @@ class transferCrm extends Component {
           message.error(res.msg);
         }
       })
+      this.$WorkFlowRd2.getList(obj.processId);
   }
 
   pageChange =  (pagination, filters, sorter) =>{
@@ -638,6 +641,8 @@ class transferCrm extends Component {
                     <div className={styles.titles}>{this.state.title}</div>
                         <CrmTrans key={123} column={this.state.column}/>
                         <Col style={{textAlign:'center'}}><Button className="defaultBtn"  onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
+                        <div className={styles.titles} style={{marginTop:20}}>审批记录</div>
+                       <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd2=ref}/></Col>
                     </div>  
 			</div>
 		)
