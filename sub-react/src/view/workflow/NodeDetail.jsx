@@ -59,7 +59,7 @@ export default class NodeDetail extends Component{
                     return '文本'
             }
         }
-        let nodePerson = (
+        let NodePerson = (
             (rowData.wfModelExecuteList || []).map(item=>(
                 <Card key={item.id} style={{marginTop:'20px'}}>
                     <table className="commonTable" key={item.id}>
@@ -114,7 +114,7 @@ export default class NodeDetail extends Component{
                             </tbody>
                         </table>
                     </Card>
-                    {nodePerson}
+                    {NodePerson}
                 </Modal>                
             </div>
         )

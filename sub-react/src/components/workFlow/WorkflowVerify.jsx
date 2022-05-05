@@ -42,6 +42,7 @@ export default class WorkflowVerify extends Component {
         const values = await this.formRef.current.validateFields();
         //组装数据
         let formData={
+            projectPermissionRange:values.projectPermissionRange,
             executeId:workflowData.executeId,
             goBackTaskId:values.goBackTaskId,
             operationType:values.operationType,
@@ -137,6 +138,20 @@ export default class WorkflowVerify extends Component {
                             </Col>
                         </Row>
                     }
+                    {/* 项目审批且是否上报控股 特殊节点处理 */}
+                    {
+                        workflowData.type=='PROJECT_APPROVAL'&&workflowData.businessCode=='SECRETARY_APPROVAL'?
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={(this.state.verifyTypeValue=='NOT_PASS'||this.state.verifyTypeValue=='GO_BACK')?null:[{ required: true, message: '是否上报控股不能为空' }]}>
+                                    <Select >
+                                        <Option value="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
+                                        <Option value="JT_RANGE">控股集团前置审批后报股东会审议</Option>
+                                    </Select>
+                                </Form.Item>
+                            </Col>
+                        </Row>:null
+                    }
                     {
                         (workflowData.executeInfoList || []).map((itemData,fatherIndex)=>{
                             switch(itemData.dataType){
@@ -144,7 +159,7 @@ export default class WorkflowVerify extends Component {
                                     return(
                                         <Row>
                                             <Col span={24}>
-                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={this.state.verifyTypeValue=='NOT_PASS'||this.state.verifyTypeValue=='GO_BACK'||itemData.required==0?null:[{ required: true, message: `${itemData.dataName}不能为空` }]}>
                                                     <Input/>
                                                 </Form.Item>
                                             </Col>
@@ -154,7 +169,7 @@ export default class WorkflowVerify extends Component {
                                     return(
                                         <Row>
                                             <Col span={24}>
-                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={this.state.verifyTypeValue=='NOT_PASS'||this.state.verifyTypeValue=='GO_BACK'||itemData.required==0?null:[{ required: true, message: `${itemData.dataName}不能为空` }]}>
                                                     <Select allowClear={true}>
                                                         {   
                                                             itemData.dataRange?
@@ -169,7 +184,7 @@ export default class WorkflowVerify extends Component {
                                     return(
                                         <Row>
                                             <Col span={24}>
-                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={this.state.verifyTypeValue=='NOT_PASS'||this.state.verifyTypeValue=='GO_BACK'||itemData.required==0?null:[{ required: true, message: `${itemData.dataName}不能为空` }]}>
                                                     <Checkbox.Group className="goldCheckBox">
                                                     {
                                                         itemData.dataRange?
@@ -184,7 +199,7 @@ export default class WorkflowVerify extends Component {
                                     return(
                                         <Row>
                                             <Col span={24}>
-                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={itemData.required==1?[{ required: true, message: `${itemData.dataName}不能为空` }]:null}>
+                                                <Form.Item label={`${itemData.dataName}：`} name={`fileVal${itemData.id}`} rules={(this.state.verifyTypeValue=='NOT_PASS'||this.state.verifyTypeValue=='GO_BACK'||itemData.required==0)?null:[{ required: true, message: `${itemData.dataName}不能为空` }]}>
                                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} onChange={(...arg)=>{fileChange(...arg,fatherIndex)}} fileList={this.state.fileList[fatherIndex]}>
                                                         <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
                                                     </Upload>
@@ -213,7 +228,7 @@ export default class WorkflowVerify extends Component {
                         (workflowData.taskExitSimpleInfoList||[]).map((item,index)=>
                             <Row key={index}>
                                 <Col span={24}>
-                                    <Form.Item label={`${item.conditionName}：`} name={`params${item.code}`} rules={[{ required: true, message: `${item.conditionName}不能为空` }]}>
+                                    <Form.Item label={`${item.conditionName}：`} name={`params${item.code}`} rules={(this.state.verifyTypeValue=='NOT_PASS'||this.state.verifyTypeValue=='GO_BACK')?null:[{required: true, message: `${item.conditionName}不能为空` }]}>
                                         <Select allowClear={true}>
                                             {   
                                                 item.conditionTarget?

@@ -20,14 +20,12 @@
         margin-bottom: 0;
     }
     .longTable{
-        min-width: 1200px;
         tr.noBorder td{
             border-top:none;
         }
     }
     .commonTable{
         width: 100%;
-        min-width: 1200px;
         border-radius: 4px;
         tr td{
             height: 40px;
@@ -40,10 +38,10 @@
             border-top:none;
         }
         tr td:nth-child(even){
-            width: 123px;
+            width: 7.6%;
         }
         tr td:nth-child(odd){
-            width: 177px;
+            width: 7.6%;
             background: #faf9f8;
         }
         tr.tabTitle td:nth-child(odd){

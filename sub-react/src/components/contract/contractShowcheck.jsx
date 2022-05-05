@@ -1,5 +1,6 @@
 import React, {Component} from 'react'
 import styles from '@assets/css/apply.module.scss';
+import { filterQueryString } from '@public/'
 import '@assets/css/public.scss'
 class ContractShowcheck extends Component {
 	render(){
@@ -28,12 +29,16 @@ class ContractShowcheck extends Component {
          </tr>
          <tr>
            <td className={styles.oddNum}>合同期限</td>
-           <td className={styles.contentTd}>{ot.termNum}{ot.termUnitName}</td>
+           {
+             ot.termTag==1?
+            <td className={styles.contentTd}>{ot.termNum}{ot.termUnitName}</td>:
+            <td className={styles.contentTd}>{ot.noTermRemark}</td>
+            }
            <td className={styles.oddNum}>合同附件</td>
            <td className={styles.contentTd}>
 			   {
 						ot.contractFile?(ot.contractFile.split(',').map((it, i) =>
-						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>合同附件</a>)):''
+						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>{filterQueryString(it)}</a>)):''
 				}</td>
          </tr>
          <tr>

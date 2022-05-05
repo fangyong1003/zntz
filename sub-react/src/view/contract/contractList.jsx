@@ -1,18 +1,13 @@
 import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select,Tag,Upload,DatePicker} from 'antd';
-import { UploadOutlined,PlusOutlined} from '@ant-design/icons';
+import {Row, Col,Table,Card,message, Spin, Button, Form, Input,Select} from 'antd';
 import * as API from '../../api/index'
-import moment from 'moment';
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/crmVerify.scss'
 import '@assets/css/crmapply.scss'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
-import { filterQueryString, tableStyleFun } from '@public/'
-const { TabPane } = Tabs;
-const { TextArea } = Input;
 class ContractList extends Component {
   formRef = React.createRef();
   formRef1 =React.createRef();
@@ -190,21 +185,20 @@ class ContractList extends Component {
       isShow:2,
       title:'查看',
       columns:{},
-      processId:obj.processId
     })
     console.log(0);
-    this.$WorkFlowRd2.getList(obj.processId);
     this.getDetail(obj.contractNo);
   }
-
 
   getDetail= async(applyId)=>{
     API.GET('/znd/v1/contract/apply/detail',{contractNo:applyId}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({
-          columns:datas
+          columns:datas,
+          processId:datas.processId
         })
+        this.$WorkFlowRd2.getList(datas.processId);
     }else{
         message.error(res.msg);
     }
@@ -376,8 +370,8 @@ class ContractList extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  {/* <Col style={{marginLeft:'auto'}}>
                      <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>

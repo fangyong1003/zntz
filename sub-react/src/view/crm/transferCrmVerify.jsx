@@ -1,14 +1,13 @@
 import React, {Component} from 'react'
-import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select} from 'antd';
+import {Row, Col,Tabs,Table,message, Spin, Button, Modal} from 'antd';
 import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
 import CrmTrans from '@/components/crm/crmShowTrans.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun } from '@public/'
 const { TabPane } = Tabs;
@@ -414,7 +413,7 @@ class ApplyContract extends Component {
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card">
-           <TabPane tab="未审批" key="1">
+           <TabPane tab="待审批" key="1">
               <Row className="DeptList" style={{margin:'20px 20px 20px'}}>
      						<Spin  spinning={this.state.loading} size="large" tip="努力加载中...">
                    <Table  rowKey={e => e.id}  scroll={{ x: 1500,}}  columns={this.state.list} dataSource={this.state.data}  pagination={paginationProps}/>

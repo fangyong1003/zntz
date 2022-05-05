@@ -1,12 +1,10 @@
 import React, {Component} from 'react'
 import {Row, Col,Tabs,Table,Card,message, Spin, Button, Modal, Form, Input,Select} from 'antd';
-import {CaretDownOutlined,CaretUpOutlined} from '@ant-design/icons';
 import * as API from '../../api/index'
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
-import CrmTrans from '@/components/crm/crmShowTrans.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -285,7 +283,7 @@ class ContractVerify extends Component {
   show=(obj)=>{
     this.setState({
       isShow:2,
-      title:'查看客户',
+      title:'查看',
       columns:{},
       processId:obj.processId
     })
@@ -297,7 +295,7 @@ class ContractVerify extends Component {
   verify=(obj)=>{
     this.setState({
       isShow:3,
-      title:'审批客户',
+      title:'审批',
       columns:{},
       processId:obj.processId,
       rowData:obj
@@ -434,7 +432,7 @@ class ContractVerify extends Component {
     }else{
       this.setState({
           isShow:3,
-          title:'审批客户'
+          title:'审批'
       })
     }
   }
@@ -513,7 +511,7 @@ class ContractVerify extends Component {
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card"  onChange={this.callbacks}>
-           <TabPane tab="审批中" key="1">
+           <TabPane tab="待审批" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline" className={styles.filterForm}>
@@ -537,8 +535,8 @@ class ContractVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
              </Form>
            </Card>
@@ -548,7 +546,7 @@ class ContractVerify extends Component {
      						</Spin>
      				</Row>
            </TabPane>
-           <TabPane tab="已结束" key="2">
+           <TabPane tab="已审批" key="2">
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline"  className={styles.filterForm}>
                  <Col>
@@ -571,8 +569,8 @@ class ContractVerify extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button  className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
            </Card>

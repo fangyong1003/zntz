@@ -125,6 +125,11 @@ $goldColor: #BA9152;//金色
         line-height: 40px!important;
     }
 }
+.pps{
+    .ant-card-body{
+        padding-bottom: 10px;
+    }
+}
 .noHover{
     box-shadow: none!important;
 }
@@ -151,6 +156,15 @@ $goldColor: #BA9152;//金色
         .ant-form-item-control-input{
             width: 100%;
             textarea{
+                width:100%;
+            }
+        }
+    }
+    .selectForm{
+        .ant-form-item-control-input{
+            width: 100%;
+            .ant-select,
+            .ant-select-selector{
                 width:100%;
             }
         }
@@ -184,6 +198,12 @@ $goldColor: #BA9152;//金色
             border-color: $goldColor;
             box-shadow: 0 0 0 3px rgba(186,145,82,.2);
         }
+    }
+    .ant-input-number-input{
+        width: 180px;
+        height: 40px!important;
+        font-size: 14px;
+        border-radius: 4px;
     }
     .ant-cascader-picker{
         width: 250px!important;
@@ -731,7 +751,8 @@ input:-webkit-autofill:focus {
   }
   .ant-form{
     background: #fff;
-    padding: 20px 0;
+    padding: 20px;
+    padding-bottom:0;
     border-radius: 6px;
   }
   .ant-modal-footer{
@@ -822,4 +843,68 @@ input:-webkit-autofill:focus {
 .mortgageDivider.ant-divider-horizontal.ant-divider-with-text-left::before,
 .mortgageDivider.ant-divider-horizontal.ant-divider-with-text-left::after{
     top: 0;
+}
+.bf-container{
+    border: 1px solid rgba(0,0,0,.2);
+    border-radius: 8px;
+}
+.titlest{
+    line-height: 54px;
+    padding: 0 20px;
+    background: #faf9f8;
+    color: #36393f;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 6px;
+    margin: 20px 0;
+}
+.unitFormItem{
+    height: 44px;
+}
+.inpt{
+    .ant-form-item-label > label{
+        margin-top:7px
+    }
+}
+.ant-table-tbody>tr.ant-table-row-selected>td{
+    background: none;
+}
+
+.ant-table-thead>tr>th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan]):before{
+    background: none;
+}
+.disInp{
+    width: 220px;
+    height:40px;
+    border: 1px solid #d9d9d9;
+    background: #f5f5f5;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 40px;
+    padding-left:5px;
+}
+.marginC{
+    margin-bottom:10px ;
+}
+.modalShow{
+    .ant-modal-body{
+        background: #f4f4f4;
+    }
+    .ant-modal-footer{
+        text-align: center;
+    }
+}
+.oneline{
+    display: flex;
+    align-items: center;
+}
+.fornot{
+    text-align:center;
+    margin: 200px auto;
+    p{
+        margin-top: 15px;
+    }
+    img{
+        width: 280px;
+    }
 }

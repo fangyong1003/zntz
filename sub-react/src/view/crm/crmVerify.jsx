@@ -6,7 +6,7 @@ import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
 import CrmShow from '@/components/crm/crmShow.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
@@ -46,7 +46,7 @@ class CrmVerify extends Component {
             dataIndex: 'type',
             width:120,
             key: 'type',
-            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
+            render:(text,record) =>(<div>{this.typeStr(record.type)}</div>)
           },
           {
             title: '联系人姓名',
@@ -108,7 +108,7 @@ class CrmVerify extends Component {
             dataIndex: 'type',
             width:120,
             key: 'type',
-            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
+            render:(text,record) =>(<div>{this.typeStr(record.type)}</div>)
           },
           {
             title: '联系人姓名',
@@ -174,7 +174,22 @@ class CrmVerify extends Component {
       this.getList1();
   	}
 
-
+    typeStr =(type)=>{
+      switch (type) {
+        case 'PERSON':
+          return '个人'
+          break;
+        case 'COMPANY':
+          return '有限公司'
+          break;
+        case 'PARTNERSHIP':
+          return '合伙企业'
+          break;
+        case 'INDIVIDUAL_BUSINESS':
+          return '个体工商户'
+          break;
+      }
+    }
 
 	getList = async(obj) => {
     this.setState({
@@ -495,7 +510,7 @@ class CrmVerify extends Component {
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card">
-           <TabPane tab="未审批" key="1">
+           <TabPane tab="待审批" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline" className={styles.filterForm}>
@@ -508,14 +523,16 @@ class CrmVerify extends Component {
                      <Form.Item label="客户类型" >
                          <Select  value={this.state.type} onChange={this.handleselect} >
                            <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
                            <Select.Option  value="PERSON">个人</Select.Option>
+                      <Select.Option  value="COMPANY">有限公司</Select.Option>
+                      <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                      <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
                          </Select>
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
              </Form>
            </Card>
@@ -538,14 +555,16 @@ class CrmVerify extends Component {
                      <Form.Item label="客户类型："  >
                          <Select value={this.state.type1} onChange={this.handleselect1}>
                            <Select.Option  value="">全部</Select.Option>
-                           <Select.Option  value="COMPANY">企业</Select.Option>
                            <Select.Option  value="PERSON">个人</Select.Option>
+                      <Select.Option  value="COMPANY">有限公司</Select.Option>
+                      <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                      <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
                          </Select>
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button  className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
            </Card>

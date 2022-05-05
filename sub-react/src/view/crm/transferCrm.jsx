@@ -269,6 +269,7 @@ class transferCrm extends Component {
           let pp = item.customerIds.split(",")||[];
           item.batchId = obj.batchId;
           item.acceptName = obj.targetOperatorName;
+          item.acceptId = item.targetOperatorId;
           this.setState({
             forms:item,
             data1:item.pageWrapper.batchList,
@@ -279,6 +280,8 @@ class transferCrm extends Component {
             keybox:pp,
             page1:1
           })
+
+          console.log(this.state.forms);
           this.formRef.current.setFieldsValue({
             processRemark:item.processRemark,
             acceptName:item.targetOperatorName
@@ -592,7 +595,7 @@ class transferCrm extends Component {
                                 <Button  shape="round" className={`defaultBtn` } onClick={() =>this.resets()}>重置</Button>
                             </Col>
                             <Col className={`${styles.right}`}>
-                                <Button  shape="round" className={`goldBtn` } onClick={() =>this.add()}>新增</Button>
+                                <Button  shape="round" className={`goldBtn` } onClick={() =>this.add()}>发起移交</Button>
                             </Col>
                         </Form>
                     </Card>

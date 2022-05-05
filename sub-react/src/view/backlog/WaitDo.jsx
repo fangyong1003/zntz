@@ -1,5 +1,5 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination, Card, Select, DatePicker, Upload } from 'antd';
+import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination, Card, Select, DatePicker } from 'antd';
 import { tableStyleFun,authUrl } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -7,12 +7,12 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import CrmShow from '@/components/crm/crmShow.jsx'//客户信息
 import CrmTrans from '@/components/crm/crmShowTrans.jsx'//移交客户信息
 
-// 项目相关定制化审批页面
+// 项目相关以及定制化审批页面
+import DownVerifyReport from '@view/project/DownVerifyReport.jsx'
+import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
-import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
-import CountVerifyDetail from '@view/project/CountVerifyDetail.jsx'
 
 // 担保品相关信息
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
@@ -30,12 +30,16 @@ import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
 
 
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
+
+// 转发回复
+import Transmit from '@/components/workFlow/Transmit.jsx'
+import TransmitReply from '@/components/workFlow/TransmitReply.jsx'
 
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import Crmstyles from '@assets/css/apply.module.scss';
-import { CaretDownOutlined, CaretUpOutlined, UploadOutlined } from '@ant-design/icons';
+import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import md5 from 'js-md5'
 const { Option } = Select;
@@ -96,7 +100,6 @@ class WaitDone extends Component {
                     {
                         ishasBtn(this.props.location.state,'立即处理')?<Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>立即处理</Button>:null
                     }
-                    <Button type="link" className="goldLink" size="small" onClick={()=>this.toVerify(record)}>立即处理</Button>
                 </>
             },
         ],
@@ -128,7 +131,6 @@ class WaitDone extends Component {
         contractDetail:'',
         workflowData:'',
         countMsg:'',
-        reportFileList:[],
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -217,9 +219,11 @@ class WaitDone extends Component {
         this.$VerifyRecords.getList(record.processId);//获取审批记录
         this.setState({
             rowData:record,
-            showToggle:2,
             workflowData:'',
         })
+        if(record.type!='PROJECT_APPROVAL'){
+            this.setState({showToggle:2,})
+        }
         switch(record.type){
             case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户审批、客户性质变更审批
                 if(record.taskType=='START_NODE'){//退回申请特殊处理
@@ -240,11 +244,7 @@ class WaitDone extends Component {
             if(record.taskType=='START_NODE'){//退回申请特殊处理
                 authUrl('/project/apply',this.props)
             }else{
-                this.getProjectWorkflow(record);
-                this.getProjectDetail(record);            
-                this.setState({
-                    reportFileList:[],
-                })
+                this.getProjectWorkflow(record,2);
             }
                 break;
             case 'PROJECT_OVER_APPROVAL': // 项目结束信息
@@ -359,26 +359,33 @@ class WaitDone extends Component {
     submitProjectVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
         verifyData.projectApplyId = this.state.rowData.businessPrimaryKey;
-        if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-            const values = await this.reportFormRef.current.validateFields();
-            let fileArr = [];
-            (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
-                if(element&&element.response&&element.response.data&&element.response.data.url){
-                    fileArr.push(element.response.data.url);
-                }
-            });
-            verifyData.approvalGroupReport = fileArr.join(',');
-        }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-            const values = await this.permissionFormRef.current.validateFields();
-            verifyData.projectPermissionRange = values.projectPermissionRange;
-        }
         let url = '';
         if(this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'){
             url = `/${API.ApiPath}/v1/project/repayment/approval`;
         }else if(this.state.rowData.type=='PROJECT_OVER_APPROVAL'){
             url = `/${API.ApiPath}/v1/project/over/approval`;
         }else if(this.state.rowData.type=='PROJECT_APPROVAL'){
-            url = `/${API.ApiPath}/v1/project/approval`;
+            url = `/${API.ApiPath}/v1/project/approval/execute`;
+        }
+        // 上传批单和生成批单节点
+        if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
+            var uploadReportValues = await this.$downVerifyReportRef.submitForm();
+            verifyData.reviewRemark = uploadReportValues.reviewRemark;
+            let reportList=[];
+            (uploadReportValues.approvalGroupReport?uploadReportValues.approvalGroupReport.fileList:[]).forEach(element => {
+                if(element&&element.response&&element.response.data&&element.response.data.url){
+                    reportList.push(element.response.data.url);
+                }
+            });
+            verifyData.approvalGroupReport = reportList?reportList.join(','):'';
+        }
+        if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+            var manageReportValues = await this.$manageVerifyDetailRef.submitForm();
+            verifyData.reviewRemark = manageReportValues.reviewRemark;
         }
 		API.POST(url,verifyData).then(res=>{
             if(res.code=='000000'){
@@ -546,12 +553,48 @@ class WaitDone extends Component {
         })
     }
     getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-			projectApplyId:record.businessPrimaryKey,
-		}).then(res=>{
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT_WTDK'://委托贷款
+            case 'LSG_DEBT_MGSZ'://明股实债
+            case 'LSG_DEBT_XTDK'://信托贷款
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                break
+        }
+		API.GET(apiDetailPath,{projectApplyId:record.businessPrimaryKey}).then(res=>{
             if(res.code=='000000'){
-                this.setState({
-                    projectDetailMsg:res.data,
+                this.setState({projectDetailMsg:res.data},async ()=>{
+                    // 定制化页面处理
+                    if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                    this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'){
+                        await this.$downVerifyReportRef.cancelSubmit();
+                        this.$downVerifyReportRef.setReviewRemark(this.state.projectDetailMsg);
+                    }
+                    if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                    this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                    this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                    this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+                        await this.$manageVerifyDetailRef.cancelSubmit();
+                        this.$manageVerifyDetailRef.setReviewRemark(this.state.projectDetailMsg);
+                    }
                 })
 			}else{
                 this.setState({
@@ -591,30 +634,66 @@ class WaitDone extends Component {
 			}
 		})
     }
-    getProjectWorkflow = record => {
+    getProjectWorkflow = (record,type) => {
         API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
             if(res.code=='000000'){
-               this.setState({
-                   workflowData:res.data,
-               },async ()=>{
-                   if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-                       await this.reportFormRef.current.resetFields();
-                   }else if(res.data.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-                       await this.permissionFormRef.current.resetFields();
-                   }
-               })
-               API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.businessPrimaryKey}).then(res=>{
-                  if(res.code=='000000'){
-                      this.setState({
-                          countMsg:res.data,
-                      })
-                  }else{
-                      this.setState({
-                          countMsg:'',
-                      })
-                      message.error(res.msg)
-                  }
-              })
+                if(res.data.executeType=="RELAY_OPINION"){//转发回复
+                    this.setState({workflowData:res.data||{}});
+                    let apiDetailPath;
+                        switch(record.typeDetail){
+                            case 'LSG_DEBT_WTDK'://委托贷款
+                            case 'LSG_DEBT_MGSZ'://明股实债
+                            case 'LSG_DEBT_XTDK'://信托贷款
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                                break
+                            case 'LSG_CB'://可转债
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                                break
+                            case 'LSG_EB'://可交债
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                                break
+                            case 'GQ_DIRECT'://非上市股权直投
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                                break
+                            case 'GQ_STOCK_INCREASE'://二级市场定增
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                                break
+                            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                                break
+                            case 'JJ_FUND'://证券投资基金
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                                break
+                        }
+                        API.GET(apiDetailPath,{projectApplyId:record.businessPrimaryKey}).then(async res=>{
+                            if(res.code=='000000'){
+                                this.setState({detailMsg:res.data})
+                            }else{
+                                message.error(res.msg);
+                            }
+                        })
+                    this.$transmitReplyRef.openDialog();
+                }else{
+                    this.setState({
+                        showToggle:2,
+                        workflowData:res.data
+                    },async ()=>{
+                        if(type==2){
+                            this.getProjectDetail(record);
+                        }
+                    })
+                    API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.businessPrimaryKey}).then(res=>{
+                        if(res.code=='000000'){
+                            this.setState({
+                                countMsg:res.data,
+                            })
+                        }else{
+                            this.setState({
+                                countMsg:'',
+                            })
+                        }
+                    })
+                }
             }else{
                 this.setState({
                     workflowData:'',
@@ -739,10 +818,11 @@ class WaitDone extends Component {
                 this.setState({
                     contractDetail:res.data
                 })
-            }else{
-                message.error(res.msg);
             }
         })
+    }
+    toTransmit = () => {//转发
+        this.$transmitRef.openDialog();
     }
 	render(){
         //修订记录
@@ -788,23 +868,6 @@ class WaitDone extends Component {
         }else{
             recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
         }
-        const reportChange = info => {
-            if(info.file.status === 'error'){
-                message.error('上传失败')
-                info.fileList.pop();
-            }else if(info.file.status === 'done'){
-                if(info.file.response.code!='000000'){
-                    message.error(info.file.response.msg)
-                    info.fileList.pop();
-                }
-            }
-            this.setState({
-                reportFileList:info.fileList,
-            })
-        }
-        const handlePreview = async file => {
-            window.open(file.response.data.url)
-        };
         const layout = {
             wrapperCol:{ span: 0 },
         };
@@ -814,7 +877,7 @@ class WaitDone extends Component {
                     <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
                         <Row>
                             <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
-                                <Col>
+                                <Col style={{marginBottom:'20px'}}>
                                     <Form.Item label="流程类型：" name="type">
                                         <Select allowClear={true}>
                                             {
@@ -824,17 +887,17 @@ class WaitDone extends Component {
                                         </Select> 
                                     </Form.Item>
                                 </Col>
-                                <Col>
+                                <Col style={{marginBottom:'20px'}}>
                                     <Form.Item label="流程名称：" name="searchName">
                                         <Input placeholder="请输入流程名称"/>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col style={{marginBottom:'20px'}}>
                                     <Form.Item label="申请人：" name="applyName">
                                         <Input placeholder="请输入申请人名称"/>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col >
                                     <Form.Item label="申请时间：">
                                         <Form.Item style={{display:"inline-block"}} name="startDate">
                                             <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
@@ -845,10 +908,10 @@ class WaitDone extends Component {
                                         </Form.Item>
                                     </Form.Item>
                                 </Col>
-                                <Col>
+                                <Col >
                                     <Button onClick={this.search} className="goldBtn">查询</Button>
                                 </Col>
-                                <Col>
+                                <Col >
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
                             </Form>
@@ -898,16 +961,27 @@ class WaitDone extends Component {
                     {
                         this.state.rowData.type=='PROJECT_APPROVAL'?
                         <>
-                            {/* 董事长审批 */}
                             {
-                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.projectDetailMsg} countMsg={this.state.countMsg}/>:null
-                            }
-                            {/* 表决汇总 */}
-                            {
-                                this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.projectDetailMsg} countMsg={this.state.countMsg}/>:null
+                                // 下载控股审批单、生成审批通知书
+                                (this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL')?
+                                <DownVerifyReport onRef={(ref)=> {this.$downVerifyReportRef=ref}} detailMsg={this.state.projectDetailMsg} workflowData={this.state.workflowData}/>:null
                             }
                             {
-                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.projectDetailMsg}/>:null
+                                // 风控总监复核控股批单、董事长复核控股批单、风控总监审批批单、董事长审批批单
+                                (this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL')?
+                                <ManageVerifyDetail onRef={(ref)=> {this.$manageVerifyDetailRef=ref}} detailMsg={this.state.projectDetailMsg} workflowData={this.state.workflowData}/>:null
+                            }
+                            {
+                                (this.state.workflowData.businessCode!='UPLOAD_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='GENERATE_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.projectDetailMsg} parWorkflowData={this.state.workflowData}/>:null
                             }
                         </>
                         :null
@@ -919,42 +993,6 @@ class WaitDone extends Component {
                     {/* 项目还款审批 */}
                     {
                         this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'?<RepayDetail detailMsg={this.state.projectRepayMsg}/>:null
-                    }
-                    {
-                        this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
-                        <Form ref={this.reportFormRef} name="reportForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表：">
-                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表（签字版）：" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
-                                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                                        </Upload>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
-                    }
-                    {
-                        this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?
-                        <Form ref={this.permissionFormRef} name="permissionForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Select placeholder="请选择">
-                                            <Option value="TZ_RANGE" key="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
-                                            <Option value="JT_RANGE" key="JT_RANGE">控股集团前置审批后报股东会审议</Option>
-                                        </Select>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
                     }
                     {
                         // 担保信息、担保解除信息
@@ -1010,10 +1048,14 @@ class WaitDone extends Component {
                     <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.closeModal}>取 消</Button>
+                        {
+                            this.state.workflowData.allowForward==1?
+                            <Button className="defaultBtn" onClick={this.toTransmit}>转 发</Button>:null
+                        }
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$VerifyRecords=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$VerifyRecords=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">修订记录</p>
@@ -1028,7 +1070,7 @@ class WaitDone extends Component {
                         <span>支付审批记录</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayVerifyDetail detailMsg={this.state.payDetail} keyStatus={2} detailMsg={this.state.verifyPayDetail} openVerifyDetail={e=>this.openRecords(e)}/>
+                    <PayVerifyDetail  keyStatus={2} detailMsg={this.state.verifyPayDetail} openVerifyDetail={e=>this.openRecords(e)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closePayVerifyDetail}>关 闭</Button>
                     </div>
@@ -1036,7 +1078,7 @@ class WaitDone extends Component {
                 <Modal title="审批记录" forceRender width={960} visible={this.state.modalVisible}  onCancel={this.closeVisible} footer={[
                     <Button className="goldBtn" onClick={this.closeVisible}>关闭</Button>
                 ]}>
-                    <Records onRef={ref => this.$WorkFlowRd=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$WorkFlowRd=ref}/>
                 </Modal>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant} zIndex={1001}
                     footer={[
@@ -1059,6 +1101,8 @@ class WaitDone extends Component {
                         this.state.loanUseWarrant.relieveDetail&&this.state.loanUseWarrant.relieveDetail.applyTime?<ReliveDetail detailMsg={this.state.loanUseWarrant}/>:null
                     }
                 </Modal>
+                <Transmit onRef={ref => this.$transmitRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.$VerifyRecords.getList(this.state.rowData.processId)}/>
+                <TransmitReply onRef={ref => this.$transmitReplyRef=ref} workflowData={this.state.workflowData} detailMsg={this.state.detailMsg} getOuterRecord={()=>this.getList()}/>
 			</div>
 		)
     }

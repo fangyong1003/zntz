@@ -1,33 +1,31 @@
 import React, {Component} from 'react'
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Upload, Select } from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message } from 'antd';
 import VerifyDetail from '@view/project/VerifyDetail.jsx'
 import FinishDetail from '@view/project/FinishDetail.jsx'
 import RepayDetail from '@view/project/RepayDetail.jsx'
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
+import DownVerifyReport from '@view/project/DownVerifyReport.jsx'
 import ManageVerifyDetail from '@view/project/ManageVerifyDetail.jsx'
-import CountVerifyDetail from '@view/project/CountVerifyDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
+import Transmit from '@/components/workFlow/Transmit.jsx'
+import TransmitReply from '@/components/workFlow/TransmitReply.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun } from '@public/'
 import * as API from '@api/index'
-import { UploadOutlined } from '@ant-design/icons';
 import '@assets/css/public.scss'
 import '@assets/css/projectApply.scss'
 const { TabPane } = Tabs;
-const { Option } = Select;
 class ProjectVerify extends Component {
     searchFormRef = React.createRef()
-    reportFormRef = React.createRef()
-    permissionFormRef = React.createRef()
     state = {
         list: [
             {
                 title: '项目编号',
                 dataIndex: 'projectNo',
                 key: 'projectNo',
-                width:180,
+                width:200,
             },
             {
                 title: '项目名称',
@@ -36,26 +34,28 @@ class ProjectVerify extends Component {
                 width:150,
             },
             {
-                title: '类型',
-                dataIndex: 'type',
-                key: 'type',
+                title: '金融业务分类',
+                dataIndex: 'typeStr',
+                key: 'typeStr',
                 width:150,
-                render:(text,record,index)=>this.formatterType(text)
             },
             {
-                title: '融资金额/投资金额（元）',
+                title: '二级细分业务',
+                dataIndex: 'typeDetailStr',
+                key: 'typeDetailStr',
+                width:150,
+            },
+            {
+                title: '金额（万元）',
                 dataIndex: 'amount',
                 key: 'amount',
                 width:180,
             },
             {
-                title: '融资期限/投资周期',
-                dataIndex: 'termUnit',
-                key: 'termUnit',
-                width:180,
-                render:(text,record,index)=><>{
-                    `${record.termNum||''}${record.termUnit=='MONTH'?'月':''}`
-                }</>
+                title: '期限',
+                dataIndex: 'termStr',
+                key: 'termStr',
+                width:150,
             },
             {
                 title: '发起人',
@@ -65,19 +65,19 @@ class ProjectVerify extends Component {
             },
             {
                 title: '接收时间',
-                dataIndex: 'createTime',
-                key: 'createTime',
+                dataIndex: 'taskStartTime',
+                key: 'taskStartTime',
                 width:180,
             },
             {
-                title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr',
-                width:100,
+                title: '审批类型',
+                dataIndex: 'operationTypeStr',
+                key: 'operationTypeStr',
+                width:150,
             },
             {
                 title: '操作',
-                width:100,
+                width:150,
                 fixed: 'right',
                 render:(text,record,index)=>
                     <div>
@@ -99,7 +99,7 @@ class ProjectVerify extends Component {
         pageNum:1,
         pageSize:10,
         searchFormValue:{
-            projectName:'',
+            name:'',
         },
         showToggle:1,
         rowData:'',
@@ -110,9 +110,12 @@ class ProjectVerify extends Component {
         contractMsg:'',
         overMsg:'',
         parentState:'',
-        workflowData:'',
+        workflowData:{},
         countMsg:'',
-        reportFileList:[],
+        btnLoading:false,
+        JTreport:'',
+        recordReport:'',
+        noticeReport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getList();
@@ -122,30 +125,36 @@ class ProjectVerify extends Component {
             parentState:this.$ProjectDetail.state
         })
     }
-    lookModel = () => {
-        let params = new URLSearchParams();
-        params.append("projectApplyId",this.state.rowData.id);
-        API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
-    }
-    downRecord = () => {
-        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
-            projectNo: this.state.rowData.projectNo,
-        }).then(res=>{
+    downRecord = () => {//审批记录
+        API.GET(`/${API.ApiPath}/v1/project/approval/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({recordReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({recordReport:''});
             }
         })
     }
-    downReport = () => {
-        API.GET(`/${API.ApiPath}/v1/project/group/report`,{
-            projectNo: this.state.rowData.projectNo,
-        }).then(res=>{
+    downReport = () => {//项目审批表（控股）
+        API.GET(`/${API.ApiPath}/v1/project/group/report`,{projectNo: this.state.rowData.projectNo}).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({JTreport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({JTreport:''});
+            }
+        })
+    }
+    downNote = () => {//审批通知书
+        API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{projectNo: this.state.rowData.projectNo}).then(res=>{
+            if(res.code=='000000'){
+                if(res.data){
+                    this.setState({noticeReport:res.data});
+                }
+            }else{
+                this.setState({noticeReport:''});
             }
         })
     }
@@ -162,144 +171,162 @@ class ProjectVerify extends Component {
             }
         })
     }
-    formatterType = str =>{
-        switch(str){
-            case 'EQUITY_KZZ':
-                return '权益类-可转债'
-            case 'EQUITY_KJZ':
-                return '权益类-可交债'
-            case 'EQUITY_GP':
-                return '权益类-股票'
-            case 'DEBT_HOUSE':
-                return '债项类-房产类'
-            case 'DEBT_NOT_HOUSE':
-                return '债项类-非房产类'
-            default:
-                return ''
-        }
-    }
     getWorkflow = record => {
          API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`,{processId:record.processId}).then(res=>{
-             if(res.code=='000000'){
-                this.setState({
-                    workflowData:res.data,
-                },async ()=>{
-                    if(res.data.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-                        await this.reportFormRef.current.resetFields();
-                    }else if(res.data.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-                        await this.permissionFormRef.current.resetFields();
+                if(res.code=='000000'){
+                    if(res.data.executeType=="RELAY_OPINION"){//转发回复
+                        //回复显示定制页面
+                        let tt ={};
+                        let apiDetailPath;
+                        switch(record.typeDetail){
+                            case 'LSG_DEBT_WTDK'://委托贷款
+                            case 'LSG_DEBT_MGSZ'://明股实债
+                            case 'LSG_DEBT_XTDK'://信托贷款
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                                break
+                            case 'LSG_CB'://可转债
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                                break
+                            case 'LSG_EB'://可交债
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                                break
+                            case 'GQ_DIRECT'://非上市股权直投
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                                break
+                            case 'GQ_STOCK_INCREASE'://二级市场定增
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                                break
+                            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                                break
+                            case 'JJ_FUND'://证券投资基金
+                                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                                break
+                        }
+                        API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
+                            if(res.code=='000000'){
+                                this.setState({detailMsg:res.data})
+                            }else{
+                                message.error(res.msg);
+                            }
+                        })
+
+                        API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
+                            if(res.code=='000000'){
+                                this.setState({
+                                    countMsg:res.data,
+                                })
+                            }else{
+                                this.setState({
+                                    countMsg:{},
+                                })
+                            }
+                        })
+                        this.setState({workflowData:res.data||{},detailMsg:tt});
+                        this.$transmitReplyRef.openDialog();
+                    }else{
+                        this.$Recordss.getList(record.processId);
+                        this.$WorkflowVerify.getWorkflowData(record);
+                        this.setState({
+                            rowData:record,
+                            showToggle:3,
+                            workflowData:res.data||{},
+                        },()=>{
+                            if(record.operationType=='ADD_UPDATE'){
+                                this.getProjectDetail(record,2);
+                            }else if(record.operationType=='OVER'){
+                                API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
+                                    projectApplyId: record.id,
+                                }).then(res=>{
+                                    if(res.code=='000000'){
+                                        this.setState({
+                                            detailMsg:res.data
+                                        })
+                                    }else{
+                                        this.setState({
+                                            detailMsg:''
+                                        })
+                                        message.error(res.msg);
+                                    }
+                                })
+                            }else if(record.operationType=='REPAYMENT'){
+                                API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
+                                    projectApplyId: record.id,
+                                }).then(res=>{
+                                    if(res.code=='000000'){
+                                        this.setState({
+                                            detailMsg:res.data
+                                        })
+                                    }else{
+                                        this.setState({
+                                            detailMsg:''
+                                        })
+                                        message.error(res.msg);
+                                    }
+                                })
+                            }
+                        });
+                        API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
+                            if(res.code=='000000'){
+                                this.setState({
+                                    countMsg:res.data,
+                                })
+                            }else{
+                                this.setState({
+                                    countMsg:{},
+                                })
+                            }
+                        })
                     }
-                })
-                API.GET(`/${API.ApiPath}/v1/project/apply/review/result`,{projectApplyId:record.id}).then(res=>{
-                   if(res.code=='000000'){
-                       this.setState({
-                           countMsg:res.data,
-                       })
-                   }else{
-                       this.setState({
-                           countMsg:'',
-                       })
-                       message.error(res.msg)
-                   }
-               })
-             }else{
-                 this.setState({
-                     workflowData:'',
-                 })
-                 message.error(res.msg)
-             }
+                }else{
+                    this.setState({
+                        workflowData:{},
+                    })
+                    message.error(res.msg)
+                }
          })
      }
-    toVerify = async record =>{
-        this.$Recordss.getList(record.processId);
-        this.$WorkflowVerify.getWorkflowData(record);
+    toVerify = record =>{
         this.getWorkflow(record);
-        if(record.operationType=='ADD_UPDATE'){
-            API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }else if(record.operationType=='OVER'){
-            API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }else if(record.operationType=='REPAYMENT'){
-            API.GET(`/${API.ApiPath}/v1/project/repayment/apply/view`,{
-                projectApplyId: record.id,
-            }).then(res=>{
-                if(res.code=='000000'){
-                    this.setState({
-                        detailMsg:res.data
-                    })
-                }else{
-                    this.setState({
-                        detailMsg:''
-                    })
-                    message.error(res.msg);
-                }
-            })
-        }
-        this.setState({
-            rowData:record,
-            showToggle:3,
-            reportFileList:[],
-        })
     }
     submitVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
-        verifyData.projectApplyId = this.state.rowData.id;
-        if(this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'){//集团上报
-            var values;
-            if(verifyData.operationType=='NOT_PASS'||verifyData.operationType=='GO_BACK'){//退回、不通过
-                values = await this.reportFormRef.current.getFieldsValue();
-            }else{
-                values = await this.reportFormRef.current.validateFields();
-            }
-            let fileArr = [];
-            (values.approvalGroupReport?values.approvalGroupReport.fileList:[]).forEach(element => {
-                if(element&&element.response&&element.response.data&&element.response.data.url){
-                    fileArr.push(element.response.data.url);
-                }
-            });
-            verifyData.approvalGroupReport = fileArr.join(',');
-        }else if(this.state.workflowData.businessCode=='SUMMARY_APPROVAL'){//表决汇总
-            const values = await this.permissionFormRef.current.validateFields();
-            verifyData.projectPermissionRange = values.projectPermissionRange;
-        }
+        verifyData.projectApplyId = this.state.rowData.id||'';
         let url = '';
         if(this.state.rowData.operationType=='REPAYMENT'){
             url = `/${API.ApiPath}/v1/project/repayment/approval`;
         }else if(this.state.rowData.operationType=='OVER'){
             url = `/${API.ApiPath}/v1/project/over/approval`;
         }else if(this.state.rowData.operationType=='ADD_UPDATE'){
-            url = `/${API.ApiPath}/v1/project/approval`;
+            url = `/${API.ApiPath}/v1/project/approval/execute`;
         }
+        // 上传批单和生成批单节点
+        if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
+            var uploadReportValues = await this.$downVerifyReportRef.submitForm();
+            verifyData.reviewRemark = uploadReportValues.reviewRemark;
+            let reportList=[];
+            (uploadReportValues.approvalGroupReport?uploadReportValues.approvalGroupReport.fileList:[]).forEach(element => {
+                if(element&&element.response&&element.response.data&&element.response.data.url){
+                    reportList.push(element.response.data.url);
+                }
+            });
+            verifyData.approvalGroupReport = reportList?reportList.join(','):'';
+        }
+        if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+        this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+        this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+            var manageReportValues = await this.$manageVerifyDetailRef.submitForm();
+            verifyData.reviewRemark = manageReportValues.reviewRemark;
+        }
+        this.setState({btnLoading:true});
 		API.POST(url,verifyData).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    btnLoading:false,
                 },()=>this.getList())
 				message.success(res.msg)
 			}else{
@@ -311,10 +338,10 @@ class ProjectVerify extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/project/approval/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/approval/query/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            projectName:this.state.searchFormValue.name,
+            searchName:this.state.searchFormValue.name,
             projectApprovalTabTag:this.state.tabKey,
             enablePaging:true,
 		}).then(res=>{
@@ -323,8 +350,8 @@ class ProjectVerify extends Component {
             })
             if(res.code=='000000'){
                 this.setState({
-                    listData:res.data.list||[],
-                    total:res.data.total || 0,
+                    listData:res.data?res.data.list:[],
+                    total:res.data?res.data.total:0,
                 })
 			}else{
                 message.error(res.msg);
@@ -349,7 +376,7 @@ class ProjectVerify extends Component {
     }
     reset = () => {
         let clearForm = {
-            projectName:'',
+            name:'',
         }
         this.searchFormRef.current.resetFields();
         this.setState({
@@ -358,32 +385,73 @@ class ProjectVerify extends Component {
         },()=>this.getList())
     }
     lookDetail = record =>{
+        this.setState({
+            showToggle:2,
+            rowData:record,
+            JTreport:'',
+        },()=>{
+            this.downRecord();
+            this.downReport();
+            this.downNote();
+        })
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
         this.getRepayDetail(record);
         this.getFinanceDetail(record);
         this.getContractDetail(record);
         this.getOverDetail(record);
-        this.setState({
-            showToggle:2,
-            rowData:record,
-        })
+        this.$Records.getList(record.processId);
     }  
-    getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
-			projectApplyId:record.id,
-		}).then(res=>{
+    getProjectDetail = (record,type) => {//项目信息
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT_WTDK'://委托贷款
+            case 'LSG_DEBT_MGSZ'://明股实债
+            case 'LSG_DEBT_XTDK'://信托贷款
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                break
+        }
+        API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
             if(res.code=='000000'){
-                this.$Records.getList(res.data.processId);
-                this.setState({
-                    detailMsg:res.data,
+                this.setState({detailMsg:res.data},async ()=>{
+                    if(type==2){
+                        // 定制化页面处理
+                        if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                        this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL'){
+                            await this.$downVerifyReportRef.cancelSubmit();
+                            this.$downVerifyReportRef.setReviewRemark(this.state.detailMsg);
+                        }
+                        if(this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                        this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                        this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                        this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL'){
+                            await this.$manageVerifyDetailRef.cancelSubmit();
+                            this.$manageVerifyDetailRef.setReviewRemark(this.state.detailMsg);
+                        }
+                    }
                 })
-			}else{
-                this.setState({
-                    detailMsg:'',
-                })
-			}
-		})
+            }else{
+                message.error(res.msg);
+            }
+        })
     }
     getRepayDetail = record => {//还款信息
         let url,obj;
@@ -470,7 +538,7 @@ class ProjectVerify extends Component {
     }
     tabCallBack = async key => {
         let clearForm = {
-            projectName:'',
+            name:'',
         }
         await this.searchFormRef.current.resetFields();
         this.setState({
@@ -482,30 +550,20 @@ class ProjectVerify extends Component {
             searchFormValue:clearForm,
         },()=>this.getList())
     }
-    
+    toTransmit = () => {//转发
+        this.$transmitRef.openDialog();
+    }
 	render(){
-        const reportChange = info => {
-            if(info.file.status === 'error'){
-                message.error('上传失败')
-                info.fileList.pop();
-            }else if(info.file.status === 'done'){
-                if(info.file.response.code!='000000'){
-                    message.error(info.file.response.msg)
-                    info.fileList.pop();
-                }
-            }
-            this.setState({
-                reportFileList:info.fileList,
-            })
+        const isHaveReportAuth = authNameStr => {
+            const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+            let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+            return isAuth;
         }
-        const handlePreview = async file => {
-            window.open(file.response.data.url)
-        };
 		return (
 			<div className="projectVerify">
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="待处理" key="0">
+                        <TabPane tab="待审批" key="0">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
@@ -536,7 +594,7 @@ class ProjectVerify extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已处理" key="1">
+                        <TabPane tab="已审批" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search}>
@@ -571,7 +629,7 @@ class ProjectVerify extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg}/>
+                    <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg} financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg} overMsg={this.state.overMsg} listType="projectList"/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
@@ -580,14 +638,21 @@ class ProjectVerify extends Component {
                             <p className="fullScreenTitle">
                                 <span>审批记录</span>
                                     {
-                                        this.state.tabKey=='1'&&this.state.rowData.applyStatus=='2'?
+                                        this.state.tabKey=='1'&&this.state.detailMsg.processTaskType=='END_NODE'?
                                         <span style={{float:'right'}}>
-                                            <a className="goldLink" onClick={this.downRecord}>下载</a>
-                                            <a className="goldLink" onClick={this.downReport}>批单</a>
+                                            {
+                                                (isHaveReportAuth('项目审批表（控股）')&&this.state.detailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
+                                            }
+                                            {
+                                                (isHaveReportAuth('审批记录')&&this.state.recordReport)?<a className="goldLink" target="blank" href={this.state.recordReport}>审批记录 </a>:null
+                                            }
+                                            {
+                                                (isHaveReportAuth('审批通知书')&&this.state.detailMsg.declareType!='POOL_ENTRY'&&this.state.noticeReport)?<a className="goldLink"target="blank" href={this.state.noticeReport}>审批通知书</a>:null
+                                            }
                                         </span>:null
                                     }
                             </p>
-                            <Records onRef={ref => this.$Records=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                         </>:null
                     }
                 </div>
@@ -596,17 +661,29 @@ class ProjectVerify extends Component {
                     {
                         this.state.rowData.operationType=='ADD_UPDATE'?
                         <>
-                            {/* 董事长审批 */}
                             {
-                                this.state.workflowData.businessCode=='CHAIRMAN_APPROVAL'?<ManageVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
-                            }
-                            {/* 表决汇总 */}
-                            {
-                                this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?<CountVerifyDetail detailMsg={this.state.detailMsg} countMsg={this.state.countMsg}/>:null
+                                // 下载控股审批单、生成审批通知书
+                                (this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='GENERATE_GROUP_REPORT_APPROVAL')?
+                                <DownVerifyReport onRef={(ref)=> {this.$downVerifyReportRef=ref}} detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
                             }
                             {
-                                this.state.workflowData.businessCode!='CHAIRMAN_APPROVAL'&&this.state.workflowData.businessCode!='SUMMARY_APPROVAL'?<VerifyDetail detailMsg={this.state.detailMsg}/>:null
+                                // 风控总监复核控股批单、董事长复核控股批单、风控总监审批批单、董事长审批批单
+                                (this.state.workflowData.businessCode=='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL'||
+                                this.state.workflowData.businessCode=='DIRECTOR_ENDORSEMENT_APPROVAL'||
+                                this.state.workflowData.businessCode=='CHAIRMAN_ENDORSEMENT_APPROVAL')?
+                                <ManageVerifyDetail onRef={(ref)=> {this.$manageVerifyDetailRef=ref}} detailMsg={this.state.detailMsg} workflowData={this.state.workflowData}/>:null
                             }
+                            {
+                                (this.state.workflowData.businessCode!='UPLOAD_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='GENERATE_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_ENDORSEMENT_APPROVAL'&&
+                                this.state.workflowData.businessCode!='CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL')?<VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg} parWorkflowData={this.state.workflowData}/>:null
+                            }
+                            
                         </>
                         :null
                     }
@@ -616,50 +693,20 @@ class ProjectVerify extends Component {
                     {
                         this.state.rowData.operationType=='REPAYMENT'?<RepayDetail detailMsg={this.state.detailMsg}/>:null
                     }
-                    {
-                        this.state.workflowData.businessCode=='GROUP_UP_APPROVAL'?
-                        <Form ref={this.reportFormRef} name="reportForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表：">
-                                        <a className="goldLink" style={{lineHeight:'40px'}} onClick={this.lookModel}>下载</a>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="项目审批表（签字版）：" name="approvalGroupReport" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.reportFileList} onChange={reportChange} onPreview={handlePreview} maxCount={1}>
-                                            <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
-                                        </Upload>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
-                    }
-                    {
-                        this.state.workflowData.businessCode=='SUMMARY_APPROVAL'?
-                        <Form ref={this.permissionFormRef} name="permissionForm" className="common_formStyle accountForm" style={{marginTop:'20px'}}>
-                            <Row>
-                                <Col span={24}>
-                                    <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={[{ required: true, message: '不能为空' }]}>
-                                        <Select placeholder="请选择">
-                                            <Option value="TZ_RANGE" key="TZ_RANGE">董事长权限范围内，无须后续流转</Option>
-                                            <Option value="JT_RANGE" key="JT_RANGE">控股集团前置审批后报股东会审议</Option>
-                                        </Select>
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                        </Form>:null
-                    }
                     <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>取 消</Button>
-                        <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
+                        {
+                            this.state.workflowData.allowForward==1?
+                            <Button className="defaultBtn" onClick={this.toTransmit}>转 发</Button>:null
+                        }
+                        <Button className="goldBtn" onClick={this.submitVerify} loading={this.state.btnLoading}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
+                <Transmit onRef={ref => this.$transmitRef=ref} workflowData={this.state.workflowData} getOuterRecord={()=>this.$Recordss.getList(this.state.rowData.processId)}/>
+                <TransmitReply onRef={ref => this.$transmitReplyRef=ref} workflowData={this.state.workflowData} detailMsg={this.state.detailMsg} getOuterRecord={()=>this.getList()}/>
 			</div>
 		)
     }

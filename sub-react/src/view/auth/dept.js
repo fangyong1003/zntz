@@ -425,6 +425,7 @@ class Dept extends Component {
 
               <Form.Item
                   label="上级部门"
+                  style={{marginBottom:0}}
                   className="labelWidth"
                   name="parentId"
                   >

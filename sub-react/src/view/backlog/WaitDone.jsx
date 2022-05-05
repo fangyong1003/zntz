@@ -2,7 +2,6 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Modal , Form, Input, Pagination, Card, Select, DatePicker } from 'antd';
 import { tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
-import {ishasBtn} from '@/utils/verifyBtn.jsx'
 
 import CrmShow from '@/components/crm/crmShow.jsx'//客户信息
 import CrmTrans from '@/components/crm/crmShowTrans.jsx'//移交客户信息
@@ -22,7 +21,7 @@ import PayVerifyDetail from '@view/finance/PayVerifyDetail.jsx'//支付审批记
 import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
 
 
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 
 import * as API from '@api/index'
 import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons';
@@ -76,22 +75,17 @@ class WaitDone extends Component {
                 key: 'taskStartTime',
                 width:180,
             },
-            {
-                title: '当前节点耗时',
-                dataIndex: 'totalTime',
-                key: 'totalTime',
-                width:150,
-            },
+            // {
+            //     title: '当前节点耗时',
+            //     dataIndex: 'totalTime',
+            //     key: 'totalTime',
+            //     width:150,
+            // },
             {
                 title: '操作',
                 width:120,
                 fixed: 'right',
-                render:(text,record,index) => <>
-                    {
-                        ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
-                    }
-                    <Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
-                </>
+                render:(text,record,index) =><Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>
             },
         ],
         loading:false,
@@ -128,6 +122,9 @@ class WaitDone extends Component {
         payDetail:'',
         verifyPayDetail:'',
         contractDetail:'',
+        JTreport:'',
+        recordReport:'',
+        noticeReport:'',
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -222,12 +219,20 @@ class WaitDone extends Component {
         this.setState({
             rowData:record,
             showToggle:2,
+            recordReport:'',
+            JTreport:'',
+            noticeReport:'',
         },async ()=>{
             if(record.type=='PROJECT_APPROVAL'||record.type=='PROJECT_OVER_APPROVAL'||record.type=='PROJECT_REPAYMENT_APPROVAL'){// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
                 await this.$ProjectDetail.resetTabKey();
                 this.setState({
                     parentState:this.$ProjectDetail.state
                 })
+                if(record.type=='PROJECT_APPROVAL'){
+                    this.downRecord();
+                    this.downReport();
+                    this.downNote();
+                }
             }
         })
         switch(record.type){
@@ -336,30 +341,73 @@ class WaitDone extends Component {
             }
         })
     }
-    downRecord = () => {
+    downRecord = () => {//审批记录
         API.GET(`/${API.ApiPath}/v1/project/approval/report`,{
             projectNo: this.state.rowData.businessNo,
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({recordReport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                    this.setState({recordReport:''});
             }
         })
     }
-    downReport = () => {
+    downReport = () => {//项目审批表（控股）
         API.GET(`/${API.ApiPath}/v1/project/group/report`,{
             projectNo: this.state.rowData.businessNo,
         }).then(res=>{
             if(res.code=='000000'){
-                window.open(res.data);
+                if(res.data){
+                    this.setState({JTreport:res.data});
+                }
             }else{
-                message.error(res.msg);
+                this.setState({JTreport:''});
+            }
+        })
+    }
+    downNote = () => {//审批通知书
+        API.GET(`/${API.ApiPath}/v1/project/approval/notice`,{
+            projectNo: this.state.rowData.businessNo
+        }).then(res=>{
+            if(res.code=='000000'){
+                if(res.data){
+                    this.setState({noticeReport:res.data});
+                }
+            }else{
+                this.setState({noticeReport:''});
             }
         })
     }
     getProjectDetail = record => {//项目信息
-		API.GET(`/${API.ApiPath}/v1/project/apply/view`,{
+        let apiDetailPath;
+        switch(record.typeDetail){
+            case 'LSG_DEBT_WTDK'://委托贷款
+            case 'LSG_DEBT_MGSZ'://明股实债
+            case 'LSG_DEBT_XTDK'://信托贷款
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
+                break
+            case 'LSG_CB'://可转债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/cb`;
+                break
+            case 'LSG_EB'://可交债
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/eb`;
+                break
+            case 'GQ_DIRECT'://非上市股权直投
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/direct`;
+                break
+            case 'GQ_STOCK_INCREASE'://二级市场定增
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/increase`;
+                break
+            case 'ZQ_STOCK_TRANS'://二级市场股票交易
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/stock/trans`;
+                break
+            case 'JJ_FUND'://证券投资基金
+                apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
+                break
+        }
+		API.GET(apiDetailPath,{
 			projectApplyId:record.businessPrimaryKey,
 		}).then(res=>{
             if(res.code=='000000'){
@@ -424,8 +472,8 @@ class WaitDone extends Component {
 		})
     }
     getOverDetail = record => {//结束信息
-		API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
-			projectApplyId:record.businessPrimaryKey,
+		API.GET(`/${API.ApiPath}/v1/project/over/view`,{
+			projectNo:record.businessNo,
 		}).then(res=>{
             if(res.code=='000000'){
                 this.$DetailRecords.getList(res.data.processId);
@@ -554,8 +602,6 @@ class WaitDone extends Component {
                 this.setState({
                     contractDetail:res.data
                 })
-            }else{
-                message.error(res.msg);
             }
         })
     }
@@ -603,13 +649,18 @@ class WaitDone extends Component {
         }else{
             recordList.push(<div style={{textAlign:'center'}}>暂无数据</div>)
         }
+        const isHaveReportAuth = authNameStr => {
+            const authStorageStr = JSON.stringify(window.localStorage.getItem('mockroute')||'');
+            let isAuth = authStorageStr?authStorageStr.includes(authNameStr):false;
+            return isAuth;
+        }
 		return (
 			<div className={`${Crmstyles.applyList}`}>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
-                    <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle">
+                    <Card bordered={false}  style={{marginBottom:'20px'}} className="common_cardStyle pps">
                         <Row>
                             <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
-                                <Col>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="流程类型：" name="type">
                                         <Select allowClear={true}>
                                             {
@@ -619,17 +670,17 @@ class WaitDone extends Component {
                                         </Select> 
                                     </Form.Item>
                                 </Col>
-                                <Col>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="流程名称：" name="searchName">
                                         <Input placeholder="请输入流程名称"/>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="申请人：" name="applyName">
                                         <Input placeholder="请输入申请人名称"/>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="申请时间：">
                                         <Form.Item style={{display:"inline-block"}} name="startDate">
                                             <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
@@ -640,7 +691,7 @@ class WaitDone extends Component {
                                         </Form.Item>
                                     </Form.Item>
                                 </Col>
-                                <Col style={{marginBottom:'5px'}}>
+                                <Col style={{marginBottom:'15px'}}>
                                     <Form.Item label="处理时间：">
                                         <Form.Item style={{display:"inline-block"}} name="handleStartDate">
                                             <DatePicker placeholder="开始日期" format="YYYY-MM-DD"/>
@@ -651,10 +702,10 @@ class WaitDone extends Component {
                                         </Form.Item>
                                     </Form.Item>
                                 </Col>
-                                <Col>
+                                <Col >
                                     <Button onClick={this.search} className="goldBtn">查询</Button>
                                 </Col>
-                                <Col>
+                                <Col >
                                     <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                 </Col>
                             </Form>
@@ -703,7 +754,7 @@ class WaitDone extends Component {
                     {
                         // 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
                         this.state.rowData.type=='PROJECT_APPROVAL'||this.state.rowData.type=='PROJECT_OVER_APPROVAL'||this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'?
-                        <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.projectDetailMsg} repayMsg={this.state.projectRepayMsg} financeMsg={this.state.projectFinanceMsg} contractMsg={this.state.ProjectContractMsg} overMsg={this.state.projectOverMsg}/>:null
+                        <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.projectDetailMsg} repayMsg={this.state.projectRepayMsg} financeMsg={this.state.projectFinanceMsg} contractMsg={this.state.ProjectContractMsg} overMsg={this.state.projectOverMsg} listType="projectList"/>:null
                     }
                     {
                         // 担保信息、担保解除信息
@@ -750,14 +801,21 @@ class WaitDone extends Component {
                     <p className="fullScreenTitle">
                         <span>审批记录</span>
                         {
-                            this.state.rowData.type=='PROJECT_APPROVAL'?
+                            this.state.rowData.type=='PROJECT_APPROVAL'&&this.state.projectDetailMsg.processTaskType=='END_NODE'?
                             <span style={{float:'right'}} >
-                                <a className="goldLink" onClick={this.downRecord}>下载</a>
-                                <a className="goldLink" onClick={this.downReport}>批单</a>
+                                {
+                                    (isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null
+                                }
+                                {
+                                    (isHaveReportAuth('审批记录')&&this.state.recordReport)?<a className="goldLink" target="blank" href={this.state.recordReport}>审批记录 </a>:null
+                                }
+                                {
+                                    (isHaveReportAuth('审批通知书')&&this.state.projectDetailMsg.declareType!='POOL_ENTRY'&&this.state.noticeReport)?<a className="goldLink"target="blank" href={this.state.noticeReport}>审批通知书</a>:null
+                                }
                             </span>:null
                         }
                     </p>
-                    <Records onRef={ref => this.$DetailRecords=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$DetailRecords=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">修订记录</p>
@@ -772,7 +830,7 @@ class WaitDone extends Component {
                         <span>支付审批记录</span>
                         <span style={{position:'absolute',right:'50px',fontSize:'14px',color:'#7B7D86'}}>{this.state.rowData.sourceChannel=='OA_FINANCE_EXPENSE'?'OA用款审批单':''}</span>
                     </p>
-                    <PayVerifyDetail detailMsg={this.state.payDetail} keyStatus={2} detailMsg={this.state.verifyPayDetail} openVerifyDetail={e=>this.openRecords(e)}/>
+                    <PayVerifyDetail  keyStatus={2} detailMsg={this.state.verifyPayDetail} openVerifyDetail={e=>this.openRecords(e)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closePayVerifyDetail}>关 闭</Button>
                     </div>
@@ -780,7 +838,7 @@ class WaitDone extends Component {
                 <Modal title="审批记录" forceRender width={960} visible={this.state.modalVisible}  onCancel={this.closeVisible} footer={[
                     <Button className="goldBtn" onClick={this.closeVisible}>关闭</Button>
                 ]}>
-                    <Records onRef={ref => this.$WorkFlowRd=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$WorkFlowRd=ref}/>
                 </Modal>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant} zIndex={1001}
                     footer={[

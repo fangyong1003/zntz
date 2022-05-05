@@ -1,6 +1,6 @@
 import React, {Component} from 'react'
 import { Divider, Modal, Button } from 'antd'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import '@assets/css/public.scss'
 export default class ReliveDetail extends Component {
     state = {
@@ -46,7 +46,7 @@ export default class ReliveDetail extends Component {
                     footer={[
                         <Button className="goldBtn" onClick={this.closeRecords}>关 闭</Button>,
                     ]}>
-                    <Records onRef={ref => this.$RecordDetail=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$RecordDetail=ref}/>
                 </Modal>
             </div>
         )

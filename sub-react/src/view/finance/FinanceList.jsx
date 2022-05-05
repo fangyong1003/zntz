@@ -5,7 +5,7 @@ import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { tableStyleFun, formatDate } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -170,18 +170,15 @@ class FinanceList extends Component {
             showToggle:2,
             rowData:record,
         },()=>{
-            if(this.state.showToggle==true){
-                this.$Records.getList(record.processId);
-                API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
-                    if(res.code=='000000'){
-                        this.setState({
-                            detail:res.data
-                        })
-                    }else{
-                        message.error(res.msg)
-                    }
-                })
-            }
+            this.$Records.getList(record.processId);
+            API.GET(`/${API.ApiPath}/v1/finance/expense/view/no`,{financeExpenseNo:record.expenseNo}).then(res=>{
+                if(res.code=='000000'){
+                    this.setState({detail:res.data})
+                }else{
+                    this.setState({detail:''})
+                    message.error(res.msg)
+                }
+            })
         })
     }
     cancelModal = () => {
@@ -224,13 +221,13 @@ class FinanceList extends Component {
                     </Row>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==2?'':'none'}`}}>
-                    <p className="fullScreenTitle">查看担保品</p>
+                    <p className="fullScreenTitle">查看</p>
                     <FinanceDetail detailMsg={this.state.detail} warrantFun={this.lookWarrentDetail}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                 </div>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}
                     footer={[

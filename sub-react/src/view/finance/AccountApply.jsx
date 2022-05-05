@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Popconfirm } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { tableStyleFun, isChinese } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -84,6 +84,7 @@ class AccountApply extends Component {
             },
         ],
         loading:false,
+        loadings:false,
         listData:[],
         total:0,
         pageNum:1,
@@ -385,14 +386,21 @@ class AccountApply extends Component {
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
+        this.setState({
+            loadings:true
+        })
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/submit`,para).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    loadings:false
                 },()=>this.getList())
                 message.success(res.msg);
 			}else{
+                this.setState({
+                    loadings:false
+                })
 				message.error(res.msg)
 			}
 		})
@@ -434,13 +442,20 @@ class AccountApply extends Component {
             direct:values.direct,
             applyRemark:values.applyRemark,
         }
+        this.setState({
+            loadings:true
+        })
 		API.POST(`/${API.ApiPath}/v1/finance/account/apply/save`,para).then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     showToggle:1,
                     pageNum:1,
+                    loadings:false
                 },()=>this.getList())
 			}else{
+                this.setState({
+                    loadings:false
+                })
 				message.error(res.msg)
 			}
 		})
@@ -498,7 +513,7 @@ class AccountApply extends Component {
                         <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.editTitle}</p>
@@ -539,7 +554,7 @@ class AccountApply extends Component {
                                             <Form.Item label="开户行名称：" name="bankNameAlias" rules={[{ required: true, message: '不能为空' }]}>
                                                 <Select showSearch labelInValue filterOption={false} onSearch={this.handleBankSearch} value={this.state.searchBankName} onChange={(value,option)=>this.bankChange(value,option)}>
                                                     {
-                                                        (this.state.bankOption || []).map(item=><Option value={item.lineNumber} key={item.lineNumber} name={item.name}>{item.branchAlias}</Option>)
+                                                        (this.state.bankOption || []).map(item=><Option value={item.bankNo} key={item.bankNo} name={item.name}>{item.subbranch}</Option>)
                                                     }
                                                 </Select>
                                             </Form.Item>
@@ -585,8 +600,8 @@ class AccountApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelSubmit}>取 消</Button>
-                        <Button className="defaultBtn" onClick={()=>this.submitForm(1)}>保 存</Button>
-                        <Button className="goldBtn" onClick={this.submitToApply}>提 交</Button>
+                        <Button className="defaultBtn" loading={this.state.loadings} onClick={()=>this.submitForm(1)}>保 存</Button>
+                        <Button className="goldBtn" loading={this.state.loadings} onClick={this.submitToApply}>提 交</Button>
                     </div>
                 </div>
 			</div>

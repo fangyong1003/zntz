@@ -2,7 +2,7 @@ import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Tabs } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { tableStyleFun } from '@public/'
@@ -214,7 +214,7 @@ class AccountVerify extends Component {
 			<div>
                 <div style={{display:`${this.state.showToggle==1?'':'none'}`}}>
                     <Tabs defaultActiveKey="1" onChange={this.tabCallBack} className="common_tab_card">
-                        <TabPane tab="待处理" key="1">
+                        <TabPane tab="待审批" key="1">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
@@ -255,7 +255,7 @@ class AccountVerify extends Component {
                                 </Col>
                             </Row>
                         </TabPane>
-                        <TabPane tab="已处理" key="2">
+                        <TabPane tab="已审批" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
                                     <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{type:''}}>
@@ -305,7 +305,7 @@ class AccountVerify extends Component {
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
@@ -316,7 +316,7 @@ class AccountVerify extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Records=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                 </div>
 			</div>
 		)

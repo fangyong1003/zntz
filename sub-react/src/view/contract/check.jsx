@@ -7,13 +7,12 @@ import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
 import '@assets/css/crmVerify.scss'
 import ContractShowcheck from '@/components/contract/contractShowcheck.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
-import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import { withRouter } from 'react-router-dom'
 import {tableStyleFun,filterQueryString } from '@public/'
 const { TabPane } = Tabs;
 const { TextArea } = Input;
+const { Option } = Select;
 class TransferCrmVerify extends Component {
   formRef = React.createRef();
   formRef1 = React.createRef();
@@ -21,9 +20,9 @@ class TransferCrmVerify extends Component {
         visibles:false, 
         list: [
           {
-            title: '编号',
-            dataIndex: 'contractNo',
-            key: 'contractNo',
+            title: '标题',
+            dataIndex: 'contractProcessName',
+            key: 'contractProcessName',
             width:190
           },
           {
@@ -100,9 +99,9 @@ class TransferCrmVerify extends Component {
         ],
         list1: [
           {
-            title: '编号',
-            dataIndex: 'contractNo',
-            key: 'contractNo',
+            title: '标题',
+            dataIndex: 'contractProcessName',
+            key: 'contractProcessName',
             width:190
           },
           {
@@ -227,7 +226,8 @@ class TransferCrmVerify extends Component {
         customList1:[],
         typeOption:[],
         remindList:[],
-        remindOption:[]
+        remindOption:[],
+		termTagVal:'',
       }
   	componentWillMount(){
   		this.getList();
@@ -376,7 +376,7 @@ class TransferCrmVerify extends Component {
   verify=(obj)=>{
     this.setState({
       isShow:3,
-      title:'审批客户',
+      title:'审批',
       columns:{},
       processId:obj.processId,
       rowData:obj
@@ -539,11 +539,15 @@ class TransferCrmVerify extends Component {
       this.resets2();
       this.handleSearch();
       this.setState({
+		termTagVal:'',
         isShow:4,
         title:'新增合同台账'
       })
     }
 
+	isHaveTermTag = val => {
+		this.setState({termTagVal:val})
+	}
 
     edit=(obj)=>{
       this.formRef.current.resetFields();
@@ -578,9 +582,10 @@ class TransferCrmVerify extends Component {
             }
   
 
-            console.log(forms);
             this.setState({
+			        termTagVal:forms.termTag,
               forms:forms,
+              contractNo:obj.contractNo,
               fileList:fileNewArr,
               selectList1:forms.otherCustomerList,
               selectList:forms.weCustomerList,
@@ -588,7 +593,12 @@ class TransferCrmVerify extends Component {
   
              this.formRef.current.setFieldsValue({
               amount:forms.amount,
-              termNum:forms.termNum,
+			  termTag:forms.termTag,
+			  termObj:{
+				  termNum:forms.termNum,
+				  termUnit:forms.termUnit,
+			  },
+			  noTermRemark:forms.noTermRemark,
               signTime:moment(forms.signTime),
               contractContent:forms.contractContent,
               type:forms.type,
@@ -719,8 +729,8 @@ handleClose1=(i)=>{
 }
 
 
-onFinish = () => {
-  const fieldsValue =  this.formRef.current.validateFields();
+onFinish = async () => {
+const fieldsValue =  await this.formRef.current.validateFields();
   let my =[];
   let dui =[];
 
@@ -732,13 +742,15 @@ onFinish = () => {
     dui.push(this.state.selectList1[i].customerNo)
   }
 
-  console.log(dui);
   let params ={
     ...this.formRef.current.getFieldsValue(),
+    termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
+    termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
     weCustomerNoList:my,
     otherCustomerNoList:dui,
-
+    contractNo:this.state.contractNo
   }
+  delete params.termObj;
   let contractFile =[]
   if(this.state.fileList){
     for(var i in this.state.fileList){
@@ -746,8 +758,6 @@ onFinish = () => {
     }
     params.contractFile = contractFile.join(',');
   }
-  params.termUnit= 'MONTH';
-  console.log(params);
   API.POST('/znd/v1/contract/book/save',params).then((res)=>{
     console.log(res);
     if(res.code === '000000'){
@@ -764,7 +774,6 @@ onFinish = () => {
 
 
 onFinish1 = () => {
-  const fieldsValue =  this.formRef1.current.validateFields();
   let params ={
     ...this.formRef1.current.getFieldsValue(),
     contractNo:this.state.contractNo
@@ -910,23 +919,27 @@ del=(id)=>{
 
     const bb =[];
     bb.push(
-      <Row >
-              <div className="bbt">
-                <Form.Item  label="提醒时间" name="remindTime"  className="labelWidth"  rules={[{required: true,message: '请选择提醒时间',},]}>
-                      <DatePicker placeholder="提醒时间" />
-                </Form.Item>
-                <Form.Item  label="提醒方式"className="labelWidth"  name="remindType"  rules={[{required: true,message: '请选择提醒方式',},]}>
-                      <Select>
-                       {remind}
-                    </Select>
-                  </Form.Item>
-          </div>
-          <div className="bbts">
-              <Form.Item  label="提醒内容"   name="remindRemark"  rules={[{required: true,message: '请输入提醒内容',},]}>
-                  <TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks' placeholder="请输入提醒内容" style={{width:'100%',borderRadius:'4px'}} maxLength={500} showCount   rules={[{required: true,message: '请输入提醒内容',},]}/>
-              </Form.Item>
-          </div>
-      </Row>
+		<>
+			<Row>
+				<Col span={12}>
+					<Form.Item  label="提醒时间" name="remindTime"  className="labelWidth"  rules={[{required: true,message: '请选择提醒时间',}]}>
+						<DatePicker placeholder="提醒时间" />
+					</Form.Item>
+				</Col>
+				<Col span="12">
+					<Form.Item  label="提醒方式"className="labelWidth"  name="remindType"  rules={[{required: true,message: '请选择提醒方式',}]}>
+						<Select>{remind}</Select>
+					</Form.Item>
+				</Col>
+			</Row>
+			<Row>
+				<Col span={24}>
+					<Form.Item  label="提醒内容"   name="remindRemark"  rules={[{required: true,message: '请输入提醒内容',}]}>
+						<TextArea autoSize={{ minRows: 5, maxRows: 10 }} className='remarks fillTextarea' placeholder="请输入提醒内容" maxLength={500} showCount   rules={[{required: true,message: '请输入提醒内容',},]}/>
+					</Form.Item>
+				</Col>
+			</Row>
+		</>
     )
 
 
@@ -972,29 +985,53 @@ del=(id)=>{
                <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
                    <Input  addonAfter="元"/> 
                 </Form.Item>
-              <Form.Item  label="合同履行情况" name="status"  className="labelWidth" >
+              <Form.Item  label="合同履行情况" name="status"  className="labelWidth"  rules={[{required: true,message: '请选择',},]}>
                     <Select>
                        <Select.Option key={0}>未签约</Select.Option>
                        <Select.Option key={1}>履行过程中</Select.Option>
-                       <Select.Option key={2}>已签约</Select.Option>
+                       <Select.Option key={2}>已结束</Select.Option>
                   </Select>
               </Form.Item>
-              <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime">
+              <Form.Item  label="合同签订日期"className="labelWidth"  name="signTime" rules={[{required: true,message: '请选择',},]}>
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
           </div>
           <div className="FromRow">
-                <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
-                   <Input addonAfter="月"/> 
-                </Form.Item>
-                <Form.Item  label="合同类别"   className="labelWidth" name="type"  rules={[{required: true,message: '请选择合同类别',},]}>
-                   <Select >
-                        {types}
-                  </Select>           
-                </Form.Item>
+			<Form.Item  label="是否有合同期限" className="labelWidth"  name="termTag"  rules={[{required: true,message: '请选择是否有合同期限',},]}>
+				<Select onChange={this.isHaveTermTag}>
+					<Option value="1">是</Option>
+					<Option value="0">否</Option>
+				</Select>
+			</Form.Item>
+			{
+				this.state.termTagVal==1?
+				<Form.Item  label="合同期限"   className="labelWidth unitFormItem" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} >
+					<Input.Group style={{marginTop:24}}>
+						<Form.Item name={['termObj','termNum']} rules={[{ required: true, message: '合同期限不能为空' }]}>
+							<Input placeholder="请输入"/>
+						</Form.Item>
+						<Form.Item name={['termObj','termUnit']} rules={[{ required: true, message: '合同期限单位不能为空' }]}>
+							<Select>
+								<Option value="MONTH">月</Option>
+								<Option value="QUARTER">季</Option>
+								<Option value="YEAR">年</Option>
+							</Select>
+						</Form.Item>
+					</Input.Group>
+				</Form.Item>:
+				<Form.Item  label="合同期限" className="labelWidth"  name="noTermRemark">
+				  	<Input placeholder="请输入"/> 
+				</Form.Item>
+			}
+			<Form.Item  label="合同类别"   className="labelWidth" name="type"  rules={[{required: true,message: '请选择合同类别',},]}>
+				<Select >
+						{types}
+				</Select>           
+			</Form.Item>
           </div>
+
           <div className="ppt">
-              <Form.Item  label="我方单位"className="labelWidth"  >
+              <Form.Item  label="我方单位"className="labelWidth"  rules={[{required: true,message: '请选择'},]}>
                     <Select
                           showSearch
                           defaultActiveFirstOption={false}
@@ -1010,10 +1047,10 @@ del=(id)=>{
                       </Select>
                       <div className="tip"> 未搜索到我方单位请联系企管法务部新增</div>
               </Form.Item>
-              <div className="tagbox"> {selt}</div>
+              <div className="tagbox"><span style={{color:'#BA9152'}}>已选中：</span> {selt}</div>
           </div>
           <div className="ppt">
-              <Form.Item  label="对方单位"className="labelWidth"  >
+              <Form.Item  label="对方单位"className="labelWidth"  rules={[{required: true,message: '请选择'},]}>
                 <Select
                         showSearch
                         defaultActiveFirstOption={false}
@@ -1028,7 +1065,7 @@ del=(id)=>{
                         {Custom1}
                     </Select><span className="tip">未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</span>
               </Form.Item>
-              <div className="tagbox"> {selt1}</div>
+              <div className="tagbox"> <span style={{color:'#BA9152'}}>已选中：</span>{selt1}</div>
           </div>
           <div className="ppt">
               <Form.Item  label="合同主要内容"className="labelWidth" name="contractContent" rules={[{required: true,message: '请输入合同主要内容',},]}>
@@ -1101,12 +1138,12 @@ del=(id)=>{
                  
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
+                     <Button  className={`goldBorderBtn`} onClick={() =>this.addNew()}>新增</Button>
+                     <Button  className={`goldBorderBtn`} onClick={() =>this.download()}>导出</Button>
                  </Col>
              </Form>
            </Card>
@@ -1116,7 +1153,7 @@ del=(id)=>{
      						</Spin>
      				</Row>
            </TabPane>
-           <TabPane tab="已履行" key="2">
+           <TabPane tab="已结束" key="2">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline"  className={styles.filterForm}>
@@ -1133,11 +1170,11 @@ del=(id)=>{
                  
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button  className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.download()}>导出</Button>
                  </Col>
              </Form>
            </Card>

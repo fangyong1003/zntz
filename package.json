@@ -1,6 +1,6 @@
 {
   "name": "qiankun-example",
-  "version": "0.0.1",
+  "version": "2.0.0",
   "description": "qiankun demo",
   "main": "index.js",
   "dependencies": {

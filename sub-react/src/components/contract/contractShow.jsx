@@ -2,7 +2,8 @@ import React, {Component} from 'react'
 import {Button, Modal} from 'antd';
 import styles from '@assets/css/apply.module.scss';
 import '@assets/css/public.scss'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import { filterQueryString } from '@public/'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 class ContractShow extends Component {
   state={
     model:false
@@ -28,17 +29,33 @@ class ContractShow extends Component {
 
     let we=[];
     if(ot.weCustomerList){
-      ot.weCustomerList.map((it, i) =>we.push(
-        <span>{it.customerName}、</span>
-      )
+      ot.weCustomerList.map((it, i) =>{
+        if(i!=0){
+          we.push(
+            <span>、{it.customerName}</span>
+          )
+        }else{
+          we.push(
+            <span>{it.customerName}</span>
+          )
+        }
+      }
     )
     }
 
     let other=[];
     if(ot.otherCustomerList){
-      ot.otherCustomerList.map((it, i) =>other.push(
-        <span>{it.customerName} 、</span>
-      )
+      ot.otherCustomerList.map((it, i) =>{
+        if(i!=0){
+          other.push(
+            <span>、{it.customerName}</span>
+          )
+        }else{
+          other.push(
+            <span>{it.customerName}</span>
+          )
+        }
+      }
     )
     }
   
@@ -78,8 +95,12 @@ class ContractShow extends Component {
            <td className={styles.oddNum}>金额</td>
            <td className={styles.contentTd}>{ot.amount}</td>
            <td className={styles.oddNum}>合同期限</td>
-           <td className={styles.contentTd}>{ot.termNum}月</td>
-         </tr>		
+            {
+             ot.termTag==1?
+            <td className={styles.contentTd}>{ot.termNum}{ot.termUnitName}</td>:
+            <td className={styles.contentTd}>{ot.noTermRemark}</td>
+            }
+         </tr>
 		 <tr>
            <td className={styles.oddNum}>合同预签订日期</td>
            <td className={styles.contentTd}>{ot.signTime}</td>
@@ -87,7 +108,7 @@ class ContractShow extends Component {
            <td className={styles.contentTd}>
 			   {
 						ot.contractFile?(ot.contractFile.split(',').map((it, i) =>
-						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>合同附件</a>)):''
+						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>{filterQueryString(it)}</a>)):''
 				}</td>
          </tr>	
         <tr>
@@ -107,7 +128,7 @@ class ContractShow extends Component {
       if(ot.contractTransferApply){
         qq.push(
           <div>
-          <div className={styles.titles} style={{marginTop:20}}>移交原件</div>
+          <div className={styles.titles} style={{marginTop:20,marginBottom:15}}>移交原件</div>
           <table key={3} className={styles.tableStyle} >
           <tbody>
                 <tr>
@@ -118,7 +139,7 @@ class ContractShow extends Component {
                   </tr>
                   <tr>
                     <td className={styles.oddNum}>审批记录：</td>
-                    <td className={styles.contentTd} colSpan="3"><a onClick={this.showCheck}>查看</a></td>
+                    <td className={styles.contentTd} colSpan="3"><a className="goldLink"  onClick={this.showCheck}>查看</a></td>
                   </tr>
             </tbody>
             </table>
@@ -131,7 +152,7 @@ class ContractShow extends Component {
 			<div className={`${styles.applyList}`}>
 				{tt}
         {qq}
-        <Modal title="审批记录" forceRender width={960} visible={this.state.model}  onCancel={this.hdCancel} footer={[
+        <Modal title="审批记录" className='modalShow' forceRender width={960} visible={this.state.model}  onCancel={this.hdCancel} footer={[
           <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
       ]}>
         <WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/>

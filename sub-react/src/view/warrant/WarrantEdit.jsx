@@ -51,31 +51,33 @@ export default class WarrantEdit extends Component{
     getCurOption = async (value,type) => {//融资方模糊搜索
         let neture='';
         if(type==2||type==3){
-            neture = 'EXTERNAL';
+            neture = 'EXTERNAL';  //查询外部
         }
-        API.GET(`/${API.ApiPath}/v1/customer/bank/list/info`,{
-            customerName:value,
-            customerNature:neture,
+        API.POST(`/${API.ApiPath}/v1/customer/list`,{
+            searchName:value,
+            nature:neture,
+            pageSize:10,
+            pageNum:1,
         }).then(res=>{
             if(res.code=='000000'){
                 let arr,arrs,landArr;
-                let singleArr = [];
-                (res.data || []).forEach(item=>{
-                    if(singleArr.length<=0){
-                        singleArr.push(item);
-                    }else{
-                        let isIncludes = singleArr.find(element=>(item.customerNo==element.customerNo));
-                        if(isIncludes==undefined){
-                            singleArr.push(item);
-                        }
-                    }
-                })
+                // let singleArr = [];
+                // (res.data || []).forEach(item=>{
+                //     if(singleArr.length<=0){
+                //         singleArr.push(item);
+                //     }else{
+                //         let isIncludes = singleArr.find(element=>(item.customerNo==element.customerNo));
+                //         if(isIncludes==undefined){
+                //             singleArr.push(item);
+                //         }
+                //     }
+                // })
                 if(type==1){//债权人
-                    arr = singleArr;
+                    arr = res.data.listSearchDTOList || [];;
                 }else if(type==2){//债务人
-                    arrs = singleArr;
+                    arrs = res.data.listSearchDTOList || [];;
                 } else if(type==3){//保证人
-                    landArr = singleArr;
+                    landArr = res.data.listSearchDTOList || [];;
                 }
                 this.setState({
                     curOption:arr,
@@ -111,7 +113,7 @@ export default class WarrantEdit extends Component{
                     <Form.Item label="债权人：" name="creditorCustomerNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,1)} disabled={this.props.fatherState.reSign}>
                             {
-                                (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.bankAccountName}</Option>)
+                                (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                             }
                         </Select>
                     </Form.Item>
@@ -120,7 +122,7 @@ export default class WarrantEdit extends Component{
                     <Form.Item label="债务人：" name="debtorCustomerNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,2)} disabled={this.props.fatherState.reSign}>
                             {
-                                (this.state.curOptions||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.bankAccountName}</Option>)
+                                (this.state.curOptions||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                             }
                         </Select>
                     </Form.Item>
@@ -129,7 +131,7 @@ export default class WarrantEdit extends Component{
                     <Form.Item label="保证人名称：" name="customerNo" rules={[{ required: true, message: '不能为空' }]}>
                         <Select showSearch filterOption={false} onSearch={value=>this.getCurOption(value,3)} onChange={this.curChange}>
                             {
-                                (this.state.curOptionss||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.bankAccountName}</Option>)
+                                (this.state.curOptionss||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
                             }
                         </Select>
                     </Form.Item>

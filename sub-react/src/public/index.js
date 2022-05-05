@@ -156,3 +156,9 @@ export const authUrl = (url,props,extra) =>{
         }
       })
 }
+
+export const filterThousands = value => {//截取千分位
+    if(value){
+        return (value+ '').replace(/(\d{1,3})(?=(\d{3})+(?:$|\.))/g,'$1,');
+      }
+}

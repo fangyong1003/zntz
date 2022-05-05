@@ -7,7 +7,7 @@ import '@assets/css/crmapply.scss'
 import CrmShow from '../../components/crm/crmShow.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import { filterQueryString, tableStyleFun, isChinese, authUrl } from '@public/'
 const { TextArea } = Input;
 class Apply extends Component {
@@ -46,7 +46,7 @@ class Apply extends Component {
             dataIndex: 'type',
             key: 'type',
               width:120,
-            render:(text,record) =>(<div>{record.type=='PERSON'?'个人':'企业'}</div>)
+            render:(text,record) =>(<div>{this.typeStr(record.type)}</div>)
           },
           {
             title: '联系人姓名',
@@ -183,6 +183,23 @@ class Apply extends Component {
         break;
       case '3':
         return '失败'
+        break;
+    }
+  }
+
+  typeStr =(type)=>{
+    switch (type) {
+      case 'PERSON':
+        return '个人'
+        break;
+      case 'COMPANY':
+        return '有限公司'
+        break;
+      case 'PARTNERSHIP':
+        return '合伙企业'
+        break;
+      case 'INDIVIDUAL_BUSINESS':
+        return '个体工商户'
         break;
     }
   }
@@ -909,10 +926,10 @@ class Apply extends Component {
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
       for (var i in info.fileList){
-        if(this.state.type!='COMPANY'){
-          info.fileList[i].name = `身份证(${this.state.accountName})`
-        }else{
+        if(this.state.type=='COMPANY'||this.state.type=='INDIVIDUAL_BUSINESS'||this.state.type=='PARTNERSHIP'){
           info.fileList[i].name = `营业执照(${this.state.accountName})`
+        }else{
+          info.fileList[i].name = `身份证(${this.state.accountName})`
         }
       }
     } else if (info.file.status === 'error') {
@@ -975,10 +992,10 @@ class Apply extends Component {
 
   handleBank =(value,j,a) =>{
     for(var i in this.state.bankOpList){
-        if(value ==this.state.bankOpList[i].lineNumber){
+        if(value ==this.state.bankOpList[i].bankNo){
           let pp =  this.state.bankList;
-          pp[a].bankNo = this.state.bankOpList[i].lineNumber;
-          pp[a].bankName = this.state.bankOpList[i].branchAlias;
+          pp[a].bankNo = this.state.bankOpList[i].bankNo;
+          pp[a].bankName = this.state.bankOpList[i].subbranch;
             this.setState({
               bankList:pp
             })
@@ -1101,7 +1118,7 @@ class Apply extends Component {
     let banKoP =[];
     if(this.state.bankOpList){
       this.state.bankOpList.map((d,i) => banKoP.push(
-        <Select.Option key={d.lineNumber}>{d.branchAlias}</Select.Option>
+        <Select.Option key={d.bankNo}>{d.subbranch}</Select.Option>
       ));
     }
 
@@ -1197,14 +1214,14 @@ class Apply extends Component {
     let legalPath =[]
     if(this.state.legal.certPath){
       this.state.legal.certPath.split(',').map((item,i) =>{
-        legalPath.push(<div key={i}><a  className="goldLink" target="_blank" href={item}>法人身份证</a></div>)
+        legalPath.push(<div key={i}><a  className="goldLink" target="_blank" href={item}>证件</a></div>)
       })
     }
 
     let actualPath =[]
     if(this.state.actual.certPath){
       this.state.actual.certPath.split(',').map((item,j) =>{
-        actualPath.push(<div key={j}><a  className="goldLink" target="_blank" href={item}>实控人身份证</a></div>)
+        actualPath.push(<div key={j}><a  className="goldLink" target="_blank" href={item}>证件</a></div>)
       })
     }
 
@@ -1219,15 +1236,17 @@ class Apply extends Component {
                 </Form.Item>
                 <Form.Item  label="客户类型" className="labelWidth"   name="type" rules={[{required: true,message: '请选择客户类型',},]}>
                     <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange} >
-                      <Select.Option  value="COMPANY">企业</Select.Option>
                       <Select.Option  value="PERSON">个人</Select.Option>
+                      <Select.Option  value="COMPANY">有限公司</Select.Option>
+                      <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                      <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
                     </Select>
                 </Form.Item>
                 <Form.Item  label="客户性质"  className="labelWidth" >{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
               </div>
               <div className="FromRow">
               <Form.Item  label="证件类型"  className="labelWidth" >
-                  {this.state.type=='PERSON'?'身份证':'营业执照'}
+                  <div className='disInp'>{this.state.type=='PERSON'?'身份证':'营业执照'}</div>
                 </Form.Item>
 
                 <Form.Item  label="证件号"className="labelWidth"   name="certNumber" rules={[{required: true,message: '请填写证件号',},]}>
@@ -1258,7 +1277,7 @@ class Apply extends Component {
                 </Form.Item>
           </Row>
       )
-  }else{
+  }else if(this.state.type=='COMPANY'){
     qq.push(<Row >
       <div className="FromRow">
             <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
@@ -1267,8 +1286,10 @@ class Apply extends Component {
             </Form.Item>
             <Form.Item  label="客户类型"   className="labelWidth" name="type" rules={[{required: true,message: '请选择客户类型',},]}>
                 <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
-                  <Select.Option  value="COMPANY">企业</Select.Option>
                   <Select.Option  value="PERSON">个人</Select.Option>
+                  <Select.Option  value="COMPANY">有限公司</Select.Option>
+                  <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                  <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
                 </Select>
             </Form.Item>
 
@@ -1276,7 +1297,7 @@ class Apply extends Component {
             </div>
             <div className="FromRow">
             <Form.Item  label="证件类型"  className="labelWidth" >
-              {this.state.type=='PERSON'?'身份证':'营业执照'}
+               <div className='disInp'> {this.state.type=='PERSON'?'身份证':'营业执照'}</div>
             </Form.Item>
 
             <Form.Item  label="证件号"  className="labelWidth" name="certNumber" rules={[{required: true,message: '请填写客户名称',},]}>
@@ -1305,7 +1326,7 @@ class Apply extends Component {
             </Form.Item>
 
             <Form.Item  label="法人身份证号"  className="labelWidth" >
-              {this.state.legal?this.state.legal.legalIdNo:''}
+            <div className='disInp'>{this.state.legal?this.state.legal.legalIdNo:''}</div>
             </Form.Item>
             <Form.Item  label="法人身份证附件"  className="labelWidth">
                 {legalPath!=''?legalPath:'暂无附件'}
@@ -1332,7 +1353,7 @@ class Apply extends Component {
             }
             { this.state.isleagle?'':
                   <Form.Item  className="labelWidth" label="实控人身份证号" >
-                      {this.state.actual?this.state.actual.actualIdNo:''}
+                     <div className='disInp'>{this.state.actual?this.state.actual.actualIdNo:''}</div>
                   </Form.Item>
             }
            
@@ -1360,7 +1381,219 @@ class Apply extends Component {
               </Form.Item>
 
               <Form.Item  label="联系人电话"  className="labelWidth" >
-                {this.state.relate?this.state.relate.relatedNumber:''}
+              <div className='disInp'>{this.state.relate?this.state.relate.relatedNumber:''}</div>
+              </Form.Item>
+              <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
+                 <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 
+              </Form.Item>
+ 
+            </div>
+            <div className="FromRows">
+            <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
+                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} onPreview={this.handlePreview}>
+                    <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                </Upload>
+              </Form.Item>
+              <Form.Item  label="其他资料" name="otherPath"  className="labelWidth">
+                <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1} onPreview={this.handlePreview}>
+                    <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                </Upload>
+              </Form.Item>
+              <div className="labelWidth"></div>
+                </div>
+        </Row>)
+  }else if(this.state.type=='PARTNERSHIP'){
+    qq.push(<Row >
+      <div className="FromRow">
+            <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
+            <Form.Item  label="客户名称"className="labelWidth"   name="name" rules={[{required: true,message: '请填写客户名称',},]}>
+              <Input onChange={this.changeName}/>
+            </Form.Item>
+            <Form.Item  label="客户类型"   className="labelWidth" name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+                <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
+                  <Select.Option  value="PERSON">个人</Select.Option>
+                  <Select.Option  value="COMPANY">有限公司</Select.Option>
+                  <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                  <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
+                </Select>
+            </Form.Item>
+            <Form.Item  label="客户性质"  className="labelWidth">{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
+            </div>
+            <div className="FromRow">
+            <Form.Item  label="证件类型"  className="labelWidth" >
+              {this.state.type=='PERSON'?'身份证':'营业执照'}
+            </Form.Item>
+            <Form.Item  label="证件号"  className="labelWidth" name="certNumber" rules={[{required: true,message: '请填写客户名称',},]}>
+              <Input />
+            </Form.Item>
+            <Form.Item   label="执行事务合伙人是委派代表"  className="labelWidth" name="legalActualConsistents" >
+               <Checkbox onChange={this.changeleagl} checked={this.state.legalActualConsistent=='1'}>是</Checkbox>
+            </Form.Item>
+          </div>
+          <div className="FromRow">
+            <Form.Item  label="执行事务合伙人"  className="labelWidth" name="legalName" >
+              <Select
+                  showSearch
+                  allowClear
+                  className="martop"
+                  placeholder={this.state.placeholder}
+                  defaultActiveFirstOption={false}
+                  filterOption={false}
+                  onSearch={this.handleSearch}
+                  onChange={this.handleLegal}
+                  onClear={this.clearLegal}
+                  >
+                  {options}
+                </Select>
+            </Form.Item>
+            <Form.Item  label="执行事务合伙人证件号"  className="labelWidth" >
+            <div className='disInp'>{this.state.legal?this.state.legal.legalIdNo:''}</div>
+            </Form.Item>
+            <Form.Item  label="执行事务合伙人证件附件"  className="labelWidth">
+                {legalPath!=''?legalPath:'暂无附件'}
+              </Form.Item>
+
+            </div>
+            <div className="FromRow">
+            { this.state.isleagle?'':
+                    <Form.Item  label="委派代表"  className="labelWidth" name="actualName">
+                      <Select
+                          showSearch
+                          allowClear
+                          className="martop"
+                          placeholder={this.state.placeholder}
+                          defaultActiveFirstOption={false}
+                          filterOption={false}
+                          onSearch={this.handleSearch}
+                          onChange={this.handleActual}
+                          onClear={this.clearActual}
+                          >
+                          {options}
+                        </Select>
+                    </Form.Item>
+            }
+            { this.state.isleagle?'':
+                  <Form.Item  className="labelWidth" label="委派代表证件号" >
+                       <div className='disInp'>{this.state.actual?this.state.actual.actualIdNo:''}</div>
+                  </Form.Item>
+            }
+           
+           { this.state.isleagle?'':
+                  <Form.Item  label="委派代表证件附件"  className="labelWidth">
+                    {actualPath!=''?actualPath:'暂无附件'}
+                  </Form.Item>
+              }
+          </div>
+          <div className="FromRow">
+              <Form.Item  label="联系人姓名"  className="labelWidth" name="relatedName">
+                <Select
+                    showSearch
+                    allowClear
+                    className="martop"
+                    placeholder={this.state.placeholder}
+                    defaultActiveFirstOption={false}
+                    filterOption={false}
+                    onSearch={this.handleSearch}
+                    onChange={this.handleRelate}
+                    onClear={this.clearRelate}
+                    >
+                    {options}
+                  </Select>
+              </Form.Item>
+
+              <Form.Item  label="联系人电话"  className="labelWidth" >
+              <div className='disInp'>{this.state.relate?this.state.relate.relatedNumber:''}</div>
+              </Form.Item>
+              <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
+                 <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 
+              </Form.Item>
+ 
+            </div>
+            <div className="FromRows">
+            <Form.Item  label="营业执照"  className="labelWidth" name="certPath" >
+                <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} onPreview={this.handlePreview}>
+                    <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                </Upload>
+              </Form.Item>
+              <Form.Item  label="其他资料" name="otherPath"  className="labelWidth">
+                <Upload action={`/${API.ApiPath}/v1/upload/file`}  multiple="true" fileList={this.state.fileList1} onChange={this.fileChange1} onPreview={this.handlePreview}>
+                    <Button className="defaultBtn" style={{height:'30px',lineHeight:'20px'}}><UploadOutlined/>上传文件</Button>
+                </Upload>
+              </Form.Item>
+              <div className="labelWidth"></div>
+                </div>
+        </Row>)
+  }else{
+    qq.push(<Row >
+      <div className="FromRow">
+            <Form.Item  label="customerNo"  name="customerNo"  style={{display:'none'}}><Input /></Form.Item>
+            <Form.Item  label="客户名称"className="labelWidth"   name="name" rules={[{required: true,message: '请填写客户名称',},]}>
+              <Input onChange={this.changeName}/>
+            </Form.Item>
+            <Form.Item  label="客户类型"   className="labelWidth" name="type" rules={[{required: true,message: '请选择客户类型',},]}>
+                <Select disabled={this.state.idis} className={styles.selrt} onChange={this.onGenderChange}>
+                  <Select.Option  value="PERSON">个人</Select.Option>
+                  <Select.Option  value="COMPANY">有限公司</Select.Option>
+                  <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                  <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
+                </Select>
+            </Form.Item>
+            <Form.Item  label="客户性质"  className="labelWidth">{this.state.nature=='INTERNAL'?'内部客户':'外部客户'}</Form.Item>
+            </div>
+            <div className="FromRow">
+            <Form.Item  label="证件类型"  className="labelWidth" >
+              {this.state.type=='PERSON'?'身份证':'营业执照'}
+            </Form.Item>
+            <Form.Item  label="证件号"  className="labelWidth" name="certNumber" rules={[{required: true,message: '请填写客户名称',},]}>
+              <Input />
+            </Form.Item>
+            <Form.Item  label="证件号"  className="labelWidth" style={{visibility:'hidden'}}>
+              <Input />
+            </Form.Item>
+          </div>
+          <div className="FromRow">
+            <Form.Item  label="经营者"  className="labelWidth" name="legalName" >
+              <Select
+                  showSearch
+                  allowClear
+                  className="martop"
+                  placeholder={this.state.placeholder}
+                  defaultActiveFirstOption={false}
+                  filterOption={false}
+                  onSearch={this.handleSearch}
+                  onChange={this.handleLegal}
+                  onClear={this.clearLegal}
+                  >
+                  {options}
+                </Select>
+            </Form.Item>
+            <Form.Item  label="经营者证件号"  className="labelWidth" >
+            <div className='disInp'> {this.state.legal?this.state.legal.legalIdNo:''}</div>
+            </Form.Item>
+            <Form.Item  label="经营者附件"  className="labelWidth">
+                {legalPath!=''?legalPath:'暂无附件'}
+              </Form.Item>
+
+            </div>
+          <div className="FromRow">
+              <Form.Item  label="联系人姓名"  className="labelWidth" name="relatedName">
+                <Select
+                    showSearch
+                    allowClear
+                    className="martop"
+                    placeholder={this.state.placeholder}
+                    defaultActiveFirstOption={false}
+                    filterOption={false}
+                    onSearch={this.handleSearch}
+                    onChange={this.handleRelate}
+                    onClear={this.clearRelate}
+                    >
+                    {options}
+                  </Select>
+              </Form.Item>
+
+              <Form.Item  label="联系人电话"  className="labelWidth" >
+              <div className='disInp'>{this.state.relate?this.state.relate.relatedNumber:''}</div>
               </Form.Item>
               <Form.Item  label="校验身份信息"  className="labelWidth" name="checktags" >
                  <Checkbox onChange={this.isvalidate}  checked={this.state.checkTag=='1'}>是</Checkbox> 
@@ -1395,6 +1628,9 @@ class Apply extends Component {
             <div className={styles.titles}>{this.state.title}</div>
             <Form
                  ref={this.formRef}
+                 labelAlign="left"
+                  labelWrap
+                  wrapperCol={{ flex: 1 }}
                 className="common_formStyle1 accountForm"
                 onFinish={this.onFinish}
               >
@@ -1444,8 +1680,10 @@ class Apply extends Component {
                   <Form.Item label="客户类型：" >
                       <Select onChange={this.handleChange1} value={this.state.type1}>
                         <Select.Option  value="">全部</Select.Option>
-                        <Select.Option  value="COMPANY">企业</Select.Option>
                         <Select.Option  value="PERSON">个人</Select.Option>
+                        <Select.Option  value="COMPANY">有限公司</Select.Option>
+                        <Select.Option  value="PARTNERSHIP">合伙企业</Select.Option>
+                        <Select.Option  value="INDIVIDUAL_BUSINESS">个体工商户</Select.Option>
                       </Select>
                   </Form.Item>
               </Col>
@@ -1507,7 +1745,7 @@ class Apply extends Component {
                       <Col span={8}></Col>
                       <Col span={8}>
                         <Form.Item  label="客户类型" >
-                         <div style={{lineHeight:'40px'}}> {this.state.checkIn.type==null?'':this.state.checkIn.type=='PERSON'?'个人':'企业'}</div>
+                         <div style={{lineHeight:'40px'}}> {this.state.checkIn.type==null?'':this.typeStr(this.state.checkIn.type)}</div>
                         </Form.Item>
                       </Col>
                       <Col span={8}>

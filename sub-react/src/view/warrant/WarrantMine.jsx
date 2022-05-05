@@ -5,7 +5,7 @@ import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
 import ReliveDetail from '@view/warrant/ReliveDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import PledgeEdit from '@/view/warrant/PledgeEdit.jsx'//质押
 import MortgageEdit from '@/view/warrant/MortgageEdit.jsx'//抵押
 import WarrantEdit from '@/view/warrant/WarrantEdit.jsx'//保证
@@ -648,7 +648,7 @@ class WarrantMine extends Component {
     }
     getProjectLists = value => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
-            name:value,
+            projectName:value,
 			pageNum:1,
             pageSize:100,
             projectTabTag:0,
@@ -1286,7 +1286,7 @@ class WarrantMine extends Component {
                                         <Col>
                                             <Button onClick={this.reset} className="defaultBtn">重置</Button>
                                         </Col>
-                                        <Col>
+                                        <Col style={{marginLeft:'auto'}}>
                                             <Button onClick={()=>this.addItem(1)} className="goldBorderBtn">新增</Button>
                                         </Col>
                                     </Form>
@@ -1387,7 +1387,7 @@ class WarrantMine extends Component {
                         this.state.rowData.status=='2'?
                         <Row style={{marginTop:'20px'}}>
                             <Col span={24}>
-                                <Button onClick={()=>this.addItem(1)} className="goldBorderBtn" onClick={this.resignUpdate}>重签{this.state.rowData.typeStr}</Button>
+                                <Button  className="goldBorderBtn" onClick={this.resignUpdate}>重签{this.state.rowData.typeStr}</Button>
                             </Col>
                         </Row>:null
                     }
@@ -1395,7 +1395,7 @@ class WarrantMine extends Component {
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <Records onRef={ref => this.$Recordss=ref}/>
+                    <WorkFlowRecord onRef={ref => this.$Recordss=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">{this.state.titleStr}担保品</p>                   
@@ -1462,7 +1462,7 @@ class WarrantMine extends Component {
                         this.state.rowData.processTaskType=='START_NODE'?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$RecordBack=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$RecordBack=ref}/>
                         </>
                         :null
                     }
@@ -1496,7 +1496,7 @@ class WarrantMine extends Component {
                         this.state.rowData.processTaskType=='START_NODE'?
                         <>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$RecordRelive=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$RecordRelive=ref}/>
                         </>
                         :null
                     }

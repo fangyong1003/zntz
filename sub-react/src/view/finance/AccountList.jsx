@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select } from 'antd';
 import AccountDetail from '@view/finance/AccountDetail.jsx'
-// import Records from '@/components/workFlow/Records.jsx'
+// import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { tableStyleFun } from '@public/'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
@@ -206,7 +206,7 @@ class AccountList extends Component {
                         <Button className="goldBtn" onClick={this.toggleModal}>关 闭</Button>
                     </div>
                     {/* <p className="fullScreenTitle">审批记录</p> */}
-                    {/* <Records onRef={ref => this.$Records=ref}/> */}
+                    {/* <WorkFlowRecord onRef={ref => this.$Records=ref}/> */}
                 </div>
 			</div>
 		)

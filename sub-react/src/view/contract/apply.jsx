@@ -8,11 +8,13 @@ import '@assets/css/crmVerify.scss'
 import '@assets/css/crmapply.scss'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
 import ContractShow from '../../components/contract/contractShow.jsx'
-import WorkFlowRd from '@/components/workFlow/workFlowRecord.jsx'
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import { filterQueryString, tableStyleFun,authUrl } from '@public/'
 const { TabPane } = Tabs;
+
 const { TextArea } = Input;
+const { Option } = Select;
 class ContractApply extends Component {
   formRef = React.createRef();
   formRef1 =React.createRef();
@@ -203,7 +205,8 @@ class ContractApply extends Component {
         customList1:[],
         selectList:[],
         selectList1:[],
-        flag:false
+        flag:false,
+		termTagVal:'',
       }
   	componentWillMount(){
   		this.getList();
@@ -213,7 +216,6 @@ class ContractApply extends Component {
       this.getQuery();//关联信息
   	}
     componentDidMount(){
-      console.log(this);
         if(this.getQueryStr()&&this.getQueryStr().visible=='show'){
             this.addNew();
             let tt = this.state.form;
@@ -237,7 +239,7 @@ class ContractApply extends Component {
               relatedInfoName:tt.relatedInfoName,
               amount:tt.amount,
               termNum:tt.termNum,
-              title:JSON.parse(window.localStorage.getItem('user')).name+'/'+ (tt.relatedInfoName||'')+date
+              title:'合同审批-'+JSON.parse(window.localStorage.getItem('user')).name+'-'+ (tt.relatedInfoName||'')+date
             })
         }
     }
@@ -303,6 +305,8 @@ class ContractApply extends Component {
       fileList:info.fileList
     })
   }
+
+
 
 
     getRange=()=>{
@@ -385,7 +389,7 @@ class ContractApply extends Component {
   show=(obj)=>{
     this.setState({
       isShow:2,
-      title:'查看客户',
+      title:'查看',
       columns:{},
       processId:obj.processId
     })
@@ -483,6 +487,11 @@ class ContractApply extends Component {
       this.setState({
         flag:false
       })
+      let today = new Date();
+            let date = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+            this.formRef.current.setFieldsValue({
+              title:'合同审批-'+JSON.parse(window.localStorage.getItem('user')).name+'-'+date
+            })
     }else{
       this.setState({
         flag:true
@@ -565,10 +574,13 @@ class ContractApply extends Component {
     })
   }
 
-
+  isHaveTermTag = val => {
+	  this.setState({termTagVal:val})
+  }
   //新增
   addNew=()=>{
     this.setState({
+	  termTagVal:'',
       isShow:4,
       title:'合同评审单'
     })
@@ -608,6 +620,7 @@ class ContractApply extends Component {
 
 
           this.setState({
+			    termTagVal:forms.termTag,
             form:forms,
             fileList:fileNewArr,
             selectList1:forms.otherCustomerList||[],
@@ -615,23 +628,27 @@ class ContractApply extends Component {
             flag:forms.relatedType!='none',
             projectList:[{'relatedInfoName':forms.relatedInfoName,'relatedInfoNo':forms.relatedInfoNo,'relatedInfoId':forms.relatedInfoId}]
           })
-
            this.formRef.current.setFieldsValue({
             amount:forms.amount,
             termNum:forms.termNum,
-            signTime:moment(forms.signTime),
+            signTime:forms.signTime==''?'':moment(forms.signTime),
             processRemark:forms.processRemark,
             title:forms.title,
             range:forms.range,
             type:forms.type,
             id:forms.id,
+            termTag:forms.termTag,
+            termObj:{
+              termNum:forms.termNum,
+              termUnit:forms.termUnit,
+            },
+		      	noTermRemark:forms.noTermRemark,
             relatedType:forms.relatedType,
             contractFile:forms.contractFile,
             relatedInfoId:forms.relatedInfoId,
             relatedInfoNo:forms.relatedInfoNo,
             relatedInfoName:forms.relatedInfoName
           })
-          console.log(this.state.selectList1);
 
         }else{
             message.error(res.msg);
@@ -643,11 +660,14 @@ class ContractApply extends Component {
     })
   }
 
-  onFinish = () => {
-    
+  onFinish = async () => {
+    const fieldsValue =  await this.formRef.current.getFieldValue();
     let my =[];
     let dui =[];
-
+    if(!fieldsValue.type){
+      message.error('请选择合同类型');
+      return false
+    }
     for(var i in this.state.selectList){
       my.push(this.state.selectList[i].customerNo)
     }
@@ -656,7 +676,6 @@ class ContractApply extends Component {
       dui.push(this.state.selectList1[i].customerNo)
     }
 
-    console.log(dui);
     let params ={
       ...this.formRef.current.getFieldsValue(),
       applyOperatorName:JSON.parse(window.localStorage.getItem('user')).name,
@@ -667,8 +686,11 @@ class ContractApply extends Component {
       weCustomerNoList:my,
       otherCustomerNoList:dui,
       relatedInfoId:this.state.form.relatedInfoId,
-      relatedInfoNo:this.state.form.relatedInfoNo
+      relatedInfoNo:this.state.form.relatedInfoNo,
+	  termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
+	  termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
     }
+    delete params.termObj;
     let contractFile =[]
     if(this.state.fileList){
       for(var i in this.state.fileList){
@@ -676,8 +698,6 @@ class ContractApply extends Component {
       }
       params.contractFile = contractFile.join(',');
     }
-    params.termUnit= 'MONTH';
-    console.log(params);
     API.POST('/znd/v1/contract/apply/save',params).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
@@ -700,8 +720,8 @@ class ContractApply extends Component {
   }
 
 
-  onFinishs=()=>{
-    const fieldsValue =  this.formRef.current.validateFields();
+  onFinishs= async () => {
+    const fieldsValue =  await this.formRef.current.validateFields();
  
     let my =[];
     let dui =[];
@@ -713,8 +733,6 @@ class ContractApply extends Component {
     for(var i in this.state.selectList1){
       dui.push(this.state.selectList1[i].customerNo)
     }
-
-    console.log(dui);
     let params ={
       ...this.formRef.current.getFieldsValue(),
       applyOperatorName:JSON.parse(window.localStorage.getItem('user')).name,
@@ -725,8 +743,11 @@ class ContractApply extends Component {
       weCustomerNoList:my,
       otherCustomerNoList:dui,
       relatedInfoId:this.state.form.relatedInfoId,
-      relatedInfoNo:this.state.form.relatedInfoNo
+      relatedInfoNo:this.state.form.relatedInfoNo,
+	  termNum:fieldsValue.termObj?fieldsValue.termObj.termNum:'',
+	  termUnit:fieldsValue.termObj?fieldsValue.termObj.termUnit:'',
     }
+    delete params.termObj;
     let contractFile =[]
     if(this.state.fileList){
       for(var i in this.state.fileList){
@@ -734,8 +755,6 @@ class ContractApply extends Component {
       }
       params.contractFile = contractFile.join(',');
     }
-    params.termUnit= 'MONTH';
-    console.log(params);
     API.POST('/znd/v1/contract/apply/submit',params).then((res)=>{
       console.log(res);
       if(res.code === '000000'){
@@ -1046,7 +1065,7 @@ class ContractApply extends Component {
          <div className="FromRow">
                 <Form.Item  label="id"  name="id"  style={{display:'none'}}><Input /></Form.Item>
                 <Form.Item  label="标题"className="labelWidth"   name="title">
-                  <Input  placeholder="发起人/项目名称-发起日年月日"  />
+                  <Input  placeholder="合同审批-发起人/项目名称-发起日年月日"  />
                 </Form.Item>
                 <Form.Item  label="发起人"   className="labelWidth" >
                 <div className="contents">{JSON.parse(window.localStorage.getItem('user')).name}</div>
@@ -1096,7 +1115,7 @@ class ContractApply extends Component {
                       </Select>
                       <div className="tip"> 未搜索到我方单位请联系企管法务部新增</div>
                 </Form.Item>
-                <div className={`tagbox ${selt!=''?styles.is_show:styles.is_hide}`}> {selt}</div>
+                <div className={`tagbox ${selt!=''?styles.is_show:styles.is_hide}`}><span style={{color:'#BA9152'}}>已选中：</span> {selt}</div>
             </div>
             <div className="ppt">
                 <Form.Item  label="对方单位"className="labelWidth"  >
@@ -1115,22 +1134,47 @@ class ContractApply extends Component {
                     </Select>
                   <div className="tip"> 未搜索到单位名称，请前往客户管理新增（若为我方单位，请联系企管法务部新增）</div>
                 </Form.Item>
-                <div className={`tagbox ${selt1!=''?styles.is_show:styles.is_hide}`}> {selt1}</div>
+                <div className={`tagbox ${selt1!=''?styles.is_show:styles.is_hide}`}><span style={{color:'#BA9152'}}>已选中：</span> {selt1}</div>
             </div>
             <div className="FromRow">
-                <Form.Item  label="金额"className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
+                <Form.Item  label="金额" className="labelWidth"  name="amount"  rules={[{required: true,message: '请输入金额',},]}>
                    <Input  addonAfter="元"/> 
                 </Form.Item>
-                <Form.Item  label="合同期限"   className="labelWidth" name="termNum"  rules={[{required: true,message: '请输入合同期限',},]}>
-                   <Input addonAfter="月"/> 
+                <Form.Item  label="是否有合同期限" className="labelWidth"  name="termTag"  rules={[{required: true,message: '请选择是否有合同期限',},]}>
+					<Select onChange={this.isHaveTermTag}>
+						<Option value="1">是</Option>
+						<Option value="0">否</Option>
+					</Select>
                 </Form.Item>
+				{
+					this.state.termTagVal==1?
+					<Form.Item  label="合同期限"   className="labelWidth unitFormItem" name="termObj"  rules={[{required: true,message: '请输入合同期限',},]} >
+						<Input.Group style={{marginTop:24}}>
+							<Form.Item name={['termObj','termNum']} rules={[{ required: true, message: '合同期限不能为空' }]}>
+								<Input placeholder="请输入"/>
+							</Form.Item>
+							<Form.Item name={['termObj','termUnit']} rules={[{ required: true, message: '合同期限单位不能为空' }]}>
+								<Select>
+									<Option value="MONTH">月</Option>
+									<Option value="QUARTER">季</Option>
+									<Option value="YEAR">年</Option>
+								</Select>
+							</Form.Item>
+						</Input.Group>
+					</Form.Item>:
+					<Form.Item  label="合同期限" className="labelWidth"  name="noTermRemark">
+						<Input placeholder="请输入"/> 
+					</Form.Item>
+				}
+          </div>
+          <div className="FromRow">
                 <Form.Item  label="合同预签订日期"className="labelWidth"  name="signTime"  rules={[{required: true,message: '请输入合同预签订日期',},]}>
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
-             </div>
+           </div>
              <div className="ppt"> 
                 <Form.Item  label="合同附件"   className="labelWidth" name="contractFile"  rules={[{required: true,message: '请上传合同附件',},]}>
-                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList} onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
+                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList}  onChange={this.fileChange} onPreview={handlePreview} multiple listType="picture-card">
                        {this.state.fileList.length >= 10 ? null : <PlusOutlined/>}
                     </Upload>
                 </Form.Item>
@@ -1149,7 +1193,7 @@ class ContractApply extends Component {
 			<div className={`${styles.applyList}`}>
         <div  className={`${styles.card_container} ${this.state.isShow==1?styles.is_show:styles.is_hide}`}>
           <Tabs defaultActiveKey="0"  className="common_tab_card" onChange={this.callbacks}>
-           <TabPane tab="审批中" key="1">
+           <TabPane tab="待审批" key="1">
 
              <Card bordered={false} hoverable={false} className="common_cardStyle noHover">
              <Form layout="inline" className={styles.filterForm}>
@@ -1173,11 +1217,11 @@ class ContractApply extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList(1)}>查询</Button>
+                     <Button  className={`defaultBtn`} onClick={() =>this.resets()}>重置</Button>
                  </Col>
                  <Col style={{marginLeft:'auto'}}>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.addNew()}>新增</Button>
+                     <Button  className={`goldBorderBtn`} onClick={() =>this.addNew()}>新增</Button>
                  </Col>
              </Form>
            </Card>
@@ -1210,8 +1254,8 @@ class ContractApply extends Component {
                      </Form.Item>
                  </Col>
                  <Col>
-                     <Button type="primary" className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
-                     <Button type="primary" className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
+                     <Button  className={`goldBtn`} onClick={() =>this.getList1(1)}>查询</Button>
+                     <Button  className={`defaultBtn` } onClick={() =>this.resets1()}>重置</Button>
                  </Col>
              </Form>
            </Card>
@@ -1256,7 +1300,7 @@ class ContractApply extends Component {
 
       <div  className={`${styles.addOredit} ${this.state.isShow==4?styles.is_show:styles.is_hide} common_cardsStyleForApply` }>
         <div className={styles.titles}>{this.state.title}</div>
-        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} initialValues={{title: `${JSON.parse(window.localStorage.getItem('user')).name}-${date}`}} >
+        <Form   ref={this.formRef} className="common_formStyle1 accountForm" onFinish={this.onFinish} initialValues={{title: `合同审批-${JSON.parse(window.localStorage.getItem('user')).name}-${date}`}} >
         {qq}
           <Col span={24} className={styles.btns} >
                       <Button className="defaultBtn" onClick={this.hdCancel}>取消</Button>

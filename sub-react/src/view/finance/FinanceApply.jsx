@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col, Table, message, Spin, Button, Form, Input, Pagination, Card, Select, Upload, DatePicker, Popconfirm, Modal } from 'antd';
 import FinanceDetail from '@view/finance/FinanceDetail.jsx'
-import Records from '@/components/workFlow/Records.jsx'
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import WarrentDetail from '@view/warrant/WarrentDetail.jsx'
 import MortgageDetail from '@view/warrant/MortgageDetail.jsx'
 import PledgeDetail from '@view/warrant/PledgeDetail.jsx'
@@ -232,7 +232,7 @@ class FinanceApply extends Component {
     }
     getProjectLists = async value => {
 		API.POST(`/${API.ApiPath}/v1/project/list`,{
-            name:value,
+            projectName:value,
 			pageNum:1,
             pageSize:100,
             projectTabTag:0,
@@ -642,10 +642,11 @@ class FinanceApply extends Component {
                         applyRemark:values.applyRemark,
                         detailList:arr
                     }
+                    this.setState({
+                        submitLoading:true
+                    })
                     API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
-                        this.setState({
-                            submitLoading:true
-                        })
+                       
                         if(res.code=='000000'){
                             message.success(res.msg);
                             this.setState({
@@ -682,14 +683,21 @@ class FinanceApply extends Component {
                 applyRemark:values.applyRemark,
                 detailList:arr
             }
+            this.setState({
+                submitLoading:true
+            })
             API.POST(`/${API.ApiPath}/v1/finance/expense/submit`,formData).then(res=>{
                 if(res.code=='000000'){
                     message.success(res.msg);
                     this.setState({
                         showToggle:1,
                         pageNum:1,
+                        submitLoading:false
                     },()=>this.getList())
                 }else{
+                    this.setState({
+                        submitLoading:false
+                    })
                     message.error(res.msg)
                 }
             })
@@ -744,10 +752,11 @@ class FinanceApply extends Component {
             applyRemark:values.applyRemark,
             detailList:arr
         }
+        this.setState({
+            saveLoading:true,
+        })
 		API.POST(`/${API.ApiPath}/v1/finance/expense/save`,formData).then(res=>{
-            this.setState({
-                saveLoading:true,
-            })
+          
             if(res.code=='000000'){
                 message.success(res.msg);
                 this.setState({
@@ -873,7 +882,7 @@ class FinanceApply extends Component {
                     {
                         this.state.rowData.status==1||this.state.rowData.status==2?<>
                             <p className="fullScreenTitle">审批记录</p>
-                            <Records onRef={ref => this.$Records=ref}/>
+                            <WorkFlowRecord onRef={ref => this.$Records=ref}/>
                         </>:null
                     }
                 </div>
@@ -950,10 +959,10 @@ class FinanceApply extends Component {
                         </Row>
                         <Row>
                             <Col lg={{span:12}}>
-                                <Form.Item label="用款总金额（小写）：" className="longLabel" style={{lineHeight:'40px'}}>￥{this.state.countNum}元</Form.Item>
+                                <Form.Item label="用款总金额（小写）：" style={{marginBottom:0,lineHeight:'40px'}} className="longLabel" >￥{this.state.countNum}元</Form.Item>
                             </Col>
                             <Col lg={{span:12}}>
-                                <Form.Item label="用款总金额（大写）：" className="longLabel" style={{lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
+                                <Form.Item label="用款总金额（大写）：" className="longLabel" style={{marginBottom:0,lineHeight:'40px'}}>{chineseStr(this.state.countNum)}</Form.Item>
                             </Col>
                         </Row>
                         <Row>

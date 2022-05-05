@@ -65,6 +65,7 @@ export default class StatementList extends Component {
             type:'',
             upAmount:'',
             lowAmount:'',
+            accountName:'',
         },
     }
     UNSAFE_componentWillMount(){
@@ -87,6 +88,7 @@ export default class StatementList extends Component {
             lowAmount:this.state.formValue.lowAmount,
             pageNum:this.state.pageNum,
             pageSize:this.state.pageSize,
+            accountName:this.state.formValue.accountName 
 		}).then(res=>{
             this.setState({
                 loading:false,
@@ -122,6 +124,7 @@ export default class StatementList extends Component {
         const values = await this.formRef.current.getFieldsValue();
         this.state.formValue.accountId = values.accountId;
         this.state.formValue.type = values.type;
+        this.state.formValue.accountName = values.accountName;
         this.setState({
             formValue:this.state.formValue,
             pageNum:1,
@@ -185,8 +188,8 @@ export default class StatementList extends Component {
                                 </Form.Item>
                             </Col>
                             <Col>
-                                <Form.Item label="账户名称：">
-                                    <Input placeholder="请输入账户名查询"/>
+                                <Form.Item label="账户名称：" name='accountName'>
+                                    <Input placeholder="请输入账户名查询" />
                                 </Form.Item>
                             </Col>
                             <Col className="marginTopScope">

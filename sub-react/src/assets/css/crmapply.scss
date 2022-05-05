@@ -14,6 +14,11 @@ $goldColor: #BA9152;//金色
             padding: 15px 0;
         }
     }
+    .tps{
+      .ant-form-item-label{
+        width: 180px;
+      }
+    }
     .ant-select:not(.ant-select-customize-input) .ant-select-selector{
         border-radius: 4px;
         &:hover{
@@ -168,6 +173,9 @@ $goldColor: #BA9152;//金色
   .ant-form-item-label{
       line-height: 40px!important;
   }
+  .ant-form-item-label-wrap{
+    line-height: 20px!important;
+  }
   .ant-select-selection-item{
       line-height: 40px!important;
   }
@@ -188,7 +196,7 @@ $goldColor: #BA9152;//金色
 }
 
 .common_cardsStyleForApply{
-  margin-bottom:20px;
+  // margin-bottom:20px;
   .ant-select,.ant-input,.ant-picker,.ant-select-selector,.ant-picker-input,.ant-input-group{
       width: 220px;
       height: 40px!important;
@@ -220,6 +228,9 @@ $goldColor: #BA9152;//金色
       .ant-form-item-label{
           line-height: 40px!important;
       }
+  }
+  .ant-form-item-label > label{
+    height: 40px;
   }
   .ant-select-selection-item-content{
     line-height: 22px !important;
@@ -326,5 +337,21 @@ $goldColor: #BA9152;//金色
   .chosne{
     float: left;
     margin-top: -45px;
+  }
+}
+.unitFormItem{
+  .ant-form-item{
+      display: inline-block;
+      .ant-form-item-control-input-content>input{
+          width: 160px;
+      }
+      .ant-form-item-control-input-content>.ant-select{
+          width: 60px;
+      }
+      
+      .ant-form-item-control-input-content>.ant-select,
+      .ant-form-item-control-input-content>input{
+          vertical-align: middle;
+      }
   }
 }

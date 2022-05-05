@@ -35,4 +35,8 @@
     margin-top: 4px;
   }
 }
-
+.fillTextarea{
+  textarea.ant-input{
+    width:100%;
+  }
+}
