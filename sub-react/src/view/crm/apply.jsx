@@ -133,8 +133,8 @@ class Apply extends Component {
         checkIn:{},
         isShow:1, //1 显示列表 2显示操作 3显示修改记录
         isleagle:false,
-        checkTag:0,
-        legalActualConsistent:0,
+        checkTag:'0',
+        legalActualConsistent:'0',
         isModalVisible:false,
         type:'PERSON',
         nature:'INTERNAL',
@@ -329,7 +329,7 @@ class Apply extends Component {
                 },],
                 nature:datas.nature,
                 rdList:datas.recordViewWrappers||[],
-                checkTag:datas.checkTag||0,
+                checkTag:datas.checkTag||'0',
                 columns:datas,
                 accountName:datas.name,
                 fileList:fileNewArr,
@@ -393,8 +393,8 @@ class Apply extends Component {
                   bankAccountName:''
                 }],
                 nature:datas.nature,
-                checkTag:datas.checkTag||0,
-                legalActualConsistent:datas.legalActualConsistent||0,
+                checkTag:datas.checkTag||'0',
+                legalActualConsistent:datas.legalActualConsistent||'0',
               isleagle:datas.legalActualConsistent=='1'?true:false,
               rdList:datas.recordViewWrappers||[],
               columns:datas,
@@ -541,9 +541,9 @@ class Apply extends Component {
         //校验提交
        const fieldsValue =  this.formRef.current.validateFields();
        console.log(fieldsValue);
-       if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag==1){
+       if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag=='1'){
         this.checkCusm({...this.formRef.current.getFieldsValue(),legalIdNo:this.state.legal.legalIdNo,legalName:this.state.legal.legalName,checkTag:this.state.checkTag,companyName:this.formRef.current.getFieldsValue().name},index)
-       }else if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag==0){
+       }else if(this.formRef.current.getFieldsValue().remark!=undefined&&this.state.checkTag=='0'){
         this.submits(index)
       }else{
         //do nothing
@@ -652,9 +652,9 @@ class Apply extends Component {
         mustSubmit:this.state.mustSubmit,
         customerBankFormList:this.state.bankList,
         customerEntRelateForm:{
-          actualCustomerNo:this.state.actual.actualCustomerNo?this.state.actual.actualCustomerNo:this.state.legal.legalCustomerNo,
-          actualIdNo:this.state.actual.actualIdNo?this.state.actual.actualIdNo:this.state.legal.legalIdNo,
-          actualName:this.state.actual.actualName?this.state.actual.actualName:this.state.legal.legalName,
+          actualCustomerNo:this.state.legalActualConsistent=='0'?this.state.actual.actualCustomerNo:this.state.legal.legalCustomerNo,
+          actualIdNo:this.state.legalActualConsistent=='0'?this.state.actual.actualIdNo:this.state.legal.legalIdNo,
+          actualName:this.state.legalActualConsistent=='0'?this.state.actual.actualName:this.state.legal.legalName,
           legalActualConsistent:this.state.legalActualConsistent,
           legalCustomerNo:this.state.legal.legalCustomerNo,
           legalIdNo:this.state.legal.legalIdNo,
@@ -704,7 +704,7 @@ class Apply extends Component {
       //是
       this.setState({
         isleagle:true,
-        legalActualConsistent:1,
+        legalActualConsistent:'1',
         actual:{}
       })
       this.formRef.current.setFieldsValue({
@@ -714,7 +714,7 @@ class Apply extends Component {
       //否
       this.setState({
         isleagle:false,
-        legalActualConsistent:0,
+        legalActualConsistent:'0',
         actual:{}
       })
       this.formRef.current.setFieldsValue({
@@ -729,7 +729,7 @@ class Apply extends Component {
     if(e.target.checked){
       //是
       this.setState({
-        checkTag:1,
+        checkTag:'1',
       })
       this.formRef.current.setFieldsValue({
         checktags:true
@@ -737,7 +737,7 @@ class Apply extends Component {
     }else{
       //否
       this.setState({
-        checkTag:0,
+        checkTag:'0',
       })
       this.formRef.current.setFieldsValue({
         checktags:false
@@ -1136,8 +1136,7 @@ class Apply extends Component {
               showArrow={false}
               filterOption={false}
               style={{marginTop:'3px'}}
-              className={styles.noneBorder}
-              className="bankIndos"
+              className={`${styles.noneBorder} bankIndos`}
               placeholder="请输入搜索开户行"
               onSearch={this.handleSearchBank}
               onChange={(...arg) =>this.handleBank(...arg,i)}
