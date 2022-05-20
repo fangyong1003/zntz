@@ -251,7 +251,7 @@ class FinanceApply extends Component {
 		})
     }
     delete = record => {
-		API.GET(`/${API.ApiPath}/v1/finance/expense/delete`,{financeExpenseId:record.expenseNo}).then(res=>{
+		API.GET(`/${API.ApiPath}/v1/finance/expense/delete`,{financeExpenseId:record.id}).then(res=>{
             if(res.code=='000000'){
                 this.getList();
 			}else{
