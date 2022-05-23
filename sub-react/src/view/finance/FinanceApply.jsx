@@ -507,6 +507,10 @@ class FinanceApply extends Component {
                             this.projectChange(res.data.relatedInfoNo);
                         }
                     })
+
+                    console.log(arr);
+
+                  
                     let values = {            
                         title:res.data.title,
                         type:res.data.type,
@@ -516,7 +520,13 @@ class FinanceApply extends Component {
                         payType:res.data.payType,
                         voucher:{fileList:fileNewArr},
                         applyRemark:res.data.applyRemark,
-                        detailList:arr
+                        detailList:arr.length==0?[{
+                            expendCustomerNo:'',
+                            bankAccountName:'',
+                            incomeCustomerNo:'',
+                            incomeCustomerBankId:'',
+                            amount:'',
+                        }]:arr
                     }
                     this.submitformRef.current.setFieldsValue(values);
                 }else{
