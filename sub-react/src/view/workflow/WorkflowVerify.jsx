@@ -95,7 +95,7 @@ export default class DetailMsg extends Component{
                             </Radio.Group>
                         </Form.Item>
                         <Form.Item label="审批说明：" name="remark" rules={[{ required: true, message: '审批说明不能为空' }]}>
-                            <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入审批说明" style={{width:'100%'}} maxLength={500} showCount/>
+                            <TextArea autoSize={{ minRows: 5, maxRows: 100 }} placeholder="请输入审批说明" style={{width:'100%'}} showCount/>
                         </Form.Item>
                     </Form>
                 </Modal>

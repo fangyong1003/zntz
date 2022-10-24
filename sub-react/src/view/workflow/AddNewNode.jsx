@@ -57,7 +57,7 @@ export default class AddNewNode extends Component{
     getAuthList = (index,obj)=>{
 		API.POST(`/${API.ApiPath}/v1/approval/model/permission`,{
             status:0,
-            companyId:obj.companyId,
+            companyId:obj.id,
             enablePaging:false,
         }).then(res=>{
             if(res.code=='000000'){
@@ -154,7 +154,7 @@ export default class AddNewNode extends Component{
 	getRoleList = (index,obj)=>{
 		API.POST(`/${API.ApiPath}/v1/approval/role/list`,{
             status:0,
-            companyId:obj.companyId,
+            companyId:obj.id,
             enablePaging:false,
         }).then(res=>{
             if(res.code=='000000'){

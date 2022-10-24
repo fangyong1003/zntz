@@ -26,7 +26,7 @@ class CreateWorkflow extends Component {
 					search:'?visible=show'
 				});
 				break
-			case 5:// 客户
+			case 5:// 新增客户改为回到列表
 				this.props.history.push({
 					pathname:'/crm/apply',
 					search:'?visible=show&type=1'

@@ -114,13 +114,13 @@ class CrmShow extends Component {
 				 <tr>
 				   <td className={styles.oddNum}>{ot.type=='COMPANY'?'法人姓名':'执行事务合伙人'}</td>
 				   <td className={styles.contentTd}>{ot.legalName}</td>
-				   <td className={styles.oddNum}>{ot.type=='COMPANY'?'法人身份证号':'执行事务合伙人证件号'}</td>
+				   <td className={styles.oddNum}>{ot.type=='COMPANY'?'法人证件号':'执行事务合伙人证件号'}</td>
 				   <td className={styles.contentTd}>{ot.legalIdNo}</td>
 				 </tr>
 				<tr className={`${ot.legalActualConsistent=='1'?styles.is_hide:''}`}>
 					<td className={styles.oddNum}>{ot.type=='COMPANY'?'实控人姓名':'委派代表'}</td>
 					<td className={styles.contentTd}>{ot.actualName}</td>
-					<td className={styles.oddNum}>{ot.type=='COMPANY'?'实控人身份证':'委派代表证件号'}</td>
+					<td className={styles.oddNum}>{ot.type=='COMPANY'?'实控人证件号':'委派代表证件号'}</td>
 					<td className={styles.contentTd}>{ot.actualIdNo}</td>
 				</tr>
 				<tr>

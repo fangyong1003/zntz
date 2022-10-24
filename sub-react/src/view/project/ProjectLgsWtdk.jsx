@@ -115,7 +115,7 @@ export default class ProjectLgsWtdk extends Component {
                                 <Space>
                                     {
                                         propsDetail.financingCustomerIdPath?
-                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
                                     }
                                 </Space>
                             </td>
@@ -123,7 +123,7 @@ export default class ProjectLgsWtdk extends Component {
                             <td>
                                 <Space>
                                 {       propsDetail.legalCustomerIdPath?
-                                        (propsDetail.legalCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        (propsDetail.legalCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
                                     }
                                 </Space>
                             </td>
@@ -133,7 +133,7 @@ export default class ProjectLgsWtdk extends Component {
                                 <Space>
                                     {
                                         propsDetail.financingCustomerIdPath?
-                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
                                     }
                                 </Space>
                             </td>
@@ -145,25 +145,19 @@ export default class ProjectLgsWtdk extends Component {
                             
                             propsDetail.legalControlTag==0?<>
                                 <td>实控人身份证</td>
-                                <td>
+                                <td colSpan="3">
                                     <Space>
                                         {
                                         propsDetail.controlCustomerIdPath?
-                                            (propsDetail.controlCustomerIdPath.split(',')||[]).map(element=><Image width={142} height={80} key={element} src={element}/>):null
+                                            (propsDetail.controlCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
                                         }
                                     </Space>
                                 </td>
-                                <td>尽调报告</td>
-                                <td>
-                                    <Space>
-                                        {
-                                            propsDetail.dueDiligenceReport?
-                                            (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">尽调报告</a>):null
-                                        }
-                                    </Space>
-                                </td>
-                            </>:<>
-                                <td>尽调报告</td>
+                            </>:null
+                        }
+                    </tr>
+                    <tr>
+                             <td>尽调报告</td>
                                 <td colSpan="3">
                                     <Space>
                                         {
@@ -172,8 +166,6 @@ export default class ProjectLgsWtdk extends Component {
                                         }
                                     </Space>
                                 </td>
-                            </>
-                        }
                     </tr>
                     <tr>
                         <td>项目资料</td>

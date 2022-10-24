@@ -3148,7 +3148,7 @@ class ProjectApply extends Component {
                                     <Form.Item label={(this.state.curTypeShow=='COMPANY'||this.state.curTypeShow=='PARTNERSHIP')?'营业执照':'身份证'} >
                                         {
                                             (this.state.objPath.certPath.split(',') || []).map(element=>
-                                                <Image width={200} src={element} key={element}/>
+                                                <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
                                             )
                                         }
                                     </Form.Item>
@@ -3165,7 +3165,7 @@ class ProjectApply extends Component {
                                             <Form.Item label="法人身份证：">
                                                 {
                                                     (this.state.objPath.legalPath.split(',') || []).map(element=>
-                                                        <Image width={200} src={element} key={element}/>
+                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
                                                     )
                                                 }
                                             </Form.Item>
@@ -3180,7 +3180,8 @@ class ProjectApply extends Component {
                                             <Form.Item label="实控人身份证：">
                                                 {
                                                     (this.state.objPath.actualPath.split(',') || []).map(element=>
-                                                        <Image width={200} src={element} key={element}/>
+                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
+
                                                     )
                                                 }
                                             </Form.Item>
@@ -3200,7 +3201,7 @@ class ProjectApply extends Component {
                                             <Form.Item label="执行事务合伙人证件：">
                                                 {
                                                     (this.state.objPath.legalPath.split(',') || []).map(element=>
-                                                        <Image width={200} src={element} key={element}/>
+                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
                                                     )
                                                 }
                                             </Form.Item>
@@ -3215,7 +3216,7 @@ class ProjectApply extends Component {
                                             <Form.Item label="委派代表身份证：">
                                                 {
                                                     (this.state.objPath.actualPath.split(',') || []).map(element=>
-                                                        <Image width={200} src={element} key={element}/>
+                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
                                                     )
                                                 }
                                             </Form.Item>

@@ -152,9 +152,9 @@ class Apply extends Component {
       console.log(this)
   	}
     async componentDidMount(){
-      if(this.getQueryStr()&&this.getQueryStr().visible=='show'&&this.getQueryStr().type==1){//客户申请
-          await this.addItem(1);
-      }
+      // if(this.getQueryStr()&&this.getQueryStr().visible=='show'&&this.getQueryStr().type==1){//客户申请
+      //     await this.addItem(1);
+      // }
       if(this.getQueryStr()&&this.getQueryStr().visible=='show'&&this.getQueryStr().type==2){//客户性质变更
           await this.change();
       }

@@ -4,7 +4,7 @@ import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
 import {ishasBtn} from '@/utils/verifyBtn.jsx'
-import { tableStyleFun } from '@public/'
+import { tableStyleFun,filterThousands } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 const { TabPane } = Tabs;
@@ -41,6 +41,13 @@ class ProjectApply extends Component {
                 dataIndex: 'amount',
                 key: 'amount',
                 width:150,
+                render:(text,record,index)=>
+                <div>
+                    {
+                        filterThousands(record.amount)
+                    }
+                    
+                </div>
             },
             {
                 title: '期限',
