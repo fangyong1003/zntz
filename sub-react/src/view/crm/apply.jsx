@@ -93,6 +93,9 @@ class Apply extends Component {
                           </Popconfirm>
                         </Col>:''
                      }
+                      {
+                          (record.status=='0'&&record.processTaskType!='START_NODE')&&ishasBtn(this.props.location.state,'终止')?<Button type="link" className="goldLink" size="small" onClick={()=>this.shutDown(record)}>终止</Button>:null
+                      }
                      {ishasBtn(this.props.location.state,'查看')?<Col >
                        {record.status!='0'?<a className={`${styles.btnSpace} goldLink`} onClick={()=>this.show(record)}>查看</a>:''}
                    </Col>:''}
@@ -114,6 +117,7 @@ class Apply extends Component {
         disableds:false,
         nameList:[],
         bankOpList:[],
+        rowData:{},
         typeOption:[
           {label:'全部',value:-1},
           {label:'草稿',value:0},
@@ -1101,6 +1105,34 @@ class Apply extends Component {
       this.$WorkFlowRd2.getList(processId);
   }
 
+
+  shutDown =async record =>{
+    await this.shutFormRef.current.resetFields();
+    this.setState({
+        showToggle:7,
+        rowData:record,
+    })
+}
+
+
+submitShut= async () => {
+  const values = await this.shutFormRef.current.validateFields();
+  API.GET(`/${API.ApiPath}/customer/approval/stop`,{
+    applyId: this.state.rowData.id,
+      remark:values.remark,
+  }).then(res=>{
+      if(res.code=='000000'){
+          message.success(res.msg);
+          this.getList();
+          this.setState({
+              showToggle:1,
+          })
+      }else{
+          message.error(res.msg);
+      }
+  })
+}
+
 	render(){
     //分页
     const paginationProps = {
@@ -1784,6 +1816,23 @@ class Apply extends Component {
             <Col span={24} ><WorkFlowRd onRef={ref => this.$WorkFlowRd=ref}/></Col>
         <Col style={{textAlign:'center'}}><Button className="goldBtn" onClick={()=>{this.setState({isShow:1})}}>关闭</Button></Col>
       </div>
+
+      <div className="fullScreenModal" style={{display:`${this.state.showToggle==7?'':'none'}`}}>
+                    <p className="fullScreenTitle">终止</p>
+                    <Form ref={this.shutFormRef} name="shutForm" onFinish={this.submitShut} className="common_formStyle accountForm">
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="申请说明：" name="remark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" maxLength={500} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn"onClick={()=>{this.setState({isShow:1})}}>关 闭</Button>
+                        <Button className="goldBtn" onClick={this.submitShut}>提 交</Button>
+                    </div>
+                </div>
 			</div>
 		)
   }

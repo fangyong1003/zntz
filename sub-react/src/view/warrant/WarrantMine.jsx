@@ -104,6 +104,9 @@ class WarrantMine extends Component {
                         {
                             ishasBtn(this.props.location.state,'查看')?<Button type="link" className="goldLink" size="small" onClick={()=>this.lookDetail(record)}>查看</Button>:null
                         }
+                             {
+                          (record.status=='0'&&record.processTaskType!='START_NODE')&&ishasBtn(this.props.location.state,'终止')?<Button type="link" className="goldLink" size="small" onClick={()=>this.shutDown(record)}>终止</Button>:null
+                     }
                     </div>
             },
         ],
@@ -1239,6 +1242,34 @@ class WarrantMine extends Component {
     resignUpdate = () => {//重签
         this.addItem(3,this.state.rowData);
     }
+
+    shutDown =async record =>{
+        await this.shutFormRef.current.resetFields();
+        this.setState({
+            showToggle:7,
+            rowData:record,
+        })
+    }
+    
+    
+    submitShut= async () => {
+      const values = await this.shutFormRef.current.validateFields();
+      API.GET(`/${API.ApiPath}/warrant/approval/stop`,{
+        applyId: this.state.rowData.id,
+          remark:values.remark,
+      }).then(res=>{
+          if(res.code=='000000'){
+              message.success(res.msg);
+              this.getList();
+              this.setState({
+                  showToggle:1,
+              })
+          }else{
+              message.error(res.msg);
+          }
+      })
+    }
+
 	render(){
 		return (
 			<div className="warrantMine">
@@ -1500,6 +1531,23 @@ class WarrantMine extends Component {
                         </>
                         :null
                     }
+                </div>
+
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==7?'':'none'}`}}>
+                    <p className="fullScreenTitle">终止</p>
+                    <Form ref={this.shutFormRef} name="shutForm" onFinish={this.submitShut} className="common_formStyle accountForm">
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="申请说明：" name="remark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" maxLength={500} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn"onClick={()=>{this.setState({isShow:1})}}>关 闭</Button>
+                        <Button className="goldBtn" onClick={this.submitShut}>提 交</Button>
+                    </div>
                 </div>
 			</div>
 		)

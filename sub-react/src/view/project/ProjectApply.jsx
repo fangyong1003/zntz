@@ -482,6 +482,25 @@ class ProjectApply extends Component {
             }
         })
     }
+
+    submitShut= async () => {
+        const values = await this.shutFormRef.current.validateFields();
+        API.GET(`/${API.ApiPath}/v1/project/approval/stop`,{
+            processId: this.state.rowData.processId,
+            remark:values.remark,
+        }).then(res=>{
+            if(res.code=='000000'){
+                message.success(res.msg);
+                this.getList();
+                this.setState({
+                    showToggle:1,
+                })
+            }else{
+                message.error(res.msg);
+            }
+        })
+    }
+
     supplementFun = async record => {
         await this.suppleFormRef.current.resetFields();
         this.setState({
@@ -489,6 +508,14 @@ class ProjectApply extends Component {
             rowData:record,
         })
     }
+    shutDown =async record =>{
+        await this.shutFormRef.current.resetFields();
+        this.setState({
+            showToggle:7,
+            rowData:record,
+        })
+    }
+
     getQueryStr = () =>{
         let str = this.props.location.search;
         if(str !=='' && str !== undefined){
@@ -3408,6 +3435,22 @@ class ProjectApply extends Component {
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
                         <Button className="goldBtn" onClick={this.submitsupple}>提 交</Button>
+                    </div>
+                </div>
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==7?'':'none'}`}}>
+                    <p className="fullScreenTitle">终止</p>
+                    <Form ref={this.shutFormRef} name="shutForm" onFinish={this.submitShut} className="common_formStyle accountForm">
+                        <Row>
+                            <Col span={24}>
+                                <Form.Item label="申请说明：" name="remark" rules={[{ required: true, message: '不能为空' }]} className="textareaForm">
+                                    <TextArea autoSize={{ minRows: 5, maxRows: 10 }} placeholder="请输入申请说明" maxLength={500} showCount/>
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Form>
+                    <div className="FuscreenFooter">
+                        <Button className="defaultBtn" onClick={this.cancelModal}>关 闭</Button>
+                        <Button className="goldBtn" onClick={this.submitShut}>提 交</Button>
                     </div>
                 </div>
 			</div>
