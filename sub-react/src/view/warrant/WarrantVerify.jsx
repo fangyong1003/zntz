@@ -16,6 +16,7 @@ const { TabPane } = Tabs;
 const { Option } = Select;
 class WarrantVerify extends Component {
     searchFormRef = React.createRef()
+    searchFormRef1 = React.createRef()
     state = {
         list: [
             {
@@ -185,6 +186,14 @@ class WarrantVerify extends Component {
             pageNum:1,
         },()=>this.getList())
     }
+    search1 = async () => {
+        const values = await this.searchFormRef1.current.getFieldsValue();
+        this.setState({
+            searchFormValue:values,
+            pageNum:1,
+        },()=>this.getList())
+    }
+
     pageChange = page => {
         this.setState({
             pageNum:page,
@@ -197,6 +206,18 @@ class WarrantVerify extends Component {
             projectNo:'',
         }
         this.searchFormRef.current.resetFields();
+        this.setState({
+            searchFormValue:clearForm,
+            pageNum:1,
+        },()=>this.getList())
+    }
+    reset1 = () => {
+        let clearForm = {
+            searchName:'',
+            warrantType:'',
+            projectNo:'',
+        }
+        this.searchFormRef1.current.resetFields();
         this.setState({
             searchFormValue:clearForm,
             pageNum:1,
@@ -258,6 +279,7 @@ class WarrantVerify extends Component {
     }
     tabCallBack = async (key) => {
         await this.searchFormRef.current.resetFields();
+        await this.searchFormRef1.current.resetFields();
         let clearForm = {
             searchName:'',
             warrantType:'',
@@ -329,7 +351,7 @@ class WarrantVerify extends Component {
                         <TabPane tab="已审批" key="2">
                             <Card bordered={false} hoverable={false} style={{marginBottom:'20px'}} className="common_cardStyle noHover">
                                 <Row>
-                                    <Form layout="inline" ref={this.searchFormRef} name="searchform" onFinish={this.search} initialValues={{warrantType:'',projectNo:''}}>
+                                    <Form layout="inline" ref={this.searchFormRef1} name="searchform" onFinish={this.search} initialValues={{warrantType:'',projectNo:''}}>
                                         <Col>
                                             <Form.Item name="searchName">
                                                 <Input placeholder="请输入担保品编号/被担保人/担保人查询"/>
@@ -354,10 +376,10 @@ class WarrantVerify extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col>
-                                            <Button onClick={this.search} className="goldBtn">查询</Button>
+                                            <Button onClick={this.search1} className="goldBtn">查询</Button>
                                         </Col>
                                         <Col>
-                                            <Button onClick={this.reset} className="defaultBtn">重置</Button>
+                                            <Button onClick={this.reset1} className="defaultBtn">重置</Button>
                                         </Col>
                                     </Form>
                                 </Row>

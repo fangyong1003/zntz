@@ -126,6 +126,9 @@ class ProjectApply extends Component {
                                             ishasBtn(this.props.location.state,'删除')&&record.processTaskType!='START_NODE'?<Button type="link" className="goldLink" size="small">删除</Button>:null
                                         }
                                     </Popconfirm>
+                                    {
+                                        ishasBtn(this.props.location.state,'终止')?<Button type="link" className="goldLink" size="small" onClick={()=>this.shutDown(record)}>终止</Button>:null
+                                    }
                                 </>
                             :null
                         }
@@ -211,6 +214,14 @@ class ProjectApply extends Component {
             {
                 label:'可交债',
                 value:'LSG_EB'
+            },
+            {
+                label:'股东借款',
+                value:'LSG_DEBT_GDJK'
+            },
+            {
+                label:'其它',
+                value:'LSG_OTHER'
             },
         ],
         gqTypeDetailOptions:[
@@ -602,6 +613,8 @@ class ProjectApply extends Component {
             case 'LSG_DEBT_WTDK'://委托贷款
             case 'LSG_DEBT_MGSZ'://明股实债
             case 'LSG_DEBT_XTDK'://信托贷款
+            case 'LSG_DEBT_GDJK'://股东贷款
+            case 'LSG_OTHER'://其他
                 let newCreditMethodArr = [];
                 for (const item of values.creditMethodArr){
                     if(item.creditMethod!=''&&item.creditMethod!=null&&item.creditMethod!=undefined){
@@ -789,6 +802,8 @@ class ProjectApply extends Component {
             case 'LSG_DEBT_WTDK'://委托贷款
             case 'LSG_DEBT_MGSZ'://明股实债
             case 'LSG_DEBT_XTDK'://信托贷款
+            case 'LSG_DEBT_GDJK'://股东贷款
+            case 'LSG_OTHER'://其他
                 apiSavePath = `/${API.ApiPath}/v1/project/apply/lsg/debt/save`;
                 break
             case 'LSG_CB'://可转债
@@ -844,6 +859,8 @@ class ProjectApply extends Component {
             case 'LSG_DEBT_WTDK'://委托贷款
             case 'LSG_DEBT_MGSZ'://明股实债
             case 'LSG_DEBT_XTDK'://信托贷款
+            case 'LSG_DEBT_GDJK'://股东贷款
+            case 'LSG_OTHER'://其他
                 apiSubmitPath = `/${API.ApiPath}/v1/project/apply/lsg/debt/submit`;
                 break
             case 'LSG_CB'://可转债
@@ -1276,6 +1293,8 @@ class ProjectApply extends Component {
                 case 'LSG_DEBT_WTDK'://委托贷款
                 case 'LSG_DEBT_MGSZ'://明股实债
                 case 'LSG_DEBT_XTDK'://信托贷款
+                case 'LSG_DEBT_GDJK'://股东贷款
+                case 'LSG_OTHER'://其他
                     apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
                     break
                 case 'LSG_CB'://可转债
@@ -1379,6 +1398,8 @@ class ProjectApply extends Component {
                         case 'LSG_DEBT_WTDK'://委托贷款
                         case 'LSG_DEBT_MGSZ'://明股实债
                         case 'LSG_DEBT_XTDK'://信托贷款
+                        case 'LSG_DEBT_GDJK'://股东贷款
+                        case 'LSG_OTHER'://其他
                             let newCreditMethodArr=[];
                             if(res.data.creditMethod&&res.data.creditMethod.length>0){
                                 for(const item of res.data.creditMethod){
@@ -1672,6 +1693,8 @@ class ProjectApply extends Component {
             case 'LSG_DEBT_WTDK'://委托贷款
             case 'LSG_DEBT_MGSZ'://明股实债
             case 'LSG_DEBT_XTDK'://信托贷款
+            case 'LSG_DEBT_GDJK'://股东贷款
+            case 'LSG_OTHER'://其他
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
                 break
             case 'LSG_CB'://可转债
@@ -1986,7 +2009,7 @@ class ProjectApply extends Component {
                         </Row>
                         {
                             // 委托贷款、明股实债
-                            this.state.typeDetailShow=='LSG_DEBT_WTDK'||this.state.typeDetailShow=='LSG_DEBT_MGSZ'||this.state.typeDetailShow=='LSG_DEBT_XTDK'?
+                            this.state.typeDetailShow=='LSG_DEBT_WTDK'||this.state.typeDetailShow=='LSG_DEBT_MGSZ'||this.state.typeDetailShow=='LSG_DEBT_XTDK'||this.state.typeDetailShow=='LSG_OTHER'||this.state.typeDetailShow=='LSG_DEBT_GDJK'?
                                 <>
                                     <Row>
                                         <Col xl={{span:8}} lg={{span:12}}>
@@ -3148,7 +3171,7 @@ class ProjectApply extends Component {
                                     <Form.Item label={(this.state.curTypeShow=='COMPANY'||this.state.curTypeShow=='PARTNERSHIP')?'营业执照':'身份证'} >
                                         {
                                             (this.state.objPath.certPath.split(',') || []).map(element=>
-                                                <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
+                                                <div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>
                                             )
                                         }
                                     </Form.Item>
@@ -3165,7 +3188,7 @@ class ProjectApply extends Component {
                                             <Form.Item label="法人身份证：">
                                                 {
                                                     (this.state.objPath.legalPath.split(',') || []).map(element=>
-                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
+                                                        <div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>
                                                     )
                                                 }
                                             </Form.Item>
@@ -3180,7 +3203,7 @@ class ProjectApply extends Component {
                                             <Form.Item label="实控人身份证：">
                                                 {
                                                     (this.state.objPath.actualPath.split(',') || []).map(element=>
-                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
+                                                        <div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>
 
                                                     )
                                                 }
@@ -3201,7 +3224,7 @@ class ProjectApply extends Component {
                                             <Form.Item label="执行事务合伙人证件：">
                                                 {
                                                     (this.state.objPath.legalPath.split(',') || []).map(element=>
-                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
+                                                        <div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>
                                                     )
                                                 }
                                             </Form.Item>
@@ -3216,7 +3239,7 @@ class ProjectApply extends Component {
                                             <Form.Item label="委派代表身份证：">
                                                 {
                                                     (this.state.objPath.actualPath.split(',') || []).map(element=>
-                                                        <a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> 
+                                                        <div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>
                                                     )
                                                 }
                                             </Form.Item>
@@ -3256,9 +3279,7 @@ class ProjectApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={()=>this.cancelModal(1)}>取 消</Button>
-                        {
-                            this.state.rowData.processTaskType!='START_NODE'?<Button loading={this.state.loadings} className="defaultBtn" onClick={this.saveForm}>保 存</Button>:null
-                        }
+                        <Button loading={this.state.loadings} className="defaultBtn" onClick={this.saveForm}>保 存</Button>
                         <Button className="goldBtn" loading={this.state.loadings} onClick={this.submitForm}>提 交</Button>
                     </div>
                     {

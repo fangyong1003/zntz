@@ -23,7 +23,7 @@ export default class VerifyDetail extends Component {
             <div>
                 {
                     // 委托贷款、明股实债
-                    (detailMsg.typeDetail=='LSG_DEBT_WTDK'||detailMsg.typeDetail=='LSG_DEBT_MGSZ'||detailMsg.typeDetail=='LSG_DEBT_XTDK')?<ProjectLgsWtdk details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                    (detailMsg.typeDetail=='LSG_DEBT_WTDK'||detailMsg.typeDetail=='LSG_DEBT_MGSZ'||detailMsg.typeDetail=='LSG_DEBT_XTDK'||detailMsg.typeDetail=='LSG_DEBT_GDJK'||detailMsg.typeDetail=='LSG_OTHER')?<ProjectLgsWtdk details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
                 }
                 {
                     // 可交债

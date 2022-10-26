@@ -124,7 +124,7 @@ export default class ProjectLgsKzz extends Component {
                             <Space>
                                 {
                                     propsDetail.dueDiligenceReport?
-                                    (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>
@@ -135,7 +135,7 @@ export default class ProjectLgsKzz extends Component {
                             <Space>
                                 {
                                     propsDetail.projectMaterialReport?
-                                    (propsDetail.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (propsDetail.projectMaterialReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>
@@ -158,7 +158,7 @@ export default class ProjectLgsKzz extends Component {
                             <Space>
                                 {
                                     propsDetail.otherReport?
-                                    (propsDetail.otherReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (propsDetail.otherReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>

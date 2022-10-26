@@ -108,7 +108,7 @@ class ContractShow extends Component {
            <td className={styles.contentTd}>
 			   {
 						ot.contractFile?(ot.contractFile.split(',').map((it, i) =>
-						<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>{filterQueryString(it)}</a>)):''
+						<div><a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>{filterQueryString(it)}</a></div>)):''
 				}</td>
          </tr>	
         <tr>

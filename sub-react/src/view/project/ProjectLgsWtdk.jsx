@@ -115,7 +115,7 @@ export default class ProjectLgsWtdk extends Component {
                                 <Space>
                                     {
                                         propsDetail.financingCustomerIdPath?
-                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
+                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> </div>):null
                                     }
                                 </Space>
                             </td>
@@ -123,7 +123,7 @@ export default class ProjectLgsWtdk extends Component {
                             <td>
                                 <Space>
                                 {       propsDetail.legalCustomerIdPath?
-                                        (propsDetail.legalCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
+                                        (propsDetail.legalCustomerIdPath.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div> ):null
                                     }
                                 </Space>
                             </td>
@@ -133,7 +133,7 @@ export default class ProjectLgsWtdk extends Component {
                                 <Space>
                                     {
                                         propsDetail.financingCustomerIdPath?
-                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
+                                        (propsDetail.financingCustomerIdPath.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> </div>):null
                                     }
                                 </Space>
                             </td>
@@ -149,7 +149,7 @@ export default class ProjectLgsWtdk extends Component {
                                     <Space>
                                         {
                                         propsDetail.controlCustomerIdPath?
-                                            (propsDetail.controlCustomerIdPath.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> ):null
+                                            (propsDetail.controlCustomerIdPath.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a> </div>):null
                                         }
                                     </Space>
                                 </td>
@@ -162,7 +162,7 @@ export default class ProjectLgsWtdk extends Component {
                                     <Space>
                                         {
                                             propsDetail.dueDiligenceReport?
-                                            (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                            (propsDetail.dueDiligenceReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                         }
                                     </Space>
                                 </td>
@@ -173,7 +173,7 @@ export default class ProjectLgsWtdk extends Component {
                             <Space>
                                 {
                                     propsDetail.projectMaterialReport?
-                                    (propsDetail.projectMaterialReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (propsDetail.projectMaterialReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>
@@ -204,7 +204,7 @@ export default class ProjectLgsWtdk extends Component {
                             <Space>
                                 {
                                     propsDetail.otherReport?
-                                    (propsDetail.otherReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (propsDetail.otherReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>

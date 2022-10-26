@@ -464,8 +464,6 @@ class FinanceApply extends Component {
                         let options = {
                             customerNo:element.incomeCustomerNo
                         }
-                        await this.handleCurSearch(element.incomeCustomerName,index,2,options);
-                        await this.handleCurSearchs(element.expendCustomerName,index);
                         arr.push({
                             expendCustomerNo:element.expendCustomerNo,
                             incomeCustomerNo:element.incomeCustomerNo,
@@ -473,6 +471,8 @@ class FinanceApply extends Component {
                             incomeCustomerBankId:element.incomeAccountNo,
                             amount:element.amount
                         })
+                        await this.handleCurSearch(element.incomeCustomerName,index,2,options);
+                        await this.handleCurSearchs(element.expendCustomerName,index);
                         countNum+=Number(element.amount);
                         amountArr[index] = Number(element.amount);
                         this.setState({
@@ -507,9 +507,6 @@ class FinanceApply extends Component {
                             this.projectChange(res.data.relatedInfoNo);
                         }
                     })
-
-                    console.log(arr);
-
                   
                     let values = {            
                         title:res.data.title,
@@ -1091,7 +1088,7 @@ class FinanceApply extends Component {
                         <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>,
                     ]}>
                     {
-                        (this.state.warrantList||[]).map(element=><p><a className="goldLink" onClick={()=>this.lookWarrentDetail({warrantNo:element.warrantNo})} key={element.warrantNo}>{element.warrantNo}</a></p>)
+                        (this.state.warrantList||[]).map(element=><div><a className="goldLink" onClick={()=>this.lookWarrentDetail({warrantNo:element.warrantNo})} key={element.warrantNo}>{element.warrantNo}</a></div>)
                     }
                 </Modal>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth:'960px'}} onCancel={this.closeWarrant}

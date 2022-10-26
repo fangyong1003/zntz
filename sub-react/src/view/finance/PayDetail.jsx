@@ -123,7 +123,7 @@ export default class PayDetail extends Component {
                             <td>用款凭证</td>
                             <td colSpan={3}>
                                 {
-                                    (detailMsg.voucher?detailMsg.voucher.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink">{filterQueryString(item)}</Button>)
+                                    (detailMsg.voucher?detailMsg.voucher.split(','):[]).map(item=><div><Button type="link" href={item} target="blank" className="goldLink">{filterQueryString(item)}</Button></div>)
                                 }
                             </td>
                         </tr>

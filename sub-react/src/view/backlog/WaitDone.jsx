@@ -386,6 +386,8 @@ class WaitDone extends Component {
             case 'LSG_DEBT_WTDK'://委托贷款
             case 'LSG_DEBT_MGSZ'://明股实债
             case 'LSG_DEBT_XTDK'://信托贷款
+            case 'LSG_DEBT_GDJK'://股东贷款
+            case 'LSG_OTHER'://其他
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/debt`;
                 break
             case 'LSG_CB'://可转债

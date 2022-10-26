@@ -79,7 +79,7 @@ export default class MortgageDetail extends Component {
                                 <Space>
                                     {
                                         detailMsg.certificateReport?
-                                        (detailMsg.certificateReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                        (detailMsg.certificateReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                     }
                                 </Space>
                             </td>
@@ -88,7 +88,7 @@ export default class MortgageDetail extends Component {
                                 <Space>
                                     {
                                         detailMsg.contractFile?
-                                        (detailMsg.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                        (detailMsg.contractFile.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                     }
                                 </Space>
                             </td>
@@ -98,7 +98,7 @@ export default class MortgageDetail extends Component {
                             <td colSpan={3}>
                                 {
                                     detailMsg.assessmentReport?
-                                    (detailMsg.assessmentReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (detailMsg.assessmentReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </td>
                         </tr>
@@ -164,7 +164,7 @@ export default class MortgageDetail extends Component {
                                             <td>
                                                 {
                                                     element.houseCertificateReport?
-                                                    (element.houseCertificateReport.split(',')||[]).map(elements=><a className="goldLink" key={elements} href={elements} target="blank">{filterQueryString(elements)}</a>):null
+                                                    (element.houseCertificateReport.split(',')||[]).map(elements=><div><a className="goldLink" key={elements} href={elements} target="blank">{filterQueryString(elements)}</a></div>):null
                                                 }
                                             </td>
                                         </>

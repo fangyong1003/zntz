@@ -58,7 +58,7 @@ export default class PledgeDetail extends Component {
                             <Space>
                                 {
                                     detailMsg.contractFile?
-                                    (detailMsg.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (detailMsg.contractFile.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>
@@ -69,7 +69,7 @@ export default class PledgeDetail extends Component {
                             <Space>
                                 {
                                     detailMsg.assessmentReport?
-                                    (detailMsg.assessmentReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (detailMsg.assessmentReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                             </td>
@@ -78,7 +78,7 @@ export default class PledgeDetail extends Component {
                             <Space>
                                 {
                                     detailMsg.registerReport?
-                                    (detailMsg.registerReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (detailMsg.registerReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>
@@ -89,7 +89,7 @@ export default class PledgeDetail extends Component {
                             <Space>
                                 {
                                     detailMsg.otherReport?
-                                    (detailMsg.otherReport.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (detailMsg.otherReport.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>
                         </td>

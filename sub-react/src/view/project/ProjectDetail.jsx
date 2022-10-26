@@ -187,7 +187,7 @@ export default class ProjectDetail extends Component {
                     <TabPane tab="项目信息" key="0">
                         {
                             // 委托贷款、明股实债、信托贷款
-                            (detailMsg.typeDetail=='LSG_DEBT_WTDK'||detailMsg.typeDetail=='LSG_DEBT_MGSZ'||detailMsg.typeDetail=='LSG_DEBT_XTDK')?<ProjectLgsWtdk details={detailMsg} listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>:null
+                            (detailMsg.typeDetail=='LSG_DEBT_WTDK'||detailMsg.typeDetail=='LSG_DEBT_MGSZ'||detailMsg.typeDetail=='LSG_DEBT_XTDK'||detailMsg.typeDetail=='LSG_DEBT_GDJK'||detailMsg.typeDetail=='LSG_OTHER')?<ProjectLgsWtdk details={detailMsg} listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>:null
                         }
                         {
                             // 可交债

@@ -1156,7 +1156,7 @@ class PayManage extends Component {
                                 <td>用款凭证</td>
                                 <td colSpan={3}>
                                     {
-                                        (fileList?fileList.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink" key={item}>{filterQueryString(item)}</Button>)
+                                        (fileList?fileList.split(','):[]).map(item=><div><Button type="link" href={item} target="blank" className="goldLink" key={item}>{filterQueryString(item)}</Button></div>)
                                     }
                                 </td>
                             </tr>
@@ -1413,7 +1413,7 @@ class PayManage extends Component {
                                 <td>用款凭证</td>
                                 <td colSpan={3}>
                                     {
-                                        (fileList?fileList.split(','):[]).map(item=><Button type="link" href={item} target="blank" className="goldLink" key={item}>{filterQueryString(item)}</Button>)
+                                        (fileList?fileList.split(','):[]).map(item=><div><Button type="link" href={item} target="blank" className="goldLink" key={item}>{filterQueryString(item)}</Button></div>)
                                     }
                                 </td>
                             </tr>

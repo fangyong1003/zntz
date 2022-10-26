@@ -35,7 +35,7 @@ export default class SpicialNode extends Component {
                         <td>审查报告</td>
                         <td colSpan="3">
                             {
-                                (detailMsg.reviewReport?detailMsg.reviewReport.split(','):[]).map(element=><p><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></p>)
+                                (detailMsg.reviewReport?detailMsg.reviewReport.split(','):[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>)
                             }
                         </td>
                     </tr>:null
@@ -59,7 +59,7 @@ export default class SpicialNode extends Component {
                         <td>会议纪要</td>
                         <td colSpan="3">
                             {
-                                (detailMsg.meetingReport?detailMsg.meetingReport.split(','):[]).map(element=><p><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></p>)
+                                (detailMsg.meetingReport?detailMsg.meetingReport.split(','):[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>)
                             }
                         </td>
                     </tr>:null

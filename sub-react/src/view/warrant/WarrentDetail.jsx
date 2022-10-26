@@ -46,7 +46,7 @@ export default class WarrentDetail extends Component {
                             <Space>
                                 {
                                     detailMsg.contractFile?
-                                    (detailMsg.contractFile.split(',')||[]).map(element=><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a>):null
+                                    (detailMsg.contractFile.split(',')||[]).map(element=><div><a className="goldLink" key={element} href={element} target="blank">{filterQueryString(element)}</a></div>):null
                                 }
                             </Space>    
                         </td>
