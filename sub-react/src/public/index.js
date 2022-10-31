@@ -149,7 +149,8 @@ export const authUrl = (url,props,extra) =>{
             if(url == tt[i].path){
                 props.history.push({
                     pathname:tt[i].path,
-                    state:tt[i].meta
+                    state:tt[i].meta,
+                    search:extra
               })
             }
           }

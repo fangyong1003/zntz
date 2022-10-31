@@ -27,10 +27,11 @@ class CreateWorkflow extends Component {
 				});
 				break
 			case 5:// 新增客户改为回到列表
-				this.props.history.push({
-					pathname:'/crm/apply',
-					search:'?visible=show&type=1'
-				});
+				// this.props.history.push({
+				// 	pathname:'/crm/apply',
+				// 	search:'?visible=show&type=1'
+				// });
+				authUrl('/crm/apply',this.props,'?visible=show&type=1')
 				break
 			case 6:// 客户移交
 				this.props.history.push({
