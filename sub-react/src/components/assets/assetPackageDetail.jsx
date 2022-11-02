@@ -1,0 +1,96 @@
+/* 资产包管理-查看 */
+import React, {Component} from 'react';
+import {Button, Row, Tabs} from 'antd';
+import '@/assets/css/public.scss';
+import {tableStyleFun, filterThousands} from '@public/';
+import ObligatoryList from "@/components/obligatory/obligatoryList";
+import WorkReportsList from "@/components/assets/workReportsList";
+
+const {TabPane} = Tabs;
+
+class AssetPackageDetail extends Component {
+    state = {
+        tabsActiveKey: '1'
+    };
+
+    componentDidMount() {
+        this.props.onRef && this.props.onRef(this);
+    }
+
+    onTabsChange = (activeKey) => {
+        this.setState({
+            tabsActiveKey: activeKey
+        }, () => {
+            if (activeKey === '2') {
+                this.$ObligatoryList && this.$ObligatoryList.init(this.props.record);
+            } else if (activeKey === '3') {
+                this.$WorkReportsList && this.$WorkReportsList.init(this.props.record);
+            }
+        });
+    };
+
+    render() {
+        let record = this.props.record;
+        return (
+            <div className="fullScreenModal">
+                <Tabs defaultActiveKey={this.state.tabsActiveKey} className="common_tab_card"
+                      onChange={this.onTabsChange}>
+                    <TabPane tab="基本信息" key="1">
+                        <p className="fullScreenTitle" style={{margin: '20px 0'}}>资产包信息</p>
+                        <table className="commonTable">
+                            <tbody>
+                            <tr>
+                                <td>资产包编号</td>
+                                <td>{record.packageNo}</td>
+                                <td>资产包名称</td>
+                                <td>{record.packageName}</td>
+                            </tr>
+                            <tr>
+                                <td>户数</td>
+                                <td>{record.packageName}</td>
+                                <td>主要所在地</td>
+                                <td>{record.packageName}</td>
+                            </tr>
+                            <tr>
+                                <td>前手</td>
+                                <td>{record.packageName}</td>
+                                <td>业务类型</td>
+                                <td>{record.businessType}</td>
+                            </tr>
+                            <tr>
+                                <td>收购方式</td>
+                                <td>{record.purchasesType}</td>
+                                <td>预收购金额（{record.amountUnit}）</td>
+                                <td>{filterThousands(record.amount)}</td>
+                            </tr>
+                            <tr>
+                                <td>我司预投资金额（{record.investmentAmountUnit}）</td>
+                                <td>{filterThousands(record.investmentAmount)}</td>
+                                <td>投资比例（%）</td>
+                                <td>{record.ratio}</td>
+                            </tr>
+                            <tr>
+                                <td>服务商</td>
+                                <td colSpan={record.establishTime ? 1 : 3}>{record.service}</td>
+                                {record.establishTime && <td>收购日期</td>}
+                                {record.establishTime && <td>{record.establishTime}</td>}
+                            </tr>
+                            </tbody>
+                        </table>
+                    </TabPane>
+                    <TabPane tab="单户债权列表" key="2">
+                        <ObligatoryList onRef={ref => this.$ObligatoryList = ref} showType="detail"/>
+                    </TabPane>
+                    <TabPane tab="工作简报" key="3">
+                        <WorkReportsList onRef={ref => this.$WorkReportsList = ref}/>
+                    </TabPane>
+                </Tabs>
+                <div className="FuscreenFooter">
+                    <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
+                </div>
+            </div>
+        );
+    }
+}
+
+export default AssetPackageDetail;

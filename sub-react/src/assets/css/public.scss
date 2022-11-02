@@ -247,6 +247,28 @@ $goldColor: #BA9152;//金色
     .ant-form-item-control-input-content{
         line-height: 40px;
     }
+
+    .addonAfter {
+        .ant-form-item-control-input-content {
+            .ant-input-group {
+                width: 250px;
+
+                input {
+                    width: 180px;
+                    height: 40px;
+                    border-top-left-radius: 5px;
+                    border-bottom-left-radius: 5px;
+                }
+
+                .ant-input-group-addon {
+                    min-width: 70px;
+                    .ant-select{
+                        width: auto;
+                    }
+                }
+            }
+        }
+    }
 }
 .common_table{
     .lightRowStyle{
