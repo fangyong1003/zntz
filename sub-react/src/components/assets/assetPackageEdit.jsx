@@ -1,6 +1,6 @@
 /* 资产包管理-新增/编辑 */
 import React, {Component} from 'react';
-import {message, Button, Modal, Form, Row, Col, AutoComplete, Input, DatePicker, Card, Select, Spin, Table} from 'antd';
+import {message, Button, Form, Row, Col, Input, DatePicker, Select} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import moment from 'moment';
@@ -91,9 +91,6 @@ class AssetPackageEdit extends Component {
             let ratio = new Big(investmentAmount).div(new Big(amount)) * 100;
             this.editFormRef.current.setFieldsValue({ratio: Number(ratio).toFixed(2)});
         }
-        console.log(0.3-0.2)
-        console.log(new Big(0.3).plus(new Big(0.2)))
-        console.log(changedValues, allValues);
     };
     serviceSearch = (value) => {
         if (value) {
@@ -125,7 +122,7 @@ class AssetPackageEdit extends Component {
                 this.setState({customerOptions: customerOptions});
             } else {
                 this.setState({customerOptions: []});
-                message.error(res.msg);
+                message.error(res.msg, 5);
             }
         });
     };
@@ -170,7 +167,7 @@ class AssetPackageEdit extends Component {
             if (res.code === '000000') {
                 this.props.goBack(true);
             } else {
-                message.error(res.msg);
+                message.error(res.msg, 5);
             }
         });
     };
@@ -184,7 +181,7 @@ class AssetPackageEdit extends Component {
             <div className="fullScreenModal">
                 <p className="fullScreenTitle">资产包信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle"
-                      onValuesChange={this.onValuesChange} labelCol={{flex: '140px'}}>
+                      onValuesChange={this.onValuesChange} labelCol={{flex:'140px'}}>
                     <Row>
                         {
                             this.state.modalType !== 'add' &&

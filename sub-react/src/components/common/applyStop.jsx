@@ -3,7 +3,6 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import * as API from '@/api/index';
 import {Button, Col, Form, Input, message, Row} from "antd";
-import moment from "moment";
 
 const {TextArea} = Input;
 
@@ -43,7 +42,7 @@ class ApplyStop extends Component {
                     message.success(res.msg);
                     this.props.goBack(true);
                 } else {
-                    message.error(res.msg);
+                    message.error(res.msg, 5);
                 }
             });
         }).catch(errorInfo => {

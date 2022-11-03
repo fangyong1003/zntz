@@ -1,6 +1,6 @@
 /*资产包管理*/
 import React, {Component} from 'react';
-import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Popconfirm} from 'antd';
+import {Row, Col, Table, Spin, Button, Form, Input, Pagination, Card, Tabs, message, Popconfirm, Select} from 'antd';
 import {withRouter} from 'react-router-dom';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterThousands} from '@public/';
@@ -86,6 +86,25 @@ class AssetPackage extends Component {
         ],
         applyColumns: [],
         recordColumns: [],
+        businessTypeOptions: [//业务类型
+            {label: '全部', value: ''},
+            {label: '配资业务', value: '配资业务'},
+            {label: '自营业务', value: '自营业务'}
+        ],
+        purchasesTypeOptions: [//收购方式
+            {label: '全部', value: ''},
+            {label: '协议转让', value: '协议转让'},
+            {label: '竞拍', value: '竞拍'},
+            {label: '其他', value: '其他'}
+        ],
+        statusOptions: [//状态
+            {label: '全部', value: ''},
+            {label: '草稿', value: '0'},
+            {label: '审批中', value: '1'},
+            {label: '退回', value: '99'},
+            {label: '不通过', value: '3'},
+            {label: '通过', value: '2'}
+        ],
         loading: false,
         dataList: [],
         total: 0,
@@ -128,26 +147,26 @@ class AssetPackage extends Component {
                             }
                             {
                                 //草稿、退回、不通过
-                                ishasBtn(this.props.location.state, '编辑') && (record.status === '0' || record.status === '2' || record.status === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.status === '0' || record.status === '3' || record.status === '99') &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('edit', record)}>编辑</Button>
                             }
                             {
                                 //退回
-                                // ishasBtn(this.props.location.state, '终止') && record.status === '99' &&
+                                ishasBtn(this.props.location.state, '终止') && record.status === '99' &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.openModal('stop', record)}>终止</Button>
                             }
                             {
                                 //草稿、不通过
-                                ishasBtn(this.props.location.state, '删除') && record.status === '2' &&
+                                ishasBtn(this.props.location.state, '删除') &&
                                 <Col>
                                     <Popconfirm
                                         title="请确认是否删除！"
-                                        onConfirm={() => this.delete(record.customerNo)}
+                                        onConfirm={() => this.delete(record)}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.status === '0' || record.status === '2' || record.status === '3') &&
+                                        {(record.status === '0' || record.status === '3') &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>
@@ -218,7 +237,8 @@ class AssetPackage extends Component {
                 investmentAmount: '20000',
                 ratio: '20',
                 establishTime: '2022-11-02',
-                status: '2',
+                status: '3',
+                statusStr: '不通过',
                 amountUnit: '元',
                 investmentAmountUnit: '万元'
             },
@@ -230,8 +250,9 @@ class AssetPackage extends Component {
                     amount: '200000',
                     investmentAmount: '20000',
                     ratio: '10',
-                    establishTime: '2022-11-01',
+                    // establishTime: '2022-11-01',
                     status: '99',
+                    statusStr: '退回',
                     amountUnit: '元',
                     investmentAmountUnit: '万元'
                 }];
@@ -254,12 +275,12 @@ class AssetPackage extends Component {
         this[`queryFormRef${this.state.tabsActiveKey}`].current.resetFields();
         this.setState({
             [`pageNum${this.state.tabsActiveKey}`]: 1
-        }, () => this.getList([`pageNum${this.state.tabsActiveKey}`]));
+        }, () => this.getList(this.state.tabsActiveKey));
     };
-    search = async () => {
+    search = () => {
         this.setState({
             [`pageNum${this.state.tabsActiveKey}`]: 1
-        }, () => this.getList([`pageNum${this.state.tabsActiveKey}`]));
+        }, () => this.getList(this.state.tabsActiveKey));
     };
     pageChange = page => {
         this.setState({
@@ -271,7 +292,7 @@ class AssetPackage extends Component {
             if (res.code === '000000') {
                 return res.data;
             } else {
-                message.error(res.msg);
+                message.error(res.msg, 5);
             }
         });
     };
@@ -306,8 +327,18 @@ class AssetPackage extends Component {
             });
         }
     };
+    delete = (record) => {
+        API.GET(`/${API.ApiPath}/v1/customer/apply/delete`, {id: record.id}).then((res) => {
+            if (res.code === '000000') {
+                message.success(res.msg);
+                this.getList(this.state.tabsActiveKey);
+            } else {
+                message.error(res.msg, 5);
+            }
+        });
+    };
     goBack = (isQuery) => {
-        this.setState({showToggle: 1}, () => {
+        this.setState({showToggle: 1, [`pageNum${this.state.tabsActiveKey}`]: 1}, () => {
             if (isQuery) {
                 this.getList(this.state.tabsActiveKey);
             }
@@ -330,12 +361,24 @@ class AssetPackage extends Component {
                                                       initialValues={{customerName: '', creditName: ''}}
                                                       onFinish={this.search}>
                                                     <Row style={{width: '100%'}}>
-                                                        <Form.Item name="customerName" label="客户名称:">
-                                                            <Input placeholder="请输入"/>
+                                                        <Form.Item name="packageNo" label="名称">
+                                                            <Input placeholder="请输入资产包编号/资产包/前手名称"/>
                                                         </Form.Item>
-                                                        <Form.Item name="creditName" label="授信业务名称:">
-                                                            <Input placeholder="请输入"/>
+                                                        <Form.Item label="业务类型：" name="businessType">
+                                                            <Select options={this.state.businessTypeOptions}
+                                                                    defaultValue=""/>
                                                         </Form.Item>
+                                                        <Form.Item label="收购方式：" name="purchasesType">
+                                                            <Select options={this.state.purchasesTypeOptions}
+                                                                    defaultValue=""/>
+                                                        </Form.Item>
+                                                        {
+                                                            item.key === '1' &&
+                                                            <Form.Item label="状态：" name="status">
+                                                                <Select options={this.state.statusOptions}
+                                                                        defaultValue=""/>
+                                                            </Form.Item>
+                                                        }
                                                         <Col>
                                                             <Button className={`goldBtn`}
                                                                     onClick={() => this.getList(item.key)}>查询</Button>
@@ -344,7 +387,7 @@ class AssetPackage extends Component {
                                                         </Col>
                                                         <Col style={{marginLeft: 'auto'}}>
                                                             {
-                                                                // ishasBtn(this.props.location.state, '新增') &&
+                                                                ishasBtn(this.props.location.state, '新增') &&
                                                                 item.key === '1' &&
                                                                 <Button className={`goldBorderBtn`}
                                                                         onClick={() => this.edit('add')}>新增</Button>
@@ -368,8 +411,9 @@ class AssetPackage extends Component {
                                             <Row style={{textAlign: 'right', padding: '0 20px'}}>
                                                 <Col span={24}>
                                                     <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
-                                                                current={this.state[`pageNum${item.key}`]} total={this.state.total}
-                                                                pageSize={this.state[`pageSize${item.key}`]} showSizeChanger={false}
+                                                                current={this.state[`pageNum${item.key}`]}
+                                                                total={this.state.total}
+                                                                pageSize={this.state.pageSize} showSizeChanger={false}
                                                                 onChange={this.pageChange}/>
                                                 </Col>
                                             </Row>

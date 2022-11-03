@@ -1,6 +1,6 @@
-/* 债券列表 */
+/* 债权列表 */
 import React, {Component} from 'react';
-import {Button, Card, Col, Form, Input, message, Pagination, Popconfirm, Row, Spin, Table} from 'antd';
+import {Button, Card, Col, Form, Input, message, Pagination, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
@@ -42,8 +42,10 @@ class ObligatoryList extends Component {
             },
             {
                 title: '时效时间（天）',
-                dataIndex: 'purchasesType',
-                key: 'purchasesType'
+                dataIndex: 'applyOperatorId',
+                key: 'applyOperatorId',
+                sorter: true,
+                showSorterTooltip: false
             },
             {
                 title: '处置状态',
@@ -93,6 +95,7 @@ class ObligatoryList extends Component {
         pageSize: 10,
         pageNum: 1,
         showToggle: 1, //1-列表，2-自营处置，3-信息变更，4-查看
+        record: {},
         rowData: {}
     };
 
@@ -101,6 +104,7 @@ class ObligatoryList extends Component {
     }
 
     init = (record) => {
+        this.setState({record:record})
         this.initColumns();
         this.getList();
     };
@@ -137,7 +141,7 @@ class ObligatoryList extends Component {
             {
                 title: '操作',
                 key: 'action',
-                width: 200,
+                width: 80,
                 fixed: 'right',
                 render: (text, record) => {
                     return (
@@ -156,11 +160,12 @@ class ObligatoryList extends Component {
         }
         this.setState({columns: columns});
     };
-    getList = () => {
+    getList = (sortOrder) => {
         this.setState({loading: true});
         let params = Object.assign({
             pageNum: this.state.pageNum || 1,
-            pageSize: this.state.pageSize
+            pageSize: this.state.pageSize,
+            order: sortOrder || 'ascend'
         }, this.queryFormRef.current && this.queryFormRef.current.getFieldsValue());
         API.POST(`/${API.ApiPath}/v1/project/list`, params).then(res => {
             this.setState({loading: false});
@@ -170,7 +175,7 @@ class ObligatoryList extends Component {
                     total: res.data ? res.data.total : 0
                 });
             } else {
-                message.error(res.msg);
+                message.error(res.msg, 5);
                 this.setState({
                     dataList: [],
                     total: 0
@@ -205,8 +210,19 @@ class ObligatoryList extends Component {
             });
         }
     };
+    tableChange = (pagination, filters, sorter) => {
+        this.getList(sorter.order);
+    };
+    goBack = () => {
+        if(this.state.showToggle !== 4) {
+            this.props.goBack();
+        } else {
+            this.setState({showToggle:1})
+        }
+    };
 
     render() {
+        let tableStyle = this.props.showType === 'detail' ? {padding: '20px 0'} : {marginBottom: 20, padding: '0 20px'};
         return (
             <div>
                 {
@@ -235,7 +251,7 @@ class ObligatoryList extends Component {
                                 </Form>
                             </Card>
                         }
-                        <Row style={{marginBottom: 20, padding: '20px'}}>
+                        <Row style={tableStyle}>
                             <Col span={24}>
                                 <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
                                     <Table rowKey={e => e.id} className="common_table"
@@ -243,7 +259,8 @@ class ObligatoryList extends Component {
                                            rowClassName={(record, index) => tableStyleFun(index)}
                                            columns={this.state.columns}
                                            dataSource={this.state.dataList}
-                                           pagination={false}/>
+                                           pagination={false}
+                                           onChange={this.tableChange}/>
                                 </Spin>
                             </Col>
                         </Row>
@@ -261,6 +278,9 @@ class ObligatoryList extends Component {
                     this.state.showToggle === 4 &&
                     <div>单户债权信息查看</div>
                 }
+                <div className="FuscreenFooter">
+                    <Button className="goldBtn" onClick={this.goBack}>关闭</Button>
+                </div>
             </div>
         );
     }

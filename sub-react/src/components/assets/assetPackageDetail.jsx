@@ -1,8 +1,8 @@
 /* 资产包管理-查看 */
 import React, {Component} from 'react';
-import {Button, Row, Tabs} from 'antd';
+import {Button, Tabs} from 'antd';
 import '@/assets/css/public.scss';
-import {tableStyleFun, filterThousands} from '@public/';
+import {filterThousands} from '@public/';
 import ObligatoryList from "@/components/obligatory/obligatoryList";
 import WorkReportsList from "@/components/assets/workReportsList";
 
@@ -77,17 +77,18 @@ class AssetPackageDetail extends Component {
                             </tr>
                             </tbody>
                         </table>
+                        <div className="FuscreenFooter">
+                            <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
+                        </div>
                     </TabPane>
                     <TabPane tab="单户债权列表" key="2">
-                        <ObligatoryList onRef={ref => this.$ObligatoryList = ref} showType="detail"/>
+                        <ObligatoryList onRef={ref => this.$ObligatoryList = ref} showType="detail"
+                                        goBack={this.props.goBack}/>
                     </TabPane>
                     <TabPane tab="工作简报" key="3">
-                        <WorkReportsList onRef={ref => this.$WorkReportsList = ref}/>
+                        <WorkReportsList onRef={ref => this.$WorkReportsList = ref} goBack={this.props.goBack}/>
                     </TabPane>
                 </Tabs>
-                <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
-                </div>
             </div>
         );
     }

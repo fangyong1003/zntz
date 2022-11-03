@@ -1,9 +1,8 @@
 /* 资产列表-工作简报查看 */
 import React, {Component} from 'react';
-import {Button, Card, Col, Form, Input, message, Pagination, Row, Spin, Table} from 'antd';
+import {Button, Col, message, Pagination, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
-import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterQueryString} from '@public/';
 
 class WorkReportsList extends Component {
@@ -31,12 +30,12 @@ class WorkReportsList extends Component {
             },
             {
                 title: '工作简报',
-                dataIndex: 'report',
-                key: 'report',
+                dataIndex: 'approvalReport',
+                key: 'approvalReport',
                 render: (text, record) => {
                     return (
                         <a target="_blank" style={{marginRight: 10}} className="goldLink"
-                           href={record.report}>{filterQueryString(record.report)}</a>
+                           href={record.approvalReport}>{filterQueryString(record.approvalReport)}</a>
                     );
                 }
             },
@@ -81,7 +80,7 @@ class WorkReportsList extends Component {
                     total: res.data ? res.data.total : 0
                 });
             } else {
-                message.error(res.msg);
+                message.error(res.msg, 5);
                 this.setState({
                     dataList: [],
                     total: 0
@@ -96,7 +95,7 @@ class WorkReportsList extends Component {
     render() {
         return (
             <div>
-                <Row style={{marginBottom: 20, padding: '20px'}}>
+                <Row style={{padding: '20px 0'}}>
                     <Col span={24}>
                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
                             <Table rowKey={e => e.id} className="common_table"
@@ -116,6 +115,9 @@ class WorkReportsList extends Component {
                                     onChange={this.pageChange}/>
                     </Col>
                 </Row>
+                <div className="FuscreenFooter">
+                    <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
+                </div>
             </div>
         );
     }
