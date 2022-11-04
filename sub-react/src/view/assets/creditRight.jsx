@@ -6,15 +6,16 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterThousands} from '@public/';
 import * as API from '@api/index';
 import '@assets/css/public.scss';
-import AssetPackageEdit from "@/components/assets/assetPackageEdit";
+import CreditRightEdit from "@/components/obligatory/creditRightEdit";
 import AssetPackageDetail from "@/components/assets/assetPackageDetail";
 import ApplyStop from "@/components/common/applyStop";
+import CreditRightList from "@/components/obligatory/creditRightList";
 
 const {TabPane} = Tabs;
 
 let timer = null;
 
-class ObligatoryRight extends Component {
+class CreditRight extends Component {
     queryFormRef1 = React.createRef();
     queryFormRef2 = React.createRef();
     queryFormRef3 = React.createRef();
@@ -262,61 +263,65 @@ class ObligatoryRight extends Component {
         });
     };
     getList = (type) => {
-        this.setState({
-            loading: true
-        });
-        let params = Object.assign({
-            pageNum: this.state[`pageNum${type}`] || 1,
-            pageSize: this.state.pageSize
-        }, this[`queryFormRef${type}`].current && this[`queryFormRef${type}`].current.getFieldsValue());
-        API.POST(this.state.getListUrl[type], params).then(res => {
+        if(type === '3') {
+            this.$CreditRightList && this.$CreditRightList.init();
+        } else {
             this.setState({
-                loading: false
+                loading: true
             });
+            let params = Object.assign({
+                pageNum: this.state[`pageNum${type}`] || 1,
+                pageSize: this.state.pageSize
+            }, this[`queryFormRef${type}`].current && this[`queryFormRef${type}`].current.getFieldsValue());
+            API.POST(this.state.getListUrl[type], params).then(res => {
+                this.setState({
+                    loading: false
+                });
 
-            //todo
-            res.data.list = [{
-                packageNo: '1111',
-                packageName: '资产包测试',
-                businessType: '配资业务',
-                purchasesType: '协议转让',
-                amount: '100000',
-                investmentAmount: '20000',
-                ratio: '20',
-                establishTime: '2022-11-02',
-                status: '3',
-                statusStr: '不通过',
-                amountUnit: '元',
-                investmentAmountUnit: '万元'
-            },
-                {
+                //todo
+                res.data.list = [{
                     packageNo: '1111',
                     packageName: '资产包测试',
-                    businessType: '自营业务',
-                    purchasesType: '竞拍',
-                    amount: '200000',
+                    businessType: '配资业务',
+                    purchasesType: '协议转让',
+                    amount: '100000',
                     investmentAmount: '20000',
-                    ratio: '10',
-                    // establishTime: '2022-11-01',
-                    status: '99',
-                    statusStr: '退回',
+                    ratio: '20',
+                    establishTime: '2022-11-02',
+                    status: '3',
+                    statusStr: '不通过',
                     amountUnit: '元',
                     investmentAmountUnit: '万元'
-                }];
+                },
+                    {
+                        packageNo: '1111',
+                        packageName: '资产包测试',
+                        businessType: '自营业务',
+                        purchasesType: '竞拍',
+                        amount: '200000',
+                        investmentAmount: '20000',
+                        ratio: '10',
+                        // establishTime: '2022-11-01',
+                        status: '99',
+                        statusStr: '退回',
+                        amountUnit: '元',
+                        investmentAmountUnit: '万元'
+                    }];
 
-            if (res.code === '000000') {
-                this.setState({
-                    dataList: res.data ? res.data.list : [],
-                    total: res.data ? res.data.total : 0
-                });
-            } else {
-                message.error(res.msg, 5);
-                this.setState({
-                    dataList: [],
-                    total: 0
-                });
-            }
-        });
+                if (res.code === '000000') {
+                    this.setState({
+                        dataList: res.data ? res.data.list : [],
+                        total: res.data ? res.data.total : 0
+                    });
+                } else {
+                    message.error(res.msg, 5);
+                    this.setState({
+                        dataList: [],
+                        total: 0
+                    });
+                }
+            });
+        }
     };
     resets = () => {
         this[`queryFormRef${this.state.tabsActiveKey}`].current.resetFields();
@@ -368,7 +373,7 @@ class ObligatoryRight extends Component {
         });
     };
     assetPackageChange = (value, option) => {
-      console.log(option)
+        console.log(option);
     };
     getDetail = (record) => {
         return API.GET(`/${API.ApiPath}/v1/loan/apply/view`, {id: record.id}).then((res) => {
@@ -382,7 +387,7 @@ class ObligatoryRight extends Component {
     edit = (type, record) => {
         if (type === 'add') {
             this.setState({showToggle: 2}, () => {
-                this.$AssetPackageEdit.init(type);
+                this.$CreditRightEdit.init(type);
             });
         } else {
             //todo
@@ -390,7 +395,7 @@ class ObligatoryRight extends Component {
             // this.getDetail(record).then((detail) => {
             //     if (detail) {
             this.setState({showToggle: 2}, () => {
-                this.$AssetPackageEdit.init(type, detail);
+                this.$CreditRightEdit.init(type, detail);
             });
             //     }
             // });
@@ -437,72 +442,79 @@ class ObligatoryRight extends Component {
                         {
                             this.state.tabPaneArray.map(item => (
                                 <TabPane tab={item.tabName} key={item.key}>
+                                    <Card bordered={false} className="common_cardStyle noHover">
+                                        <Form layout="inline" ref={this[`queryFormRef${item.key}`]}
+                                              name="query"
+                                              initialValues={{
+                                                  customerName: '',
+                                                  assetPackage: '',
+                                                  status: ''
+                                              }}
+                                              onFinish={this.search}>
+                                            <Row style={{width: '100%'}}>
+                                                <Form.Item name="customerName" label="名称">
+                                                    <Input placeholder="请输入债权人名称/所在地名称查询"/>
+                                                </Form.Item>
+                                                <Form.Item label="所属资产包：" name="assetPackage">
+                                                    <Select showSearch defaultActiveFirstOption={false}
+                                                            showArrow={false} filterOption={false}
+                                                            options={this.state.assetPackageOptions}
+                                                            onSearch={this.assetPackageSearch}
+                                                            onChange={this.assetPackageChange}
+                                                            notFoundContent={null}/>
+                                                </Form.Item>
+                                                {
+                                                    item.key !== '3' &&
+                                                    <Form.Item label="状态：" name="status">
+                                                        <Select options={this.state.statusOptions}
+                                                                defaultValue=""/>
+                                                    </Form.Item>
+                                                }
+                                                <Col>
+                                                    <Button className={`goldBtn`}
+                                                            onClick={() => this.getList(item.key)}>查询</Button>
+                                                    <Button className={`defaultBtn`}
+                                                            onClick={() => this.resets()}>重置</Button>
+                                                </Col>
+                                                <Col style={{marginLeft: 'auto'}}>
+                                                    {
+                                                        ishasBtn(this.props.location.state, '新增') &&
+                                                        item.key === '1' &&
+                                                        <Button className={`goldBorderBtn`}
+                                                                onClick={() => this.edit('add')}>新增</Button>
+                                                    }
+                                                </Col>
+                                            </Row>
+                                        </Form>
+                                    </Card>
                                     {
-                                        <div>
-                                            <Card bordered={false} className="common_cardStyle noHover">
-                                                <Form layout="inline" ref={this[`queryFormRef${item.key}`]} name="query"
-                                                      initialValues={{customerName: '', assetPackage: '',status:''}}
-                                                      onFinish={this.search}>
-                                                    <Row style={{width: '100%'}}>
-                                                        <Form.Item name="customerName" label="名称">
-                                                            <Input placeholder="请输入债权人名称/所在地名称查询"/>
-                                                        </Form.Item>
-                                                        <Form.Item label="所属资产包：" name="assetPackage">
-                                                            <Select options={this.state.assetPackageOptions}
-                                                                    defaultValue=""/>
-                                                            <Select showSearch defaultActiveFirstOption={false}
-                                                                    showArrow={false} filterOption={false}
-                                                                    options={this.state.assetPackageOptions}
-                                                                    onSearch={this.assetPackageSearch}
-                                                                    onChange={this.assetPackageChange}
-                                                                    notFoundContent={null}/>
-                                                        </Form.Item>
-                                                        {
-                                                            item.key !== '3' &&
-                                                            <Form.Item label="状态：" name="status">
-                                                                <Select options={this.state.statusOptions}
-                                                                        defaultValue=""/>
-                                                            </Form.Item>
-                                                        }
-                                                        <Col>
-                                                            <Button className={`goldBtn`}
-                                                                    onClick={() => this.getList(item.key)}>查询</Button>
-                                                            <Button className={`defaultBtn`}
-                                                                    onClick={() => this.resets()}>重置</Button>
-                                                        </Col>
-                                                        <Col style={{marginLeft: 'auto'}}>
-                                                            {
-                                                                ishasBtn(this.props.location.state, '新增') &&
-                                                                item.key === '1' &&
-                                                                <Button className={`goldBorderBtn`}
-                                                                        onClick={() => this.edit('add')}>新增</Button>
-                                                            }
-                                                        </Col>
-                                                    </Row>
-                                                </Form>
-                                            </Card>
-                                            <Row style={{marginBottom: 20, padding: '0 20px'}}>
-                                                <Col span={24}>
-                                                    <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                                        <Table rowKey={e => e.id} className="common_table"
-                                                               scroll={{x: 'max-content'}}
-                                                               rowClassName={(record, index) => tableStyleFun(index)}
-                                                               columns={this.state[item.columnName]}
-                                                               dataSource={this.state.dataList}
-                                                               pagination={false}/>
-                                                    </Spin>
-                                                </Col>
-                                            </Row>
-                                            <Row style={{textAlign: 'right', padding: '0 20px'}}>
-                                                <Col span={24}>
-                                                    <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
-                                                                current={this.state[`pageNum${item.key}`]}
-                                                                total={this.state.total}
-                                                                pageSize={this.state.pageSize} showSizeChanger={false}
-                                                                onChange={this.pageChange}/>
-                                                </Col>
-                                            </Row>
-                                        </div>
+                                        item.key === '3' ?
+                                            <CreditRightList onRef={ref => this.$CreditRightList = ref} showType="list"
+                                                            goBack={this.props.goBack}/> :
+                                            <div>
+                                                <Row style={{marginBottom: 20, padding: '0 20px'}}>
+                                                    <Col span={24}>
+                                                        <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                                            <Table rowKey={e => e.id} className="common_table"
+                                                                   scroll={{x: 'max-content'}}
+                                                                   rowClassName={(record, index) => tableStyleFun(index)}
+                                                                   columns={this.state[item.columnName]}
+                                                                   dataSource={this.state.dataList}
+                                                                   pagination={false}/>
+                                                        </Spin>
+                                                    </Col>
+                                                </Row>
+                                                <Row style={{textAlign: 'right', padding: '0 20px'}}>
+                                                    <Col span={24}>
+                                                        <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
+                                                                    current={this.state[`pageNum${item.key}`]}
+                                                                    total={this.state.total}
+                                                                    pageSize={this.state.pageSize}
+                                                                    showSizeChanger={false}
+                                                                    onChange={this.pageChange}/>
+                                                    </Col>
+                                                </Row>
+                                            </div>
                                     }
                                 </TabPane>
                             ))
@@ -511,7 +523,7 @@ class ObligatoryRight extends Component {
                 </div>
                 {
                     this.state.showToggle === 2 &&
-                    <AssetPackageEdit onRef={ref => this.$AssetPackageEdit = ref}
+                    <CreditRightEdit onRef={ref => this.$CreditRightEdit = ref}
                                       goBack={isQuery => {
                                           this.goBack(isQuery);
                                       }}/>
@@ -535,4 +547,4 @@ class ObligatoryRight extends Component {
     }
 }
 
-export default withRouter(ObligatoryRight);
+export default withRouter(CreditRight);

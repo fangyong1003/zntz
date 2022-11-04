@@ -6,7 +6,7 @@ import '@/assets/css/public.scss';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterThousands} from '@public/';
 
-class ObligatoryList extends Component {
+class CreditRightList extends Component {
     queryFormRef = React.createRef();
     state = {
         defaultColumns: [
@@ -183,12 +183,6 @@ class ObligatoryList extends Component {
             }
         });
     };
-    resets = () => {
-        this.queryFormRef.current.resetFields();
-        this.setState({
-            pageNum: 1
-        }, () => this.getList());
-    };
     pageChange = page => {
         this.setState({pageNum: page}, () => this.getList());
     };
@@ -228,29 +222,6 @@ class ObligatoryList extends Component {
                 {
                     this.state.showToggle === 1 &&
                     <div>
-                        {
-                            this.props.showType !== 'detail' &&
-                            <Card bordered={false} className="common_cardStyle noHover">
-                                <Form layout="inline" ref={this.queryFormRef} name="query"
-                                      initialValues={{customerName: '', creditName: ''}}
-                                      onFinish={this.search}>
-                                    <Row style={{width: '100%'}}>
-                                        <Form.Item name="customerName" label="名称:">
-                                            <Input placeholder="请输入债权人名称/所在地名称查询"/>
-                                        </Form.Item>
-                                        <Form.Item name="creditName" label="授信业务名称:">
-                                            <Input placeholder="请输入"/>
-                                        </Form.Item>
-                                        <Col>
-                                            <Button className={`goldBtn`}
-                                                    onClick={() => this.getList()}>查询</Button>
-                                            <Button className={`defaultBtn`}
-                                                    onClick={() => this.resets()}>重置</Button>
-                                        </Col>
-                                    </Row>
-                                </Form>
-                            </Card>
-                        }
                         <Row style={tableStyle}>
                             <Col span={24}>
                                 <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
@@ -286,4 +257,4 @@ class ObligatoryList extends Component {
     }
 }
 
-export default ObligatoryList;
+export default CreditRightList;

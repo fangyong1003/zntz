@@ -186,7 +186,7 @@ class AssetPackageEdit extends Component {
                         {
                             this.state.modalType !== 'add' &&
                             <Col xl={{span: 8}} lg={{span: 12}}>
-                                <Form.Item label="资产包编号：" name="packageNo">
+                                <Form.Item label="资产包编号：" name="packageNo" rules={[{required: true, message: '不能为空'}]}>
                                     <Input placeholder="请输入" disabled/>
                                 </Form.Item>
                             </Col>

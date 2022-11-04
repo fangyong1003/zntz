@@ -1,0 +1,129 @@
+/* 单户债权管理-新增/编辑-债权基本信息 */
+import React, {Component} from 'react';
+import {Form, Row, Col, Input, DatePicker, Select} from 'antd';
+import '@/assets/css/public.scss';
+import Big from "big.js";
+
+class CreditRightForm extends Component {
+    editFormRef = React.createRef();
+    state = {
+        statusOptions: [//司法状态
+            {label: '未诉', value: '未诉'},
+            {label: '财保', value: '财保'},
+            {label: '起诉 ', value: '起诉 '},
+            {label: '开庭', value: '开庭'},
+            {label: '判决', value: '判决'},
+            {label: '裁定', value: '裁定'},
+            {label: '首次执行', value: '首次执行'},
+            {label: '恢复执行', value: '恢复执行'},
+            {label: '终本执行', value: '终本执行'},
+            {label: '和解', value: '和解'},
+            {label: '破产重整', value: '破产重整'},
+            {label: '其他', value: '其他'}
+        ],
+        disposeStatusOptions: [//处置状态
+            {label: '清收中', value: '清收中'},
+            {label: '转让', value: '转让'},
+            {label: '销账', value: '销账'}
+        ]
+    };
+
+    componentDidMount() {
+        this.props.onRef && this.props.onRef(this);
+    }
+
+    init = (record) => {
+        this.editFormRef.current.setFieldsValue(record);
+    };
+    validatorNumber = (rule, value, callback) => {
+        let reg = /^\d*(\.\d*)?$/;
+        if (value === '' || value === undefined) {
+            if (rule.required) {
+                callback('不能为空');
+            } else {
+                callback();
+            }
+        } else if (reg.test(value)) {
+            callback();
+        } else {
+            callback('仅支持数字格式');
+        }
+    };
+    onValuesChange = (changedValues, allValues) => {
+        if (allValues.amount && allValues.interest) {
+            let total = new Big(allValues.amount).plus(new Big(allValues.interest));
+            this.editFormRef.current.setFieldsValue({amountTotal: Number(total).toFixed(2)});
+        }
+    };
+
+    render() {
+        return (
+            <div className="fullScreenModal">
+                <p className="fullScreenTitle">债权基本信息</p>
+                <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}
+                      onValuesChange={this.onValuesChange}>
+                    <Row>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="基准日" name="establishTime" rules={[{required: true, message: '不能为空'}]}>
+                                <DatePicker format="YYYY-MM-DD"/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="司法状态：" name="status" rules={[{required: true, message: '不能为空'}]}>
+                                <Select options={this.state.statusOptions}/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="诉讼法院：" name="packageName">
+                                <Input placeholder="请输入"/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="债权本金：" name="amount"
+                                       rules={[{required: true, validator: this.validatorNumber}]}
+                                       validateTrigger={['onChange']}>
+                                <Input placeholder="请输入" suffix="元"/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="债权利息：" name="interest"
+                                       rules={[{required: true, validator: this.validatorNumber}]}
+                                       validateTrigger={['onChange']}>
+                                <Input placeholder="请输入" suffix="元"/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="本息合计：" name="amountTotal"
+                                       rules={[{required: false, validator: this.validatorNumber}]}
+                                       validateTrigger={['onChange']}>
+                                <Input placeholder="请输入" suffix="元" disabled/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="处置状态：" name="disposeStatus">
+                                <Select options={this.state.disposeStatusOptions} disabled/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 16}} lg={{span: 24}}>
+                            <Form.Item label="司法状态备注：" name="packageName">
+                                <Input placeholder="请输入"/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="关注日" name="establishTime1">
+                                <DatePicker format="YYYY-MM-DD" title="关注日为债权法律允许有效追偿时间"/>
+                            </Form.Item>
+                        </Col>
+                        <Col xl={{span: 16}} lg={{span: 24}}>
+                            <Form.Item label="关注日说明：" name="packageName">
+                                <Input placeholder="请输入"/>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                </Form>
+            </div>
+        );
+    }
+}
+
+export default CreditRightForm;
