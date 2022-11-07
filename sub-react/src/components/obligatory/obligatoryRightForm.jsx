@@ -3,11 +3,12 @@ import React, {Component} from 'react';
 import {Form, Row, Col, Input, DatePicker, Select} from 'antd';
 import '@/assets/css/public.scss';
 import Big from "big.js";
+import moment from "moment";
 
-class CreditRightForm extends Component {
+class ObligatoryRightForm extends Component {
     editFormRef = React.createRef();
     state = {
-        statusOptions: [//司法状态
+        judicialStatusOptions: [//司法状态
             {label: '未诉', value: '未诉'},
             {label: '财保', value: '财保'},
             {label: '起诉 ', value: '起诉 '},
@@ -21,10 +22,10 @@ class CreditRightForm extends Component {
             {label: '破产重整', value: '破产重整'},
             {label: '其他', value: '其他'}
         ],
-        disposeStatusOptions: [//处置状态
-            {label: '清收中', value: '清收中'},
-            {label: '转让', value: '转让'},
-            {label: '销账', value: '销账'}
+        disposalStatusOptions: [//处置状态
+            {label: '清收中', value: '0'},
+            {label: '转让', value: '1'},
+            {label: '销账', value: '2'}
         ]
     };
 
@@ -33,7 +34,15 @@ class CreditRightForm extends Component {
     }
 
     init = (record) => {
+        record.baseDate = record.baseDate && moment(record.baseDate, 'YYYY-MM-DD');
+        record.concernDate = record.concernDate && moment(record.concernDate, 'YYYY-MM-DD');
         this.editFormRef.current.setFieldsValue(record);
+    };
+    getFormValue = () => {
+        let values = this.editFormRef.current.getFieldsValue();
+        values.baseDate = values.baseDate && moment(values.baseDate).format('YYYY-MM-DD');
+        values.concernDate = values.concernDate && moment(values.concernDate).format('YYYY-MM-DD');
+        return values;
     };
     validatorNumber = (rule, value, callback) => {
         let reg = /^\d*(\.\d*)?$/;
@@ -50,36 +59,36 @@ class CreditRightForm extends Component {
         }
     };
     onValuesChange = (changedValues, allValues) => {
-        if (allValues.amount && allValues.interest) {
-            let total = new Big(allValues.amount).plus(new Big(allValues.interest));
-            this.editFormRef.current.setFieldsValue({amountTotal: Number(total).toFixed(2)});
+        if (allValues.principal && allValues.interest) {
+            let total = new Big(allValues.principal).plus(new Big(allValues.interest));
+            this.editFormRef.current.setFieldsValue({totalRealPrincipalInterest: Number(total).toFixed(2)});
         }
     };
 
     render() {
         return (
-            <div className="fullScreenModal">
+            <div>
                 <p className="fullScreenTitle">债权基本信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}
                       onValuesChange={this.onValuesChange}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="基准日" name="establishTime" rules={[{required: true, message: '不能为空'}]}>
+                            <Form.Item label="基准日" name="baseDate" rules={[{required: true, message: '不能为空'}]}>
                                 <DatePicker format="YYYY-MM-DD"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="司法状态：" name="status" rules={[{required: true, message: '不能为空'}]}>
-                                <Select options={this.state.statusOptions}/>
+                            <Form.Item label="司法状态：" name="judicialStatus" rules={[{required: true, message: '不能为空'}]}>
+                                <Select options={this.state.judicialStatusOptions}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="诉讼法院：" name="packageName">
+                            <Form.Item label="诉讼法院：" name="litigationCourt">
                                 <Input placeholder="请输入"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="债权本金：" name="amount"
+                            <Form.Item label="债权本金：" name="principal"
                                        rules={[{required: true, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元"/>
@@ -93,30 +102,30 @@ class CreditRightForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="本息合计：" name="amountTotal"
+                            <Form.Item label="本息合计：" name="totalRealPrincipalInterest"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="处置状态：" name="disposeStatus">
-                                <Select options={this.state.disposeStatusOptions} disabled/>
+                            <Form.Item label="处置状态：" name="disposalStatus">
+                                <Select options={this.state.disposalStatusOptions} disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 16}} lg={{span: 24}}>
-                            <Form.Item label="司法状态备注：" name="packageName">
-                                <Input placeholder="请输入"/>
+                            <Form.Item label="司法状态备注：" name="judicialStatusRemark">
+                                <Input placeholder="请输入" style={{width:'100%'}}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="关注日" name="establishTime1">
+                            <Form.Item label="关注日" name="concernDate">
                                 <DatePicker format="YYYY-MM-DD" title="关注日为债权法律允许有效追偿时间"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 16}} lg={{span: 24}}>
-                            <Form.Item label="关注日说明：" name="packageName">
-                                <Input placeholder="请输入"/>
+                            <Form.Item label="关注日说明：" name="concernDateRemark">
+                                <Input placeholder="请输入" style={{width:'100%'}}/>
                             </Form.Item>
                         </Col>
                     </Row>
@@ -126,4 +135,4 @@ class CreditRightForm extends Component {
     }
 }
 
-export default CreditRightForm;
+export default ObligatoryRightForm;

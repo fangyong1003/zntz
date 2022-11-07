@@ -6,7 +6,7 @@ import Big from "big.js";
 
 let {TextArea} = Input;
 
-class DispositionForm extends Component {
+class DisposalForm extends Component {
     editFormRef = React.createRef();
 
     componentDidMount() {
@@ -31,79 +31,81 @@ class DispositionForm extends Component {
         }
     };
     onValuesChange = (changedValues, allValues) => {
-        let amount1 = new Big(allValues.amount2 || 0).plus(new Big(allValues.amount3 || 0)).plus(new Big(allValues.amount4 || 0));
-        let amount7 = new Big(allValues.amount6 || 0).minus(new Big(allValues.amount5 || 0));
+        //整体估值= 抵押物估值 +担保估值+其他估值
+        let totalValuation = new Big(allValues.mortgageValuation || 0).plus(new Big(allValues.guaranteeValuation || 0)).plus(new Big(allValues.otherValuation || 0));
+        //净回收价 = 计划回现值 - 处置成本
+        let netCashBack = new Big(allValues.plannedCashBack || 0).minus(new Big(allValues.disposalCosts || 0));
         this.editFormRef.current.setFieldsValue({
-            amount1: Number(amount1).toFixed(2),
-            amount7: Number(amount7).toFixed(2)
+            totalValuation: Number(totalValuation).toFixed(2),
+            netCashBack: Number(netCashBack).toFixed(2)
         });
     };
 
     render() {
         return (
-            <div className="fullScreenModal">
+            <div>
                 <p className="fullScreenTitle">处置价值信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}
                       onValuesChange={this.onValuesChange}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="整体估值：" name="amount1"
+                            <Form.Item label="整体估值：" name="totalValuation"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="抵押物估值：" name="amount2"
+                            <Form.Item label="抵押物估值：" name="mortgageValuation"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="担保估值：" name="amount3"
+                            <Form.Item label="担保估值：" name="guaranteeValuation"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="其他估值：" name="amount4"
+                            <Form.Item label="其他估值：" name="otherValuation"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="处置成本：" name="amount5"
+                            <Form.Item label="处置成本：" name="disposalCosts"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="计划回现：" name="amount6"
+                            <Form.Item label="计划回现：" name="plannedCashBack"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="净回现：" name="amount7"
+                            <Form.Item label="净回现：" name="netCashBack"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="元" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="回收期限：" name="line"
+                            <Form.Item label="回收期限：" name="paybackPeriod"
                                        rules={[{required: false, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="月"/>
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="其他费用支付：" name="packageName" className="textareaForm marginC">
+                            <Form.Item label="其他费用支付：" name="otherAmountRemark" className="textareaForm">
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"/>
                             </Form.Item>
                         </Col>
@@ -114,4 +116,4 @@ class DispositionForm extends Component {
     }
 }
 
-export default DispositionForm;
+export default DisposalForm;

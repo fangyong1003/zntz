@@ -6,86 +6,86 @@ import '@/assets/css/public.scss';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterThousands} from '@public/';
 
-class CreditRightList extends Component {
+class ObligatoryRightList extends Component {
     queryFormRef = React.createRef();
     state = {
         defaultColumns: [
             {
                 title: '债务人名称',
-                dataIndex: 'packageNo',
-                key: 'packageNo'
+                dataIndex: 'obligorName',
+                key: 'obligorName'
             },
             {
                 title: '所属资产包',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'assetsName',
+                key: 'assetsName'
             },
             {
                 title: '所在地',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'area',
+                key: 'area'
             },
             {
                 title: '企业工商状态',
-                dataIndex: 'businessType',
-                key: 'businessType'
+                dataIndex: 'companyStatus',
+                key: 'companyStatus'
             },
             {
                 title: '担保方式',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'warrantTypeStr',
+                key: 'warrantTypeStr'
             },
             {
                 title: '司法状态',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'judicialStatusStr',
+                key: 'judicialStatusStr'
             },
             {
                 title: '时效时间（天）',
-                dataIndex: 'applyOperatorId',
-                key: 'applyOperatorId',
+                dataIndex: 'agingTime',
+                key: 'agingTime',
                 sorter: true,
                 showSorterTooltip: false
             },
             {
                 title: '处置状态',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'disposalStatusStr',
+                key: 'disposalStatusStr'
             },
             {
                 title: '债权本金（元）',
-                dataIndex: 'amount',
-                key: 'amount',
-                render: (text, record) => <div>{filterThousands(record.amount)}</div>
+                dataIndex: 'principal',
+                key: 'principal',
+                render: (text, record) => <div>{filterThousands(record.principal)}</div>
             },
             {
                 title: '本息合计（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'totalPrincipalInterest',
+                key: 'totalPrincipalInterest',
+                render: (text, record) => <div>{filterThousands(record.totalPrincipalInterest)}</div>
             },
             {
                 title: '剩余本金（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'remainPrincipal',
+                key: 'remainPrincipal',
+                render: (text, record) => <div>{filterThousands(record.remainPrincipal)}</div>
             },
             {
                 title: '剩余本息合计（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'remainPrincipalInterest',
+                key: 'remainPrincipalInterest',
+                render: (text, record) => <div>{filterThousands(record.remainPrincipalInterest)}</div>
             },
             {
                 title: '最新估值（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'latestValuation',
+                key: 'latestValuation',
+                render: (text, record) => <div>{filterThousands(record.latestValuation)}</div>
             },
             {
                 title: '更新日期',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'updateTime',
+                key: 'updateTime'
             }
         ],
         columns: [],
@@ -104,59 +104,57 @@ class CreditRightList extends Component {
     }
 
     init = (record) => {
-        this.setState({record:record})
+        this.setState({record: record});
         this.initColumns();
         this.getList();
     };
     initColumns = () => {
-        let listColumns = [...this.state.defaultColumns, ...[
-            {
-                title: '操作',
-                key: 'action',
-                width: 200,
-                fixed: 'right',
-                render: (text, record) => {
-                    return (
-                        <Row>
-                            {
-                                ishasBtn(this.props.location.state, '查看') &&
+        let columns;
+        if (this.props.showType === 'detail') {
+            columns = [...this.state.defaultColumns, ...[
+                {
+                    title: '操作',
+                    key: 'action',
+                    width: 80,
+                    fixed: 'right',
+                    render: (text, record) => {
+                        return (
+                            <Row>
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.openModal('detail', record)}>查看</Button>
-                            }
-                            {
-                                ishasBtn(this.props.location.state, '自营处置') &&
-                                <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('dispose', record)}>自营处置</Button>
-                            }
-                            {
-                                ishasBtn(this.props.location.state, '信息变更') &&
-                                <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('change', record)}>信息变更</Button>
-                            }
-                        </Row>
-                    );
-                }
-            }]];
-        let detailColumns = [...this.state.defaultColumns, ...[
-            {
-                title: '操作',
-                key: 'action',
-                width: 80,
-                fixed: 'right',
-                render: (text, record) => {
-                    return (
-                        <Row>
-                            <Button type="link" className="goldLink" size="small"
-                                    onClick={() => this.openModal('detail', record)}>查看</Button>
-                        </Row>
-                    );
-                }
-            }]];
-        let columns = [];
-        if (this.props.showType === 'detail') {
-            columns = detailColumns;
+                            </Row>
+                        );
+                    }
+                }]];
         } else {
-            columns = listColumns;
+            columns = [...this.state.defaultColumns, ...[
+                {
+                    title: '操作',
+                    key: 'action',
+                    width: 200,
+                    fixed: 'right',
+                    render: (text, record) => {
+                        return (
+                            <Row>
+                                {
+                                    ishasBtn(this.props.location.state, '查看') &&
+                                    <Button type="link" className="goldLink" size="small"
+                                            onClick={() => this.openModal('detail', record)}>查看</Button>
+                                }
+                                {
+                                    ishasBtn(this.props.location.state, '自营处置') &&
+                                    <Button type="link" className="goldLink" size="small"
+                                            onClick={() => this.openModal('dispose', record)}>自营处置</Button>
+                                }
+                                {
+                                    ishasBtn(this.props.location.state, '信息变更') &&
+                                    <Button type="link" className="goldLink" size="small"
+                                            onClick={() => this.openModal('change', record)}>信息变更</Button>
+                                }
+                            </Row>
+                        );
+                    }
+                }]];
         }
         this.setState({columns: columns});
     };
@@ -165,9 +163,9 @@ class CreditRightList extends Component {
         let params = Object.assign({
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize,
-            order: sortOrder || 'ascend'
+            isSort: sortOrder || null
         }, this.queryFormRef.current && this.queryFormRef.current.getFieldsValue());
-        API.POST(`/${API.ApiPath}/v1/project/list`, params).then(res => {
+        API.POST(`/${API.ApiPath}/v1/obligor/list`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
                 this.setState({
@@ -186,32 +184,47 @@ class CreditRightList extends Component {
     pageChange = page => {
         this.setState({pageNum: page}, () => this.getList());
     };
+    getDetail = (record) => {
+        let url = `/${API.ApiPath}/v1/obligor/detail`;
+        let params = {id: record.id};
+        return API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                return res.data;
+            } else {
+                message.error(res.msg, 5);
+            }
+        });
+    };
     openModal = (type, record) => {
-        if (type === 'dispose') {
-            this.setState({
-                showToggle: 2,
-                rowData: record
-            });
-        } else if (type === 'change') {
-            this.setState({
-                showToggle: 3,
-                rowData: record
-            });
-        } else if (type === 'detail') {
-            this.setState({
-                showToggle: 4,
-                rowData: record
-            });
-        }
+        this.getDetail(record).then((detail) => {
+            if (detail) {
+                if (type === 'dispose') {
+                    this.setState({
+                        showToggle: 2,
+                        rowData: detail
+                    });
+                } else if (type === 'change') {
+                    this.setState({
+                        showToggle: 3,
+                        rowData: detail
+                    });
+                } else if (type === 'detail') {
+                    this.setState({
+                        showToggle: 4,
+                        rowData: detail
+                    });
+                }
+            }
+        });
     };
     tableChange = (pagination, filters, sorter) => {
-        this.getList(sorter.order);
+        this.getList(sorter.order === 'descend' ? 1 : sorter.order === 'ascend' ? 2 : null);
     };
     goBack = () => {
-        if(this.state.showToggle !== 4) {
+        if (this.state.showToggle !== 4) {
             this.props.goBack();
         } else {
-            this.setState({showToggle:1})
+            this.setState({showToggle: 1});
         }
     };
 
@@ -257,4 +270,4 @@ class CreditRightList extends Component {
     }
 }
 
-export default CreditRightList;
+export default ObligatoryRightList;

@@ -9,50 +9,56 @@ import Big from 'big.js';
 let {Option} = Select;
 let {TextArea} = Input;
 
-let serviceTimer = null;
+let timer = null;
 
 class AssetPackageEdit extends Component {
     editFormRef = React.createRef();
-    amountUnitRef = React.createRef();
-    investmentAmountUnitRef = React.createRef();
+    preAcquisitionAmountUnitRef = React.createRef();
+    preInvestmentAmountUnitRef = React.createRef();
     state = {
         record: {},
         modalType: 'add',
-        businessTypeOptions: [//业务类型
-            {label: '配资业务', value: '配资业务'},
-            {label: '自营业务', value: '自营业务'}
+        assetsTypeOptions: [//业务类型
+            {label: '配资业务', value: 'ALLOTMENT'},
+            {label: '自营业务', value: 'SELF_SUPPORT'}
         ],
-        purchasesTypeOptions: [//收购方式
-            {label: '协议转让', value: '协议转让'},
-            {label: '竞拍', value: '竞拍'},
-            {label: '其他', value: '其他'}
+        acquisitionMethodOptions: [//收购方式
+            {label: '协议转让', value: 'AGREEMENT_TRANS'},
+            {label: '竞拍', value: 'AUCTION'},
+            {label: '其他', value: 'OTHER'}
         ],
-        amountUnit: '元',
-        investmentAmountUnit: '元',
+        preAcquisitionAmountUnit: 'YUAN',
+        preInvestmentAmountUnit: 'YUAN',
         serviceRequired: false,
         customerOptions: [],
+        serviceOptions: [],
         loading: false,
-        amountUnitAfter: '',
-        investmentAmountAfter: ''
+        preAcquisitionAmountAfter: '',
+        preInvestmentAmountAfter: ''
     };
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
-        let amountUnitAfter = (
-            <Select defaultValue={this.state.amountUnit} className="select-after"
-                    onChange={value => this.unitChange(value, 'amount')} ref={this.amountUnitRef}>
-                <Option value="元">元</Option>
-                <Option value="万元">万元</Option>
+        let preAcquisitionAmountAfter = (
+            <Select defaultValue={this.state.preAcquisitionAmountUnit} className="select-after"
+                    onChange={value => this.unitChange(value, 'preAcquisitionAmount')}
+                    ref={this.preAcquisitionAmountUnitRef}>
+                <Option value="YUAN">元</Option>
+                <Option value="TEN_THOUSAND_YUAN">万元</Option>
             </Select>
         );
-        let investmentAmountAfter = (
-            <Select defaultValue={this.state.investmentAmountUnit} className="select-after"
-                    onChange={value => this.unitChange(value, 'investmentAmount')} ref={this.investmentAmountUnitRef}>
-                <Option value="元">元</Option>
-                <Option value="万元">万元</Option>
+        let preInvestmentAmountAfter = (
+            <Select defaultValue={this.state.preInvestmentAmountUnit} className="select-after"
+                    onChange={value => this.unitChange(value, 'preInvestmentAmount')}
+                    ref={this.preInvestmentAmountUnitRef}>
+                <Option value="YUAN">元</Option>
+                <Option value="TEN_THOUSAND_YUAN">万元</Option>
             </Select>
         );
-        this.setState({amountUnitAfter: amountUnitAfter, investmentAmountAfter: investmentAmountAfter});
+        this.setState({
+            preAcquisitionAmountAfter: preAcquisitionAmountAfter,
+            preInvestmentAmountAfter: preInvestmentAmountAfter
+        });
     }
 
     init = (modalType, record) => {
@@ -60,10 +66,13 @@ class AssetPackageEdit extends Component {
             record: record || {},
             modalType: modalType
         }, modalType !== 'add' ? () => {
-            if (this.state.modalType === 'change') {
-                record.establishTime = record.establishTime && moment(record.establishTime, 'YYYY-MM-DD');
+            if (this.state.modalType === 'update') {
+                record.acquisitionDate = record.acquisitionDate && moment(record.acquisitionDate, 'YYYY-MM-DD');
             }
-            this.setState({amountUnit: record.amountUnit, investmentAmountUnit: record.investmentAmountUnit});
+            this.setState({
+                preAcquisitionAmountUnit: record.preAcquisitionAmountUnit,
+                preInvestmentAmountUnit: record.preInvestmentAmountUnit
+            });
             this.editFormRef.current.setFieldsValue(record);
         } : null);
     };
@@ -81,28 +90,28 @@ class AssetPackageEdit extends Component {
             callback('仅支持数字格式');
         }
     };
-    businessTypeChange = (value) => {
-        this.setState({serviceRequired: value === '自营业务'});
+    assetsTypeChange = (value) => {
+        this.setState({serviceRequired: value === 'SELF_SUPPORT'});
     };
     onValuesChange = (changedValues, allValues) => {
-        if (allValues.investmentAmount && allValues.amount && allValues.amount !== 0) {
-            let amount = this.state.amountUnit === '万元' ? allValues.amount * 10000 : allValues.amount;
-            let investmentAmount = this.state.investmentAmountUnit === '万元' ? allValues.investmentAmount * 10000 : allValues.investmentAmount;
-            let ratio = new Big(investmentAmount).div(new Big(amount)) * 100;
-            this.editFormRef.current.setFieldsValue({ratio: Number(ratio).toFixed(2)});
+        if (allValues.preInvestmentAmount && allValues.preAcquisitionAmount && allValues.preAcquisitionAmount !== 0) {
+            let preAcquisitionAmount = this.state.preAcquisitionAmountUnit === 'TEN_THOUSAND_YUAN' ? allValues.preAcquisitionAmount * 10000 : allValues.preAcquisitionAmount;
+            let preInvestmentAmount = this.state.preInvestmentAmountUnit === 'TEN_THOUSAND_YUAN' ? allValues.preInvestmentAmount * 10000 : allValues.preInvestmentAmount;
+            let investmentProportion = new Big(preInvestmentAmount).div(new Big(preAcquisitionAmount)) * 100;
+            this.editFormRef.current.setFieldsValue({investmentProportion: Number(investmentProportion).toFixed(2)});
         }
     };
-    serviceSearch = (value) => {
+    selectSearch = (value, type) => {
         if (value) {
-            clearTimeout(serviceTimer);
-            serviceTimer = setTimeout(async () => {
-                this.getCustomerOption(value);
+            clearTimeout(timer);
+            timer = setTimeout(async () => {
+                this.getOptions(value, type);
             }, 500);
         } else {
-            this.setState({customerOptions: []});
+            this.setState({[`${type}`]: []});
         }
     };
-    getCustomerOption = (value) => {
+    getOptions = (value, type) => {
         return API.POST(`/${API.ApiPath}/v1/customer/list`, {
             searchName: value,
             type: '',
@@ -110,28 +119,35 @@ class AssetPackageEdit extends Component {
             pageSize: 10
         }).then((res) => {
             if (res.code === '000000') {
-                let customerOptions = [];
+                let options = [];
                 let data = res.data || {};
                 (data.listSearchDTOList || []).forEach((item) => {
-                    customerOptions.push({
+                    options.push({
                         label: item.name,
                         value: item.customerNo,
                         info: item
                     });
                 });
-                this.setState({customerOptions: customerOptions});
+                this.setState({[`${type}`]: options});
             } else {
-                this.setState({customerOptions: []});
+                this.setState({[`${type}`]: []});
                 message.error(res.msg, 5);
             }
         });
     };
-    serviceChange = (value, option) => {
+    selectChange = (value, option, type) => {
         if (!value) {
-            this.editFormRef.current.setFieldsValue({
-                customerNo: option.customerNo,
-                service: option.name
-            });
+            if (type === 'previousCustomerName') {
+                this.editFormRef.current.setFieldsValue({
+                    previousCustomerNo: option.customerNo,
+                    previousCustomerName: option.name
+                });
+            } else if (type === 'serviceProvider') {
+                this.editFormRef.current.setFieldsValue({
+                    serviceProviderNo: option.customerNo,
+                    serviceProvider: option.name
+                });
+            }
         }
     };
     submitApply = async (type) => {
@@ -150,17 +166,19 @@ class AssetPackageEdit extends Component {
     };
     submit = (type, values) => {
         let params = JSON.parse(JSON.stringify(values));
-        params.amountUnit = this.state.amountUnit;
-        params.investmentAmountUnit = this.state.investmentAmountUnit;
-        if (this.state.modalType === 'change') {
-            params.establishTime = params.establishTime ? moment(params.establishTime).format('YYYY-MM-DD') : '';
+        params.preAcquisitionAmountUnit = this.state.preAcquisitionAmountUnit;
+        params.preInvestmentAmountUnit = this.state.preInvestmentAmountUnit;
+        if (this.state.modalType === 'update') {
+            params.operationType = 'UPDATE';
+            params.acquisitionDate = params.acquisitionDate ? moment(params.acquisitionDate).format('YYYY-MM-DD') : '';
+        } else {
+            params.operationType = 'ADD';
         }
-
         let url = '';
         if (type === "save") {
-            url = `/${API.ApiPath}/v1/customer/add`;
+            url = `/${API.ApiPath}/v1/assets/apply/save`;
         } else {
-            url = `/${API.ApiPath}/v1/customer/edit`;
+            url = `/${API.ApiPath}/v1/assets/apply/submit`;
         }
         API.POST(url, params).then((res) => {
             this.setState({loading: false});
@@ -181,84 +199,90 @@ class AssetPackageEdit extends Component {
             <div className="fullScreenModal">
                 <p className="fullScreenTitle">资产包信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle"
-                      onValuesChange={this.onValuesChange} labelCol={{flex:'140px'}}>
+                      onValuesChange={this.onValuesChange} labelCol={{flex: '140px'}}>
                     <Row>
                         {
                             this.state.modalType !== 'add' &&
                             <Col xl={{span: 8}} lg={{span: 12}}>
-                                <Form.Item label="资产包编号：" name="packageNo" rules={[{required: true, message: '不能为空'}]}>
+                                <Form.Item label="资产包编号：" name="assetsNo" rules={[{required: true, message: '不能为空'}]}>
                                     <Input placeholder="请输入" disabled/>
                                 </Form.Item>
                             </Col>
                         }
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="资产包名称：" name="packageName" rules={[{required: true, message: '不能为空'}]}>
+                            <Form.Item label="资产包名称：" name="assetsName" rules={[{required: true, message: '不能为空'}]}>
                                 <Input placeholder="请输入"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="户数：" name="packageName" rules={[{required: true, message: '不能为空'}]}>
+                            <Form.Item label="户数：" name="householdsNum" rules={[{required: true, message: '不能为空'}]}>
                                 <Input placeholder="请输入"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="主要所在地：" name="packageName">
+                            <Form.Item label="主要所在地：" name="address">
                                 <Input placeholder="请输入,多个所在地用,分开"/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="前手：" name="packageName" rules={[{required: true, message: '不能为空'}]}>
-                                <Input placeholder="请输入"/>
+                            <Form.Item label="前手：" name="previousCustomerName"
+                                       rules={[{required: true, message: '不能为空'}]}>
+                                <Select showSearch defaultActiveFirstOption={false}
+                                        showArrow={false} filterOption={false}
+                                        options={this.state.customerOptions}
+                                        onSearch={value => this.selectSearch(value, 'customerOptions')}
+                                        onChange={(value, option) => this.selectChange(value, option, 'previousCustomerName')}
+                                        notFoundContent={null}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="业务类型：" name="businessType" rules={[{required: true, message: '不能为空'}]}>
-                                <Select options={this.state.businessTypeOptions}
-                                        onChange={this.businessTypeChange}/>
+                            <Form.Item label="业务类型：" name="type" rules={[{required: true, message: '不能为空'}]}>
+                                <Select options={this.state.assetsTypeOptions}
+                                        onChange={this.assetsTypeChange}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="收购方式：" name="purchasesType">
-                                <Select options={this.state.purchasesTypeOptions}/>
+                            <Form.Item label="收购方式：" name="acquisitionMethod">
+                                <Select options={this.state.acquisitionMethodOptions}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}} className="addonAfter">
-                            <Form.Item label="预收购金额：" name="amount"
+                            <Form.Item label="预收购金额：" name="preAcquisitionAmount"
                                        rules={[{required: true, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
-                                <Input placeholder="请输入" addonAfter={this.state.amountUnitAfter}/>
+                                <Input placeholder="请输入" addonAfter={this.state.preAcquisitionAmountAfter}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}} className="addonAfter">
-                            <Form.Item label="我司预投资金额：" name="investmentAmount"
+                            <Form.Item label="我司预投资金额：" name="preInvestmentAmount"
                                        rules={[{required: true, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
-                                <Input placeholder="请输入" addonAfter={this.state.investmentAmountAfter}/>
+                                <Input placeholder="请输入" addonAfter={this.state.preInvestmentAmountAfter}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="投资比例：" name="ratio"
+                            <Form.Item label="投资比例：" name="investmentProportion"
                                        rules={[{required: true, validator: this.validatorNumber}]}
                                        validateTrigger={['onChange']}>
                                 <Input placeholder="请输入" suffix="%" disabled/>
                             </Form.Item>
                         </Col>
                         {
-                            this.state.modalType === 'change' &&
+                            this.state.modalType === 'update' &&
                             <Col xl={{span: 8}} lg={{span: 12}}>
-                                <Form.Item label="收购日期" name="establishTime">
+                                <Form.Item label="收购日期" name="acquisitionDate">
                                     <DatePicker format="YYYY-MM-DD"/>
                                 </Form.Item>
                             </Col>
                         }
                         <Col span={24}>
-                            <Form.Item label="服务商：" name="service" className="multipleSelect"
+                            <Form.Item label="服务商：" name="serviceProvider" className="multipleSelect"
                                        rules={[{required: this.state.serviceRequired, message: '不能为空'}]}>
                                 <Select showSearch defaultActiveFirstOption={false}
                                         showArrow={false} filterOption={false}
-                                        options={this.state.customerOptions}
-                                        onSearch={this.serviceSearch}
-                                        onChange={this.serviceChange}
+                                        options={this.state.serviceOptions}
+                                        onSearch={value => this.selectSearch(value, 'serviceOptions')}
+                                        onChange={(value, option) => this.selectChange(value, option, 'serviceProvider')}
                                         notFoundContent={null}
                                         mode="multiple"/>
                             </Form.Item>

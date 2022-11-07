@@ -12,9 +12,9 @@ class ApplyStop extends Component {
     state = {
         record: {},
         loading: false,
-        url:'',
-        method:'GET',
-        params:{}
+        url: '',
+        method: 'GET',
+        params: {}
     };
 
     componentDidMount() {
@@ -29,7 +29,7 @@ class ApplyStop extends Component {
             record: record || {},
             url: requestInfo.url || '',
             method: requestInfo.method || 'GET',
-            params: requestInfo.params || {applyId: record.id}
+            params: requestInfo.params || {processId: record.processId}
         });
     };
     submit = () => {

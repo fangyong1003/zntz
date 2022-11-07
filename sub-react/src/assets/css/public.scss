@@ -423,6 +423,17 @@ $goldColor: #BA9152;//金色
         text-align: center;
         margin: 40px 0;
     }
+
+    .table-td-select.ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input) .ant-select-selector {
+        box-shadow: none !important;
+    }
+    .table-td-select{
+        width: 100%;
+        .ant-select-selector{
+            border:none !important;
+            min-width: 160px;
+        }
+    }
 }
 
 .fullScreenTitle{

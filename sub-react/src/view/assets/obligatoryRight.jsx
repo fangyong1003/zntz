@@ -6,111 +6,113 @@ import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterThousands} from '@public/';
 import * as API from '@api/index';
 import '@assets/css/public.scss';
-import CreditRightEdit from "@/components/obligatory/creditRightEdit";
+import ObligatoryRightEdit from "@/components/obligatory/obligatoryRightEdit";
+import ObligatoryRightTransEdit from "@/components/obligatory/obligatoryRightTransEdit";
+import ObligatoryRightList from "@/components/obligatory/obligatoryRightList";
 import AssetPackageDetail from "@/components/assets/assetPackageDetail";
 import ApplyStop from "@/components/common/applyStop";
-import CreditRightList from "@/components/obligatory/creditRightList";
 
 const {TabPane} = Tabs;
 
 let timer = null;
 
-class CreditRight extends Component {
+class ObligatoryRight extends Component {
     queryFormRef1 = React.createRef();
     queryFormRef2 = React.createRef();
     queryFormRef3 = React.createRef();
     state = {
         tabPaneArray: [
             {key: '1', tabName: '申请列表', columnName: 'applyColumns'},
-            {key: '2', tabName: '转让申请列表', columnName: 'transferColumns'},
+            {key: '2', tabName: '转让申请列表', columnName: 'transColumns'},
             {key: '3', tabName: '债权列表', columnName: 'obligatoryColumns'}
         ],
         getListUrl: {
+            // '1': `/${API.ApiPath}/v1/obligor/apply/list`,
+            // '2': `/${API.ApiPath}/v1/obligor/trans/apply/list`,
             '1': `/${API.ApiPath}/v1/project/list`,
-            '2': `/${API.ApiPath}/v1/project/list`,
-            '3': `/${API.ApiPath}/v1/project/list`
+            '2': `/${API.ApiPath}/v1/project/list`
         },
         tabsActiveKey: '1',
         applyColumns: [
             {
                 title: '债务人名称',
-                dataIndex: 'packageNo',
-                key: 'packageNo'
+                dataIndex: 'obligorName',
+                key: 'obligorName'
             },
             {
                 title: '所属资产包',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'assetsName',
+                key: 'assetsName'
             },
             {
                 title: '所在地',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'area',
+                key: 'area'
             },
             {
                 title: '企业工商状态',
-                dataIndex: 'businessType',
-                key: 'businessType'
+                dataIndex: 'companyStatus',
+                key: 'companyStatus'
             },
             {
                 title: '担保方式',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'warrantTypeStr',
+                key: 'warrantTypeStr'
             },
             {
                 title: '司法状态',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'judicialStatusStr',
+                key: 'judicialStatus'
             },
             {
                 title: '处置状态',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'disposalStatusStr',
+                key: 'disposalStatusStr'
             },
             {
                 title: '债权本金（元）',
-                dataIndex: 'amount',
-                key: 'amount',
-                render: (text, record) => <div>{filterThousands(record.amount)}</div>
+                dataIndex: 'principal',
+                key: 'principal',
+                render: (text, record) => <div>{filterThousands(record.principal)}</div>
             },
             {
                 title: '本息合计（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'totalPrincipalInterest',
+                key: 'totalPrincipalInterest',
+                render: (text, record) => <div>{filterThousands(record.totalPrincipalInterest)}</div>
             },
             {
                 title: '剩余本金（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'remainPrincipal',
+                key: 'remainPrincipal',
+                render: (text, record) => <div>{filterThousands(record.remainPrincipal)}</div>
             },
             {
                 title: '剩余本息合计（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'remainPrincipalInterest',
+                key: 'remainPrincipalInterest',
+                render: (text, record) => <div>{filterThousands(record.remainPrincipalInterest)}</div>
             },
             {
                 title: '最新估值（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'latestValuation',
+                key: 'latestValuation',
+                render: (text, record) => <div>{filterThousands(record.latestValuation)}</div>
             },
             {
                 title: '申请时间',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'applyTime',
+                key: 'applyTime'
             },
             {
                 title: '类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr'
+                dataIndex: 'operationTypeStr',
+                key: 'operationTypeStr'
             },
             {
                 title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr'
+                dataIndex: 'applyStatusStr',
+                key: 'applyStatusStr'
             },
             {
                 title: '操作',
@@ -123,27 +125,27 @@ class CreditRight extends Component {
                             {
                                 ishasBtn(this.props.location.state, '查看') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('detail', record)}>查看</Button>
+                                        onClick={() => this.openModal('detail', record, 'apply')}>查看</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '编辑') && (record.status === '0' || record.status === '3' || record.status === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.edit('edit', record)}>编辑</Button>
+                                        onClick={() => this.edit('edit', record, 'apply')}>编辑</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '终止') && record.status === '99' &&
+                                ishasBtn(this.props.location.state, '终止') && record.applyStatus === '99' &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('stop', record)}>终止</Button>
+                                        onClick={() => this.openModal('stop', record, 'apply')}>终止</Button>
                             }
                             {
                                 ishasBtn(this.props.location.state, '删除') &&
                                 <Col>
                                     <Popconfirm
                                         title="请确认是否删除！"
-                                        onConfirm={() => this.delete(record)}
+                                        onConfirm={() => this.delete(record, 'apply')}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.status === '0' || record.status === '3') &&
+                                        {(record.applyStatus === '0' || record.applyStatus === '3') &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>
@@ -153,42 +155,42 @@ class CreditRight extends Component {
                 }
             }
         ],
-        transferColumns: [
+        transColumns: [
             {
                 title: '债务人名称',
-                dataIndex: 'packageNo',
-                key: 'packageNo'
+                dataIndex: 'obligorName',
+                key: 'obligorName'
             },
             {
                 title: '所属资产包',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'assetsName',
+                key: 'assetsName'
             },
             {
                 title: '转让户数（户）',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'transHouseholdsNum',
+                key: 'transHouseholdsNum'
             },
             {
                 title: '转让价格（元）',
-                dataIndex: 'amount',
-                key: 'amount',
-                render: (text, record) => <div>{filterThousands(record.amount)}</div>
+                dataIndex: 'preTransAmount',
+                key: 'preTransAmount',
+                render: (text, record) => <div>{filterThousands(record.preTransAmount)}</div>
             },
             {
                 title: '申请时间',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'applyTime',
+                key: 'applyTime'
             },
             {
-                title: '业务类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr'
+                title: '类型',
+                dataIndex: 'operationTypeStr',
+                key: 'operationTypeStr'
             },
             {
                 title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr'
+                dataIndex: 'applyStatusStr',
+                key: 'applyStatusStr'
             },
             {
                 title: '操作',
@@ -201,22 +203,22 @@ class CreditRight extends Component {
                             {
                                 ishasBtn(this.props.location.state, '查看') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('detail', record)}>查看</Button>
+                                        onClick={() => this.openModal('detail', record, 'transApply')}>查看</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '编辑') && (record.status === '0' || record.status === '3' || record.status === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.edit('transfer', record)}>编辑</Button>
+                                        onClick={() => this.edit('trans', record, 'transApply')}>编辑</Button>
                             }
                             {
                                 ishasBtn(this.props.location.state, '删除') &&
                                 <Col>
                                     <Popconfirm
                                         title="请确认是否删除！"
-                                        onConfirm={() => this.delete(record)}
+                                        onConfirm={() => this.delete(record, 'transApply')}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.status === '0' || record.status === '3' || record.status === '99') &&
+                                        {(record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>
@@ -227,7 +229,7 @@ class CreditRight extends Component {
             }
         ],
         assetPackageOptions: [],
-        statusOptions: [//状态
+        applyStatusOptions: [//状态
             {label: '全部', value: ''},
             {label: '草稿', value: '0'},
             {label: '审批中', value: '1'},
@@ -243,7 +245,7 @@ class CreditRight extends Component {
         pageNum1: 1,
         pageNum2: 1,
         pageNum3: 1,
-        showToggle: 1, //1-列表，2-编辑，3-查看，4-终止
+        showToggle: 1, //1-列表，2-申请编辑，3-转让编辑，4-终止，5-查看
         rowData: {}
     };
 
@@ -263,8 +265,8 @@ class CreditRight extends Component {
         });
     };
     getList = (type) => {
-        if(type === '3') {
-            this.$CreditRightList && this.$CreditRightList.init();
+        if (type === '3') {
+            this.$ObligatoryRightList && this.$ObligatoryRightList.init();
         } else {
             this.setState({
                 loading: true
@@ -288,8 +290,8 @@ class CreditRight extends Component {
                     investmentAmount: '20000',
                     ratio: '20',
                     establishTime: '2022-11-02',
-                    status: '3',
-                    statusStr: '不通过',
+                    applyStatus: '3',
+                    applyStatusStr: '不通过',
                     amountUnit: '元',
                     investmentAmountUnit: '万元'
                 },
@@ -302,8 +304,8 @@ class CreditRight extends Component {
                         investmentAmount: '20000',
                         ratio: '10',
                         // establishTime: '2022-11-01',
-                        status: '99',
-                        statusStr: '退回',
+                        applyStatus: '99',
+                        applyStatusStr: '退回',
                         amountUnit: '元',
                         investmentAmountUnit: '万元'
                     }];
@@ -375,8 +377,10 @@ class CreditRight extends Component {
     assetPackageChange = (value, option) => {
         console.log(option);
     };
-    getDetail = (record) => {
-        return API.GET(`/${API.ApiPath}/v1/loan/apply/view`, {id: record.id}).then((res) => {
+    getDetail = (record, tabType) => {
+        let url = tabType === 'apply' ? `/${API.ApiPath}/v1/obligor/apply/detail` : `/${API.ApiPath}/v1/obligor/trans/apply/detail`;
+        let params = {applyId: record.id};
+        return API.GET(url, params).then((res) => {
             if (res.code === '000000') {
                 return res.data;
             } else {
@@ -384,39 +388,48 @@ class CreditRight extends Component {
             }
         });
     };
-    edit = (type, record) => {
+    edit = (type, record, tabType) => {
         if (type === 'add') {
             this.setState({showToggle: 2}, () => {
-                this.$CreditRightEdit.init(type);
+                this.$ObligatoryRightEdit.init(type);
             });
         } else {
-            //todo
-            let detail = record;
-            // this.getDetail(record).then((detail) => {
-            //     if (detail) {
-            this.setState({showToggle: 2}, () => {
-                this.$CreditRightEdit.init(type, detail);
+            this.getDetail(record, tabType).then((detail) => {
+                if (detail) {
+                    if (tabType === 'apply') {
+                        this.setState({showToggle: 2}, () => {
+                            this.$ObligatoryRightEdit.init(type, detail);
+                        });
+                    } else if(tabType === 'trans') {
+                        this.setState({showToggle: 3}, () => {
+                            this.$ObligatoryRightTransEdit.init(type, detail);
+                        });
+                    }
+                }
             });
-            //     }
-            // });
         }
     };
-    openModal = (type, record) => {
+    openModal = (type, record, tabType) => {
         if (type === 'stop') {
             this.setState({
                 showToggle: 4
             }, () => {
-                this.$ApplyStop.init(record, {url: `/${API.ApiPath}/customer/approval/stop`, method: 'GET'});
+                this.$ApplyStop.init(record, {url: `/${API.ApiPath}/v1/obligor/apply/stop`, method: 'GET'});
             });
         } else if (type === 'detail') {
-            this.setState({
-                showToggle: 3,
-                rowData: record
+            this.getDetail(record, tabType).then((detail) => {
+                if (detail) {
+                    this.setState({
+                        showToggle: 5,
+                        rowData: detail
+                    });
+                }
             });
         }
     };
-    delete = (record) => {
-        API.GET(`/${API.ApiPath}/v1/customer/apply/delete`, {id: record.id}).then((res) => {
+    delete = (record, tabType) => {
+        let url = tabType === 'apply' ? `/${API.ApiPath}/v1/obligor/apply/delete` : `/${API.ApiPath}/v1/obligor/trans/apply/delete`;
+        API.GET(url, {applyId: record.id}).then((res) => {
             if (res.code === '000000') {
                 message.success(res.msg);
                 this.getList(this.state.tabsActiveKey);
@@ -446,16 +459,16 @@ class CreditRight extends Component {
                                         <Form layout="inline" ref={this[`queryFormRef${item.key}`]}
                                               name="query"
                                               initialValues={{
-                                                  customerName: '',
-                                                  assetPackage: '',
-                                                  status: ''
+                                                  searchName: '',
+                                                  assetsNo: '',
+                                                  applyStatus: ''
                                               }}
                                               onFinish={this.search}>
                                             <Row style={{width: '100%'}}>
-                                                <Form.Item name="customerName" label="名称">
+                                                <Form.Item name="searchName" label="名称">
                                                     <Input placeholder="请输入债权人名称/所在地名称查询"/>
                                                 </Form.Item>
-                                                <Form.Item label="所属资产包：" name="assetPackage">
+                                                <Form.Item label="所属资产包：" name="assetsNo">
                                                     <Select showSearch defaultActiveFirstOption={false}
                                                             showArrow={false} filterOption={false}
                                                             options={this.state.assetPackageOptions}
@@ -465,8 +478,8 @@ class CreditRight extends Component {
                                                 </Form.Item>
                                                 {
                                                     item.key !== '3' &&
-                                                    <Form.Item label="状态：" name="status">
-                                                        <Select options={this.state.statusOptions}
+                                                    <Form.Item label="状态：" name="applyStatus">
+                                                        <Select options={this.state.applyStatusOptions}
                                                                 defaultValue=""/>
                                                     </Form.Item>
                                                 }
@@ -489,8 +502,9 @@ class CreditRight extends Component {
                                     </Card>
                                     {
                                         item.key === '3' ?
-                                            <CreditRightList onRef={ref => this.$CreditRightList = ref} showType="list"
-                                                            goBack={this.props.goBack}/> :
+                                            <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref}
+                                                                 showType="list"
+                                                                 goBack={this.props.goBack}/> :
                                             <div>
                                                 <Row style={{marginBottom: 20, padding: '0 20px'}}>
                                                     <Col span={24}>
@@ -523,17 +537,17 @@ class CreditRight extends Component {
                 </div>
                 {
                     this.state.showToggle === 2 &&
-                    <CreditRightEdit onRef={ref => this.$CreditRightEdit = ref}
-                                      goBack={isQuery => {
-                                          this.goBack(isQuery);
-                                      }}/>
+                    <ObligatoryRightEdit onRef={ref => this.$ObligatoryRightEdit = ref}
+                                         goBack={isQuery => {
+                                             this.goBack(isQuery);
+                                         }}/>
                 }
                 {
                     this.state.showToggle === 3 &&
-                    <AssetPackageDetail record={this.state.rowData}
-                                        goBack={isQuery => {
-                                            this.goBack(isQuery);
-                                        }}/>
+                    <ObligatoryRightTransEdit onRef={ref => this.$ObligatoryRightTransEdit = ref}
+                                         goBack={isQuery => {
+                                             this.goBack(isQuery);
+                                         }}/>
                 }
                 {
                     this.state.showToggle === 4 &&
@@ -542,9 +556,16 @@ class CreditRight extends Component {
                                    this.goBack(isQuery);
                                }}/>
                 }
+                {
+                    this.state.showToggle === 5 &&
+                    <AssetPackageDetail record={this.state.rowData}
+                                        goBack={isQuery => {
+                                            this.goBack(isQuery);
+                                        }}/>
+                }
             </div>
         );
     }
 }
 
-export default withRouter(CreditRight);
+export default withRouter(ObligatoryRight);

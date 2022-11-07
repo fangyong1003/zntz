@@ -46,7 +46,7 @@ class UploadFile extends Component {
     };
     beforeUpload = (file) => {
         let fileSuffix = file.name.substring(file.name.lastIndexOf('.'));
-        let isSpecifyFileType = this.state.accept.includes(fileSuffix);
+        let isSpecifyFileType = this.state.accept === '' || this.state.accept.includes(fileSuffix);
         if (!isSpecifyFileType) {
             message.error('上传文件类型不支持');
         }

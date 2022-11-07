@@ -21,83 +21,83 @@ class AssetPackage extends Component {
             {key: '2', tabName: '资产列表', columnName: 'recordColumns'}
         ],
         getListUrl: {
-            '1': `/${API.ApiPath}/v1/project/list`,
-            '2': `/${API.ApiPath}/v1/project/list`
+            '1': `/${API.ApiPath}/v1/assets/apply/list`,
+            '2': `/${API.ApiPath}/v1/assets/list`
         },
         tabsActiveKey: '1',
         defaultColumns: [
             {
                 title: '资产包编号',
-                dataIndex: 'packageNo',
-                key: 'packageNo'
+                dataIndex: 'assetsNo',
+                key: 'assetsNo'
             },
             {
                 title: '资产包名称',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'assetsName',
+                key: 'assetsName'
             },
             {
                 title: '主要所在地',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'address',
+                key: 'address'
             },
             {
                 title: '业务类型',
-                dataIndex: 'businessType',
-                key: 'businessType'
+                dataIndex: 'typeStr',
+                key: 'typeStr'
             },
             {
                 title: '户数（户）',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'householdsNum',
+                key: 'householdsNum'
             },
             {
                 title: '前手名称',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'previousCustomerName',
+                key: 'previousCustomerName'
             },
             {
                 title: '收购方式',
-                dataIndex: 'purchasesType',
-                key: 'purchasesType'
+                dataIndex: 'acquisitionMethodStr',
+                key: 'acquisitionMethodStr'
             },
             {
                 title: '收购金额（元）',
-                dataIndex: 'amount',
-                key: 'amount',
-                render: (text, record) => <div>{filterThousands(record.amount)}</div>
+                dataIndex: 'preAcquisitionAmount',
+                key: 'preAcquisitionAmount',
+                render: (text, record) => <div>{filterThousands(record.preAcquisitionAmount)}</div>
             },
             {
                 title: '我司投资金额（元）',
-                dataIndex: 'investmentAmount',
-                key: 'investmentAmount',
-                render: (text, record) => <div>{filterThousands(record.investmentAmount)}</div>
+                dataIndex: 'preInvestmentAmount',
+                key: 'preInvestmentAmount',
+                render: (text, record) => <div>{filterThousands(record.preInvestmentAmount)}</div>
             },
             {
                 title: '投资比例',
-                dataIndex: 'ratio',
-                key: 'ratio'
+                dataIndex: 'investmentProportion',
+                key: 'investmentProportion'
             },
             {
                 title: '收购日期',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'acquisitionDate',
+                key: 'acquisitionDate'
             }
         ],
         applyColumns: [],
         recordColumns: [],
-        businessTypeOptions: [//业务类型
+        assetsTypeOptions: [//业务类型
             {label: '全部', value: ''},
-            {label: '配资业务', value: '配资业务'},
-            {label: '自营业务', value: '自营业务'}
+            {label: '配资业务', value: 'ALLOTMENT'},
+            {label: '自营业务', value: 'SELF_SUPPORT'}
         ],
-        purchasesTypeOptions: [//收购方式
+        acquisitionMethodOptions: [//收购方式
             {label: '全部', value: ''},
-            {label: '协议转让', value: '协议转让'},
-            {label: '竞拍', value: '竞拍'},
-            {label: '其他', value: '其他'}
+            {label: '协议转让', value: 'AGREEMENT_TRANS'},
+            {label: '竞拍', value: 'AUCTION'},
+            {label: '其他', value: 'OTHER'}
         ],
-        statusOptions: [//状态
+        applyStatusOptions: [//状态
             {label: '全部', value: ''},
             {label: '草稿', value: '0'},
             {label: '审批中', value: '1'},
@@ -124,13 +124,13 @@ class AssetPackage extends Component {
         let applyColumns = [...this.state.defaultColumns, ...[
             {
                 title: '类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr'
+                dataIndex: 'operationTypeStr',
+                key: 'operationTypeStr'
             },
             {
                 title: '状态',
-                dataIndex: 'statusStr',
-                key: 'statusStr'
+                dataIndex: 'applyStatusStr',
+                key: 'applyStatusStr'
             },
             {
                 title: '操作',
@@ -143,19 +143,19 @@ class AssetPackage extends Component {
                             {
                                 ishasBtn(this.props.location.state, '查看') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('detail', record)}>查看</Button>
+                                        onClick={() => this.openModal('detail', record, 'apply')}>查看</Button>
                             }
                             {
                                 //草稿、退回、不通过
-                                ishasBtn(this.props.location.state, '编辑') && (record.status === '0' || record.status === '3' || record.status === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.edit('edit', record)}>编辑</Button>
+                                        onClick={() => this.edit('edit', record, 'apply')}>编辑</Button>
                             }
                             {
                                 //退回
-                                ishasBtn(this.props.location.state, '终止') && record.status === '99' &&
+                                ishasBtn(this.props.location.state, '终止') && record.applyStatus === '99' &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('stop', record)}>终止</Button>
+                                        onClick={() => this.openModal('stop', record, 'apply')}>终止</Button>
                             }
                             {
                                 //草稿、不通过
@@ -166,7 +166,7 @@ class AssetPackage extends Component {
                                         onConfirm={() => this.delete(record)}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.status === '0' || record.status === '3') &&
+                                        {(record.applyStatus === '0' || record.applyStatus === '3') &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>
@@ -187,12 +187,12 @@ class AssetPackage extends Component {
                             {
                                 ishasBtn(this.props.location.state, '查看') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('detail', record)}>查看</Button>
+                                        onClick={() => this.openModal('detail', record, 'record')}>查看</Button>
                             }
                             {
                                 ishasBtn(this.props.location.state, '信息变更') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.edit('change', record)}>信息变更</Button>
+                                        onClick={() => this.edit('update', record, 'record')}>信息变更</Button>
                             }
                         </Row>
                     );
@@ -226,37 +226,6 @@ class AssetPackage extends Component {
             this.setState({
                 loading: false
             });
-
-            //todo
-            res.data.list = [{
-                packageNo: '1111',
-                packageName: '资产包测试',
-                businessType: '配资业务',
-                purchasesType: '协议转让',
-                amount: '100000',
-                investmentAmount: '20000',
-                ratio: '20',
-                establishTime: '2022-11-02',
-                status: '3',
-                statusStr: '不通过',
-                amountUnit: '元',
-                investmentAmountUnit: '万元'
-            },
-                {
-                    packageNo: '1111',
-                    packageName: '资产包测试',
-                    businessType: '自营业务',
-                    purchasesType: '竞拍',
-                    amount: '200000',
-                    investmentAmount: '20000',
-                    ratio: '10',
-                    // establishTime: '2022-11-01',
-                    status: '99',
-                    statusStr: '退回',
-                    amountUnit: '元',
-                    investmentAmountUnit: '万元'
-                }];
-
             if (res.code === '000000') {
                 this.setState({
                     dataList: res.data ? res.data.list : [],
@@ -287,8 +256,10 @@ class AssetPackage extends Component {
             [`pageNum${this.state.tabsActiveKey}`]: page
         }, () => this.getList(this.state.tabsActiveKey));
     };
-    getDetail = (record) => {
-        return API.GET(`/${API.ApiPath}/v1/loan/apply/view`, {id: record.id}).then((res) => {
+    getDetail = (record, tabType) => {
+        let url = tabType === 'apply' ? `/${API.ApiPath}/v1/assets/apply/detail` : `/${API.ApiPath}/v1/assets/detail`;
+        let params = tabType === 'apply' ? {applyId: record.id} : {id: record.id};
+        return API.GET(url, params).then((res) => {
             if (res.code === '000000') {
                 return res.data;
             } else {
@@ -296,39 +267,41 @@ class AssetPackage extends Component {
             }
         });
     };
-    edit = (type, record) => {
+    edit = (type, record, tabType) => {
         if (type === 'add') {
             this.setState({showToggle: 2}, () => {
                 this.$AssetPackageEdit.init(type);
             });
         } else {
-            //todo
-            let detail = record;
-            // this.getDetail(record).then((detail) => {
-            //     if (detail) {
-            this.setState({showToggle: 2}, () => {
-                this.$AssetPackageEdit.init(type, detail);
+            this.getDetail(record, tabType).then((detail) => {
+                if (detail) {
+                    this.setState({showToggle: 2}, () => {
+                        this.$AssetPackageEdit.init(type, detail);
+                    });
+                }
             });
-            //     }
-            // });
         }
     };
-    openModal = (type, record) => {
+    openModal = (type, record, tabType) => {
         if (type === 'stop') {
             this.setState({
                 showToggle: 4
             }, () => {
-                this.$ApplyStop.init(record, {url: `/${API.ApiPath}/customer/approval/stop`, method: 'GET'});
+                this.$ApplyStop.init(record, {url: `/${API.ApiPath}/v1/assets/apply/stop`, method: 'GET'});
             });
         } else if (type === 'detail') {
-            this.setState({
-                showToggle: 3,
-                rowData: record
+            this.getDetail(record, tabType).then((detail) => {
+                if (detail) {
+                    this.setState({
+                        showToggle: 3,
+                        rowData: detail
+                    });
+                }
             });
         }
     };
     delete = (record) => {
-        API.GET(`/${API.ApiPath}/v1/customer/apply/delete`, {id: record.id}).then((res) => {
+        API.GET(`/${API.ApiPath}/v1/assets/apply/delete`, {applyId: record.id}).then((res) => {
             if (res.code === '000000') {
                 message.success(res.msg);
                 this.getList(this.state.tabsActiveKey);
@@ -358,24 +331,29 @@ class AssetPackage extends Component {
                                         <div>
                                             <Card bordered={false} className="common_cardStyle noHover">
                                                 <Form layout="inline" ref={this[`queryFormRef${item.key}`]} name="query"
-                                                      initialValues={{customerName: '', creditName: ''}}
+                                                      initialValues={{
+                                                          searchName: '',
+                                                          assetsType: '',
+                                                          acquisitionMethod: '',
+                                                          applyStatus: ''
+                                                      }}
                                                       onFinish={this.search}>
                                                     <Row style={{width: '100%'}}>
-                                                        <Form.Item name="packageNo" label="名称">
+                                                        <Form.Item name="searchName" label="名称">
                                                             <Input placeholder="请输入资产包编号/资产包/前手名称"/>
                                                         </Form.Item>
-                                                        <Form.Item label="业务类型：" name="businessType">
-                                                            <Select options={this.state.businessTypeOptions}
+                                                        <Form.Item label="业务类型：" name="assetsType">
+                                                            <Select options={this.state.assetsTypeOptions}
                                                                     defaultValue=""/>
                                                         </Form.Item>
-                                                        <Form.Item label="收购方式：" name="purchasesType">
-                                                            <Select options={this.state.purchasesTypeOptions}
+                                                        <Form.Item label="收购方式：" name="acquisitionMethod">
+                                                            <Select options={this.state.acquisitionMethodOptions}
                                                                     defaultValue=""/>
                                                         </Form.Item>
                                                         {
                                                             item.key === '1' &&
-                                                            <Form.Item label="状态：" name="status">
-                                                                <Select options={this.state.statusOptions}
+                                                            <Form.Item label="状态：" name="applyStatus">
+                                                                <Select options={this.state.applyStatusOptions}
                                                                         defaultValue=""/>
                                                             </Form.Item>
                                                         }

@@ -3,7 +3,7 @@ import React, {Component} from 'react';
 import {Button, Tabs} from 'antd';
 import '@/assets/css/public.scss';
 import {filterThousands} from '@public/';
-import CreditRightList from "@/components/obligatory/creditRightList";
+import ObligatoryRightList from "@/components/obligatory/obligatoryRightList";
 import WorkReportsList from "@/components/assets/workReportsList";
 
 const {TabPane} = Tabs;
@@ -22,7 +22,7 @@ class AssetPackageDetail extends Component {
             tabsActiveKey: activeKey
         }, () => {
             if (activeKey === '2') {
-                this.$CreditRightList && this.$CreditRightList.init(this.props.record);
+                this.$ObligatoryRightList && this.$ObligatoryRightList.init(this.props.record);
             } else if (activeKey === '3') {
                 this.$WorkReportsList && this.$WorkReportsList.init(this.props.record);
             }
@@ -82,7 +82,7 @@ class AssetPackageDetail extends Component {
                         </div>
                     </TabPane>
                     <TabPane tab="单户债权列表" key="2">
-                        <CreditRightList onRef={ref => this.$CreditRightList = ref} showType="detail"
+                        <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref} showType="detail"
                                         goBack={this.props.goBack}/>
                     </TabPane>
                     <TabPane tab="工作简报" key="3">
