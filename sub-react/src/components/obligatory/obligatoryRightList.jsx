@@ -1,6 +1,6 @@
 /* 债权列表 */
 import React, {Component} from 'react';
-import {Button, Card, Col, Form, Input, message, Pagination, Row, Spin, Table} from 'antd';
+import {Button, Col, message, Pagination, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';

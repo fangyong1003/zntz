@@ -3,7 +3,6 @@ import React, {Component} from 'react';
 import {Form, Row, Col, Input, DatePicker, Select, message} from 'antd';
 import '@/assets/css/public.scss';
 import UploadFile from "@/components/common/uploadFile";
-import styles from '@assets/css/apply.module.scss';
 import {MinusCircleOutlined, PlusCircleOutlined} from "@ant-design/icons";
 import * as API from '@/api/index';
 import {filterQueryString} from '@/public/';
@@ -202,20 +201,20 @@ class DisposalPlanForm extends Component {
                             showArrow={false} filterOption={false}
                             options={this.state.customerOptions}
                             value={item.agentCustomerName}
-                            className={`${styles.noneBorder} table-td-select`}
+                            className="noneBorder table-td-select"
                             onSearch={this.customerSearch}
                             onChange={(value, option) => this.setSelectedRow(option, i, 'agentApplyList', 'agentCustomerName')}/>
                 </td>
                 <td><Select options={this.state.agentMethodOptions}
                             value={item.agentMethod}
                             style={{marginTop: '3px'}}
-                            className={`${styles.noneBorder}  table-td-select`}
+                            className="noneBorder table-td-select"
                             placeholder="请选择"
                             onChange={(value, option) => this.setSelectedRow(option, i, 'agentApplyList', 'agentMethod')}/>
                 </td>
-                <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入" value={item.agentRate}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.agentRate}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'agentApplyList', 'agentRate')}/></td>
-                <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入" value={item.agentAmount}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.agentAmount}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'agentApplyList', 'agentAmount')}/></td>
                 <td><UploadFile fileList={item.agentFileList}
                                 maxCount={10}
@@ -234,7 +233,7 @@ class DisposalPlanForm extends Component {
         ));
         return (
             <div>
-                <p className="fullScreenTitle">计划处置方案信息</p>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>计划处置方案信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -283,16 +282,16 @@ class DisposalPlanForm extends Component {
                 {
                     this.state.agentDisposalTag &&
                     <div>
-                        <p className="fullScreenTitle">代理信息</p>
-                        <table className={styles.tableStyle}>
+                        <p className="fullScreenTitle" style={{margin: '20px 0'}}>代理信息</p>
+                        <table className="commonTableLine">
                             <tbody>
-                            <tr className={styles.titleLine}>
-                                <td className={styles.leftBord}>序号</td>
-                                <td className={styles.leftBord}>代理机构</td>
-                                <td className={styles.leftBord}>代理方式</td>
-                                <td className={styles.leftBord}>代理费率（%）</td>
-                                <td className={styles.leftBord}>代理金额（元）</td>
-                                <td className={styles.leftBord}>委托代理协议</td>
+                            <tr className="titleLine">
+                                <td>序号</td>
+                                <td>代理机构</td>
+                                <td>代理方式</td>
+                                <td>代理费率（%）</td>
+                                <td>代理金额（元）</td>
+                                <td>委托代理协议</td>
                                 <td>操作</td>
                             </tr>
                             {agentApplyList}

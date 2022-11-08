@@ -9,7 +9,7 @@ import '@assets/css/public.scss';
 import ObligatoryRightEdit from "@/components/obligatory/obligatoryRightEdit";
 import ObligatoryRightTransEdit from "@/components/obligatory/obligatoryRightTransEdit";
 import ObligatoryRightList from "@/components/obligatory/obligatoryRightList";
-import AssetPackageDetail from "@/components/assets/assetPackageDetail";
+import ObligatoryRightDetail from "@/components/obligatory/detail/obligatoryRightDetail";
 import ApplyStop from "@/components/common/applyStop";
 
 const {TabPane} = Tabs;
@@ -28,9 +28,8 @@ class ObligatoryRight extends Component {
         ],
         getListUrl: {
             // '1': `/${API.ApiPath}/v1/obligor/apply/list`,
-            // '2': `/${API.ApiPath}/v1/obligor/trans/apply/list`,
             '1': `/${API.ApiPath}/v1/project/list`,
-            '2': `/${API.ApiPath}/v1/project/list`
+            '2': `/${API.ApiPath}/v1/obligor/trans/apply/list`
         },
         tabsActiveKey: '1',
         applyColumns: [
@@ -400,7 +399,7 @@ class ObligatoryRight extends Component {
                         this.setState({showToggle: 2}, () => {
                             this.$ObligatoryRightEdit.init(type, detail);
                         });
-                    } else if(tabType === 'trans') {
+                    } else if (tabType === 'trans') {
                         this.setState({showToggle: 3}, () => {
                             this.$ObligatoryRightTransEdit.init(type, detail);
                         });
@@ -417,14 +416,15 @@ class ObligatoryRight extends Component {
                 this.$ApplyStop.init(record, {url: `/${API.ApiPath}/v1/obligor/apply/stop`, method: 'GET'});
             });
         } else if (type === 'detail') {
-            this.getDetail(record, tabType).then((detail) => {
-                if (detail) {
-                    this.setState({
-                        showToggle: 5,
-                        rowData: detail
-                    });
-                }
+            let detail = record;
+            // this.getDetail(record, tabType).then((detail) => {
+            //     if (detail) {
+            this.setState({
+                showToggle: 5,
+                rowData: detail
             });
+            //     }
+            // });
         }
     };
     delete = (record, tabType) => {
@@ -545,9 +545,9 @@ class ObligatoryRight extends Component {
                 {
                     this.state.showToggle === 3 &&
                     <ObligatoryRightTransEdit onRef={ref => this.$ObligatoryRightTransEdit = ref}
-                                         goBack={isQuery => {
-                                             this.goBack(isQuery);
-                                         }}/>
+                                              goBack={isQuery => {
+                                                  this.goBack(isQuery);
+                                              }}/>
                 }
                 {
                     this.state.showToggle === 4 &&
@@ -558,10 +558,10 @@ class ObligatoryRight extends Component {
                 }
                 {
                     this.state.showToggle === 5 &&
-                    <AssetPackageDetail record={this.state.rowData}
-                                        goBack={isQuery => {
-                                            this.goBack(isQuery);
-                                        }}/>
+                    <ObligatoryRightDetail record={this.state.rowData}
+                                           goBack={isQuery => {
+                                               this.goBack(isQuery);
+                                           }}/>
                 }
             </div>
         );

@@ -44,7 +44,7 @@ class DisposalForm extends Component {
     render() {
         return (
             <div>
-                <p className="fullScreenTitle">处置价值信息</p>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>处置价值信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}
                       onValuesChange={this.onValuesChange}>
                     <Row>

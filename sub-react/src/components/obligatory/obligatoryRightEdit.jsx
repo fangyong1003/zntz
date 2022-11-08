@@ -5,7 +5,6 @@ import {MinusCircleOutlined, PlusCircleOutlined} from "@ant-design/icons";
 import * as API from '@/api/index';
 import {filterQueryString} from '@/public/';
 import '@/assets/css/public.scss';
-import styles from '@assets/css/apply.module.scss';
 import UploadFile from "@/components/common/uploadFile";
 import ObligorForm from "@/components/obligatory/obligorForm";
 import ObligatoryRightForm from "@/components/obligatory/obligatoryRightForm";
@@ -216,19 +215,19 @@ class ObligatoryRightEdit extends Component {
         this.state.relevantPersonApplyList.map((item, i) => relevantPersonApplyList.push(
             <tr key={i}>
                 <td>{i + 1}</td>
-                <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入" value={item.personType}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.personType}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'relevantPersonApplyList', 'personType')}/>
                 </td>
-                <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入" value={item.personName}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.personName}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'relevantPersonApplyList', 'personName')}/>
                 </td>
-                <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入" value={item.personContact}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.personContact}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'relevantPersonApplyList', 'personContact')}/>
                 </td>
-                <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入" value={item.remark}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.remark}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'relevantPersonApplyList', 'remark')}/>
                 </td>
-                <td style={{width: '150px'}}>
+                <td>
                     <span><MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
                                                onClick={() => this.delSelectedRow(i, 'relevantPersonApplyList')}/></span>
                     {i == 0 ?
@@ -241,7 +240,7 @@ class ObligatoryRightEdit extends Component {
 
         return (
             <div className="fullScreenModal">
-                <p className="fullScreenTitle">资产包信息</p>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>资产包信息</p>
                 <Form ref={this.assetPackageFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -264,15 +263,15 @@ class ObligatoryRightEdit extends Component {
                 <DisposalForm onRef={ref => this.$DisposalForm = ref}/>
                 {/*相关人员*/}
                 <div>
-                    <p className="fullScreenTitle">相关人员</p>
-                    <table className={styles.tableStyle}>
+                    <p className="fullScreenTitle" style={{margin: '20px 0'}}>相关人员</p>
+                    <table className="commonTableLine">
                         <tbody>
-                        <tr className={styles.titleLine}>
-                            <td className={styles.leftBord} style={{width: '70px'}}>序号</td>
-                            <td className={styles.leftBord}>相关人员类型</td>
-                            <td className={styles.leftBord}>姓名</td>
-                            <td className={styles.leftBord}>联系方式</td>
-                            <td className={styles.leftBord}>备注</td>
+                        <tr className="titleLine">
+                            <td>序号</td>
+                            <td>相关人员类型</td>
+                            <td>姓名</td>
+                            <td>联系方式</td>
+                            <td>备注</td>
                             <td>操作</td>
                         </tr>
                         {relevantPersonApplyList}
@@ -281,7 +280,7 @@ class ObligatoryRightEdit extends Component {
                 </div>
                 {/*材料信息*/}
                 <div>
-                    <p className="fullScreenTitle">材料信息</p>
+                    <p className="fullScreenTitle" style={{margin: '20px 0'}}>材料信息</p>
                     <Form ref={this.materialsFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                         <Row>
                             {
@@ -302,7 +301,8 @@ class ObligatoryRightEdit extends Component {
                 </div>
                 {/*计划处置方案信息*/}
                 <DisposalPlanForm onRef={ref => this.$DisposalPlanForm = ref}/>
-                <Form ref={this.applyRemarkFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
+                <Form ref={this.applyRemarkFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}
+                      style={{margin: '20px 0'}}>
                     <Row>
                         <Col span={24}>
                             <Form.Item label="申请说明：" name="applyRemark" className="textareaForm"

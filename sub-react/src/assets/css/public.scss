@@ -291,6 +291,11 @@ $goldColor: #BA9152;//金色
         background: #F7F2EB;
     }
 }
+.common_table_border {
+    .ant-table-cell {
+        border-bottom: 1px solid #DCDFE6 !important;
+    }
+}
 .common_table_data{
     .ant-table-tbody > tr.ant-table-row:hover > td{
         background: transparent;
@@ -423,17 +428,6 @@ $goldColor: #BA9152;//金色
         text-align: center;
         margin: 40px 0;
     }
-
-    .table-td-select.ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input) .ant-select-selector {
-        box-shadow: none !important;
-    }
-    .table-td-select{
-        width: 100%;
-        .ant-select-selector{
-            border:none !important;
-            min-width: 160px;
-        }
-    }
 }
 
 .fullScreenTitle{
@@ -472,6 +466,39 @@ $goldColor: #BA9152;//金色
         background: #faf9f8;
     }
 }
+.commonTableFixed {
+    table-layout:fixed;
+}
+.commonTableLine{
+    width: 100%;
+    border-radius: 4px;
+    .titleLine{
+        background: #F8F8F8;
+        font-size: 14px;
+    }
+    tr td{
+        height: 54px;
+        text-align: left;
+        border: 1px solid #DCDFE6;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+    .table-td-select.ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input) .ant-select-selector {
+        box-shadow: none !important;
+    }
+    .table-td-select{
+        width: 100%;
+        .ant-select-selector{
+            border:none !important;
+            min-width: 160px;
+        }
+    }
+    .noneBorder{
+        border:none;
+        padding-left: 0
+    }
+}
+
 .ant-pagination{
     .ant-pagination-item-active a{
         color:$goldColor !important;
