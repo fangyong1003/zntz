@@ -94,9 +94,9 @@ class ObligorForm extends Component {
     }
 
     init = (record) => {
-        let obligorApplyWrapper = record.obligorApplyWrapper || {};
-        let investApplyList = record.investApplyList || [];
-        let assetsApplyList = record.assetsApplyList || [];
+        let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
+        let investApplyList = record.investApplyList || record.investList || [];
+        let assetsApplyList = record.assetsApplyList || record.assetsList || [];
         if (obligorApplyWrapper.investTag === '1') {
             this.setState({investApplyList: investApplyList});
         }
@@ -147,7 +147,7 @@ class ObligorForm extends Component {
             message.error('至少保留一项');
         }
     };
-    addTableRow = (i, type) => {
+    addTableRow = (type) => {
         let item = this.state[`${type}List`];
         item.push(this.state[`${type}Basic`]);
         this.setState({[`${type}List`]: item});
@@ -158,34 +158,31 @@ class ObligorForm extends Component {
         this.state.investApplyList.map((item, i) => investApplyList.push(
             <tr key={i}>
                 <td>{i + 1}</td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.companyName}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.companyName}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'companyName')}/>
                 </td>
                 <td><Select options={this.state.companyNatureOptions}
                             value={item.companyNature}
                             style={{marginTop: '3px'}}
-                            className='noneBorder table-td-select'
+                            className="noneBorder table-td-select"
                             placeholder="请选择"
                             onChange={(value, option) => this.setSelectedRow(option, i, 'investApplyList', 'companyNature')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.companyAddress}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.companyAddress}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'companyAddress')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.registerAmount}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.registerAmount}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'registerAmount')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入"
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入"
                            value={item.investProportion}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'investProportion')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.remark}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.remark}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'remark')}/></td>
-                <td style={{width: '150px'}}>
-                    <span><MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                               onClick={() => this.delSelectedRow(i, 'investApplyList')}/></span>
-                    {i == 0 ?
-                        <span style={{marginLeft: 10}}><PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                                                           onClick={() => this.addTableRow(i, 'investApply')}/></span> : ''}
+                <td style={{textAlign: 'center'}}>
+                    <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                         onClick={() => this.delSelectedRow(i, 'investApplyList')}/>
                 </td>
             </tr>
         ));
@@ -197,30 +194,27 @@ class ObligorForm extends Component {
                 <td><Select options={this.state.assetsTypeOptions}
                             value={item.assetsType}
                             style={{marginTop: '3px'}}
-                            className='noneBorder table-td-select'
+                            className="noneBorder table-td-select"
                             placeholder="请选择"
                             onChange={(value, option) => this.setSelectedRow(option, i, 'assetsApplyList', 'assetsType')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.assetsAddress}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.assetsAddress}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'assetsApplyList', 'assetsAddress')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入"
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入"
                            value={item.ownerName}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'assetsApplyList', 'ownerName')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.certificateNo}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.certificateNo}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'assetsApplyList', 'certificateNo')}/>
                 </td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.areaNum}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.areaNum}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'assetsApplyList', 'areaNum')}/></td>
-                <td><Input bordered={false} className='noneBorder' placeholder="请输入" value={item.remark}
+                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.remark}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'assetsApplyList', 'remark')}/></td>
-                <td style={{width: '150px'}}>
-                    <span><MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                               onClick={() => this.delSelectedRow(i, 'assetsApplyList')}/></span>
-                    {i == 0 ?
-                        <span style={{marginLeft: 10}}><PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                                                           onClick={() => this.addTableRow(i, 'assetsApply')}/></span> : ''}
+                <td style={{textAlign: 'center'}}>
+                    <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                         onClick={() => this.delSelectedRow(i, 'assetsApplyList')}/>
                 </td>
             </tr>
         ));
@@ -332,13 +326,16 @@ class ObligorForm extends Component {
                             <tbody>
                             <tr className="titleLine">
                                 <td>序号</td>
-                                <td>企业名称</td>
-                                <td>企业性质</td>
-                                <td>注册地址</td>
-                                <td>注册资金（元）</td>
+                                <td className="td-required">企业名称</td>
+                                <td className="td-required">企业性质</td>
+                                <td className="td-required">注册地址</td>
+                                <td className="td-required">注册资金（元）</td>
                                 <td>投资比例（%）</td>
                                 <td>备注</td>
-                                <td>操作</td>
+                                <td style={{textAlign: 'center'}}>
+                                    <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                                        onClick={() => this.addTableRow('investApply')}/>
+                                </td>
                             </tr>
                             {investApplyList}
                             </tbody>
@@ -353,13 +350,16 @@ class ObligorForm extends Component {
                             <tbody>
                             <tr className="titleLine">
                                 <td>序号</td>
-                                <td>资产类型</td>
+                                <td className="td-required">资产类型</td>
                                 <td>资产位置</td>
-                                <td>所有权人</td>
+                                <td className="td-required">所有权人</td>
                                 <td>权证号</td>
                                 <td>面积（平方米）</td>
                                 <td>备注</td>
-                                <td>操作</td>
+                                <td style={{textAlign: 'center'}}>
+                                    <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                                        onClick={() => this.addTableRow('assetsApply')}/>
+                                </td>
                             </tr>
                             {assetsApplyList}
                             </tbody>

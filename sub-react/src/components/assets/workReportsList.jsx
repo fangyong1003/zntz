@@ -25,8 +25,8 @@ class WorkReportsList extends Component {
             },
             {
                 title: '所属资产包',
-                dataIndex: 'businessType',
-                key: 'businessType'
+                dataIndex: 'assetsName',
+                key: 'assetsName'
             },
             {
                 title: '工作简报',

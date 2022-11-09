@@ -1,6 +1,6 @@
 /* 单户债权管理-查看-基本信息 */
 import React, {Component} from 'react';
-import {Button, Input} from 'antd';
+import {Button} from 'antd';
 import '@/assets/css/public.scss';
 import {filterQueryString} from '@public/';
 import ObligorDetail from "@/components/obligatory/detail/obligorDetail";
@@ -15,8 +15,9 @@ class ObligatoryRightBasic extends Component {
 
     initRelevantPersonApplyList = (record) => {
         let relevantPersonApplyList = [];
-        if (record.relevantPersonApplyList && record.relevantPersonApplyList.length > 0) {
-            relevantPersonApplyList = record.relevantPersonApplyList.map((item, i) => {
+        let list = record.relevantPersonApplyList || record.relevantPersonList || [];
+        if (list && list.length > 0) {
+            relevantPersonApplyList = list.map((item, i) => {
                 return <tr key={i}>
                     <td>{i + 1}</td>
                     <td>{item.personType}</td>
@@ -37,7 +38,7 @@ class ObligatoryRightBasic extends Component {
 
     render() {
         let record = this.props.record || {};
-        let obligorApplyWrapper = record.obligorApplyWrapper || {};
+        let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
         let relevantPersonApplyList = this.initRelevantPersonApplyList(record);
 
         return (
@@ -62,7 +63,7 @@ class ObligatoryRightBasic extends Component {
                     <table className="commonTableLine commonTableFixed">
                         <tbody>
                         <tr className="titleLine">
-                            <td style={{width:'70px'}}>序号</td>
+                            <td style={{width: '70px'}}>序号</td>
                             <td>相关人员类型</td>
                             <td>姓名</td>
                             <td>联系方式</td>

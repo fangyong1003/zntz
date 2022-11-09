@@ -7,8 +7,9 @@ class ObligorDetail extends Component {
 
     initInvestApplyList = (record) => {
         let investApplyList = [];
-        if (record.investApplyList && record.investApplyList.length > 0) {
-            investApplyList = record.investApplyList.map((item, i) => {
+        let investList = record.investApplyList || record.investList || [];
+        if (investList.length > 0) {
+            investApplyList = investList.map((item, i) => {
                 return <tr key={i}>
                     <td>{i + 1}</td>
                     <td>{item.companyName}</td>
@@ -31,8 +32,9 @@ class ObligorDetail extends Component {
     };
     initAssetsApplyList = (record) => {
         let assetsApplyList = [];
-        if (record.assetsApplyList && record.assetsApplyList.length > 0) {
-            assetsApplyList = record.assetsApplyList.map((item, i) => {
+        let assetsList = record.assetsApplyList || record.assetsList || [];
+        if (assetsList.length > 0) {
+            assetsApplyList = assetsList.map((item, i) => {
                 return <tr key={i}>
                     <td>{i + 1}</td>
                     <td>{item.assetsType}</td>
@@ -55,7 +57,7 @@ class ObligorDetail extends Component {
 
     render() {
         let record = this.props.record || {};
-        let obligorApplyWrapper = record.obligorApplyWrapper || {};
+        let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
         let investApplyList = this.initInvestApplyList(record);
         let assetsApplyList = this.initAssetsApplyList(record);
 
@@ -122,7 +124,7 @@ class ObligorDetail extends Component {
                 <table className="commonTableLine commonTableFixed">
                     <tbody>
                     <tr className="titleLine">
-                        <td style={{width:'70px'}}>序号</td>
+                        <td style={{width: '70px'}}>序号</td>
                         <td>企业名称</td>
                         <td>企业性质</td>
                         <td>注册地址</td>
@@ -137,7 +139,7 @@ class ObligorDetail extends Component {
                 <table className="commonTableLine commonTableFixed">
                     <tbody>
                     <tr className="titleLine">
-                        <td style={{width:'70px'}}>序号</td>
+                        <td style={{width: '70px'}}>序号</td>
                         <td>资产类型</td>
                         <td>资产位置</td>
                         <td>所有权人</td>
@@ -149,7 +151,7 @@ class ObligorDetail extends Component {
                     </tbody>
                 </table>
             </div>
-        )
+        );
     }
 }
 

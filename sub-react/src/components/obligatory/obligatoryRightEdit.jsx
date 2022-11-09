@@ -1,4 +1,4 @@
-/* 单户债权管理-新增/编辑 */
+/* 单户债权管理-新增/编辑/信息变更 */
 import React, {Component} from 'react';
 import {message, Button, Form, Row, Col, Select, Input} from 'antd';
 import {MinusCircleOutlined, PlusCircleOutlined} from "@ant-design/icons";
@@ -54,8 +54,9 @@ class ObligatoryRightEdit extends Component {
             record: record || {},
             modalType: modalType
         }, modalType !== 'add' ? () => {
-            let obligorApplyWrapper = record.obligorApplyWrapper || {};
-            this.setState({operationType: modalType === 'add' ? 'ADD' : obligorApplyWrapper.operationType});
+            let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
+            let operationType = modalType === 'add' ? 'ADD' : modalType === 'update' ? 'UPDATE' : obligorApplyWrapper.operationType;
+            this.setState({operationType: operationType});
             this.assetPackageFormRef.current.setFieldsValue({
                 assetsNo: obligorApplyWrapper.assetsNo,
                 assetsName: obligorApplyWrapper.assetsName
@@ -63,9 +64,9 @@ class ObligatoryRightEdit extends Component {
             this.$ObligorForm && this.$ObligorForm.init(record);
             this.$ObligatoryRightForm && this.$ObligatoryRightForm.init(obligorApplyWrapper);
             this.$DisposalForm && this.$DisposalForm.init(obligorApplyWrapper);
-            if (record.relevantPersonApplyList) {
+            if (record.relevantPersonApplyList || record.relevantPersonList) {
                 this.setState({
-                    relevantPersonApplyList: record.relevantPersonApplyList || []
+                    relevantPersonApplyList: record.relevantPersonApplyList || record.relevantPersonList || []
                 });
             }
             this.$DisposalPlanForm && this.$DisposalPlanForm.init(record);
@@ -130,10 +131,9 @@ class ObligatoryRightEdit extends Component {
                 return;
             }
         }
-        this.setState({loading: true});
         let obligorInfo = this.$ObligorForm.getFormValue();
         let obligatoryRightInfo = this.$ObligatoryRightForm.getFormValue();
-        let disposalPlanInfo = this.$DisposalPlanForm.getFormValue;
+        let disposalPlanInfo = this.$DisposalPlanForm.getFormValue();
         let materialsInfo = this.materialsFormRef.current.getFieldsValue();
         this.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(params[`${item.formName}`]));
         let mainApplyDTO = Object.assign({operationType: this.state.operationType},
@@ -152,6 +152,7 @@ class ObligatoryRightEdit extends Component {
             relevantPersonApplyList: this.state.relevantPersonApplyList,
             agentApplyList: disposalPlanInfo.agentApplyList
         };
+        this.setState({loading: true});
         this.submit(type, params);
     };
     submit = (type, values) => {
@@ -185,7 +186,7 @@ class ObligatoryRightEdit extends Component {
             message.error('至少保留一项');
         }
     };
-    addTableRow = (i, type) => {
+    addTableRow = (type) => {
         let item = this.state[`${type}List`];
         item.push(this.state[`${type}Basic`]);
         this.setState({[`${type}List`]: item});
@@ -227,13 +228,9 @@ class ObligatoryRightEdit extends Component {
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.remark}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'relevantPersonApplyList', 'remark')}/>
                 </td>
-                <td>
-                    <span><MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                               onClick={() => this.delSelectedRow(i, 'relevantPersonApplyList')}/></span>
-                    {i == 0 ?
-                        <span style={{marginLeft: 10}}>
-                            <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                                onClick={() => this.addTableRow(i, 'relevantPersonApply')}/></span> : ''}
+                <td style={{textAlign: 'center'}}>
+                    <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                         onClick={() => this.delSelectedRow(i, 'relevantPersonApplyList')}/>
                 </td>
             </tr>
         ));
@@ -250,7 +247,8 @@ class ObligatoryRightEdit extends Component {
                                         showArrow={false} filterOption={false}
                                         options={this.state.assetPackageOptions}
                                         onSearch={this.assetPackageSearch}
-                                        onChange={this.assetPackageChange}/>
+                                        onChange={this.assetPackageChange}
+                                        disabled={this.state.modalType !== 'add'}/>
                             </Form.Item>
                         </Col>
                     </Row>
@@ -268,11 +266,14 @@ class ObligatoryRightEdit extends Component {
                         <tbody>
                         <tr className="titleLine">
                             <td>序号</td>
-                            <td>相关人员类型</td>
-                            <td>姓名</td>
+                            <td className="td-required">相关人员类型</td>
+                            <td className="td-required">姓名</td>
                             <td>联系方式</td>
                             <td>备注</td>
-                            <td>操作</td>
+                            <td style={{textAlign: 'center'}}>
+                                <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                                    onClick={() => this.addTableRow('relevantPersonApply')}/>
+                            </td>
                         </tr>
                         {relevantPersonApplyList}
                         </tbody>

@@ -27,8 +27,7 @@ class ObligatoryRight extends Component {
             {key: '3', tabName: '债权列表', columnName: 'obligatoryColumns'}
         ],
         getListUrl: {
-            // '1': `/${API.ApiPath}/v1/obligor/apply/list`,
-            '1': `/${API.ApiPath}/v1/project/list`,
+            '1': `/${API.ApiPath}/v1/obligor/apply/list`,
             '2': `/${API.ApiPath}/v1/obligor/trans/apply/list`
         },
         tabsActiveKey: '1',
@@ -207,7 +206,7 @@ class ObligatoryRight extends Component {
                             {
                                 ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.edit('trans', record, 'transApply')}>编辑</Button>
+                                        onClick={() => this.edit('transEdit', record, 'transApply')}>编辑</Button>
                             }
                             {
                                 ishasBtn(this.props.location.state, '删除') &&
@@ -253,19 +252,20 @@ class ObligatoryRight extends Component {
     }
 
     onTabsChange = (activeKey) => {
-        this[`queryFormRef${activeKey}`].current.resetFields();
         this.setState({
             tabsActiveKey: activeKey,
             dataList: [],
             total: 0,
             [`pageNum${activeKey}`]: 1
         }, () => {
+            this[`queryFormRef${activeKey}`].current.resetFields();
             this.getList(activeKey);
         });
     };
     getList = (type) => {
         if (type === '3') {
-            this.$ObligatoryRightList && this.$ObligatoryRightList.init();
+            let queryValue = this[`queryFormRef${type}`].current && this[`queryFormRef${type}`].current.getFieldsValue();
+            this.$ObligatoryRightList && this.$ObligatoryRightList.init(queryValue, this.props.location);
         } else {
             this.setState({
                 loading: true
@@ -278,37 +278,6 @@ class ObligatoryRight extends Component {
                 this.setState({
                     loading: false
                 });
-
-                //todo
-                res.data.list = [{
-                    packageNo: '1111',
-                    packageName: '资产包测试',
-                    businessType: '配资业务',
-                    purchasesType: '协议转让',
-                    amount: '100000',
-                    investmentAmount: '20000',
-                    ratio: '20',
-                    establishTime: '2022-11-02',
-                    applyStatus: '3',
-                    applyStatusStr: '不通过',
-                    amountUnit: '元',
-                    investmentAmountUnit: '万元'
-                },
-                    {
-                        packageNo: '1111',
-                        packageName: '资产包测试',
-                        businessType: '自营业务',
-                        purchasesType: '竞拍',
-                        amount: '200000',
-                        investmentAmount: '20000',
-                        ratio: '10',
-                        // establishTime: '2022-11-01',
-                        applyStatus: '99',
-                        applyStatusStr: '退回',
-                        amountUnit: '元',
-                        investmentAmountUnit: '万元'
-                    }];
-
                 if (res.code === '000000') {
                     this.setState({
                         dataList: res.data ? res.data.list : [],
@@ -392,6 +361,10 @@ class ObligatoryRight extends Component {
             this.setState({showToggle: 2}, () => {
                 this.$ObligatoryRightEdit.init(type);
             });
+        } else if (type === 'trans') {
+            this.setState({showToggle: 3}, () => {
+                this.$ObligatoryRightTransEdit.init(type);
+            });
         } else {
             this.getDetail(record, tabType).then((detail) => {
                 if (detail) {
@@ -399,7 +372,7 @@ class ObligatoryRight extends Component {
                         this.setState({showToggle: 2}, () => {
                             this.$ObligatoryRightEdit.init(type, detail);
                         });
-                    } else if (tabType === 'trans') {
+                    } else if (tabType === 'transApply') {
                         this.setState({showToggle: 3}, () => {
                             this.$ObligatoryRightTransEdit.init(type, detail);
                         });
@@ -416,15 +389,14 @@ class ObligatoryRight extends Component {
                 this.$ApplyStop.init(record, {url: `/${API.ApiPath}/v1/obligor/apply/stop`, method: 'GET'});
             });
         } else if (type === 'detail') {
-            let detail = record;
-            // this.getDetail(record, tabType).then((detail) => {
-            //     if (detail) {
-            this.setState({
-                showToggle: 5,
-                rowData: detail
+            this.getDetail(record, tabType).then((detail) => {
+                if (detail) {
+                    this.setState({
+                        showToggle: 5,
+                        rowData: detail
+                    });
+                }
             });
-            //     }
-            // });
         }
     };
     delete = (record, tabType) => {
@@ -495,6 +467,12 @@ class ObligatoryRight extends Component {
                                                         item.key === '1' &&
                                                         <Button className={`goldBorderBtn`}
                                                                 onClick={() => this.edit('add')}>新增</Button>
+                                                    }
+                                                    {
+                                                        ishasBtn(this.props.location.state, '转让') &&
+                                                        item.key === '2' &&
+                                                        <Button className={`goldBorderBtn`}
+                                                                onClick={() => this.edit('trans')}>转让</Button>
                                                     }
                                                 </Col>
                                             </Row>

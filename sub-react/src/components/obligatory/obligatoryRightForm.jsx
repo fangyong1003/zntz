@@ -1,6 +1,6 @@
 /* 单户债权管理-新增/编辑-债权基本信息 */
 import React, {Component} from 'react';
-import {Form, Row, Col, Input, DatePicker, Select} from 'antd';
+import {Form, Row, Col, Input, DatePicker, Select, Tooltip} from 'antd';
 import '@/assets/css/public.scss';
 import Big from "big.js";
 import moment from "moment";
@@ -115,17 +115,19 @@ class ObligatoryRightForm extends Component {
                         </Col>
                         <Col xl={{span: 16}} lg={{span: 24}}>
                             <Form.Item label="司法状态备注：" name="judicialStatusRemark">
-                                <Input placeholder="请输入" style={{width:'100%'}}/>
+                                <Input placeholder="请输入" style={{width: '100%'}}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="关注日" name="concernDate">
-                                <DatePicker format="YYYY-MM-DD" title="关注日为债权法律允许有效追偿时间"/>
+                                <Tooltip title='关注日为债权法律允许有效追偿时间'>
+                                    <DatePicker format="YYYY-MM-DD"/>
+                                </Tooltip>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 16}} lg={{span: 24}}>
                             <Form.Item label="关注日说明：" name="concernDateRemark">
-                                <Input placeholder="请输入" style={{width:'100%'}}/>
+                                <Input placeholder="请输入" style={{width: '100%'}}/>
                             </Form.Item>
                         </Col>
                     </Row>

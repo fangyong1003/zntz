@@ -20,9 +20,11 @@ class CollateralDetailModal extends Component {
     render() {
         let record = this.state.record;
         return (
-            <Modal title="抵质押信息" width={960} visible={this.state.modalVisible} onCancel={this.closeModal} footer={[
-                <Button className="goldBtn" onClick={this.closeModal} maskClosable={false}>关闭</Button>
-            ]}>
+            <Modal title="抵质押信息" width={960} visible={this.state.modalVisible} onCancel={this.closeModal}
+                   maskClosable={false}
+                   footer={[
+                       <Button className="goldBtn" onClick={this.closeModal}>关闭</Button>
+                   ]}>
                 <table className="commonTable">
                     <tbody>
                     <tr>

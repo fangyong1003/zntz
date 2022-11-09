@@ -1,13 +1,14 @@
 /* 单户债权管理-查看-计划处置方案信息 */
 import React, {Component} from "react";
-import {filterThousands,filterQueryString} from '@public/';
+import {filterThousands, filterQueryString} from '@public/';
 import '@/assets/css/public.scss';
 
 class DisposalPlanDetail extends Component {
     initAgentApplyList = (record) => {
         let agentApplyList = [];
-        if (record.agentApplyList && record.agentApplyList.length > 0) {
-            agentApplyList = record.agentApplyList.map((item, i) => {
+        let agentList = record.agentApplyList || record.agentList || [];
+        if (agentList.length > 0) {
+            agentApplyList = agentList.map((item, i) => {
                 return <tr key={i}>
                     <td>{i + 1}</td>
                     <td>{item.agentCustomerName}</td>
@@ -35,7 +36,7 @@ class DisposalPlanDetail extends Component {
 
     render() {
         let record = this.props.record || {};
-        let obligorApplyWrapper = record.obligorApplyWrapper || {};
+        let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
         let agentApplyList = this.initAgentApplyList(record);
 
         return (
@@ -79,7 +80,7 @@ class DisposalPlanDetail extends Component {
                 <table className="commonTableLine commonTableFixed">
                     <tbody>
                     <tr className="titleLine">
-                        <td style={{width:'70px'}}>序号</td>
+                        <td style={{width: '70px'}}>序号</td>
                         <td>代理机构</td>
                         <td>代理方式</td>
                         <td>代理费率（%）</td>

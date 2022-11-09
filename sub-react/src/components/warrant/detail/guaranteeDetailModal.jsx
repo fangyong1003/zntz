@@ -2,7 +2,7 @@
 import React, {Component} from "react";
 import {filterThousands} from '@public/';
 import '@/assets/css/public.scss';
-import {Button, Modal, } from "antd";
+import {Button, Modal} from "antd";
 
 class GuaranteeDetailModal extends Component {
     state = {
@@ -20,9 +20,11 @@ class GuaranteeDetailModal extends Component {
     render() {
         let record = this.state.record;
         return (
-            <Modal title="担保人信息" width={960} visible={this.state.modalVisible} onCancel={this.closeModal} footer={[
-                <Button className="goldBtn" onClick={this.closeModal} maskClosable={false}>关闭</Button>
-            ]}>
+            <Modal title="担保人信息" width={960} visible={this.state.modalVisible} onCancel={this.closeModal}
+                   maskClosable={false}
+                   footer={[
+                       <Button className="goldBtn" onClick={this.closeModal}>关闭</Button>
+                   ]}>
                 <table className="commonTable">
                     <tbody>
                     <tr>

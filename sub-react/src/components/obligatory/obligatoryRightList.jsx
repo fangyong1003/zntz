@@ -5,9 +5,10 @@ import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterThousands} from '@public/';
+import ObligatoryRightEdit from "@/components/obligatory/obligatoryRightEdit";
+import ObligatoryRightDetail from "@/components/obligatory/detail/obligatoryRightDetail";
 
 class ObligatoryRightList extends Component {
-    queryFormRef = React.createRef();
     state = {
         defaultColumns: [
             {
@@ -94,8 +95,8 @@ class ObligatoryRightList extends Component {
         total: 0,
         pageSize: 10,
         pageNum: 1,
-        showToggle: 1, //1-列表，2-自营处置，3-信息变更，4-查看
-        record: {},
+        isToggle: 1, //1-列表，2-自营处置，3-信息变更，4-查看
+        queryValue: {},
         rowData: {}
     };
 
@@ -103,12 +104,13 @@ class ObligatoryRightList extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (record) => {
-        this.setState({record: record});
-        this.initColumns();
-        this.getList();
+    init = (queryValue = {}, authLocation) => {
+        this.setState({queryValue: queryValue}, () => {
+            this.getList();
+        });
+        this.initColumns(authLocation);
     };
-    initColumns = () => {
+    initColumns = (authLocation) => {
         let columns;
         if (this.props.showType === 'detail') {
             columns = [...this.state.defaultColumns, ...[
@@ -131,25 +133,25 @@ class ObligatoryRightList extends Component {
                 {
                     title: '操作',
                     key: 'action',
-                    width: 200,
+                    width: 210,
                     fixed: 'right',
                     render: (text, record) => {
                         return (
                             <Row>
                                 {
-                                    ishasBtn(this.props.location.state, '查看') &&
+                                    ishasBtn(authLocation.state, '查看') &&
                                     <Button type="link" className="goldLink" size="small"
                                             onClick={() => this.openModal('detail', record)}>查看</Button>
                                 }
                                 {
-                                    ishasBtn(this.props.location.state, '自营处置') &&
+                                    ishasBtn(authLocation.state, '自营处置') &&
                                     <Button type="link" className="goldLink" size="small"
                                             onClick={() => this.openModal('dispose', record)}>自营处置</Button>
                                 }
                                 {
-                                    ishasBtn(this.props.location.state, '信息变更') &&
+                                    ishasBtn(authLocation.state, '信息变更') &&
                                     <Button type="link" className="goldLink" size="small"
-                                            onClick={() => this.openModal('change', record)}>信息变更</Button>
+                                            onClick={() => this.openModal('update', record)}>信息变更</Button>
                                 }
                             </Row>
                         );
@@ -164,10 +166,41 @@ class ObligatoryRightList extends Component {
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize,
             isSort: sortOrder || null
-        }, this.queryFormRef.current && this.queryFormRef.current.getFieldsValue());
+        }, this.state.queryValue);
         API.POST(`/${API.ApiPath}/v1/obligor/list`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
+
+                //todo
+                res.data.list = [{
+                    packageNo: '1111',
+                    packageName: '资产包测试',
+                    businessType: '配资业务',
+                    purchasesType: '协议转让',
+                    amount: '100000',
+                    investmentAmount: '20000',
+                    ratio: '20',
+                    establishTime: '2022-11-02',
+                    applyStatus: '3',
+                    applyStatusStr: '不通过',
+                    amountUnit: '元',
+                    investmentAmountUnit: '万元'
+                },
+                    {
+                        packageNo: '1111',
+                        packageName: '资产包测试',
+                        businessType: '自营业务',
+                        purchasesType: '竞拍',
+                        amount: '200000',
+                        investmentAmount: '20000',
+                        ratio: '10',
+                        // establishTime: '2022-11-01',
+                        applyStatus: '99',
+                        applyStatusStr: '退回',
+                        amountUnit: '元',
+                        investmentAmountUnit: '万元'
+                    }];
+
                 this.setState({
                     dataList: res.data ? res.data.list : [],
                     total: res.data ? res.data.total : 0
@@ -196,35 +229,36 @@ class ObligatoryRightList extends Component {
         });
     };
     openModal = (type, record) => {
-        this.getDetail(record).then((detail) => {
+        //todo
+        let detail = record
+        // this.getDetail(record).then((detail) => {
             if (detail) {
                 if (type === 'dispose') {
                     this.setState({
-                        showToggle: 2,
+                        isToggle: 2,
                         rowData: detail
                     });
-                } else if (type === 'change') {
-                    this.setState({
-                        showToggle: 3,
-                        rowData: detail
+                } else if (type === 'update') {
+                    this.setState({isToggle: 3}, () => {
+                        this.$ObligatoryRightEdit.init(type, detail);
                     });
                 } else if (type === 'detail') {
                     this.setState({
-                        showToggle: 4,
+                        isToggle: 4,
                         rowData: detail
                     });
                 }
             }
-        });
+        // });
     };
     tableChange = (pagination, filters, sorter) => {
         this.getList(sorter.order === 'descend' ? 1 : sorter.order === 'ascend' ? 2 : null);
     };
     goBack = () => {
-        if (this.state.showToggle !== 4) {
+        if (this.props.showType === 'detail') {
             this.props.goBack();
         } else {
-            this.setState({showToggle: 1});
+            this.setState({isToggle: 1});
         }
     };
 
@@ -233,7 +267,7 @@ class ObligatoryRightList extends Component {
         return (
             <div>
                 {
-                    this.state.showToggle === 1 &&
+                    this.state.isToggle === 1 &&
                     <div>
                         <Row style={tableStyle}>
                             <Col span={24}>
@@ -259,12 +293,25 @@ class ObligatoryRightList extends Component {
                     </div>
                 }
                 {
-                    this.state.showToggle === 4 &&
-                    <div>单户债权信息查看</div>
+                    this.state.isToggle === 3 &&
+                    <ObligatoryRightEdit onRef={ref => this.$ObligatoryRightEdit = ref}
+                                         goBack={isQuery => {
+                                             this.goBack(isQuery);
+                                         }}/>
                 }
-                <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={this.goBack}>关闭</Button>
-                </div>
+                {
+                    this.state.isToggle === 4 &&
+                    <ObligatoryRightDetail record={this.state.rowData}
+                                           goBack={isQuery => {
+                                               this.goBack(isQuery);
+                                           }}/>
+                }
+                {
+                    this.props.showType === 'detail' &&
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={this.goBack}>关闭</Button>
+                    </div>
+                }
             </div>
         );
     }

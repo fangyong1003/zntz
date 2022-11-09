@@ -10,14 +10,9 @@ class DisposalReocrd extends Component {
     state = {
         defaultColumns: [
             {
-                title: '所属项目',
-                dataIndex: 'packageNo',
-                key: 'packageNo'
-            },
-            {
                 title: '处置资产包',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'assetsName',
+                key: 'assetsName'
             },
             {
                 title: '债务人名称',
@@ -26,24 +21,24 @@ class DisposalReocrd extends Component {
             },
             {
                 title: '处置类型',
-                dataIndex: 'disposalType',
-                key: 'disposalType'
+                dataIndex: 'operationTypeStr',
+                key: 'operationTypeStr'
             },
             {
                 title: '处置金额（元）',
-                dataIndex: 'principal',
-                key: 'principal',
-                render: (text, record) => <div>{filterThousands(record.principal)}</div>
+                dataIndex: 'disposalAmount',
+                key: 'disposalAmount',
+                render: (text, record) => <div>{filterThousands(record.disposalAmount)}</div>
             },
             {
                 title: '主办人',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'applyOperatorName',
+                key: 'applyOperatorName'
             },
             {
-                title: '更新日期',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                title: '申请时间',
+                dataIndex: 'applyTime',
+                key: 'applyTime'
             },
             {
                 title: '操作',
@@ -78,12 +73,15 @@ class DisposalReocrd extends Component {
         this.getList();
     };
     getList = () => {
+        let rowData = this.state.rowData.obligorApplyWrapper || this.state.rowData.obligorWrapper || this.state.rowData || {};
+        let obligorNo = rowData.obligorNo;
         this.setState({loading: true});
         let params = {
+            obligorNo: obligorNo,
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize
         };
-        API.POST(`/${API.ApiPath}/v1/project/list`, params).then(res => {
+        API.POST(`/${API.ApiPath}/v1/obligor/disposal/record`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
                 this.setState({

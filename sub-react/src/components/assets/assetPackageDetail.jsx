@@ -22,7 +22,7 @@ class AssetPackageDetail extends Component {
             tabsActiveKey: activeKey
         }, () => {
             if (activeKey === '2') {
-                this.$ObligatoryRightList && this.$ObligatoryRightList.init(this.props.record);
+                this.$ObligatoryRightList && this.$ObligatoryRightList.init();
             } else if (activeKey === '3') {
                 this.$WorkReportsList && this.$WorkReportsList.init(this.props.record);
             }

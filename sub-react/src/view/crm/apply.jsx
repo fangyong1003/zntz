@@ -162,7 +162,7 @@ class Apply extends Component {
         checkAgency: '0',
         lawyerList: [
             {
-                lawyerName: '',
+                name: '',
                 phone: '',
                 remark: ''
             }
@@ -282,7 +282,7 @@ class Apply extends Component {
             checkAgency: '0',
             lawyerList: [
                 {
-                    lawyerName: '',
+                    name: '',
                     phone: '',
                     remark: ''
                 }
@@ -454,21 +454,22 @@ class Apply extends Component {
 
                     if (type === 'COMPANY' || type === 'PARTNERSHIP') {//有限公司,合伙企业
                         this.setState({
-                            checkAgency: datas.checkAgency,
-                            lawyerList: datas.customerBankApplyWrappers || [{
-                                lawyerName: '',
+                            checkAgency: datas.agencyTag,
+                            lawyerList: datas.customerLawyerWrappers || [{
+                                name: '',
                                 phone: '',
                                 remark: ''
                             }]
                         });
+                        let customerLawWrapper = datas.customerLawWrapper || {}
                         this.formRef.current.setFieldsValue({
-                            isAgency: datas.checkAgency === '1',
-                            address: datas.address,
-                            establishTime: datas.establishTime ? moment(datas.establishTime, 'YYYY-MM-DD') : '',
-                            number: datas.number,
-                            field: datas.field,
-                            agencyArea: datas.agencyArea,
-                            lawRemark: datas.lawRemark
+                            agencyTag: datas.agencyTag,
+                            address: customerLawWrapper.address,
+                            establishTime: customerLawWrapper.establishTime ? moment(customerLawWrapper.establishTime, 'YYYY-MM-DD') : '',
+                            lawyerNum: customerLawWrapper.lawyerNum,
+                            majorRange: customerLawWrapper.majorRange,
+                            agencyArea: customerLawWrapper.agencyArea,
+                            lawyerRemark: customerLawWrapper.remark
                         });
                     }
                 }
@@ -579,20 +580,20 @@ class Apply extends Component {
         this.setState({
             checkAgency: '0',
             lawyerList: [{
-                lawyerName: '',
+                name: '',
                 phone: '',
                 remark: ''
             }]
         });
         this.formRef.current.setFieldsValue({
             legalActualConsistent: false,
-            isAgency: false,
+            agencyTag: '0',
             address: '',
             establishTime: '',
-            number: '',
-            field: '',
+            lawyerNum: '',
+            majorRange: '',
             agencyArea: '',
-            lawRemark: ''
+            lawyerRemark: ''
         });
     };
     onFinish = (index) => {
@@ -720,7 +721,8 @@ class Apply extends Component {
                     legalName: this.state.legal.legalName,
                     relatedCustomerNo: this.state.relate.relatedCustomerNo,
                     relatedNumber: this.state.relate.relatedNumber,
-                    relatedName: this.state.relate.relatedName
+                    relatedName: this.state.relate.relatedName,
+                    agencyTag:this.state.checkAgency
                 }
             };
             let certPath = [];
@@ -739,8 +741,15 @@ class Apply extends Component {
                 params.otherPath = otherPath.join(',');
             }
             if (this.formRef.current.getFieldsValue().type === 'COMPANY' || this.formRef.current.getFieldsValue().type === 'PARTNERSHIP') {
-                params.lawyerList = this.state.lawyerList;
-                params.establishTime = params.establishTime ? moment(params.establishTime).format('YYYY-MM-DD') : '';
+                params.customerLawyerForms = this.state.lawyerList;
+                params.customerLawForm = {
+                    address:params.address,
+                    agencyArea:params.agencyArea,
+                    establishTime:params.establishTime ? moment(params.establishTime).format('YYYY-MM-DD') : '',
+                    lawyerNum:params.lawyerNum,
+                    majorRange:params.majorRange,
+                    remark:params.lawyerRemark
+                };
             }
             console.log(params);
             API.POST('/znd/v1/customer/apply/ent', params).then((res) => {
@@ -1142,24 +1151,24 @@ class Apply extends Component {
     isAgencyValidate = (e) => {
         if (e.target.checked) {
             this.setState({checkAgency: '1'});
-            this.formRef.current.setFieldsValue({isAgency: true});
+            this.formRef.current.setFieldsValue({agencyTag: '1'});
         } else {
             this.setState({
                 checkAgency: '0',
                 lawyerList: [{
-                    lawyerName: '',
+                    name: '',
                     phone: '',
                     remark: ''
                 }]
             });
             this.formRef.current.setFieldsValue({
-                isAgency: false,
+                agencyTag: '0',
                 address: '',
                 establishTime: '',
-                number: '',
-                field: '',
+                lawyerNum: '',
+                majorRange: '',
                 agencyArea: '',
-                lawRemark: ''
+                lawyerRemark: ''
             });
 
         }
@@ -1181,7 +1190,7 @@ class Apply extends Component {
     addLawyer = (i) => {
         let lawyerList = this.state.lawyerList;
         lawyerList.push({
-            lawyerName: '',
+            name: '',
             phone: '',
             remark: ''
         });
@@ -1496,7 +1505,7 @@ class Apply extends Component {
                 <div className="FromRows">
                     {
                         this.state.nature === 'EXTERNAL' &&
-                        <Form.Item label="是否为代理机构" className="labelWidth" name="isAgency">
+                        <Form.Item label="是否为代理机构" className="labelWidth" name="agencyTag">
                             <Checkbox onChange={this.isAgencyValidate}
                                       checked={this.state.checkAgency === '1'}>是</Checkbox>
                         </Form.Item>
@@ -1636,7 +1645,7 @@ class Apply extends Component {
                 <div className="FromRows">
                     {
                         this.state.nature === 'EXTERNAL' &&
-                        <Form.Item label="是否为代理机构" className="labelWidth" name="isAgency">
+                        <Form.Item label="是否为代理机构" className="labelWidth" name="agencyTag">
                             <Checkbox onChange={this.isAgencyValidate}
                                       checked={this.state.checkAgency === '1'}>是</Checkbox>
                         </Form.Item>
@@ -1767,7 +1776,7 @@ class Apply extends Component {
         this.state.lawyerList.map((item, i) => lawyerList.push(
             <tr key={i}>
                 <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入律师名称"
-                           value={item.lawyerName} onChange={(...arg) => this.setLawyerInfo(...arg, i, 'lawyerName')}/>
+                           value={item.name} onChange={(...arg) => this.setLawyerInfo(...arg, i, 'name')}/>
                 </td>
                 <td><Input bordered={false} className={styles.noneBorder} placeholder="请输入联系电话"
                            value={item.phone} onChange={(...arg) => this.setLawyerInfo(...arg, i, 'phone')}/></td>
@@ -1792,7 +1801,7 @@ class Apply extends Component {
                 <Form.Item label="成立时间" className="labelWidth" name="establishTime">
                     <DatePicker format="YYYY-MM-DD"/>
                 </Form.Item>
-                <Form.Item label="执业律师人数" className="labelWidth" name="number">
+                <Form.Item label="执业律师人数" className="labelWidth" name="lawyerNum">
                     <Input/>
                 </Form.Item>
             </div>
@@ -1802,13 +1811,13 @@ class Apply extends Component {
                 </Form.Item>
             </div>
             <div className="ppt">
-                <Form.Item label="专业领域" name="field">
+                <Form.Item label="专业领域" name="majorRange">
                     <TextArea autoSize={{minRows: 5, maxRows: 10}} className={styles.textAreaLabelWidth}
                               style={{width: '100%', borderRadius: '4px'}} maxLength={500} showCount/>
                 </Form.Item>
             </div>
             <div className="ppt">
-                <Form.Item label="备注" name="lawRemark">
+                <Form.Item label="备注" name="lawyerRemark">
                     <TextArea autoSize={{minRows: 5, maxRows: 10}} className={styles.textAreaLabelWidth}
                               style={{width: '100%', borderRadius: '4px'}} maxLength={500} showCount/>
                 </Form.Item>

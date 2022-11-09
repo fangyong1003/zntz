@@ -14,13 +14,13 @@ class WorkRecord extends Component {
             },
             {
                 title: '更新人',
-                dataIndex: 'disposalType',
-                key: 'disposalType'
+                dataIndex: 'applyOperatorName',
+                key: 'applyOperatorName'
             },
             {
                 title: '更新日期',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'updateTime',
+                key: 'updateTime'
             },
             {
                 title: '备注',
@@ -61,11 +61,16 @@ class WorkRecord extends Component {
     };
     getList = () => {
         this.setState({loading: true});
+        let rowData = this.state.rowData.obligorApplyWrapper || this.state.rowData.obligorWrapper || this.state.rowData || {};
+        let assetsNo = rowData.assetsNo;
+        let obligorNo = rowData.obligorNo;
         let params = {
+            assetsNo: assetsNo,
+            obligorNo: obligorNo,
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize
         };
-        API.POST(`/${API.ApiPath}/v1/project/list`, params).then(res => {
+        API.POST(`/${API.ApiPath}/v1/work/log/list`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
                 this.setState({

@@ -67,8 +67,8 @@ class DisposalPlanForm extends Component {
     }
 
     init = (record) => {
-        let obligorApplyWrapper = record.obligorApplyWrapper || {};
-        let agentApplyList = record.agentApplyList || [];
+        let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
+        let agentApplyList = record.agentApplyList || record.agentList || [];
         obligorApplyWrapper.planClearTime = obligorApplyWrapper.planClearTime && moment(obligorApplyWrapper.planClearTime, 'YYYY-MM-DD');
         if (obligorApplyWrapper.debtReport) {
             this.initUploadFile(record.debtReport, '$DebtReport');
@@ -136,7 +136,7 @@ class DisposalPlanForm extends Component {
             message.error('至少保留一项');
         }
     };
-    addTableRow = (i, type) => {
+    addTableRow = (type) => {
         let item = this.state[`${type}List`];
         item.push(this.state[`${type}Basic`]);
         this.setState({[`${type}List`]: item});
@@ -221,13 +221,9 @@ class DisposalPlanForm extends Component {
                                 uploadCallBack={fileList => {
                                     this.tableUploadCallBack(fileList, 'agentFileList', i);
                                 }}/></td>
-                <td style={{width: '150px'}}>
-                    <span><MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                               onClick={() => this.delSelectedRow(i, 'agentApplyList')}/></span>
-                    {
-                        i === 0 && <span style={{marginLeft: 10}}>
-                            <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                                onClick={() => this.addTableRow(i, 'agentApply')}/></span>}
+                <td style={{textAlign:'center'}}>
+                    <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                         onClick={() => this.delSelectedRow(i, 'agentApplyList')}/>
                 </td>
             </tr>
         ));
@@ -292,7 +288,10 @@ class DisposalPlanForm extends Component {
                                 <td>代理费率（%）</td>
                                 <td>代理金额（元）</td>
                                 <td>委托代理协议</td>
-                                <td>操作</td>
+                                <td style={{textAlign: 'center'}}>
+                                    <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                                        onClick={() => this.addTableRow('agentApply')}/>
+                                </td>
                             </tr>
                             {agentApplyList}
                             </tbody>
