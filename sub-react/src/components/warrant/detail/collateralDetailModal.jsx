@@ -21,7 +21,7 @@ class CollateralDetailModal extends Component {
         let record = this.state.record;
         return (
             <Modal title="抵质押信息" width={960} visible={this.state.modalVisible} onCancel={this.closeModal}
-                   maskClosable={false}
+                   maskClosable={false} className="moDalF4bg"
                    footer={[
                        <Button className="goldBtn" onClick={this.closeModal}>关闭</Button>
                    ]}>

@@ -174,7 +174,7 @@ class ObligatoryRightEdit extends Component {
         return file;
     };
     uploadCallBack = (fileList, formName) => {
-        this.f.current.setFieldsValue({[formName]: fileList});
+        this.materialsFormRef.current.setFieldsValue({[formName]: fileList});
     };
 
     render() {

@@ -86,6 +86,9 @@ class AssetPackageEdit extends Component {
             }
         } else if (reg.test(value)) {
             callback();
+            if (rule.field !== 'investmentProportion') {
+                this.onValuesChange();
+            }
         } else {
             callback('仅支持数字格式');
         }
@@ -93,11 +96,13 @@ class AssetPackageEdit extends Component {
     assetsTypeChange = (value) => {
         this.setState({serviceRequired: value === 'SELF_SUPPORT'});
     };
-    onValuesChange = (changedValues, allValues) => {
+    onValuesChange = () => {
+        let allValues = this.editFormRef.current.getFieldsValue();
         if (allValues.preInvestmentAmount && allValues.preAcquisitionAmount && allValues.preAcquisitionAmount !== 0) {
             let preAcquisitionAmount = this.state.preAcquisitionAmountUnit === 'TEN_THOUSAND_YUAN' ? allValues.preAcquisitionAmount * 10000 : allValues.preAcquisitionAmount;
             let preInvestmentAmount = this.state.preInvestmentAmountUnit === 'TEN_THOUSAND_YUAN' ? allValues.preInvestmentAmount * 10000 : allValues.preInvestmentAmount;
-            let investmentProportion = new Big(preInvestmentAmount).div(new Big(preAcquisitionAmount)) * 100;
+            // 投资比例 = 我司预计投资金额÷收购金额
+            let investmentProportion = new Big(preInvestmentAmount || 0).div(new Big(preAcquisitionAmount)) * 100;
             this.editFormRef.current.setFieldsValue({investmentProportion: Number(investmentProportion).toFixed(2)});
         }
     };
@@ -198,8 +203,7 @@ class AssetPackageEdit extends Component {
         return (
             <div className="fullScreenModal">
                 <p className="fullScreenTitle">资产包信息</p>
-                <Form ref={this.editFormRef} labelWrap className="common_formStyle"
-                      onValuesChange={this.onValuesChange} labelCol={{flex: '140px'}}>
+                <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         {
                             this.state.modalType !== 'add' &&

@@ -135,7 +135,7 @@ class ObligatoryRightEdit extends Component {
         let obligatoryRightInfo = this.$ObligatoryRightForm.getFormValue();
         let disposalPlanInfo = this.$DisposalPlanForm.getFormValue();
         let materialsInfo = this.materialsFormRef.current.getFieldsValue();
-        this.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(params[`${item.formName}`]));
+        this.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(materialsInfo[`${item.formName}`]));
         let mainApplyDTO = Object.assign({operationType: this.state.operationType},
             this.assetPackageFormRef.current.getFieldsValue(true),
             obligorInfo.obligor,
@@ -208,7 +208,7 @@ class ObligatoryRightEdit extends Component {
         return file;
     };
     uploadCallBack = (fileList, formName) => {
-        this.f.current.setFieldsValue({[formName]: fileList});
+        this.materialsFormRef.current.setFieldsValue({[formName]: fileList});
     };
 
     render() {

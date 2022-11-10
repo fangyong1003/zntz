@@ -11,6 +11,7 @@ import ObligatoryRightTransEdit from "@/components/obligatory/obligatoryRightTra
 import ObligatoryRightList from "@/components/obligatory/obligatoryRightList";
 import ObligatoryRightDetail from "@/components/obligatory/detail/obligatoryRightDetail";
 import ApplyStop from "@/components/common/applyStop";
+import DisposalEdit from "@/components/obligatory/disposalEdit";
 
 const {TabPane} = Tabs;
 
@@ -19,7 +20,6 @@ let timer = null;
 class ObligatoryRight extends Component {
     queryFormRef1 = React.createRef();
     queryFormRef2 = React.createRef();
-    queryFormRef3 = React.createRef();
     state = {
         tabPaneArray: [
             {key: '1', tabName: '申请列表', columnName: 'applyColumns'},
@@ -242,8 +242,7 @@ class ObligatoryRight extends Component {
         pageSize: 10,
         pageNum1: 1,
         pageNum2: 1,
-        pageNum3: 1,
-        showToggle: 1, //1-列表，2-申请编辑，3-转让编辑，4-终止，5-查看
+        showToggle: 1, //1-列表，2-申请编辑，3-转让编辑，4-终止，5-查看，6-自营处置编辑
         rowData: {}
     };
 
@@ -252,54 +251,48 @@ class ObligatoryRight extends Component {
     }
 
     onTabsChange = (activeKey) => {
-        this.setState({
-            tabsActiveKey: activeKey,
-            dataList: [],
-            total: 0,
-            [`pageNum${activeKey}`]: 1
-        }, () => {
-            this[`queryFormRef${activeKey}`].current.resetFields();
-            this.getList(activeKey);
-        });
-    };
-    getList = (type) => {
-        if (type === '3') {
-            let queryValue = this[`queryFormRef${type}`].current && this[`queryFormRef${type}`].current.getFieldsValue();
-            this.$ObligatoryRightList && this.$ObligatoryRightList.init(queryValue, this.props.location);
+        if (activeKey === '3') {
+            this.$ObligatoryRightList && this.$ObligatoryRightList.init(this.props.location);
         } else {
             this.setState({
-                loading: true
-            });
-            let params = Object.assign({
-                pageNum: this.state[`pageNum${type}`] || 1,
-                pageSize: this.state.pageSize
-            }, this[`queryFormRef${type}`].current && this[`queryFormRef${type}`].current.getFieldsValue());
-            API.POST(this.state.getListUrl[type], params).then(res => {
-                this.setState({
-                    loading: false
-                });
-                if (res.code === '000000') {
-                    this.setState({
-                        dataList: res.data ? res.data.list : [],
-                        total: res.data ? res.data.total : 0
-                    });
-                } else {
-                    message.error(res.msg, 5);
-                    this.setState({
-                        dataList: [],
-                        total: 0
-                    });
-                }
+                tabsActiveKey: activeKey,
+                dataList: [],
+                total: 0,
+                [`pageNum${activeKey}`]: 1
+            }, () => {
+                this[`queryFormRef${activeKey}`].current.resetFields();
+                this.getList(activeKey);
             });
         }
     };
+    getList = (type) => {
+        this.setState({
+            loading: true
+        });
+        let params = Object.assign({
+            pageNum: this.state[`pageNum${type}`] || 1,
+            pageSize: this.state.pageSize
+        }, this[`queryFormRef${type}`].current && this[`queryFormRef${type}`].current.getFieldsValue());
+        API.POST(this.state.getListUrl[type], params).then(res => {
+            this.setState({
+                loading: false
+            });
+            if (res.code === '000000') {
+                this.setState({
+                    dataList: res.data ? res.data.list : [],
+                    total: res.data ? res.data.total : 0
+                });
+            } else {
+                message.error(res.msg, 5);
+                this.setState({
+                    dataList: [],
+                    total: 0
+                });
+            }
+        });
+    };
     resets = () => {
         this[`queryFormRef${this.state.tabsActiveKey}`].current.resetFields();
-        this.setState({
-            [`pageNum${this.state.tabsActiveKey}`]: 1
-        }, () => this.getList(this.state.tabsActiveKey));
-    };
-    search = () => {
         this.setState({
             [`pageNum${this.state.tabsActiveKey}`]: 1
         }, () => this.getList(this.state.tabsActiveKey));
@@ -369,9 +362,15 @@ class ObligatoryRight extends Component {
             this.getDetail(record, tabType).then((detail) => {
                 if (detail) {
                     if (tabType === 'apply') {
-                        this.setState({showToggle: 2}, () => {
-                            this.$ObligatoryRightEdit.init(type, detail);
-                        });
+                        if(record.operationType === 'ADD' || record.operationType === 'UPDATE') {
+                            this.setState({showToggle: 2}, () => {
+                                this.$ObligatoryRightEdit.init(type, detail);
+                            });
+                        } else {
+                            this.setState({showToggle: 6}, () => {
+                                this.$DisposalEdit.init(type, detail);
+                            });
+                        }
                     } else if (tabType === 'transApply') {
                         this.setState({showToggle: 3}, () => {
                             this.$ObligatoryRightTransEdit.init(type, detail);
@@ -426,64 +425,63 @@ class ObligatoryRight extends Component {
                           onChange={this.onTabsChange}>
                         {
                             this.state.tabPaneArray.map(item => (
-                                <TabPane tab={item.tabName} key={item.key}>
-                                    <Card bordered={false} className="common_cardStyle noHover">
-                                        <Form layout="inline" ref={this[`queryFormRef${item.key}`]}
-                                              name="query"
-                                              initialValues={{
-                                                  searchName: '',
-                                                  assetsNo: '',
-                                                  applyStatus: ''
-                                              }}
-                                              onFinish={this.search}>
-                                            <Row style={{width: '100%'}}>
-                                                <Form.Item name="searchName" label="名称">
-                                                    <Input placeholder="请输入债权人名称/所在地名称查询"/>
-                                                </Form.Item>
-                                                <Form.Item label="所属资产包：" name="assetsNo">
-                                                    <Select showSearch defaultActiveFirstOption={false}
-                                                            showArrow={false} filterOption={false}
-                                                            options={this.state.assetPackageOptions}
-                                                            onSearch={this.assetPackageSearch}
-                                                            onChange={this.assetPackageChange}
-                                                            notFoundContent={null}/>
-                                                </Form.Item>
-                                                {
-                                                    item.key !== '3' &&
-                                                    <Form.Item label="状态：" name="applyStatus">
-                                                        <Select options={this.state.applyStatusOptions}
-                                                                defaultValue=""/>
-                                                    </Form.Item>
-                                                }
-                                                <Col>
-                                                    <Button className={`goldBtn`}
-                                                            onClick={() => this.getList(item.key)}>查询</Button>
-                                                    <Button className={`defaultBtn`}
-                                                            onClick={() => this.resets()}>重置</Button>
-                                                </Col>
-                                                <Col style={{marginLeft: 'auto'}}>
-                                                    {
-                                                        ishasBtn(this.props.location.state, '新增') &&
-                                                        item.key === '1' &&
-                                                        <Button className={`goldBorderBtn`}
-                                                                onClick={() => this.edit('add')}>新增</Button>
-                                                    }
-                                                    {
-                                                        ishasBtn(this.props.location.state, '转让') &&
-                                                        item.key === '2' &&
-                                                        <Button className={`goldBorderBtn`}
-                                                                onClick={() => this.edit('trans')}>转让</Button>
-                                                    }
-                                                </Col>
-                                            </Row>
-                                        </Form>
-                                    </Card>
+                                <TabPane tab={item.tabName} key={item.key} forceRender>
                                     {
                                         item.key === '3' ?
                                             <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref}
                                                                  showType="list"
                                                                  goBack={this.props.goBack}/> :
                                             <div>
+                                                <Card bordered={false} className="common_cardStyle noHover">
+                                                    <Form layout="inline" ref={this[`queryFormRef${item.key}`]}
+                                                          name="query"
+                                                          initialValues={{
+                                                              searchName: '',
+                                                              assetsNo: '',
+                                                              applyStatus: ''
+                                                          }}>
+                                                        <Row style={{width: '100%'}}>
+                                                            <Form.Item name="searchName" label="名称">
+                                                                <Input placeholder="请输入债权人名称/所在地名称查询"/>
+                                                            </Form.Item>
+                                                            <Form.Item label="所属资产包：" name="assetsNo">
+                                                                <Select showSearch defaultActiveFirstOption={false}
+                                                                        showArrow={false} filterOption={false}
+                                                                        options={this.state.assetPackageOptions}
+                                                                        onSearch={this.assetPackageSearch}
+                                                                        onChange={this.assetPackageChange}
+                                                                        notFoundContent={null}/>
+                                                            </Form.Item>
+                                                            {
+                                                                item.key !== '3' &&
+                                                                <Form.Item label="状态：" name="applyStatus">
+                                                                    <Select options={this.state.applyStatusOptions}
+                                                                            defaultValue=""/>
+                                                                </Form.Item>
+                                                            }
+                                                            <Col>
+                                                                <Button className={`goldBtn`}
+                                                                        onClick={() => this.getList(item.key)}>查询</Button>
+                                                                <Button className={`defaultBtn`}
+                                                                        onClick={() => this.resets()}>重置</Button>
+                                                            </Col>
+                                                            <Col style={{marginLeft: 'auto'}}>
+                                                                {
+                                                                    ishasBtn(this.props.location.state, '新增') &&
+                                                                    item.key === '1' &&
+                                                                    <Button className={`goldBorderBtn`}
+                                                                            onClick={() => this.edit('add')}>新增</Button>
+                                                                }
+                                                                {
+                                                                    ishasBtn(this.props.location.state, '转让') &&
+                                                                    item.key === '2' &&
+                                                                    <Button className={`goldBorderBtn`}
+                                                                            onClick={() => this.edit('trans')}>转让</Button>
+                                                                }
+                                                            </Col>
+                                                        </Row>
+                                                    </Form>
+                                                </Card>
                                                 <Row style={{marginBottom: 20, padding: '0 20px'}}>
                                                     <Col span={24}>
                                                         <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
@@ -540,6 +538,13 @@ class ObligatoryRight extends Component {
                                            goBack={isQuery => {
                                                this.goBack(isQuery);
                                            }}/>
+                }
+                {
+                    this.state.showToggle === 6 &&
+                    <DisposalEdit onRef={ref => this.$DisposalEdit = ref}
+                                  goBack={isQuery => {
+                                      this.goBack(isQuery);
+                                  }}/>
                 }
             </div>
         );

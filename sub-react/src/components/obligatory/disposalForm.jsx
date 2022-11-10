@@ -26,11 +26,15 @@ class DisposalForm extends Component {
             }
         } else if (reg.test(value)) {
             callback();
+            if(rule.field !== 'paybackPeriod') {
+                this.onValuesChange();
+            }
         } else {
             callback('仅支持数字格式');
         }
     };
-    onValuesChange = (changedValues, allValues) => {
+    onValuesChange = () => {
+        let allValues = this.editFormRef.current.getFieldsValue();
         //整体估值= 抵押物估值 +担保估值+其他估值
         let totalValuation = new Big(allValues.mortgageValuation || 0).plus(new Big(allValues.guaranteeValuation || 0)).plus(new Big(allValues.otherValuation || 0));
         //净回收价 = 计划回现值 - 处置成本
@@ -45,8 +49,7 @@ class DisposalForm extends Component {
         return (
             <div>
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>处置价值信息</p>
-                <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}
-                      onValuesChange={this.onValuesChange}>
+                <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="整体估值：" name="totalValuation"

@@ -1,14 +1,16 @@
 /* 债权列表 */
 import React, {Component} from 'react';
-import {Button, Col, message, Pagination, Row, Spin, Table} from 'antd';
+import {Button, Card, Col, Form, Input, message, Pagination, Row, Select, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
 import {tableStyleFun, filterThousands} from '@public/';
+import DisposalEdit from "@/components/obligatory/disposalEdit";
 import ObligatoryRightEdit from "@/components/obligatory/obligatoryRightEdit";
 import ObligatoryRightDetail from "@/components/obligatory/detail/obligatoryRightDetail";
 
 class ObligatoryRightList extends Component {
+    queryFormRef = React.createRef();
     state = {
         defaultColumns: [
             {
@@ -95,8 +97,7 @@ class ObligatoryRightList extends Component {
         total: 0,
         pageSize: 10,
         pageNum: 1,
-        isToggle: 1, //1-列表，2-自营处置，3-信息变更，4-查看
-        queryValue: {},
+        showToggle: 1, //1-列表，2-自营处置，3-信息变更，4-查看
         rowData: {}
     };
 
@@ -104,31 +105,14 @@ class ObligatoryRightList extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (queryValue = {}, authLocation) => {
-        this.setState({queryValue: queryValue}, () => {
-            this.getList();
-        });
+    init = (authLocation) => {
+        this.setState({showToggle: 1});
         this.initColumns(authLocation);
+        this.getList();
     };
     initColumns = (authLocation) => {
         let columns;
-        if (this.props.showType === 'detail') {
-            columns = [...this.state.defaultColumns, ...[
-                {
-                    title: '操作',
-                    key: 'action',
-                    width: 80,
-                    fixed: 'right',
-                    render: (text, record) => {
-                        return (
-                            <Row>
-                                <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal('detail', record)}>查看</Button>
-                            </Row>
-                        );
-                    }
-                }]];
-        } else {
+        if (this.props.showType !== 'detail') {
             columns = [...this.state.defaultColumns, ...[
                 {
                     title: '操作',
@@ -146,13 +130,29 @@ class ObligatoryRightList extends Component {
                                 {
                                     ishasBtn(authLocation.state, '自营处置') &&
                                     <Button type="link" className="goldLink" size="small"
-                                            onClick={() => this.openModal('dispose', record)}>自营处置</Button>
+                                            onClick={() => this.openModal('disposal', record)}>自营处置</Button>
                                 }
                                 {
                                     ishasBtn(authLocation.state, '信息变更') &&
                                     <Button type="link" className="goldLink" size="small"
                                             onClick={() => this.openModal('update', record)}>信息变更</Button>
                                 }
+                            </Row>
+                        );
+                    }
+                }]];
+        } else {
+            columns = [...this.state.defaultColumns, ...[
+                {
+                    title: '操作',
+                    key: 'action',
+                    width: 80,
+                    fixed: 'right',
+                    render: (text, record) => {
+                        return (
+                            <Row>
+                                <Button type="link" className="goldLink" size="small"
+                                        onClick={() => this.openModal('detail', record)}>查看</Button>
                             </Row>
                         );
                     }
@@ -166,7 +166,7 @@ class ObligatoryRightList extends Component {
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize,
             isSort: sortOrder || null
-        }, this.state.queryValue);
+        }, this.queryFormRef.current && this.queryFormRef.current.getFieldsValue());
         API.POST(`/${API.ApiPath}/v1/obligor/list`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
@@ -214,6 +214,10 @@ class ObligatoryRightList extends Component {
             }
         });
     };
+    resets = () => {
+        this.queryFormRef.current.resetFields();
+        this.setState({pageNum: 1}, () => this.getList());
+    };
     pageChange = page => {
         this.setState({pageNum: page}, () => this.getList());
     };
@@ -230,25 +234,24 @@ class ObligatoryRightList extends Component {
     };
     openModal = (type, record) => {
         //todo
-        let detail = record
+        let detail = record;
         // this.getDetail(record).then((detail) => {
-            if (detail) {
-                if (type === 'dispose') {
-                    this.setState({
-                        isToggle: 2,
-                        rowData: detail
-                    });
-                } else if (type === 'update') {
-                    this.setState({isToggle: 3}, () => {
-                        this.$ObligatoryRightEdit.init(type, detail);
-                    });
-                } else if (type === 'detail') {
-                    this.setState({
-                        isToggle: 4,
-                        rowData: detail
-                    });
-                }
+        if (detail) {
+            if (type === 'disposal') {
+                this.setState({showToggle: 2}, () => {
+                    this.$DisposalEdit.init('add', detail);
+                });
+            } else if (type === 'update') {
+                this.setState({showToggle: 3}, () => {
+                    this.$ObligatoryRightEdit.init(type, detail);
+                });
+            } else if (type === 'detail') {
+                this.setState({
+                    showToggle: 4,
+                    rowData: detail
+                });
             }
+        }
         // });
     };
     tableChange = (pagination, filters, sorter) => {
@@ -258,7 +261,7 @@ class ObligatoryRightList extends Component {
         if (this.props.showType === 'detail') {
             this.props.goBack();
         } else {
-            this.setState({isToggle: 1});
+            this.setState({showToggle: 1});
         }
     };
 
@@ -267,8 +270,35 @@ class ObligatoryRightList extends Component {
         return (
             <div>
                 {
-                    this.state.isToggle === 1 &&
+                    this.state.showToggle === 1 &&
                     <div>
+                        {
+                            this.props.showType !== 'detail' &&
+                            <Card bordered={false} className="common_cardStyle noHover">
+                                <Form layout="inline" ref={this.queryFormRef} name="query"
+                                      initialValues={{searchName: '', assetsNo: ''}}>
+                                    <Row style={{width: '100%'}}>
+                                        <Form.Item name="searchName" label="名称">
+                                            <Input placeholder="请输入债权人名称/所在地名称查询"/>
+                                        </Form.Item>
+                                        <Form.Item label="所属资产包：" name="assetsNo">
+                                            <Select showSearch defaultActiveFirstOption={false}
+                                                    showArrow={false} filterOption={false}
+                                                    options={this.state.assetPackageOptions}
+                                                    onSearch={this.assetPackageSearch}
+                                                    onChange={this.assetPackageChange}
+                                                    notFoundContent={null}/>
+                                        </Form.Item>
+                                        <Col>
+                                            <Button className={`goldBtn`}
+                                                    onClick={() => this.getList()}>查询</Button>
+                                            <Button className={`defaultBtn`}
+                                                    onClick={() => this.resets()}>重置</Button>
+                                        </Col>
+                                    </Row>
+                                </Form>
+                            </Card>
+                        }
                         <Row style={tableStyle}>
                             <Col span={24}>
                                 <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
@@ -293,14 +323,21 @@ class ObligatoryRightList extends Component {
                     </div>
                 }
                 {
-                    this.state.isToggle === 3 &&
+                    this.state.showToggle === 2 &&
+                    <DisposalEdit onRef={ref => this.$DisposalEdit = ref}
+                                  goBack={isQuery => {
+                                      this.goBack(isQuery);
+                                  }}/>
+                }
+                {
+                    this.state.showToggle === 3 &&
                     <ObligatoryRightEdit onRef={ref => this.$ObligatoryRightEdit = ref}
                                          goBack={isQuery => {
                                              this.goBack(isQuery);
                                          }}/>
                 }
                 {
-                    this.state.isToggle === 4 &&
+                    this.state.showToggle === 4 &&
                     <ObligatoryRightDetail record={this.state.rowData}
                                            goBack={isQuery => {
                                                this.goBack(isQuery);

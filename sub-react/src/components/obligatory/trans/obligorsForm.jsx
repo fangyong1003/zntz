@@ -1,6 +1,5 @@
 /* 单户债权管理-转让-转让债权信息 */
 import React, {Component} from 'react';
-import {message} from 'antd';
 import {MinusCircleOutlined, PlusCircleOutlined} from "@ant-design/icons";
 import '@/assets/css/public.scss';
 import {filterThousands} from '@public/';
@@ -85,7 +84,7 @@ class ObligorsForm extends Component {
                         <td>债权本金（元）</td>
                         <td>债权利息（元）</td>
                         <td>剩余本金（元）</td>
-                        <td>剩余利息（元）</td>
+                        <td>剩余本息合计（元）</td>
                         <td>最新估值（元）</td>
                         <td style={{textAlign: 'center'}}>
                             <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
