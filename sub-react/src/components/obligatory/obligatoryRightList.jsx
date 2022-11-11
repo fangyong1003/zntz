@@ -170,37 +170,6 @@ class ObligatoryRightList extends Component {
         API.POST(`/${API.ApiPath}/v1/obligor/list`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
-
-                //todo
-                res.data.list = [{
-                    packageNo: '1111',
-                    packageName: '资产包测试',
-                    businessType: '配资业务',
-                    purchasesType: '协议转让',
-                    amount: '100000',
-                    investmentAmount: '20000',
-                    ratio: '20',
-                    establishTime: '2022-11-02',
-                    applyStatus: '3',
-                    applyStatusStr: '不通过',
-                    amountUnit: '元',
-                    investmentAmountUnit: '万元'
-                },
-                    {
-                        packageNo: '1111',
-                        packageName: '资产包测试',
-                        businessType: '自营业务',
-                        purchasesType: '竞拍',
-                        amount: '200000',
-                        investmentAmount: '20000',
-                        ratio: '10',
-                        // establishTime: '2022-11-01',
-                        applyStatus: '99',
-                        applyStatusStr: '退回',
-                        amountUnit: '元',
-                        investmentAmountUnit: '万元'
-                    }];
-
                 this.setState({
                     dataList: res.data ? res.data.list : [],
                     total: res.data ? res.data.total : 0
@@ -233,26 +202,30 @@ class ObligatoryRightList extends Component {
         });
     };
     openModal = (type, record) => {
-        //todo
-        let detail = record;
-        // this.getDetail(record).then((detail) => {
-        if (detail) {
-            if (type === 'disposal') {
-                this.setState({showToggle: 2}, () => {
-                    this.$DisposalEdit.init('add', detail);
-                });
-            } else if (type === 'update') {
-                this.setState({showToggle: 3}, () => {
-                    this.$ObligatoryRightEdit.init(type, detail);
-                });
-            } else if (type === 'detail') {
-                this.setState({
-                    showToggle: 4,
-                    rowData: detail
-                });
+        this.getDetail(record).then((detail) => {
+            if (detail) {
+                if (type === 'disposal') {
+                    //todo
+                    /*
+                    * 1、点击“自营处置”按钮，需先判断资产包是否关联已存续项目，若无关联，无法进行处置，toast提示“该债权未有匹配项目，请查看该项目是否申请通过”
+                      2、点击“自营处置”按钮，项目存在，但项目类型非自营项目（即：二级细分类型为：不良资产收购、不良资产次级档证券收购、通道业务、管理业务）。toast提示“该项目为配资项目，请到项目申请中处置”
+                      3、处置状态为“销账”，不可进行自营处置操作，toast提示 该债权已处置完成，不可操作
+                    * */
+                    this.setState({showToggle: 2}, () => {
+                        this.$DisposalEdit.init('add', detail);
+                    });
+                } else if (type === 'update') {
+                    this.setState({showToggle: 3}, () => {
+                        this.$ObligatoryRightEdit.init(type, detail);
+                    });
+                } else if (type === 'detail') {
+                    this.setState({
+                        showToggle: 4,
+                        rowData: detail
+                    });
+                }
             }
-        }
-        // });
+        });
     };
     tableChange = (pagination, filters, sorter) => {
         this.getList(sorter.order === 'descend' ? 1 : sorter.order === 'ascend' ? 2 : null);

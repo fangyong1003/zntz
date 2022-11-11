@@ -2,13 +2,12 @@
 import React, {Component} from 'react';
 import {Button, message} from 'antd';
 import '@/assets/css/public.scss';
-import * as API from '@/api/index';
-import CollateralDetail from "@/components/warrant/detail/collateralDetail";
-import GuaranteeDetail from "@/components/warrant/detail/guaranteeDetail";
+import CollateralList from "@/components/warrant/collateralList";
+import GuaranteeList from "@/components/warrant/guaranteeList";
 
 class WarrantDetail extends Component {
     state = {
-        applyDetail: {}
+        record: {}
     };
 
     componentDidMount() {
@@ -16,29 +15,35 @@ class WarrantDetail extends Component {
     }
 
     init = (record) => {
-        this.getList(record);
+        this.setState({record: record});
+        this.$CollateralList.init(record);
+        this.$GuaranteeList.init(record);
     };
-    getList = (record) => {
-        let params = {applyId: record.warrantId};
-        API.GET(`/${API.ApiPath}/v1/obligor/warrant/apply/detail`, params).then(res => {
-            if (res.code === '000000') {
-                let data = res.data ? res.data : {};
-                this.setState({applyDetail: data});
-            } else {
-                message.error(res.msg, 5);
-                this.setState({applyDetail: {}});
-            }
-        });
-    };
-
 
     render() {
+        let warrantWrapper = this.state.record.mainApplyWrapper || this.state.record.warrantWrapper || {};
         return (
-            <div>
+            <div className="fullScreenModal">
+                {
+                    this.props.showType === 'warrant' &&
+                    <div>
+                        <p className="fullScreenTitle" style={{margin: '20px 0'}}>资产包信息</p>
+                        <table className="commonTable">
+                            <tbody>
+                            <tr>
+                                <td>所属资产包</td>
+                                <td>{warrantWrapper.assetsName}</td>
+                                <td>债务人名称</td>
+                                <td>{warrantWrapper.obligorName}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
                 {/*抵质押信息*/}
-                <CollateralDetail record={this.state.applyDetail}/>
+                <CollateralList onRef={ref => this.$CollateralList = ref} showType="detail"/>
                 {/*担保人信息*/}
-                <GuaranteeDetail record={this.state.applyDetail}/>
+                <GuaranteeList onRef={ref => this.$GuaranteeList = ref} showType="detail"/>
                 <div className="FuscreenFooter">
                     <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
                 </div>

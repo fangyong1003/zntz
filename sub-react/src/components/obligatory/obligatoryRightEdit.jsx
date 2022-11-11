@@ -21,7 +21,7 @@ class ObligatoryRightEdit extends Component {
     state = {
         record: {},
         modalType: 'add',
-        operationType: '',
+        operationType: 'ADD',
         assetPackageOptions: [],
         loading: false,
         relevantPersonApplyBasic: {
@@ -55,7 +55,7 @@ class ObligatoryRightEdit extends Component {
             modalType: modalType
         }, modalType !== 'add' ? () => {
             let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
-            let operationType = modalType === 'add' ? 'ADD' : modalType === 'update' ? 'UPDATE' : obligorApplyWrapper.operationType;
+            let operationType = modalType === 'update' ? 'UPDATE' : obligorApplyWrapper.operationType;
             this.setState({operationType: operationType});
             this.assetPackageFormRef.current.setFieldsValue({
                 assetsNo: obligorApplyWrapper.assetsNo,
@@ -111,7 +111,7 @@ class ObligatoryRightEdit extends Component {
     assetPackageChange = (value, option) => {
         if (!value) {
             this.assetPackageFormRef.current.setFieldsValue({
-                assetsNo: option.customerNo,
+                assetsNo: option.assetsNo,
                 assetsName: option.assetsName
             });
         }

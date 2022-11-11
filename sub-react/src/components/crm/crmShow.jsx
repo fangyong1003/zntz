@@ -287,7 +287,7 @@ class CrmShow extends Component {
 							<td className={styles.oddNum}>办公地址</td>
 							<td className={styles.contentTd}>{customerLawWrapper.address}</td>
 							<td className={styles.oddNum}>成立时间</td>
-							<td className={styles.contentTd}>{this.typeStr(customerLawWrapper.establishTime)}</td>
+							<td className={styles.contentTd}>{customerLawWrapper.establishTime}</td>
 						</tr>
 						<tr>
 							<td className={styles.oddNum}>执业律师人数</td>

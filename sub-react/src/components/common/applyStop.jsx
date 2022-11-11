@@ -21,9 +21,6 @@ class ApplyStop extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    resetForm = () => {
-        this.stopFormRef.current.resetFields();
-    };
     init = (record, requestInfo) => {
         this.setState({
             record: record || {},

@@ -226,7 +226,6 @@ class ObligatoryRight extends Component {
                 }
             }
         ],
-        assetPackageOptions: [],
         applyStatusOptions: [//状态
             {label: '全部', value: ''},
             {label: '草稿', value: '0'},
@@ -301,42 +300,6 @@ class ObligatoryRight extends Component {
         this.setState({
             [`pageNum${this.state.tabsActiveKey}`]: page
         }, () => this.getList(this.state.tabsActiveKey));
-    };
-    assetPackageSearch = (value) => {
-        if (value) {
-            clearTimeout(timer);
-            timer = setTimeout(async () => {
-                this.getAssetPackageOption(value);
-            }, 500);
-        } else {
-            this.setState({assetPackageOptions: []});
-        }
-    };
-    getAssetPackageOption = (value) => {
-        return API.POST(`/${API.ApiPath}/v1/customer/list`, {
-            searchName: value,
-            pageNum: 1,
-            pageSize: 10
-        }).then((res) => {
-            if (res.code === '000000') {
-                let assetPackageOptions = [];
-                let data = res.data || {};
-                (data.listSearchDTOList || []).forEach((item) => {
-                    assetPackageOptions.push({
-                        label: item.name,
-                        value: item.customerNo,
-                        info: item
-                    });
-                });
-                this.setState({assetPackageOptions: assetPackageOptions});
-            } else {
-                this.setState({assetPackageOptions: []});
-                message.error(res.msg, 5);
-            }
-        });
-    };
-    assetPackageChange = (value, option) => {
-        console.log(option);
     };
     getDetail = (record, tabType) => {
         let url = tabType === 'apply' ? `/${API.ApiPath}/v1/obligor/apply/detail` : `/${API.ApiPath}/v1/obligor/trans/apply/detail`;
@@ -437,20 +400,11 @@ class ObligatoryRight extends Component {
                                                           name="query"
                                                           initialValues={{
                                                               searchName: '',
-                                                              assetsNo: '',
                                                               applyStatus: ''
                                                           }}>
                                                         <Row style={{width: '100%'}}>
                                                             <Form.Item name="searchName" label="名称">
-                                                                <Input placeholder="请输入债权人名称/所在地名称查询"/>
-                                                            </Form.Item>
-                                                            <Form.Item label="所属资产包：" name="assetsNo">
-                                                                <Select showSearch defaultActiveFirstOption={false}
-                                                                        showArrow={false} filterOption={false}
-                                                                        options={this.state.assetPackageOptions}
-                                                                        onSearch={this.assetPackageSearch}
-                                                                        onChange={this.assetPackageChange}
-                                                                        notFoundContent={null}/>
+                                                                <Input placeholder="请输入债权人名称/所在地名称/所属资产包查询"/>
                                                             </Form.Item>
                                                             {
                                                                 item.key !== '3' &&

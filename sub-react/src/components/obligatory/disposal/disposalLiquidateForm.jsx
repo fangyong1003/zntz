@@ -4,7 +4,7 @@ import {Form, Row, Col, Input, DatePicker, Button} from 'antd';
 import '@/assets/css/public.scss';
 import UploadFile from "@/components/common/uploadFile";
 import RepayRecord from "@/components/obligatory/disposal/repayRecord";
-import {filterQueryString} from "../disposalEdit";
+import {filterQueryString} from '@public/';
 
 class DisposalLiquidateForm extends Component {
     editFormRef = React.createRef();

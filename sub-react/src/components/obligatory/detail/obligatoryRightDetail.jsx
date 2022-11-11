@@ -1,10 +1,11 @@
 /* 单户债权管理-查看 */
 import React, {Component} from 'react';
-import {Tabs} from 'antd';
+import {message, Tabs} from 'antd';
 import '@/assets/css/public.scss';
+import * as API from '@/api/index';
 import ObligatoryRightBasic from "@/components/obligatory/detail/obligatoryRightBasic";
 import WarrantDetail from "@/components/warrant/detail/warrantDetail";
-import DisposalRecord from  "@/components/obligatory/detail/disposalRecord";
+import DisposalRecord from "@/components/obligatory/detail/disposalRecord";
 import WorkRecord from "@/components/obligatory/detail/workRecord";
 
 const {TabPane} = Tabs;
@@ -23,11 +24,27 @@ class ObligatoryRightDetail extends Component {
             tabsActiveKey: activeKey
         }, () => {
             if (activeKey === '2') {
-                this.$WarrantDetail && this.$WarrantDetail.init(this.props.record || {});
+                this.getDetail(this.props.record).then((detail) => {
+                    if (detail) {
+                        this.$WarrantDetail && this.$WarrantDetail.init(detail);
+                    }
+                });
             } else if (activeKey === '3') {
                 this.$DisposalRecord && this.$DisposalRecord.init(this.props.record || {});
             } else if (activeKey === '4') {
                 this.$WorkRecord && this.$WorkRecord.init(this.props.record || {});
+            }
+        });
+    };
+    getDetail = (record) => {
+        let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
+        let url = `/${API.ApiPath}/v1/obligor/warrant/detail/obligor/no`;
+        let params = {obligorNo: obligorApplyWrapper.obligorNo};
+        return API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                return res.data;
+            } else {
+                message.error(res.msg, 5);
             }
         });
     };

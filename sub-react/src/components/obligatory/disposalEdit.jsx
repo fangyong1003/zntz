@@ -35,7 +35,7 @@ class DisposalEdit extends Component {
     init = (modalType, record) => {
         let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
         this.setState({
-            obligorApplyWrapper: obligorApplyWrapper || {},
+            obligorApplyWrapper: obligorApplyWrapper,
             modalType: modalType,
             disposalMethod: obligorApplyWrapper.disposalMethod || '回款确认'
         }, () => {
