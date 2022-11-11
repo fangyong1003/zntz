@@ -232,7 +232,7 @@ class WaitDone extends Component {
             //西湖小贷授信审批
             this.setState({
                 showToggle:5,
-                iframeSrc:`http://localhost:7799/systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
+                iframeSrc:`http://znmc.m.test.znjf33.com:18081/systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
             })
             return
         }
