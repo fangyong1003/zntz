@@ -43,16 +43,12 @@ import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import md5 from 'js-md5'
 const { Option } = Select;
-
-
-
 class WaitDone extends Component {
     searchFormRef = React.createRef()
     reportFormRef = React.createRef()
     permissionFormRef = React.createRef()
     pwdFormRef = React.createRef()
     state = {
-        iframeSrc:'',//页面地址
         list: [
             {
                 title: '序号',
@@ -139,14 +135,6 @@ class WaitDone extends Component {
 	UNSAFE_componentWillMount(){
         this.getTypeList();
         this.getList();
-        window.addEventListener("message", this.receiveMessage, false);
-    }
-
-   
-    receiveMessage=(event)=>{
-        if(event.data=='回来的消息'){
-            this.closeIframe()
-        }
     }
     getTypeList = ()=>{
 		API.GET(`/${API.ApiPath}/v1/approval/model/type`).then(res=>{
@@ -227,17 +215,6 @@ class WaitDone extends Component {
         },()=>this.getList())
     }
     toVerify = async record => {
-
-        if(record.type=='CREDIT_ADD'){
-            //西湖小贷授信审批
-            this.setState({
-                showToggle:5,
-                iframeSrc:`http://localhost:7799/systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
-            })
-            return
-        }
-
-
         this.$WorkflowVerify.getWorkflowData(record);//获取流程数据
         this.$VerifyRecords.getList(record.processId);//获取审批记录
         this.setState({
@@ -729,14 +706,6 @@ class WaitDone extends Component {
             }
         })
     }
-
-    closeIframe=()=>{
-        this.setState({
-            showToggle:1
-        })
-        this.getList();
-    }
-
     getWarrantDetail = record => {
 		API.POST(`/${API.ApiPath}/v1/warrant/apply/detail`,{
             warrantApplyId:record.businessPrimaryKey,
@@ -859,8 +828,6 @@ class WaitDone extends Component {
     toTransmit = () => {//转发
         this.$transmitRef.openDialog();
     }
-
-    
 	render(){
         //修订记录
         let recordList =[];
@@ -1112,11 +1079,6 @@ class WaitDone extends Component {
                         <Button className="goldBtn" onClick={this.closePayVerifyDetail}>关 闭</Button>
                     </div>
                 </div>
-
-
-                <div className="fullScreenModal" style={{display:`${this.state.showToggle==5?'':'none'}`}}>
-                      <iframe id="iframe" src={this.state.iframeSrc}  width="100%" height={1000} frameborder="0"></iframe>
-                </div>
                 <Modal title="审批记录" forceRender width={960} visible={this.state.modalVisible}  onCancel={this.closeVisible} footer={[
                     <Button className="goldBtn" onClick={this.closeVisible}>关闭</Button>
                 ]}>
@@ -1150,6 +1112,3 @@ class WaitDone extends Component {
     }
 }
 export default withRouter(WaitDone)
-
-
-

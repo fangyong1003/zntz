@@ -1,5 +1,5 @@
 import axios from 'axios'
-axios.defaults.withCredentials = true;  //跨域请求携带cookies
+axios.defaults.withCredentials = false;
 axios.defaults.headers.post['Content-Type'] = 'application/json;charset=UTF-8';//配置请求头
 //添加一个请求拦截器
 axios.interceptors.request.use(function (config) {
