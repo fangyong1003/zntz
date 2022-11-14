@@ -156,7 +156,7 @@ class WarrantVerify extends Component {
 		API.POST(`/${API.ApiPath}/v1/warrant/approval/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
-            searchName:this.state.searchFormValue.searchName,
+            searchName:this.state.searchFormValue.searchName||'',
             warrantType:this.state.searchFormValue.warrantType,
             projectNo:this.state.searchFormValue.projectNo,
             approvalType:this.state.tabKey,
@@ -181,6 +181,7 @@ class WarrantVerify extends Component {
     }
     search = async () => {
         const values = await this.searchFormRef.current.getFieldsValue();
+        console.log(values);
         this.setState({
             searchFormValue:values,
             pageNum:1,
