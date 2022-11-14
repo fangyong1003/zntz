@@ -247,7 +247,7 @@ class DisposalEdit extends Component {
                     </Row>
                 </Form>
                 <div className="FuscreenFooter">
-                    <Button className="defaultBtn" onClick={this.props.goBack}>取消</Button>
+                    <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
                     {
                         this.state.modalType === 'edit' &&
                         <Button className="defaultBtn" loading={this.state.loading}

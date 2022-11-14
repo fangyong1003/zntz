@@ -119,7 +119,7 @@ class WorkRecord extends Component {
                     </Col>
                 </Row>
                 <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
+                    <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
                 </div>
                 <Modal title="查看" width={960} visible={this.state.isModalVisible}
                        onCancel={this.closeModal}

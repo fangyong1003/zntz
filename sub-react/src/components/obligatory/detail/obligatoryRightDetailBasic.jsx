@@ -8,7 +8,7 @@ import ObligatoryDetail from "@/components/obligatory/detail/obligatoryDetail";
 import DisposalDetail from "@/components/obligatory/detail/disposalDetail";
 import DisposalPlanDetail from "@/components/obligatory/detail/disposalPlanDetail";
 
-class ObligatoryRightBasic extends Component {
+class ObligatoryRightDetailBasic extends Component {
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
@@ -130,12 +130,16 @@ class ObligatoryRightBasic extends Component {
                 </table>
                 {/*计划处置方案信息,代理信息*/}
                 <DisposalPlanDetail record={record}/>
-                <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
-                </div>
+                {
+                    this.props.showType === 'detail' &&
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                    </div>
+
+                }
             </div>
         );
     }
 }
 
-export default ObligatoryRightBasic;
+export default ObligatoryRightDetailBasic;

@@ -86,6 +86,7 @@ class GuaranteeList extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
+        this.initColumns();
     }
 
     init = (rowData) => {

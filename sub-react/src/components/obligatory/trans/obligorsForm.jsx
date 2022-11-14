@@ -38,16 +38,18 @@ class ObligorsForm extends Component {
                     <td>{filterThousands(item.remainPrincipal)}</td>
                     <td>{filterThousands(item.remainPrincipalInterest)}</td>
                     <td>{filterThousands(item.latestValuation)}</td>
-                    <td style={{textAlign: 'center'}}>
-                    <span>
+                    {
+                        this.props.showType !== 'detail' &&
+                        <td style={{textAlign: 'center'}}><span>
                         <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
                                              onClick={() => this.delSelectedRow(i, 'obligorList')}/></span></td>
+                    }
                 </tr>;
             });
         } else {
             obligorList.push(
                 <tr key={1}>
-                    <td colSpan={11} style={{textAlign: 'center'}}>暂无数据</td>
+                    <td colSpan={this.props.showType !== 'detail' ? 11 : 10} style={{textAlign: 'center'}}>暂无数据</td>
                 </tr>
             );
         }
@@ -86,9 +88,12 @@ class ObligorsForm extends Component {
                         <td>剩余本金（元）</td>
                         <td>剩余本息合计（元）</td>
                         <td>最新估值（元）</td>
-                        <td style={{textAlign: 'center'}}>
-                            <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
-                                                onClick={() => this.addTableRow()}/></td>
+                        {
+                            this.props.showType !== 'detail' &&
+                            <td style={{textAlign: 'center'}}>
+                                <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                                    onClick={() => this.addTableRow()}/></td>
+                        }
                     </tr>
                     {this.initObligorList()}
                     </tbody>

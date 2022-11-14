@@ -301,7 +301,7 @@ class AssetPackageEdit extends Component {
                     </Row>
                 </Form>
                 <div className="FuscreenFooter">
-                    <Button className="defaultBtn" onClick={this.props.goBack}>取消</Button>
+                    <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
                     <Button className="defaultBtn" loading={this.state.loading}
                             onClick={() => this.submitApply('save')}>保存</Button>
                     <Button className="goldBtn" loading={this.state.loading}

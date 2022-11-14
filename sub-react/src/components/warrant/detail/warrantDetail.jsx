@@ -25,15 +25,15 @@ class WarrantDetail extends Component {
         return (
             <div className="fullScreenModal">
                 {
-                    this.props.showType === 'warrant' &&
+                    this.props.showType !== 'obligatory' &&
                     <div>
-                        <p className="fullScreenTitle" style={{margin: '20px 0'}}>资产包信息</p>
+                        <p className="fullScreenTitle" style={{margin: '20px 0'}}>债务人信息</p>
                         <table className="commonTable">
                             <tbody>
                             <tr>
                                 <td>所属资产包</td>
                                 <td>{warrantWrapper.assetsName}</td>
-                                <td>债务人名称</td>
+                                <td>所属债务人</td>
                                 <td>{warrantWrapper.obligorName}</td>
                             </tr>
                             </tbody>
@@ -44,9 +44,12 @@ class WarrantDetail extends Component {
                 <CollateralList onRef={ref => this.$CollateralList = ref} showType="detail"/>
                 {/*担保人信息*/}
                 <GuaranteeList onRef={ref => this.$GuaranteeList = ref} showType="detail"/>
-                <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
-                </div>
+                {
+                    this.props.showType !== 'approval' &&
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                    </div>
+                }
             </div>
         );
     }

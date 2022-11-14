@@ -3,7 +3,7 @@ import React, {Component} from 'react';
 import {message, Tabs} from 'antd';
 import '@/assets/css/public.scss';
 import * as API from '@/api/index';
-import ObligatoryRightBasic from "@/components/obligatory/detail/obligatoryRightBasic";
+import ObligatoryRightDetailBasic from "@/components/obligatory/detail/obligatoryRightDetailBasic";
 import WarrantDetail from "@/components/warrant/detail/warrantDetail";
 import DisposalRecord from "@/components/obligatory/detail/disposalRecord";
 import WorkRecord from "@/components/obligatory/detail/workRecord";
@@ -56,10 +56,10 @@ class ObligatoryRightDetail extends Component {
                 <Tabs defaultActiveKey={this.state.tabsActiveKey} className="common_tab_card"
                       onChange={this.onTabsChange}>
                     <TabPane tab="基本信息" key="1">
-                        <ObligatoryRightBasic record={record} goBack={this.props.goBack}/>
+                        <ObligatoryRightDetailBasic record={record} goBack={this.props.goBack} showType="detail"/>
                     </TabPane>
                     <TabPane tab="担保品信息" key="2">
-                        <WarrantDetail onRef={ref => this.$WarrantDetail = ref} goBack={this.props.goBack}/>
+                        <WarrantDetail onRef={ref => this.$WarrantDetail = ref} goBack={this.props.goBack} showType="obligatory"/>
                     </TabPane>
                     <TabPane tab="处置记录" key="3">
                         <DisposalRecord onRef={ref => this.$DisposalRecord = ref} goBack={this.props.goBack}/>

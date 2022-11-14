@@ -8,8 +8,6 @@ import CollateralDetailModal from "@/components/warrant/detail/collateralDetailM
 import CollateralFormModal from "@/components/warrant/collateralFormModal";
 import Big from "big.js";
 
-let {TextArea} = Input;
-
 class CollateralList extends Component {
     state = {
         defaultColumns: [
@@ -94,6 +92,7 @@ class CollateralList extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
+        this.initColumns();
     }
 
     init = (rowData) => {

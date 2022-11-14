@@ -12,10 +12,9 @@ import ObligatoryRightList from "@/components/obligatory/obligatoryRightList";
 import ObligatoryRightDetail from "@/components/obligatory/detail/obligatoryRightDetail";
 import ApplyStop from "@/components/common/applyStop";
 import DisposalEdit from "@/components/obligatory/disposalEdit";
+import TransDetail from "@/components/obligatory/trans/detail/transDetail";
 
 const {TabPane} = Tabs;
-
-let timer = null;
 
 class ObligatoryRight extends Component {
     queryFormRef1 = React.createRef();
@@ -241,7 +240,7 @@ class ObligatoryRight extends Component {
         pageSize: 10,
         pageNum1: 1,
         pageNum2: 1,
-        showToggle: 1, //1-列表，2-申请编辑，3-转让编辑，4-终止，5-查看，6-自营处置编辑
+        showToggle: 1, //1-列表，2-申请编辑，3-转让编辑，4-终止，5-查看，6-自营处置编辑，7-转让查看
         rowData: {}
     };
 
@@ -325,7 +324,7 @@ class ObligatoryRight extends Component {
             this.getDetail(record, tabType).then((detail) => {
                 if (detail) {
                     if (tabType === 'apply') {
-                        if(record.operationType === 'ADD' || record.operationType === 'UPDATE') {
+                        if (record.operationType === 'ADD' || record.operationType === 'UPDATE') {
                             this.setState({showToggle: 2}, () => {
                                 this.$ObligatoryRightEdit.init(type, detail);
                             });
@@ -353,10 +352,19 @@ class ObligatoryRight extends Component {
         } else if (type === 'detail') {
             this.getDetail(record, tabType).then((detail) => {
                 if (detail) {
-                    this.setState({
-                        showToggle: 5,
-                        rowData: detail
-                    });
+                    if (tabType === 'transApply') {
+                        this.setState({
+                            showToggle: 7,
+                            rowData: detail
+                        }, () => {
+                            this.$TransDetail.init(detail);
+                        });
+                    } else {
+                        this.setState({
+                            showToggle: 5,
+                            rowData: detail
+                        });
+                    }
                 }
             });
         }
@@ -499,6 +507,13 @@ class ObligatoryRight extends Component {
                                   goBack={isQuery => {
                                       this.goBack(isQuery);
                                   }}/>
+                }
+                {
+                    this.state.showToggle === 7 &&
+                    <TransDetail onRef={ref => this.$TransDetail = ref} showType="obligatory"
+                                 goBack={isQuery => {
+                                     this.goBack(isQuery);
+                                 }}/>
                 }
             </div>
         );

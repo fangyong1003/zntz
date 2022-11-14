@@ -64,7 +64,7 @@ class ApplyStop extends Component {
                     </Row>
                 </Form>
                 <div className="FuscreenFooter">
-                    <Button className="defaultBtn" onClick={this.props.goBack}>关闭</Button>
+                    <Button className="defaultBtn" onClick={() => this.props.goBack()}>关闭</Button>
                     <Button className="goldBtn" onClick={this.submit} loading={this.state.loading}>提交</Button>
                 </div>
             </div>

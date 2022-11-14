@@ -116,7 +116,7 @@ class WorkReportsList extends Component {
                     </Col>
                 </Row>
                 <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={this.props.goBack}>关闭</Button>
+                    <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
                 </div>
             </div>
         );
