@@ -67,7 +67,8 @@ class DisposalRepayBasicForm extends Component {
         });
     };
     selectChange = (value, option) => {
-        if (!value) {
+        option = option.info;
+        if (value) {
             this.props.setFieldsValue({
                 managerId: option.id,
                 managerName: option.name

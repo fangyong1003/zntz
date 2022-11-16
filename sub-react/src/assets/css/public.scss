@@ -485,6 +485,13 @@ $goldColor: #BA9152;//金色
 .commonTableLine{
     width: 100%;
     border-radius: 4px;
+    .tdTitle{
+        color: #36393f;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 500;
+        background: #faf9f8;
+    }
     .titleLine{
         background: #F8F8F8;
         font-size: 14px;

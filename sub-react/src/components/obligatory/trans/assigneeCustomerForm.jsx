@@ -107,7 +107,8 @@ class AssigneeCustomerForm extends Component {
         });
     };
     selectChange = (value, option) => {
-        if (!value) {
+        option = option.info;
+        if (value) {
             this.editFormRef.current.setFieldsValue({
                 customerNo: option.customerNo,
                 customerName: option.name

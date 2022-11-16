@@ -25,7 +25,7 @@ class WarrantDetail extends Component {
         return (
             <div className="fullScreenModal">
                 {
-                    this.props.showType !== 'obligatory' &&
+                    (this.props.showType === 'warrantDetail' || this.props.showType === 'warrantApproval') &&
                     <div>
                         <p className="fullScreenTitle" style={{margin: '20px 0'}}>债务人信息</p>
                         <table className="commonTable">
@@ -45,7 +45,7 @@ class WarrantDetail extends Component {
                 {/*担保人信息*/}
                 <GuaranteeList onRef={ref => this.$GuaranteeList = ref} showType="detail"/>
                 {
-                    this.props.showType !== 'approval' &&
+                    (this.props.showType === 'warrantDetail' || this.props.showType === 'obligatory') &&
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
                     </div>

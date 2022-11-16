@@ -1,0 +1,471 @@
+/* 项目申请-不良资产新增/编辑 */
+import React, {Component} from 'react';
+import {Form, Row, Col, Input, Select, message} from 'antd';
+import '@/assets/css/public.scss';
+import * as API from '@/api/index';
+import {MinusCircleOutlined, PlusCircleOutlined} from "@ant-design/icons";
+import AllotmentForm from "@/components/project/allotmentForm";
+import AcquisitionForm from "@/components/project/acquisitionForm";
+import SecuritiesForm from "@/components/project/securitiesForm";
+import ManageForm from "@/components/project/manageForm";
+
+let timer = null;
+
+class AllotmentEdit extends Component {
+    state = {
+        record: {},
+        modalType: 'add',
+        purposeOptions: [//资金用途
+            {label: '回购配资', value: 'ALLOTMENT_BUYBACK'},
+            {label: '物权配资', value: 'ALLOTMENT_REAL_RIGHT'},
+            {label: '经营处置配资', value: 'ALLOTMENT_MANAGEMENT'},
+            {label: '不良资产收购', value: 'PA_ACQUISITION'},
+            {label: '不良资产证券次级档收购', value: 'PA_SUBORDINATED_BOND'},
+            {label: '其他配资', value: 'ALLOTMENT_OTHER'}
+        ],
+        assetPackageOptions: [],
+        managerOptions: [],
+        assistantOptions: [],
+        personApplyFormBasic: {
+            operatorId: '',
+            operatorName: "",
+            operatorPhone: "",
+            remark: "",
+            type: "经办"
+        },
+        personApplyFormList: []
+    };
+
+    componentDidMount() {
+        this.props.onRef && this.props.onRef(this);
+    }
+
+    //不良资产配资类
+    getAllotment = (typeDetail) => {
+        return typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER';
+    };
+    init = (modalType = 'add', record) => {
+        this.setState({record: record, modalType: modalType});
+        if (modalType !== 'add') {
+            this.getAllotmentDetail(record).then(detail => {
+                if (detail) {
+                    let {projectBaseDTO, previousDTO, projectAllotmentDetailsDTO, personDetailsDTOS} = detail;
+                    let projectBase = {
+                        projectNo: projectBaseDTO.projectNo,
+                        name: projectBaseDTO.name,
+                        type: projectBaseDTO.type,
+                        typeDetail: projectBaseDTO.typeDetail
+                    };
+                    let managerList = personDetailsDTOS.filter(item => item.type === '主办');
+                    let personApplyFormList = personDetailsDTOS.filter(item => item.type === '经办');
+                    let personDetails = {
+                        operatorId: managerList[0].operatorId,
+                        operatorName: managerList[0].operatorName,
+                        operatorDeptId: managerList[0].operatorDeptId,
+                        operatorDeptName: managerList[0].operatorDeptName
+                    };
+                    // this.getAllotmentAssets(projectAllotmentDetailsDTO.assetsNo);
+                    this.props.setFieldsValue({...projectBase, ...previousDTO, ...personDetails});
+                    this.setState({personApplyFormList: personApplyFormList}, () => {
+                        this.initPersonApplyList();
+                    });
+                    if (this.getAllotment(projectBaseDTO.typeDetail)) {
+                        //配资类
+                        this.$AllotmentForm.init(detail);
+                    } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+                        //不良资产收购
+                        this.$AcquisitionForm.init(detail);
+                    } else if (projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND') {
+                        //不良资产次级档证券收购
+                        this.$SecuritiesForm.init(detail);
+                    } else if (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') {
+                        //通道/管理业务
+                        this.$ManageForm.init(detail);
+                    }
+                }
+            });
+        }
+    };
+    getAllotmentDetail = (rowData) => {
+        let url = `/${API.ApiPath}/v1/project/allotment/details/apply`;
+        return API.GET(url, {projectApplyId: rowData.id}).then(async res => {
+            if (res.code === '000000') {
+                return res.data;
+            } else {
+                message.error(res.msg);
+            }
+        });
+    };
+    submit = async (type, values, callback) => {
+        let personApplyFormList = [...this.state.personApplyFormList];
+        personApplyFormList.unshift({
+            operatorId: values.operatorId,
+            operatorName: values.operatorName,
+            operatorDeptId: values.operatorDeptId,
+            operatorDeptName: values.operatorDeptName,
+            type: '主办'
+        });
+        let projectBaseForm = {
+            applyId: this.state.record.id || '',
+            projectNo: values.projectNo,
+            name: values.name,
+            type: values.type,
+            typeDetail: values.typeDetail,
+            specialRemark: values.specialRemark,
+            processRemark: values.processRemark,
+            operationType: 'ADD_UPDATE'
+        };
+        let params = {
+            assetsNo: values.assetsNo,
+            purpose: values.purpose,
+            personApplyFormList: personApplyFormList
+        };
+        let extraForm;
+        if (this.getAllotment(values.typeDetail)) {
+            //配资类
+            extraForm = await this.$AllotmentForm.getFormValue(values);
+        } else if (values.typeDetail === 'PA_ACQUISITION') {
+            //不良资产收购
+            extraForm = this.$AcquisitionForm.getFormValue(values);
+        } else if (values.typeDetail === 'PA_SUBORDINATED_BOND') {
+            //不良资产次级档证券收购
+            extraForm = this.$SecuritiesForm.getFormValue(values);
+        } else if (values.typeDetail === 'PA_ADMINISTRATION' || values.typeDetail === 'PA_PASSAGEWAY') {
+            //通道/管理业务
+            extraForm = this.$ManageForm.getFormValue(values);
+        }
+        params.projectBaseForm = {...projectBaseForm, ...extraForm.projectBaseForm};
+        params = Object.assign({}, params, extraForm.projectForm);
+        let url = '';
+        if (type === "save") {
+            if (this.getAllotment(values.typeDetail)) {
+                url = `/${API.ApiPath}/v1/project/apply/allotment/save`;
+            } else if (values.typeDetail === 'PA_ACQUISITION') {
+                url = `/${API.ApiPath}/v1/project/apply/acquisition/save`;
+            } else if (values.typeDetail === 'PA_SUBORDINATED_BOND') {
+                url = `/${API.ApiPath}/v1/project/apply/securities/acquisition/save`;
+            } else if (values.typeDetail === 'PA_ADMINISTRATION' || values.typeDetail === 'PA_PASSAGEWAY') {
+                url = `/${API.ApiPath}/v1/project/apply/manage/save`;
+            }
+        } else {
+            if (this.getAllotment(values.typeDetail)) {
+                url = `/${API.ApiPath}/v1/project/apply/allotment/submit`;
+            } else if (values.typeDetail === 'PA_ACQUISITION') {
+                url = `/${API.ApiPath}/v1/project/apply/acquisition/submit`;
+            } else if (values.typeDetail === 'PA_SUBORDINATED_BOND') {
+                url = `/${API.ApiPath}/v1/project/apply/securities/acquisition/submit`;
+            } else if (values.typeDetail === 'PA_ADMINISTRATION' || values.typeDetail === 'PA_PASSAGEWAY') {
+                url = `/${API.ApiPath}/v1/project/apply/manage/submit`;
+            }
+        }
+        API.POST(url, params).then((res) => {
+            callback();
+            if (res.code === '000000') {
+                this.props.goBack(true);
+            } else {
+                message.error(res.msg, 5);
+            }
+        });
+    };
+    //交易对手信息查询
+    getAllotmentAssets = (assetsNo) => {
+        return API.GET(`/${API.ApiPath}/v1/project/allotment/assets/details`, {assetsNo: assetsNo}).then(async res => {
+            if (res.code === '000000') {
+                let data = res.data || {};
+                this.props.setFieldsValue(data.previousCustomerDTO || {});
+                this.props.setFieldsValue({
+                    obligorAmount: data.obligorAmount,
+                    obligorMaxAmount: data.obligorMaxAmount,
+                    obligorNewAmount: data.obligorNewAmount
+                });
+            } else {
+                message.error(res.msg);
+            }
+        });
+    };
+    selectSearch = (value, type) => {
+        if (value) {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (type === 'assetPackage') {
+                    this.getAssetPackageOption(value);
+                } else if (type === 'manager' || type === 'assistant') {
+                    this.getStaffOptions(value, type);
+                }
+            }, 500);
+        } else {
+            this.setState({[`${type}Options`]: []});
+            if (type === 'assetPackage') {
+                let params = {
+                    previousCustomerNo: '',
+                    previousCustomerName: '',
+                    previousCustomerType: "",
+                    previousCustomerIdNo: '',
+                    legalCustomerNo: '',
+                    legalCustomerName: '',
+                    legalCustomerIdNo: '',
+                    controlCustomerNo: '',
+                    controlCustomerName: '',
+                    controlCustomerIdNo: ''
+                };
+                this.props.setFieldsValue(params);
+            } else if (type === 'manager') {
+                let params = {
+                    operatorId: '',
+                    operatorDeptId: '',
+                    operatorDeptName: ''
+                };
+                this.props.setFieldsValue(params);
+            }
+        }
+    };
+    selectChange = (value, option, type) => {
+        option = option.info;
+        if (value) {
+            if (type === 'assetPackage') {
+                this.props.setFieldsValue({
+                    assetsNo: option.assetsNo,
+                    assetsName: option.assetsName
+                });
+                this.getAllotmentAssets(option.assetsNo);
+            } else if (type === 'manager') {
+                this.props.setFieldsValue({
+                    operatorId: option.id,
+                    operatorName: option.name,
+                    operatorDeptId: option.deptId,
+                    operatorDeptName: option.deptName
+                });
+            }
+        }
+    };
+    getAssetPackageOption = (value) => {
+        return API.POST(`/${API.ApiPath}/v1/assets/list`, {searchName: value, pageNum: 1, pageSize: 10}).then((res) => {
+            if (res.code === '000000') {
+                let assetPackageOptions = [];
+                let data = res.data || {};
+                (data.list || []).forEach((item) => {
+                    assetPackageOptions.push({
+                        label: item.assetsName,
+                        value: item.assetsNo,
+                        info: item
+                    });
+                });
+                this.setState({assetPackageOptions: assetPackageOptions});
+            } else {
+                this.setState({assetPackageOptions: []});
+                message.error(res.msg, 5);
+            }
+        });
+    };
+    getStaffOptions = (value, type) => {
+        return API.POST('/sys/v1/operator/list', {nameOrPhoneNum: value, pageNum: 1, pageSize: 10}).then(res => {
+            if (res.code === '000000') {
+                let options = [];
+                let data = res.data || {};
+                (data.list || []).forEach((item) => {
+                    options.push({
+                        label: `${item.name} | ${item.deptName}`,
+                        value: item.id,
+                        info: item
+                    });
+                });
+                this.setState({[`${type}Options`]: options});
+            } else {
+                this.setState({[`${type}Options`]: []});
+                message.error(res.msg, 5);
+            }
+        });
+    };
+    initPersonApplyList = () => {
+        let personApplyFormList = [];
+        if (this.state.personApplyFormList && this.state.personApplyFormList.length > 0) {
+            personApplyFormList = this.state.personApplyFormList.map((item, i) => {
+                return <tr key={i}>
+                    <td>{i + 1}</td>
+                    <td><Select showSearch defaultActiveFirstOption={false}
+                                showArrow={false} filterOption={false} options={this.state.assistantOptions}
+                                value={item.operatorId}
+                                style={{marginTop: '3px'}}
+                                className="noneBorder table-td-select"
+                                onSearch={value => this.selectSearch(value, 'assistant')}
+                                onChange={(value, option) => this.setSelectedRow(option, i, 'personApplyFormList', 'operatorId')}/>
+                    </td>
+                    <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.operatorPhone}
+                               disabled
+                               onChange={(...arg) => this.setSelectedRow(...arg, i, 'personApplyFormList', 'operatorPhone')}/>
+                    </td>
+                    <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.remark}
+                               onChange={(...arg) => this.setSelectedRow(...arg, i, 'personApplyFormList', 'remark')}/>
+                    </td>
+                    <td style={{textAlign: 'center'}}><span>
+                        <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                             onClick={() => this.delSelectedRow(i, 'personApplyFormList')}/></span></td>
+                </tr>;
+            });
+        } else {
+            personApplyFormList.push(
+                <tr key={1}>
+                    <td colSpan={5} style={{textAlign: 'center'}}>暂无数据</td>
+                </tr>
+            );
+        }
+        return personApplyFormList;
+    };
+    setSelectedRow = (e, i, type, field) => {
+        let item = this.state[`${type}`];
+        item[i][field] = e.target ? e.target.value : e.value;
+        if (field === 'operatorId') {
+            item[i]['operatorName'] = e.info.name;
+            item[i]['operatorPhone'] = e.info.mobile;
+        }
+        this.setState({[`${type}`]: item});
+    };
+    addTableRow = () => {
+        this.setState({assistantOptions: []});
+        let item = this.state.personApplyFormList;
+        item.push({...this.state.personApplyFormBasic});
+        this.setState({personApplyFormList: item});
+    };
+    delSelectedRow = (i, type) => {
+        let items = this.state[`${type}`];
+        if (items.length > 0) {
+            items.splice(i, 1);
+            this.setState({[`${type}`]: items});
+        }
+    };
+
+    render() {
+        return (
+            <div>
+                <Row>
+                    {
+                        this.state.modalType !== 'add' &&
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="项目编号：" name="projectNo">
+                                <Input placeholder="请输入" disabled/>
+                            </Form.Item>
+                        </Col>
+                    }
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="所含资产包：" name="assetsNo"
+                                   rules={[{required: true, message: '不能为空'}]}>
+                            <Select showSearch defaultActiveFirstOption={false}
+                                    showArrow={false} filterOption={false}
+                                    options={this.state.assetPackageOptions}
+                                    onSearch={value => this.selectSearch(value, 'assetPackage')}
+                                    onChange={(value, option) => this.selectChange(value, option, 'assetPackage')}
+                                    disabled={this.state.modalType === 'update'}/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="资金用途：" name="purpose" rules={[{required: true, message: '不能为空'}]}>
+                            <Select options={this.state.purposeOptions} disabled={this.state.modalType === 'update'}/>
+                        </Form.Item>
+                    </Col>
+                </Row>
+                <p className="fullScreenTitle">主办及经办人员信息</p>
+                <Row>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="主办人员：" name="operatorName"
+                                   rules={[{required: true, message: '不能为空'}]}>
+                            <Select showSearch defaultActiveFirstOption={false}
+                                    showArrow={false} filterOption={false}
+                                    options={this.state.managerOptions}
+                                    onSearch={value => this.selectSearch(value, 'manager')}
+                                    onChange={(value, option) => this.selectChange(value, option, 'manager')}/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="部门：" name="operatorDeptName">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                </Row>
+                <Row>
+                    <table className="commonTableLine">
+                        <tbody>
+                        <tr>
+                            <td colSpan={5} className="tdTitle">经办人员</td>
+                        </tr>
+                        <tr className="titleLine">
+                            <td>序号</td>
+                            <td>经办人员</td>
+                            <td>联系方式</td>
+                            <td>备注</td>
+                            <td style={{textAlign: 'center'}}>
+                                <PlusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
+                                                    onClick={() => this.addTableRow()}/>
+                            </td>
+                        </tr>
+                        {this.initPersonApplyList()}
+                        </tbody>
+                    </table>
+                </Row>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>交易对手信息</p>
+                <Row>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="交易对手名称：" name="previousCustomerName">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="交易对手证件类型：" name="previousCustomerType">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="交易对手证件号：" name="previousCustomerIdNo">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="法定代表人：" name="legalCustomerName">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="法定代表人证件号：" name="legalCustomerIdNo">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="实际控制人：" name="controlCustomerName">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                    <Col xl={{span: 8}} lg={{span: 12}}>
+                        <Form.Item label="实际控制人证件号：" name="controlCustomerIdNo">
+                            <Input placeholder="请输入" disabled/>
+                        </Form.Item>
+                    </Col>
+                </Row>
+                {/*配资类*/
+                    this.getAllotment(this.props.typeDetail) &&
+                    <AllotmentForm onRef={ref => this.$AllotmentForm = ref}
+                                   setFieldsValue={value => this.props.setFieldsValue(value)}
+                                   getFieldsValue={this.props.getFieldsValue}/>
+                }
+                {/*不良资产收购*/
+                    this.props.typeDetail === 'PA_ACQUISITION' &&
+                    <AcquisitionForm onRef={ref => this.$AcquisitionForm = ref}
+                                     setFieldsValue={value => this.props.setFieldsValue(value)}
+                                     getFieldsValue={this.props.getFieldsValue}/>
+                }
+                {/*不良资产次级档证券收购*/
+                    this.props.typeDetail === 'PA_SUBORDINATED_BOND' &&
+                    <SecuritiesForm onRef={ref => this.$SecuritiesForm = ref}
+                                    setFieldsValue={value => this.props.setFieldsValue(value)}
+                                    getFieldsValue={this.props.getFieldsValue}/>
+                }
+                {/*通道/管理业务*/
+                    (this.props.typeDetail === 'PA_ADMINISTRATION' || this.props.typeDetail === 'PA_PASSAGEWAY') &&
+                    <ManageForm onRef={ref => this.$ManageForm = ref}
+                                setFieldsValue={value => this.props.setFieldsValue(value)}
+                                getFieldsValue={this.props.getFieldsValue}/>
+                }
+            </div>
+        );
+    }
+}
+
+export default AllotmentEdit;

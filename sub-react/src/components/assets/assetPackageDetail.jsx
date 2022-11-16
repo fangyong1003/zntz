@@ -42,11 +42,14 @@ class AssetPackageDetail extends Component {
                         </div>
                     </TabPane>
                     <TabPane tab="单户债权列表" key="2">
-                        <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref} showType="detail"
+                        <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref} showType="assetPackage"
                                              goBack={this.props.goBack}/>
                     </TabPane>
                     <TabPane tab="工作简报" key="3">
-                        <WorkReportsList onRef={ref => this.$WorkReportsList = ref} goBack={this.props.goBack}/>
+                        <WorkReportsList onRef={ref => this.$WorkReportsList = ref}/>
+                        <div className="FuscreenFooter">
+                            <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                        </div>
                     </TabPane>
                 </Tabs>
             </div>

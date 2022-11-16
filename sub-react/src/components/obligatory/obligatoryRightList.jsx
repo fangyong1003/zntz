@@ -1,6 +1,6 @@
 /* 债权列表 */
 import React, {Component} from 'react';
-import {Button, Card, Col, Form, Input, message, Pagination, Row, Select, Spin, Table} from 'antd';
+import {Button, Card, Col, Form, Input, message, Pagination, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
@@ -112,7 +112,7 @@ class ObligatoryRightList extends Component {
     };
     initColumns = (authLocation) => {
         let columns;
-        if (this.props.showType !== 'detail') {
+        if (this.props.showType !== 'assetPackage') {
             columns = [...this.state.defaultColumns, ...[
                 {
                     title: '操作',
@@ -231,7 +231,7 @@ class ObligatoryRightList extends Component {
         this.getList(sorter.order === 'descend' ? 1 : sorter.order === 'ascend' ? 2 : null);
     };
     goBack = () => {
-        if (this.props.showType === 'detail') {
+        if (this.state.showToggle === 1) {
             this.props.goBack();
         } else {
             this.setState({showToggle: 1});
@@ -239,28 +239,23 @@ class ObligatoryRightList extends Component {
     };
 
     render() {
-        let tableStyle = this.props.showType === 'detail' ? {padding: '20px 0'} : {marginBottom: 20, padding: '0 20px'};
+        let tableStyle = this.props.showType === 'assetPackage' ? {padding: '20px 0'} : {
+            marginBottom: 20,
+            padding: '0 20px'
+        };
         return (
             <div>
                 {
                     this.state.showToggle === 1 &&
                     <div>
                         {
-                            this.props.showType !== 'detail' &&
+                            this.props.showType !== 'assetPackage' &&
                             <Card bordered={false} className="common_cardStyle noHover">
                                 <Form layout="inline" ref={this.queryFormRef} name="query"
-                                      initialValues={{searchName: '', assetsNo: ''}}>
+                                      initialValues={{searchName: ''}}>
                                     <Row style={{width: '100%'}}>
                                         <Form.Item name="searchName" label="名称">
-                                            <Input placeholder="请输入债权人名称/所在地名称查询"/>
-                                        </Form.Item>
-                                        <Form.Item label="所属资产包：" name="assetsNo">
-                                            <Select showSearch defaultActiveFirstOption={false}
-                                                    showArrow={false} filterOption={false}
-                                                    options={this.state.assetPackageOptions}
-                                                    onSearch={this.assetPackageSearch}
-                                                    onChange={this.assetPackageChange}
-                                                    notFoundContent={null}/>
+                                            <Input placeholder="请输入债权人名称/所在地名称所属资产包查询查询"/>
                                         </Form.Item>
                                         <Col>
                                             <Button className={`goldBtn`}
@@ -312,14 +307,15 @@ class ObligatoryRightList extends Component {
                 {
                     this.state.showToggle === 4 &&
                     <ObligatoryRightDetail record={this.state.rowData}
+                                           showType={this.props.showType}
                                            goBack={isQuery => {
                                                this.goBack(isQuery);
                                            }}/>
                 }
                 {
-                    this.props.showType === 'detail' &&
+                    this.props.showType !== 'obligatory' &&
                     <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={this.goBack}>关闭</Button>
+                        <Button className="goldBtn" onClick={() => this.goBack()}>关闭</Button>
                     </div>
                 }
             </div>

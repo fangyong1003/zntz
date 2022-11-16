@@ -47,7 +47,7 @@ class AssetPackageDetailBasic extends Component {
                     </tr>
                     <tr>
                         <td>服务商</td>
-                        <td colSpan={record.establishTime ? 1 : 3}>{record.serviceProvider}</td>
+                        <td colSpan={record.establishTime ? 1 : 3}>{record.serviceProviderName}</td>
                         {record.acquisitionDate && <td>收购日期</td>}
                         {record.acquisitionDate && <td>{record.acquisitionDate}</td>}
                     </tr>

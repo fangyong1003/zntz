@@ -11,7 +11,7 @@ class ObligatoryRightForm extends Component {
         judicialStatusOptions: [//司法状态
             {label: '未诉', value: '未诉'},
             {label: '财保', value: '财保'},
-            {label: '起诉 ', value: '起诉 '},
+            {label: '起诉', value: '起诉'},
             {label: '开庭', value: '开庭'},
             {label: '判决', value: '判决'},
             {label: '裁定', value: '裁定'},

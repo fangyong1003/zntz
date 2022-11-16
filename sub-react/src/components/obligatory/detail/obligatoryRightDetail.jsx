@@ -56,16 +56,20 @@ class ObligatoryRightDetail extends Component {
                 <Tabs defaultActiveKey={this.state.tabsActiveKey} className="common_tab_card"
                       onChange={this.onTabsChange}>
                     <TabPane tab="基本信息" key="1">
-                        <ObligatoryRightDetailBasic record={record} goBack={this.props.goBack} showType="detail"/>
+                        <ObligatoryRightDetailBasic record={record} goBack={this.props.goBack}
+                                                    showType={this.props.showType}/>
                     </TabPane>
                     <TabPane tab="担保品信息" key="2">
-                        <WarrantDetail onRef={ref => this.$WarrantDetail = ref} goBack={this.props.goBack} showType="obligatory"/>
+                        <WarrantDetail onRef={ref => this.$WarrantDetail = ref} goBack={this.props.goBack}
+                                       showType={this.props.showType}/>
                     </TabPane>
                     <TabPane tab="处置记录" key="3">
-                        <DisposalRecord onRef={ref => this.$DisposalRecord = ref} goBack={this.props.goBack}/>
+                        <DisposalRecord onRef={ref => this.$DisposalRecord = ref} goBack={this.props.goBack}
+                                        showType={this.props.showType}/>
                     </TabPane>
                     <TabPane tab="工作日志" key="4">
-                        <WorkRecord onRef={ref => this.$WorkRecord = ref} goBack={this.props.goBack}/>
+                        <WorkRecord onRef={ref => this.$WorkRecord = ref} goBack={this.props.goBack}
+                                    showType={this.props.showType}/>
                     </TabPane>
                 </Tabs>
             </div>

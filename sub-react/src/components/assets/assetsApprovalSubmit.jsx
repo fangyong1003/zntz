@@ -94,7 +94,7 @@ class AssetsApprovalSubmit extends Component {
                 }
                 {/*担保品新建/修改*/
                     (record.type === 'OBLIGOR_WARRANT_ADD' || record.type === 'OBLIGOR_WARRANT_UPDATE') &&
-                    <WarrantDetail onRef={ref => this.$WarrantDetail = ref} showType="approval"/>
+                    <WarrantDetail onRef={ref => this.$WarrantDetail = ref} showType="warrantApproval"/>
                 }
                 {/*单户债权回款确认*/
                     record.type === 'OBLIGOR_REPAY_CONFIRM' &&

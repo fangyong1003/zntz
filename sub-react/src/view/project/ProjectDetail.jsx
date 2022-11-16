@@ -22,6 +22,7 @@ import { filterQueryString, dateTime } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import '@assets/css/projectDetail.scss'
+import AllotmentBasic from "../../components/project/detail/allotmentBasic";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 export default class ProjectDetail extends Component {
@@ -212,6 +213,11 @@ export default class ProjectDetail extends Component {
                         {
                             // 证券投资基金
                             detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg} listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>:null
+                        }
+                        {
+                            //不良资产
+                            detailMsg.type === 'ALLOTMENT' &&
+                                <AllotmentBasic details={detailMsg} listType={this.props.listType} parWorkflowData={this.props.parWorkflowData} />
                         }
                     </TabPane>
                     {

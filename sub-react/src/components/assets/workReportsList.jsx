@@ -72,7 +72,7 @@ class WorkReportsList extends Component {
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize
         };
-        API.POST(`/${API.ApiPath}/v1/project/list`, params).then(res => {
+        API.POST(`/${API.ApiPath}/v1/work/log/list`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
                 this.setState({
@@ -115,9 +115,6 @@ class WorkReportsList extends Component {
                                     onChange={this.pageChange}/>
                     </Col>
                 </Row>
-                <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
-                </div>
             </div>
         );
     }

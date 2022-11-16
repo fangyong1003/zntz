@@ -121,7 +121,8 @@ class WarrantEdit extends Component {
         });
     };
     selectChange = (value, option, type) => {
-        if (!value) {
+        option = option.info;
+        if (value) {
             if (type === 'assetsName') {
                 this.basicFormRef.current.setFieldsValue({
                     assetsNo: option.assetsNo,

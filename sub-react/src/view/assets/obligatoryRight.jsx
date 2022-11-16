@@ -400,7 +400,7 @@ class ObligatoryRight extends Component {
                                     {
                                         item.key === '3' ?
                                             <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref}
-                                                                 showType="list"
+                                                                 showType="obligatory"
                                                                  goBack={this.props.goBack}/> :
                                             <div>
                                                 <Card bordered={false} className="common_cardStyle noHover">
@@ -497,6 +497,7 @@ class ObligatoryRight extends Component {
                 {
                     this.state.showToggle === 5 &&
                     <ObligatoryRightDetail record={this.state.rowData}
+                                           showType='obligatory'
                                            goBack={isQuery => {
                                                this.goBack(isQuery);
                                            }}/>

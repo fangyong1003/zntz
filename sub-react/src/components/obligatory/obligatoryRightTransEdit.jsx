@@ -94,7 +94,8 @@ class ObligatoryRightEdit extends Component {
         });
     };
     selectChange = (value, option) => {
-        if (!value) {
+        option = option.info;
+        if (value) {
             this.basicFormRef.current.setFieldsValue({
                 projectNo: option.projectNo,
                 projectName: option.name

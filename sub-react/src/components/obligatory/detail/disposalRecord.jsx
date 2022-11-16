@@ -131,9 +131,12 @@ class DisposalReocrd extends Component {
                                     onChange={this.pageChange}/>
                     </Col>
                 </Row>
-                <div className="FuscreenFooter">
-                    <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
-                </div>
+                {
+                    this.props.showType !== 'assetPackage' &&
+                    <div className="FuscreenFooter">
+                        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                    </div>
+                }
                 <Modal title="审批记录" width={960} visible={this.state.isModalVisible}
                        onCancel={this.closeModal}
                        footer={[<Button className="goldBtn" onClick={this.closeModal}

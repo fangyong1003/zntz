@@ -413,7 +413,7 @@ class WarrantManage extends Component {
                 }
                 {
                     this.state.showToggle === 4 &&
-                    <WarrantDetail onRef={ref => this.$WarrantDetail = ref} showType='warrant'
+                    <WarrantDetail onRef={ref => this.$WarrantDetail = ref} showType='warrantDetail'
                                    goBack={isQuery => {
                                        this.goBack(isQuery);
                                    }}/>

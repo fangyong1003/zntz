@@ -141,7 +141,8 @@ class AssetPackageEdit extends Component {
         });
     };
     selectChange = (value, option, type) => {
-        if (!value) {
+        option = option.info;
+        if (value) {
             if (type === 'previousCustomerName') {
                 this.editFormRef.current.setFieldsValue({
                     previousCustomerNo: option.customerNo,
@@ -149,8 +150,8 @@ class AssetPackageEdit extends Component {
                 });
             } else if (type === 'serviceProvider') {
                 this.editFormRef.current.setFieldsValue({
-                    serviceProviderNo: option.customerNo,
-                    serviceProvider: option.name
+                    serviceProvider: option.customerNo,
+                    serviceProviderName: option.name
                 });
             }
         }
@@ -195,7 +196,9 @@ class AssetPackageEdit extends Component {
         });
     };
     unitChange = (value, type) => {
-        this.setState({[`${type}Unit`]: value});
+        this.setState({[`${type}Unit`]: value}, () => {
+            this.onValuesChange()
+        });
         this[`${type}UnitRef`].current.blur();
     };
 
@@ -279,16 +282,15 @@ class AssetPackageEdit extends Component {
                                 </Form.Item>
                             </Col>
                         }
-                        <Col span={24}>
-                            <Form.Item label="服务商：" name="serviceProvider" className="multipleSelect"
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="服务商：" name="serviceProviderName"
                                        rules={[{required: this.state.serviceRequired, message: '不能为空'}]}>
                                 <Select showSearch defaultActiveFirstOption={false}
                                         showArrow={false} filterOption={false}
                                         options={this.state.serviceOptions}
                                         onSearch={value => this.selectSearch(value, 'serviceOptions')}
                                         onChange={(value, option) => this.selectChange(value, option, 'serviceProvider')}
-                                        notFoundContent={null}
-                                        mode="multiple"/>
+                                        notFoundContent={null}/>
                             </Form.Item>
                         </Col>
                         <Col span={24}>

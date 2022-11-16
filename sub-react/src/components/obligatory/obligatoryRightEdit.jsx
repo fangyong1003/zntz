@@ -109,7 +109,8 @@ class ObligatoryRightEdit extends Component {
         });
     };
     assetPackageChange = (value, option) => {
-        if (!value) {
+        option = option.info;
+        if (value) {
             this.assetPackageFormRef.current.setFieldsValue({
                 assetsNo: option.assetsNo,
                 assetsName: option.assetsName

@@ -1,7 +1,7 @@
 import React, {Component} from 'react'
 import {Row, Col,InputNumber, Table, message, Spin, Space, Button, Form, Input, Pagination, Card, Select, Popconfirm, DatePicker, Upload, Image } from 'antd';
 import moment from 'moment';
-import { PlusOutlined, UploadOutlined } from '@ant-design/icons';
+import { UploadOutlined } from '@ant-design/icons';
 import ProjectDetail from '@view/project/ProjectDetail.jsx'
 import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
 import { withRouter } from 'react-router-dom'
@@ -10,6 +10,8 @@ import { tableStyleFun, filterQueryString, authUrl } from '@public/'
 import * as API from '@api/index'
 import '@assets/css/public.scss'
 import '@assets/css/projectApply.scss'
+import AllotmentEdit from "@/components/project/allotmentEdit";
+
 const { TextArea } = Input;
 const { Option } = Select;
 class ProjectApply extends Component {
@@ -86,22 +88,29 @@ class ProjectApply extends Component {
                             //  (record.applyStatus=='1'&&record.operationType!='ADD_UPDATE')||(record.applyStatus=='2'&&record.status!='2')||(record.applyStatus=='0'&&record.processTaskType=='START_NODE')||record.status==1?
                             record.status==1?<>
                                 {
-                                    ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
+                                    record.type !== 'ALLOTMENT' && ishasBtn(this.props.location.state,'发起合同')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goContract(record)}>发起合同</Button>:null
+                                }
+                                {
+                                    record.type === 'ALLOTMENT' && ishasBtn(this.props.location.state,'信息变更') && <Button type="link" className="goldLink" size="small" onClick={()=>this.addItem(3,record)}>信息变更</Button>
                                 }
                                 {
                                     ishasBtn(this.props.location.state,'发起用款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.goFinance(record)}>发起用款</Button>:null
                                 }
+                                {
+                                    record.type === 'ALLOTMENT' && this.getAllotment(record.typeDetail) &&
+                                    ishasBtn(this.props.location.state,'配资处置') && <Button type="link" className="goldLink" size="small" onClick={()=>this.goFinance(record)}>配资处置</Button>
+                                }
                             </>:null
                         }
                         {
-                            ((record.applyStatus=='2'||record.applyStatus=='3')&&record.status=='1')?<>
+                            (record.type !== 'ALLOTMENT' && (record.applyStatus=='2'||record.applyStatus=='3')&&record.status=='1')?<>
                             {
                                 ishasBtn(this.props.location.state,'还款')?<Button type="link" className="goldLink" size="small" onClick={()=>this.repay(record)}>还款</Button>:null
                             }
                             </>:null
                         }
                         {
-                            record.status=='1'&&record.applyStatus!='1'?<>
+                            record.type !== 'ALLOTMENT' && record.status=='1'&&record.applyStatus!='1'?<>
                             {
                                 ishasBtn(this.props.location.state,'结束')?<Button type="link" className="goldLink" size="small" onClick={()=>this.finish(record)}>结束</Button>:null
                             }
@@ -120,14 +129,13 @@ class ProjectApply extends Component {
                                         title={`请确认是否删除${record.name}项目！`}
                                         onConfirm={()=>this.deleteProject(record)}
                                         okText="确 定"
-                                        cancelText="取 消"
-                                    >
+                                        cancelText="取 消">
                                         {
                                             ishasBtn(this.props.location.state,'删除')&&record.processTaskType!='START_NODE'?<Button type="link" className="goldLink" size="small">删除</Button>:null
                                         }
                                     </Popconfirm>
                                     {
-                                        ishasBtn(this.props.location.state,'终止')?<Button type="link" className="goldLink" size="small" onClick={()=>this.shutDown(record)}>终止</Button>:null
+                                        ishasBtn(this.props.location.state,'终止')&&record.processTaskType=='START_NODE'?<Button type="link" className="goldLink" size="small" onClick={()=>this.shutDown(record)}>终止</Button>:null
                                     }
                                 </>
                             :null
@@ -135,7 +143,6 @@ class ProjectApply extends Component {
                         {
                             (record.applyStatus!='0'&&record.status!='2')?<Button type="link" className="goldLink" size="small" onClick={()=>this.supplementFun(record)}>补充</Button>:null
                         }
-                        
                     </div>
             },
         ],
@@ -171,28 +178,10 @@ class ProjectApply extends Component {
                 label:'基金投资业务',
                 value:'JJ',
             },
-        ],
-        typeOption:[
             {
-                label:'全部',
-                value:'',
-            },
-            {
-                label:'类固收',
-                value:'LSG',
-            },
-            {
-                label:'股权投资业务',
-                value:'GQ',
-            },
-            {
-                label:'证券投资业务',
-                value:'ZQ',
-            },
-            {
-                label:'基金投资业务',
-                value:'JJ',
-            },
+                label:'不良资产业务',
+                value:'ALLOTMENT',
+            }
         ],
         lsgTypeDetailOptions:[
             {
@@ -245,6 +234,40 @@ class ProjectApply extends Component {
                 label:'证券投资基金',
                 value:'JJ_FUND'
             },
+        ],
+        allotmentTypeDetailOptions:[
+            {
+                label:'回购配资',
+                value:'ALLOTMENT_BUYBACK'
+            },
+            {
+                label:'物权配资',
+                value:'ALLOTMENT_REAL_RIGHT'
+            },
+            {
+                label:'经营处置配资',
+                value:'ALLOTMENT_MANAGEMENT'
+            },
+            {
+                label:'其他配资',
+                value:'ALLOTMENT_OTHER'
+            },
+            {
+                label:'不良资产收购',
+                value:'PA_ACQUISITION'
+            },
+            {
+                label:'不良资产次级档证券收购',
+                value:'PA_SUBORDINATED_BOND'
+            },
+            {
+                label:'管理业务',
+                value:'PA_ADMINISTRATION'
+            },
+            {
+                label:'通道业务',
+                value:'PA_PASSAGEWAY'
+            }
         ],
         statusOption:[
             {
@@ -519,7 +542,7 @@ class ProjectApply extends Component {
     getQueryStr = () =>{
         let str = this.props.location.search;
         if(str !=='' && str !== undefined){
-            let newUrl = JSON.parse("{" + 
+            let newUrl = JSON.parse("{" +
                 str.replace("?", "\"")
                     .replace(new RegExp(/(&)/g),'\",\"')
                     .replace(new RegExp(/(=)/g),'\":\"')
@@ -801,7 +824,7 @@ class ProjectApply extends Component {
                     investRange:values.investRange,
                     investStrategy:values.investStrategy,
                     managementMethod:values.managementMethod,
-                    partnerCustomerNo:values.partnerCustomerNo,  
+                    partnerCustomerNo:values.partnerCustomerNo,
                     serviceRate:values.serviceRate,
                     projectBaseForm:newProjectBaseForm,
                     subscriptionRate:values.subscriptionRate,
@@ -812,6 +835,7 @@ class ProjectApply extends Component {
         }
     }
     saveForm = async () => {
+        debugger
         const values = await this.submitformRef.current.getFieldsValue();
         if(values.name==''||values.name==undefined||values.name==null){
             message.warning('项目名称不能为空');
@@ -823,7 +847,12 @@ class ProjectApply extends Component {
             message.warning('二级细分业务不能为空');
             return
         }
-        
+
+        if(values.type === 'ALLOTMENT') {
+            this.submitAllotment('save');
+            return
+        }
+
         let apiSavePath;
         switch(values.typeDetail){
             case 'LSG_DEBT_WTDK'://委托贷款
@@ -878,8 +907,13 @@ class ProjectApply extends Component {
         }
     }
     submitForm = async () => {
-       
         const values = await this.submitformRef.current.validateFields();
+
+        if(values.type === 'ALLOTMENT') {
+            this.submitAllotment('submit');
+            return
+        }
+
         let submitData = this.formatterData(values);
         let apiSubmitPath;
         switch(values.typeDetail){
@@ -1313,8 +1347,16 @@ class ProjectApply extends Component {
             priceCapTagVal:'',
             curUserDetail:{},
             curCompanyOption:[],
+        }, () => {
+            if(record && record.type === 'ALLOTMENT') {
+                if (type === 2) {
+                    this.initAllotment('edit', record);
+                } else if (type === 3) {
+                    this.initAllotment( 'update', record);
+                }
+            }
         })
-        if(type==2){
+        if(type === 2 && record.type !== 'ALLOTMENT'){
             let apiDetailPath;
             switch(record.typeDetail){
                 case 'LSG_DEBT_WTDK'://委托贷款
@@ -1698,6 +1740,7 @@ class ProjectApply extends Component {
     }
 
     lookDetail = record =>{
+        debugger
         this.setState({
             showToggle:2,
             rowData:record,
@@ -1713,7 +1756,7 @@ class ProjectApply extends Component {
         this.getContractDetail(record);
         this.getOverDetail(record);
         this.$Recordss.getList(record.processId);
-    }  
+    }
     getProjectDetail = record => {//项目信息
         let apiDetailPath;
         switch(record.typeDetail){
@@ -1742,6 +1785,9 @@ class ProjectApply extends Component {
             case 'JJ_FUND'://证券投资基金
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
                 break
+        }
+        if(record.type === 'ALLOTMENT') {
+            apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/apply`;
         }
         API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
             if(res.code=='000000'){
@@ -1841,6 +1887,49 @@ class ProjectApply extends Component {
             }
         }
     }
+    //不良资产配资类
+    getAllotment = (typeDetailShow) => {
+        return typeDetailShow==='ALLOTMENT_BUYBACK' || typeDetailShow==='ALLOTMENT_REAL_RIGHT' || typeDetailShow==='ALLOTMENT_MANAGEMENT' || typeDetailShow==='ALLOTMENT_OTHER'
+    };
+    initAllotment = (modalType, rowData) => {
+        if (rowData.processTaskType === 'START_NODE') {
+            this.$RecordBack.getList(rowData.processId);
+        }
+        this.setState({typeDetailShow: rowData.typeDetail}, () => {
+            this.$AllotmentEdit.init(modalType, rowData);
+        });
+    };
+    submitAllotment = (type) => {
+        let values = this.submitformRef.current.getFieldsValue(true);
+        if (type === "save") {
+            this.setState({loadings: true});
+            this.$AllotmentEdit.submit(type, values, () => this.setState({loadings: false}));
+        } else {
+            try {
+                this.setState({loadings: true});
+                this.$AllotmentEdit.submit(type, values, () => this.setState({loadings: false}));
+            } catch (e) {
+                console.log(e);
+            }
+        }
+    };
+    goBack = (isQuery) => {
+        this.setState({showToggle: 1, loadings: false}, () => {
+            if (isQuery) {
+                this.getList();
+            }
+        });
+        if(this.getQueryStr()){
+            authUrl('/backlog/createworkflow',this.props)
+        }
+    };
+    getFieldsValue = () => {
+        return this.submitformRef.current.getFieldsValue(true);
+    };
+    setFieldsValue = (params) => {
+        this.submitformRef.current.setFieldsValue(params);
+    };
+
 	render(){
         const dueDiligenceChange = info => {
             if(info.file.status === 'error'){
@@ -1920,8 +2009,9 @@ class ProjectApply extends Component {
                                 <Col>
                                     <Form.Item name="type" label="金融业务类型">
                                         <Select>
+                                            <Option value=''>全部</Option>
                                             {
-                                                (this.state.typeOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
+                                                (this.state.typeOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                             }
                                         </Select>
                                     </Form.Item>
@@ -1956,7 +2046,7 @@ class ProjectApply extends Component {
                     </Row>
                     <Row style={{textAlign:'right',padding:'0 20px'}}>
                         <Col span={24}>
-                            <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                            <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>
                         </Col>
                     </Row>
                 </div>
@@ -1994,8 +2084,7 @@ class ProjectApply extends Component {
                     <Form ref={this.submitformRef} name="submitform" onFinish={this.submitForm} className="common_formStyle accountForm"
                         initialValues={{
                             'creditMethodArr':[{creditMethodArr:''}]
-                        }}
-                    >
+                        }} labelWrap>
                         <Row>
                             <Col xl={{span:8}} lg={{span:12}}>
                                 <Form.Item label="项目名称：" name="name" rules={[{ required: true, message: '项目名称不能为空' }]}>
@@ -2029,6 +2118,10 @@ class ProjectApply extends Component {
                                         {
                                             // 基金投资
                                             this.state.typeShow=='JJ'?(this.state.jjTypeDetailOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>):null
+                                        }
+                                        {
+                                            // 不良资产业务
+                                            this.state.typeShow==='ALLOTMENT'&&(this.state.allotmentTypeDetailOptions || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                         }
                                     </Select>
                                 </Form.Item>
@@ -2073,7 +2166,7 @@ class ProjectApply extends Component {
                                                             {
                                                                 (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                             }
-                                                        </Select>    
+                                                        </Select>
                                                     </Form.Item>
                                                 </Col>
                                                 {
@@ -2112,7 +2205,7 @@ class ProjectApply extends Component {
                                                             {
                                                                 (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                             }
-                                                        </Select>    
+                                                        </Select>
                                                     </Form.Item>
                                                 </Col>
                                                 {
@@ -2158,7 +2251,7 @@ class ProjectApply extends Component {
                                                     {
                                                         (this.state.repayOption || []).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                     }
-                                                </Select>  
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
@@ -2171,7 +2264,7 @@ class ProjectApply extends Component {
                                                 <Select>
                                                     <Option value="360" key="rateYearDays360">360天</Option>
                                                     <Option value="365" key="rateYearDays365">365天</Option>
-                                                </Select>  
+                                                </Select>
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span:8}} lg={{span:12}}>
@@ -2271,7 +2364,7 @@ class ProjectApply extends Component {
                                                 {
                                                     (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                 }
-                                            </Select>  
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2439,7 +2532,7 @@ class ProjectApply extends Component {
                                                 {
                                                     (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                 }
-                                            </Select>  
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2581,7 +2674,7 @@ class ProjectApply extends Component {
                                                 {
                                                     (this.state.curOption||[]).map(item=><Option value={item.customerNo} key={item.customerNo} type={item.type}>{item.name}</Option>)
                                                 }
-                                            </Select>                               
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2609,7 +2702,7 @@ class ProjectApply extends Component {
                                                         {
                                                             (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                         }
-                                                    </Select>    
+                                                    </Select>
                                                 </Form.Item>
                                             </Col>
                                             {
@@ -2648,7 +2741,7 @@ class ProjectApply extends Component {
                                                             {
                                                                 (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                             }
-                                                        </Select>    
+                                                        </Select>
                                                     </Form.Item>
                                                 </Col>
                                                 {
@@ -2810,7 +2903,7 @@ class ProjectApply extends Component {
                                                 {
                                                     (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                 }
-                                            </Select>  
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2899,7 +2992,7 @@ class ProjectApply extends Component {
                                         <Form.Item label="申报类型：" name="declareType" rules={[{ required: true, message: '申报类型不能为空' }]}>
                                             <Select>
                                                 <Option value="POOL_ENTRY" key="POOL_ENTRY">入池申报</Option>
-                                            </Select>  
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2918,7 +3011,7 @@ class ProjectApply extends Component {
                                                 <Option value="LOCAL_STATE_OWNED" key="LOCAL_STATE_OWNED">地方国资</Option>
                                                 <Option value="PRIVATE_OWNED" key="PRIVATE_OWNED">民营</Option>
                                                 <Option value="OTHER" key="OTHER">其他</Option>
-                                            </Select>  
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2927,7 +3020,7 @@ class ProjectApply extends Component {
                                                 {
                                                     (this.state.normalOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                 }
-                                            </Select>  
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -2946,7 +3039,7 @@ class ProjectApply extends Component {
                                                 {
                                                     (this.state.stockPlaceOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                                 }
-                                            </Select>  
+                                            </Select>
                                         </Form.Item>
                                     </Col>
                                     <Col xl={{span:8}} lg={{span:12}}>
@@ -3176,6 +3269,14 @@ class ProjectApply extends Component {
                             </>
                             :null
                         }
+                        {
+                            //不良资产
+                            this.state.typeShow==='ALLOTMENT' &&
+                            <AllotmentEdit onRef={ref => this.$AllotmentEdit = ref}
+                                           typeDetail={this.state.typeDetailShow}
+                                           setFieldsValue={value => this.setFieldsValue(value)}
+                                           getFieldsValue={this.getFieldsValue} goBack={isQuery => this.goBack(isQuery)}/>
+                        }
                         {/* 公共部分 */}
                         <Row>
                             <Col span={24}>
@@ -3276,33 +3377,41 @@ class ProjectApply extends Component {
                                 }
                             </>:null
                         }
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label="尽调报告：" name="dueDiligenceReport" className="marginC" style={{marginTop:-10}} rules={[{ required: true, message: '尽调报告不能为空' }]}>
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple listType="picture-card">
-                                        {this.state.dueDiligenceFileList.length >= 3 ? null : <PlusOutlined/>}
-                                    </Upload>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label="项目材料：" name="projectMaterialReport" className="marginC" >
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple listType="picture-card">
-                                        {this.state.materialFileList.length >= 10 ? null : <PlusOutlined/>}
-                                    </Upload>
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                        <Row>
-                            <Col span={24}>
-                                <Form.Item label="其他资料：" name="otherReport" className="marginC" >
-                                    <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.otherFileList} onChange={otherChange} onPreview={handlePreview} multiple listType="picture-card">
-                                        {this.state.otherFileList.length >= 10 ? null : <PlusOutlined/>}
-                                    </Upload>
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                        {
+                            (this.state.typeShow !== '' && this.state.typeShow!=='ALLOTMENT') &&
+                            <div>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="尽调报告：" name="dueDiligenceReport" className="marginC" style={{marginTop:-10}} rules={[{ required: true, message: '尽调报告不能为空' }]}>
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.dueDiligenceFileList} onChange={dueDiligenceChange} onPreview={handlePreview} multiple>
+                                                {this.state.dueDiligenceFileList.length >= 3 ? null :
+                                                    <Button className="defaultBtn" style={{height: '30px', lineHeight: '20px', padding: '0 5px', marginBottom: '6px', display: 'block'}}><UploadOutlined/>上传文件</Button>}
+                                            </Upload>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="项目材料：" name="projectMaterialReport" className="marginC" >
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.materialFileList} onChange={materialChange} onPreview={handlePreview} multiple>
+                                                {this.state.materialFileList.length >= 10 ? null :
+                                                    <Button className="defaultBtn" style={{height: '30px', lineHeight: '20px', padding: '0 5px', marginBottom: '6px', display: 'block'}}><UploadOutlined/>上传文件</Button>}
+                                            </Upload>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row>
+                                    <Col span={24}>
+                                        <Form.Item label="其他资料：" name="otherReport" className="marginC" >
+                                            <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.otherFileList} onChange={otherChange} onPreview={handlePreview} multiple>
+                                                {this.state.otherFileList.length >= 10 ? null :
+                                                    <Button className="defaultBtn" style={{height: '30px', lineHeight: '20px', padding: '0 5px', marginBottom: '6px', display: 'block'}}><UploadOutlined/>上传文件</Button>}
+                                            </Upload>
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                            </div>
+                        }
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={()=>this.cancelModal(1)}>取 消</Button>
