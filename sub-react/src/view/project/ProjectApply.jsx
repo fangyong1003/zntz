@@ -1740,7 +1740,6 @@ class ProjectApply extends Component {
     }
 
     lookDetail = record =>{
-        debugger
         this.setState({
             showToggle:2,
             rowData:record,
@@ -1751,10 +1750,12 @@ class ProjectApply extends Component {
         })
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
-        this.getRepayDetail(record);
-        this.getFinanceDetail(record);
-        this.getContractDetail(record);
-        this.getOverDetail(record);
+        if(record.type !== 'ALLOTMENT') {
+            this.getRepayDetail(record);
+            this.getFinanceDetail(record);
+            this.getContractDetail(record);
+            this.getOverDetail(record);
+        }
         this.$Recordss.getList(record.processId);
     }
     getProjectDetail = record => {//项目信息

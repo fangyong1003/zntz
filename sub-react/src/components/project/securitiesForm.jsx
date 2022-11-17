@@ -12,19 +12,6 @@ let {TextArea} = Input;
 class SecuritiesForm extends Component {
     state = {
         record: {},
-        acquisitionMethodOptions: [//拟收购方式
-            {label: '协议转让', value: 'AGREEMENT_TRANS'},
-            {label: '公开竞拍', value: 'AUCTION'},
-            {label: '其他', value: 'OTHER'}
-        ],
-        paymentMethodOptions: [//付款方式
-            {label: '一次性付款', value: '一次性付款'},
-            {label: '分期付款', value: '分期付款'}
-        ],
-        debtTransNumOptions: [//债权流转次数
-            {label: '一手包', value: '1'},
-            {label: '二手包', value: '2'}
-        ],
         uploadFileArray: [
             {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', refName: '$DueDiligenceReport'},
             {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', refName: '$ProjectMaterialReport'},
@@ -47,23 +34,23 @@ class SecuritiesForm extends Component {
         let {projectBaseDTO, projectSecuritiesAcquisitionDetailsDTO: securitiesAcquisition} = detail;
         securitiesAcquisition.preTrustCreateDate = securitiesAcquisition.preTrustCreateDate ? moment(securitiesAcquisition.preTrustCreateDate, 'YYYY-MM-DD') : '';
         securitiesAcquisition.initStartDate = securitiesAcquisition.initStartDate ? moment(securitiesAcquisition.initStartDate, 'YYYY-MM-DD') : '';
-        let firstScaleInfo = {
-            firstScale: securitiesAcquisition.firstScale,
-            firstRatio: securitiesAcquisition.firstRatio,
-            firstRate: securitiesAcquisition.firstRate,
-            firstPreEndDate: securitiesAcquisition.firstPreEndDate ? moment(securitiesAcquisition.firstPreEndDate, 'YYYY-MM-DD') : '',
-            firstLegalEndDate: securitiesAcquisition.firstLegalEndDate ? moment(securitiesAcquisition.firstLegalEndDate, 'YYYY-MM-DD') : '',
-            firstCreditLevel: securitiesAcquisition.firstCreditLevel
-        };
-        let secondScaleInfo = {
-            secondScale: securitiesAcquisition.secondScale,
-            secondAmount: securitiesAcquisition.secondAmount,
-            secondRate: securitiesAcquisition.secondRate,
-            secondPreEndDate: securitiesAcquisition.secondPreEndDate ? moment(securitiesAcquisition.secondPreEndDate, 'YYYY-MM-DD') : '',
-            secondLegalEndDate: securitiesAcquisition.secondLegalEndDate ? moment(securitiesAcquisition.secondLegalEndDate, 'YYYY-MM-DD') : '',
-            secondCreditLevel: securitiesAcquisition.secondCreditLevel
-        };
-        this.setState({firstScaleInfo, secondScaleInfo});
+        // let firstScaleInfo = {
+        //     firstScale: securitiesAcquisition.firstScale,
+        //     firstRatio: securitiesAcquisition.firstRatio,
+        //     firstRate: securitiesAcquisition.firstRate,
+        //     firstPreEndDate: securitiesAcquisition.firstPreEndDate ? moment(securitiesAcquisition.firstPreEndDate, 'YYYY-MM-DD') : '',
+        //     firstLegalEndDate: securitiesAcquisition.firstLegalEndDate ? moment(securitiesAcquisition.firstLegalEndDate, 'YYYY-MM-DD') : '',
+        //     firstCreditLevel: securitiesAcquisition.firstCreditLevel
+        // };
+        // let secondScaleInfo = {
+        //     secondScale: securitiesAcquisition.secondScale,
+        //     secondRatio: securitiesAcquisition.secondRatio,
+        //     secondRate: securitiesAcquisition.secondRate,
+        //     secondPreEndDate: securitiesAcquisition.secondPreEndDate ? moment(securitiesAcquisition.secondPreEndDate, 'YYYY-MM-DD') : '',
+        //     secondLegalEndDate: securitiesAcquisition.secondLegalEndDate ? moment(securitiesAcquisition.secondLegalEndDate, 'YYYY-MM-DD') : '',
+        //     secondCreditLevel: securitiesAcquisition.secondCreditLevel
+        // };
+        // this.setState({firstScaleInfo, secondScaleInfo});
         let projectBase = {
             assetsNo: securitiesAcquisition.assetsNo,
             assetsName: securitiesAcquisition.assetsName,
@@ -179,8 +166,8 @@ class SecuritiesForm extends Component {
         let secondScale = this.getScaleTr('second', securitiesDetails);
         let total = <tr>
             <td>合计</td>
-            <td>{new Big(this.state.firstScaleInfo.firstScale || 0).plus(new Big(this.state.firstScaleInfo.secondScale || 0))}</td>
-            <td>{new Big(this.state.firstScaleInfo.firstRatio || 0).plus(new Big(this.state.firstScaleInfo.amousecondRationt || 0))}</td>
+            <td>{new Big(securitiesDetails.firstScale || 0).plus(new Big(securitiesDetails.secondScale || 0))}</td>
+            <td>{new Big(securitiesDetails.firstRatio || 0).plus(new Big(securitiesDetails.secondRatio || 0))}</td>
             <td>——</td>
             <td/>
             <td/>
@@ -194,9 +181,6 @@ class SecuritiesForm extends Component {
         item[field] = e.target ? e.target.value : e.value;
         this.setState({[`${type}`]: item});
     };
-    // calculate = () => {
-    //
-    // };
 
     render() {
         return (

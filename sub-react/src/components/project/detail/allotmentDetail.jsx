@@ -1,29 +1,26 @@
-/* 项目申请-不良资产-查看-基本信息 */
+/* 项目申请-不良资产配资类-查看-基本信息 */
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterQueryString, filterThousands} from '@public/';
 import Big from "big.js";
 
 class AllotmentDetail extends Component {
-    state = {
-        uploadFileArray: [
-            {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', node: 'projectBaseDTO'},
-            {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', node: 'projectBaseDTO'},
-            {key: '3', formLabel: '补充资料', formName: 'supplementInfo', node: 'projectAllotmentDetailsDTO'},
-            {key: '4', formLabel: '配置人资料', formName: 'configInfo', node: 'projectAllotmentDetailsDTO'},
-            {key: '5', formLabel: '债权持有人资料', formName: 'debtOwnerInfo', node: 'projectAllotmentDetailsDTO'},
-            {key: '6', formLabel: '其他资料', formName: 'otherReport', node: 'projectBaseDTO'}
-        ]
-    };
-
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
 
     render() {
-        let record = this.props.details || {};
+        let record = this.props.record || {};
         let {projectBaseDTO, projectAllotmentDetailsDTO, projectFinancingDTO} = record;
         let allotmentRate = new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100;
+        let uploadFileArray = [
+            {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', node: projectBaseDTO},
+            {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', node: projectBaseDTO},
+            {key: '3', formLabel: '补充资料', formName: 'supplementInfo', node: projectAllotmentDetailsDTO},
+            {key: '4', formLabel: '配置人资料', formName: 'configInfo', node: projectAllotmentDetailsDTO},
+            {key: '5', formLabel: '债权持有人资料', formName: 'debtOwnerInfo', node: projectAllotmentDetailsDTO},
+            {key: '6', formLabel: '其他资料', formName: 'otherReport', node: projectBaseDTO}
+        ];
 
         return (
             <div>
@@ -88,7 +85,7 @@ class AllotmentDetail extends Component {
                         <td>{projectAllotmentDetailsDTO.serviceFeeType}</td>
                     </tr>
                     <tr>
-                        <td>{`管理费率（${projectAllotmentDetailsDTO.serviceFeeRateUnit}）`}</td>
+                        <td>{`管理费率（${projectAllotmentDetailsDTO.serviceFeeRateUnit || '%/月'}）`}</td>
                         <td>{projectAllotmentDetailsDTO.serviceFeeRate}</td>
                         <td>管理费说明</td>
                         <td>{projectAllotmentDetailsDTO.serviceFeeRemark}</td>
@@ -107,18 +104,18 @@ class AllotmentDetail extends Component {
                     </tr>
                     </tbody>
                 </table>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>材料信息</p>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>材料附件</p>
                 <table className="commonTable">
                     <tbody>
                     {
-                        this.state.uploadFileArray.map(item => (
-                            <tr>
+                        uploadFileArray.map(item => (
+                            <tr key={item.key}>
                                 <td>{item.formLabel}</td>
                                 <td colSpan={3}>
                                     {
-                                        [item.node][item.formName] && ([item.node][item.formName].split(',').map((it, i) =>
+                                        item.node[item.formName] && (item.node[item.formName].split(',').map((it, i) =>
                                             <a target="_blank" style={{marginRight: 10}} className="goldLink"
-                                               href={it}>{filterQueryString(it)}</a>))
+                                               href={it}>{filterQueryString(it) ? filterQueryString(it) : ''}</a>))
                                     }
                                 </td>
                             </tr>
@@ -131,11 +128,11 @@ class AllotmentDetail extends Component {
                     <tbody>
                     <tr>
                         <td>增信措施</td>
-                        <td colSpan="3">{projectAllotmentDetailsDTO.specialRemark}</td>
+                        <td colSpan="3">{projectAllotmentDetailsDTO.creditMethod}</td>
                     </tr>
                     <tr>
                         <td>退出方案</td>
-                        <td colSpan="3">{projectAllotmentDetailsDTO.specialRemark}</td>
+                        <td colSpan="3">{projectAllotmentDetailsDTO.exitMethod}</td>
                     </tr>
                     <tr>
                         <td>特殊事项</td>

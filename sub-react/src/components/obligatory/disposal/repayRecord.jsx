@@ -4,6 +4,7 @@ import {Button, Col, message, Modal, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import {filterThousands} from '@public/';
+import Big from "big.js";
 
 class RepayRecord extends Component {
     state = {
@@ -58,10 +59,8 @@ class RepayRecord extends Component {
     getList = () => {
         this.setState({loading: true});
         let rowData = this.state.rowData.obligorApplyWrapper || this.state.rowData.obligorWrapper || this.state.rowData || {};
-        let assetsNo = rowData.assetsNo;
         let obligorNo = rowData.obligorNo;
         let params = {
-            // assetsNo: assetsNo,
             obligorNo: obligorNo
         };
         API.GET(`/${API.ApiPath}/v1/obligor/repay/record`, params).then(res => {
@@ -93,13 +92,13 @@ class RepayRecord extends Component {
             let totalRealPrincipal = 0;
             let totalRealInterest = 0;
             currentData.forEach(({realPrincipalInterest, realPrincipal, realInterest}) => {
-                totalRealPrincipalInterest += realPrincipalInterest;
-                totalRealPrincipal += realPrincipal;
-                totalRealInterest += realInterest;
+                totalRealPrincipalInterest = new Big(totalRealPrincipalInterest).plus(new Big(realPrincipalInterest || 0)).toFixed(2);
+                totalRealPrincipal = new Big(totalRealPrincipal).plus(new Big(realPrincipal || 0)).toFixed(2);
+                totalRealInterest = new Big(totalRealInterest).plus(new Big(realInterest || 0)).toFixed(2);
             });
             return (
                 <Table.Summary.Row>
-                    <Table.Summary.Cell index={0} colSpan={2}>总计</Table.Summary.Cell>
+                    <Table.Summary.Cell index={0} colSpan={2}>合计</Table.Summary.Cell>
                     <Table.Summary.Cell index={2}>
                         {filterThousands(totalRealPrincipalInterest)}
                     </Table.Summary.Cell>

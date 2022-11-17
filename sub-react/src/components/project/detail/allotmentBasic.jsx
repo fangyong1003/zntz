@@ -1,12 +1,11 @@
 /* 项目申请-不良资产-查看-基本信息 */
 import React, {Component} from 'react';
-import {Button} from 'antd';
 import '@/assets/css/public.scss';
-import {filterQueryString} from '@public/';
-import ObligatoryDetail from "@/components/obligatory/detail/obligatoryDetail";
-import DisposalDetail from "@/components/obligatory/detail/disposalDetail";
-import DisposalPlanDetail from "@/components/obligatory/detail/disposalPlanDetail";
+import SpicialNode from '@view/project/SpicialNode.jsx';
 import AllotmentDetail from "@/components/project/detail/allotmentDetail";
+import AcquisitionDetail from "@/components/project/detail/acquisitionDetail";
+import SecuritiesDetail from "@/components/project/detail/securitiesDetail";
+import ManageDetail from "@/components/project/detail/manageDetail";
 
 class AllotmentBasic extends Component {
     componentDidMount() {
@@ -17,19 +16,19 @@ class AllotmentBasic extends Component {
         return typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER';
     };
     getProjectBase = (record) => {
-        let projectBaseDTO = record.projectBaseDTO || {}
+        let projectBaseDTO = record.projectBaseDTO || {};
         if (this.getAllotment(projectBaseDTO.typeDetail)) {
-            return record.projectAllotmentDetailsDTO
+            return record.projectAllotmentDetailsDTO;
         } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
-            return record.projectAcquisitionDetailsDTO
+            return record.projectAcquisitionDetailsDTO;
         } else if (projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND') {
-            return record.projectSecuritiesAcquisitionDetailsDTO
+            return record.projectSecuritiesAcquisitionDetailsDTO;
         } else if (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') {
-            return record.projectManageDetailsDTO
+            return record.projectManageDetailsDTO;
         }
     };
     initPersonApplyList = (personDetails) => {
-        let personApplyList = []
+        let personApplyList = [];
         let list = personDetails.filter(item => item.type === '经办');
         if (list && list.length > 0) {
             personApplyList = list.map((item, i) => {
@@ -82,7 +81,7 @@ class AllotmentBasic extends Component {
                     </tbody>
                 </table>
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>主办及经办人员信息</p>
-                <table className="commonTable">
+                <table className="commonTable" style={{marginBottom: '20px'}}>
                     <tbody>
                     <tr>
                         <td>主办人员</td>
@@ -95,7 +94,7 @@ class AllotmentBasic extends Component {
                 <table className="commonTableLine commonTableFixed">
                     <tbody>
                     <tr>
-                        <td colSpan={5} className="tdTitle">经办人员</td>
+                        <td colSpan={4} className="tdTitle">经办人员</td>
                     </tr>
                     <tr className="titleLine">
                         <td style={{width: '70px'}}>序号</td>
@@ -139,16 +138,22 @@ class AllotmentBasic extends Component {
                 }
                 {/*不良资产收购*/
                     projectBaseDTO.typeDetail === 'PA_ACQUISITION' &&
-                    <AllotmentDetail record={record}/>
+                    <AcquisitionDetail record={record}/>
                 }
                 {/*不良资产次级档证券收购*/
                     projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND' &&
-                    <AllotmentDetail record={record}/>
+                    <SecuritiesDetail record={record}/>
                 }
                 {/*通道/管理业务*/
                     (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') &&
-                    <AllotmentDetail record={record}/>
+                    <ManageDetail record={record}/>
                 }
+                <table className="commonTable">
+                    <tbody>
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
+                                 detailMsg={record}/>
+                    </tbody>
+                </table>
             </div>
         );
     }
