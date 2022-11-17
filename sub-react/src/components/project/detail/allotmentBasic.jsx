@@ -51,8 +51,8 @@ class AllotmentBasic extends Component {
 
     render() {
         let record = this.props.details || {};
-        let {projectBaseDTO, previousDTO, personDetailsDTOS} = record;
-        let projectDetails = this.getProjectBase(record);
+        let {projectBaseDTO = {}, previousDTO = {}, personDetailsDTOS = []} = record;
+        let projectDetails = this.getProjectBase(record) || {};
         let managerList = personDetailsDTOS.filter(item => item.type === '主办');
 
         return (
@@ -85,9 +85,9 @@ class AllotmentBasic extends Component {
                     <tbody>
                     <tr>
                         <td>主办人员</td>
-                        <td>{managerList[0].operatorName}</td>
+                        <td>{managerList.length > 0 && managerList[0].operatorName}</td>
                         <td>部门</td>
-                        <td>{managerList[0].operatorDeptName}</td>
+                        <td>{managerList.length > 0 && managerList[0].operatorDeptName}</td>
                     </tr>
                     </tbody>
                 </table>

@@ -160,12 +160,12 @@ class TransBasic extends Component {
     }
 
     init = (record) => {
-        let {projectBaseDTO, projectRepaymentZgDetailsDTOS} = record;
+        let {projectBaseDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
         this.getFinanceDetail(projectBaseDTO);
         if (this.getAllotment(projectBaseDTO.typeDetail)) {
-            this.setState({repaymentDataList: projectRepaymentZgDetailsDTOS || []});
+            this.setState({repaymentDataList: projectRepaymentZgDetailsDTOS});
         } else {
-            let projectDetails = this.getProjectBase(record);
+            let projectDetails = this.getProjectBase(record) || {};
             this.getObligorRepayment(projectDetails);
         }
     };

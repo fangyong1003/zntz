@@ -10,6 +10,7 @@ class DisposalLiquidateForm extends Component {
     editFormRef = React.createRef();
     materialsFormRef = React.createRef();
     state = {
+        obligorApplyWrapper: {},
         uploadFileArray: [
             {key: '1', formLabel: '处置方案', formName: 'disposalPlan', refName: '$DisposalPlan'},
             {key: '2', formLabel: '其他资料', formName: 'otherDebtFile', refName: '$OtherDebtFile'}
@@ -21,6 +22,7 @@ class DisposalLiquidateForm extends Component {
     }
 
     init = (obligorApplyWrapper) => {
+        this.setState({obligorApplyWrapper: obligorApplyWrapper});
         this.editFormRef.current.setFieldsValue(obligorApplyWrapper);
         let params = {
             disposalPlan: obligorApplyWrapper.disposalPlan,
@@ -40,8 +42,8 @@ class DisposalLiquidateForm extends Component {
     uploadCallBack = (fileList, formName) => {
         this.materialsFormRef.current.setFieldsValue({[formName]: fileList});
     };
-    openModal = (record) => {
-        this.$RepayRecord.openModal(record);
+    openModal = () => {
+        this.$RepayRecord.openModal(this.state.obligorApplyWrapper);
     };
 
     render() {
@@ -88,7 +90,7 @@ class DisposalLiquidateForm extends Component {
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="回款记录：">
                                 <Button type="link" className="goldLink" size="small"
-                                        onClick={() => this.openModal()}>查看</Button>
+                                        onClick={this.openModal}>查看</Button>
                             </Form.Item>
                         </Col>
                     </Row>

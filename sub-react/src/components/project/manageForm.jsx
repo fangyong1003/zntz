@@ -64,7 +64,7 @@ class ManageForm extends Component {
         this[`${type}UnitRef`].current.blur();
     };
     init = (detail) => {
-        let {projectBaseDTO, projectManageDetailsDTO, projectFinancingDTO} = detail;
+        let {projectBaseDTO = {}, projectManageDetailsDTO = {}, projectFinancingDTO = {}} = detail;
         let projectBase = {
             assetsNo: projectManageDetailsDTO.assetsNo,
             assetsName: projectManageDetailsDTO.assetsName,

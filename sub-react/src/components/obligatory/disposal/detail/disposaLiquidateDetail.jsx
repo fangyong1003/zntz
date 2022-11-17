@@ -11,8 +11,8 @@ class DisposalLiquidateDetail extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    openModal = (record) => {
-        this.$RepayRecord.openModal(record);
+    openModal = () => {
+        this.$RepayRecord.openModal(this.props.record);
     };
 
     render() {
@@ -54,7 +54,7 @@ class DisposalLiquidateDetail extends Component {
                         <td>{filterThousands(obligorApplyWrapper.remainInterest)}</td>
                         <td>回款记录</td>
                         <td><Button type="link" className="goldLink" size="small"
-                                    onClick={() => this.openModal()}>查看</Button></td>
+                                    onClick={this.openModal}>查看</Button></td>
                     </tr>
                     </tbody>
                 </table>

@@ -20,9 +20,7 @@ class SecuritiesForm extends Component {
             {key: '5', formLabel: '其他资料', formName: 'otherReport', refName: '$OtherReport'},
             {key: '6', formLabel: '审查报告', formName: 'reviewReport', refName: '$ReviewReport'},
             {key: '7', formLabel: '评审会议纪要', formName: 'meetingReport', refName: '$MeetingReport'}
-        ],
-        firstScaleInfo: {},
-        secondScaleInfo: {}
+        ]
     };
 
     componentDidMount() {
@@ -31,26 +29,9 @@ class SecuritiesForm extends Component {
 
     init = (detail) => {
         this.setState({record: detail});
-        let {projectBaseDTO, projectSecuritiesAcquisitionDetailsDTO: securitiesAcquisition} = detail;
+        let {projectBaseDTO = {}, projectSecuritiesAcquisitionDetailsDTO: securitiesAcquisition = {}} = detail;
         securitiesAcquisition.preTrustCreateDate = securitiesAcquisition.preTrustCreateDate ? moment(securitiesAcquisition.preTrustCreateDate, 'YYYY-MM-DD') : '';
         securitiesAcquisition.initStartDate = securitiesAcquisition.initStartDate ? moment(securitiesAcquisition.initStartDate, 'YYYY-MM-DD') : '';
-        // let firstScaleInfo = {
-        //     firstScale: securitiesAcquisition.firstScale,
-        //     firstRatio: securitiesAcquisition.firstRatio,
-        //     firstRate: securitiesAcquisition.firstRate,
-        //     firstPreEndDate: securitiesAcquisition.firstPreEndDate ? moment(securitiesAcquisition.firstPreEndDate, 'YYYY-MM-DD') : '',
-        //     firstLegalEndDate: securitiesAcquisition.firstLegalEndDate ? moment(securitiesAcquisition.firstLegalEndDate, 'YYYY-MM-DD') : '',
-        //     firstCreditLevel: securitiesAcquisition.firstCreditLevel
-        // };
-        // let secondScaleInfo = {
-        //     secondScale: securitiesAcquisition.secondScale,
-        //     secondRatio: securitiesAcquisition.secondRatio,
-        //     secondRate: securitiesAcquisition.secondRate,
-        //     secondPreEndDate: securitiesAcquisition.secondPreEndDate ? moment(securitiesAcquisition.secondPreEndDate, 'YYYY-MM-DD') : '',
-        //     secondLegalEndDate: securitiesAcquisition.secondLegalEndDate ? moment(securitiesAcquisition.secondLegalEndDate, 'YYYY-MM-DD') : '',
-        //     secondCreditLevel: securitiesAcquisition.secondCreditLevel
-        // };
-        // this.setState({firstScaleInfo, secondScaleInfo});
         let projectBase = {
             assetsNo: securitiesAcquisition.assetsNo,
             assetsName: securitiesAcquisition.assetsName,

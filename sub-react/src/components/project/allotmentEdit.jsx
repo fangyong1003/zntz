@@ -49,7 +49,7 @@ class AllotmentEdit extends Component {
         if (modalType !== 'add') {
             this.getAllotmentDetail(record).then(detail => {
                 if (detail) {
-                    let {projectBaseDTO, previousDTO, projectAllotmentDetailsDTO, personDetailsDTOS} = detail;
+                    let {projectBaseDTO = {}, previousDTO = {}, personDetailsDTOS = []} = detail;
                     let projectBase = {
                         projectNo: projectBaseDTO.projectNo,
                         name: projectBaseDTO.name,
@@ -58,13 +58,15 @@ class AllotmentEdit extends Component {
                     };
                     let managerList = personDetailsDTOS.filter(item => item.type === '主办');
                     let personApplyFormList = personDetailsDTOS.filter(item => item.type === '经办');
-                    let personDetails = {
-                        operatorId: managerList[0].operatorId,
-                        operatorName: managerList[0].operatorName,
-                        operatorDeptId: managerList[0].operatorDeptId,
-                        operatorDeptName: managerList[0].operatorDeptName
-                    };
-                    // this.getAllotmentAssets(projectAllotmentDetailsDTO.assetsNo);
+                    let personDetails = {}
+                    if(managerList.length > 0) {
+                        personDetails = {
+                            operatorId: managerList[0].operatorId,
+                            operatorName: managerList[0].operatorName,
+                            operatorDeptId: managerList[0].operatorDeptId,
+                            operatorDeptName: managerList[0].operatorDeptName
+                        };
+                    }
                     this.props.setFieldsValue({...projectBase, ...previousDTO, ...personDetails});
                     this.setState({personApplyFormList: personApplyFormList}, () => {
                         this.initPersonApplyList();

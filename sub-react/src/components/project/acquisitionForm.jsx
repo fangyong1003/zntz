@@ -37,7 +37,7 @@ class AcquisitionForm extends Component {
     }
 
     init = (detail) => {
-        let {projectBaseDTO, projectAcquisitionDetailsDTO} = detail;
+        let {projectBaseDTO = {}, projectAcquisitionDetailsDTO = {}} = detail;
         let projectBase = {
             assetsNo: projectAcquisitionDetailsDTO.assetsNo,
             assetsName: projectAcquisitionDetailsDTO.assetsName,

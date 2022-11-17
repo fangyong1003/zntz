@@ -14,7 +14,7 @@ class AcquisitionDetail extends Component {
 
     render() {
         let record = this.props.record || {};
-        let {projectBaseDTO, projectAcquisitionDetailsDTO} = record;
+        let {projectBaseDTO = {}, projectAcquisitionDetailsDTO = {}} = record;
         let uploadFileArray = [
             {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', node: projectBaseDTO},
             {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', node: projectBaseDTO},
@@ -67,7 +67,7 @@ class AcquisitionDetail extends Component {
                     <tbody>
                     {
                         uploadFileArray.map(item => (
-                            <tr>
+                            <tr key={item.key}>
                                 <td>{item.formLabel}</td>
                                 <td colSpan={3}>
                                     {

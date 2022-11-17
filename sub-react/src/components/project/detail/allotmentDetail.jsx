@@ -11,7 +11,7 @@ class AllotmentDetail extends Component {
 
     render() {
         let record = this.props.record || {};
-        let {projectBaseDTO, projectAllotmentDetailsDTO, projectFinancingDTO} = record;
+        let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectFinancingDTO = {}} = record;
         let allotmentRate = new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100;
         let uploadFileArray = [
             {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', node: projectBaseDTO},
@@ -114,7 +114,7 @@ class AllotmentDetail extends Component {
                                 <td colSpan={3}>
                                     {
                                         item.node[item.formName] && (item.node[item.formName].split(',').map((it, i) =>
-                                            <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                            <a key={i} target="_blank" style={{marginRight: 10}} className="goldLink"
                                                href={it}>{filterQueryString(it) ? filterQueryString(it) : ''}</a>))
                                     }
                                 </td>
