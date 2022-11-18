@@ -232,7 +232,7 @@ class WarrantManage extends Component {
                     total: res.data ? res.data.total : 0
                 });
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
                 this.setState({
                     dataList: [],
                     total: 0
@@ -267,7 +267,7 @@ class WarrantManage extends Component {
             if (res.code === '000000') {
                 return res.data;
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -308,7 +308,7 @@ class WarrantManage extends Component {
                 message.success(res.msg);
                 this.getList(this.state.tabsActiveKey);
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

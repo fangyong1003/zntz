@@ -1,0 +1,112 @@
+/* 项目申请-不良资产-配资处置申请-查看 */
+import React, {Component} from 'react';
+import '@/assets/css/public.scss';
+import Big from "big.js";
+import {filterThousands} from '@public/';
+import {Button} from "antd";
+import RepaymentRecordModal from "@/components/project/disposal/repaymentRecordModal";
+import DisposalRepayDetail from "@/components/project/disposal/detail/disposalRepayDetail";
+import DisposalExtensionDetail from "@/components/project/disposal/detail/disposalExtensionDetail";
+import AllotmentBasic from "@/components/project/detail/allotmentBasic";
+
+class AllotmentDisposalDetail extends Component {
+    componentDidMount() {
+        this.props.onRef && this.props.onRef(this);
+    }
+
+    openModal = (projectRepaymentZgDetailsDTOS) => {
+        this.$RepaymentRecordModal.openModal(projectRepaymentZgDetailsDTOS);
+    };
+
+    render() {
+        let record = this.props.details || {};
+        let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
+        let allotmentRate = new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100;
+
+        return (
+            <div>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>基础信息</p>
+                <table className="commonTable">
+                    <tbody>
+                    <tr>
+                        <td>项目名称</td>
+                        <td>{projectBaseDTO.name}</td>
+                        <td>处置方式</td>
+                        <td>{projectBaseDTO.operationType}</td>
+                    </tr>
+                    <tr>
+                        <td>资产包名称</td>
+                        <td>{projectAllotmentDetailsDTO.assetsName}</td>
+                        <td>交易金额（元）</td>
+                        <td>{filterThousands(projectBaseDTO.amount)}</td>
+                    </tr>
+                    <tr>
+                        <td>首付款金（元）</td>
+                        <td>{filterThousands(projectAllotmentDetailsDTO.firstAmount)}</td>
+                        <td>配资金额（元）</td>
+                        <td>{filterThousands(projectAllotmentDetailsDTO.allotmentAmount)}</td>
+                    </tr>
+                    <tr>
+                        <td>配资比例（%）</td>
+                        <td>{allotmentRate}</td>
+                        <td>配资期限（月）</td>
+                        <td>{projectAllotmentDetailsDTO.allotmentTerm}</td>
+                    </tr>
+                    <tr>
+                        <td>提前还款期限（月）</td>
+                        <td>{projectAllotmentDetailsDTO.prepaymentTerm}</td>
+                        <td>资金占用费（%/年）</td>
+                        <td>{projectAllotmentDetailsDTO.rate}</td>
+                    </tr>
+                    <tr>
+                        <td>资金占用费年计费天数</td>
+                        <td>{projectAllotmentDetailsDTO.rateYearDays}</td>
+                        <td>资金占用费还款方式</td>
+                        <td>{projectAllotmentDetailsDTO.repaymentMethod}</td>
+                    </tr>
+                    <tr>
+                        <td>管理费类型</td>
+                        <td>{projectAllotmentDetailsDTO.serviceFeeType}</td>
+                        <td>{`管理费率（${projectAllotmentDetailsDTO.serviceFeeRateUnit || '%/月'}）`}</td>
+                        <td>{projectAllotmentDetailsDTO.serviceFeeRate}</td>
+                    </tr>
+                    <tr>
+                        <td>管理费说明</td>
+                        <td>{projectAllotmentDetailsDTO.serviceFeeRemark}</td>
+                        <td>管理支付方式</td>
+                        <td>{projectAllotmentDetailsDTO.serviceFeePaymentMethod}</td>
+                    </tr>
+                    <tr>
+                        <td>交易结构模式</td>
+                        <td>{projectAllotmentDetailsDTO.transModel}</td>
+                        <td>债权流转次数</td>
+                        <td>{projectAllotmentDetailsDTO.debtTransNum}</td>
+                    </tr>
+                    <tr>
+                        <td>预计交易时间</td>
+                        <td>{projectAllotmentDetailsDTO.proTransDate}</td>
+                        <td>实还记录</td>
+                        <td><Button type="link" className="goldLink" size="small"
+                                    onClick={() => this.openModal(projectRepaymentZgDetailsDTOS)}>查看</Button></td>
+                    </tr>
+                    </tbody>
+                </table>
+                {
+                    projectBaseDTO.operationType === 'ALLOTMENT_REPAY' &&
+                    <DisposalRepayDetail record={record}/>
+                }
+                {
+                    projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' &&
+                    <DisposalExtensionDetail record={record}/>
+                }
+                {
+                    projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' &&
+                    <AllotmentBasic details={record} listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
+                }
+                <RepaymentRecordModal onRef={ref => this.$RepaymentRecordModal = ref}/>
+            </div>
+        );
+    }
+}
+
+export default AllotmentDisposalDetail;

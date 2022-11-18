@@ -39,7 +39,7 @@ class ApplyStop extends Component {
                     message.success(res.msg);
                     this.props.goBack(true);
                 } else {
-                    message.error(res.msg, 5);
+                    message.error(res.msg);
                 }
             });
         }).catch(errorInfo => {

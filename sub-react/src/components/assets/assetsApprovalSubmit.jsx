@@ -61,7 +61,7 @@ class AssetsApprovalSubmit extends Component {
             if (res.code === '000000') {
                 return res.data;
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

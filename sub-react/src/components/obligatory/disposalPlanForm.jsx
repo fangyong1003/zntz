@@ -170,7 +170,7 @@ class DisposalPlanForm extends Component {
                 this.setState({customerOptions: options});
             } else {
                 this.setState({customerOptions: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

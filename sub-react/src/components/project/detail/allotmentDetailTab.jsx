@@ -5,6 +5,7 @@ import '@/assets/css/public.scss';
 import AllotmentBasic from "@/components/project/detail/allotmentBasic";
 import TransBasic from "@/components/project/detail/transBasic";
 import SupplementBasic from "@/components/project/detail/supplementBasic";
+import AllotmentDisposalDetail from "@/components/project/disposal/detail/allotmentDisposalDetail";
 
 let {TabPane} = Tabs;
 
@@ -39,26 +40,30 @@ class AllotmentDetailTab extends Component {
 
         return (
             <div>
-                <Tabs defaultActiveKey="1" onChange={this.onTabsChange} className="common_tab_card"
-                      activeKey={this.state.tabsActiveKey}>
-                    <TabPane tab="基本信息" key="1">
-                        <AllotmentBasic details={record} listType={this.props.listType}
-                                        parWorkflowData={this.props.parWorkflowData}/>
-                    </TabPane>
-                    <TabPane tab="交易记录" key="2">
-                        <TransBasic onRef={ref => this.$TransBasic = ref} details={record}
-                                    listType={this.props.listType}
-                                    parWorkflowData={this.props.parWorkflowData}/>
-                    </TabPane>
-                    {
-                        this.getAllotment(projectBaseDTO.typeDetail) &&
-                        <TabPane tab="补充信息" key="3">
-                            <SupplementBasic onRef={ref => this.$SupplementBasic = ref} details={record}
-                                             listType={this.props.listType}
-                                             parWorkflowData={this.props.parWorkflowData}/>
-                        </TabPane>
-                    }
-                </Tabs>
+                {
+                    (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
+                        <AllotmentDisposalDetail details={record}/> :
+                        <Tabs defaultActiveKey="1" onChange={this.onTabsChange} className="common_tab_card"
+                              activeKey={this.state.tabsActiveKey}>
+                            <TabPane tab="基本信息" key="1">
+                                <AllotmentBasic details={record} listType={this.props.listType}
+                                                parWorkflowData={this.props.parWorkflowData}/>
+                            </TabPane>
+                            <TabPane tab="交易记录" key="2">
+                                <TransBasic onRef={ref => this.$TransBasic = ref} details={record}
+                                            listType={this.props.listType}
+                                            parWorkflowData={this.props.parWorkflowData}/>
+                            </TabPane>
+                            {
+                                this.getAllotment(projectBaseDTO.typeDetail) &&
+                                <TabPane tab="补充信息" key="3">
+                                    <SupplementBasic onRef={ref => this.$SupplementBasic = ref} details={record}
+                                                     listType={this.props.listType}
+                                                     parWorkflowData={this.props.parWorkflowData}/>
+                                </TabPane>
+                            }
+                        </Tabs>
+                }
             </div>
         );
     }

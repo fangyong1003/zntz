@@ -7,7 +7,7 @@ import * as API from '@/api/index';
 import UploadFile from "@/components/common/uploadFile";
 import Big from "big.js";
 import {filterQueryString} from '@public/';
-import AllotmentFormTrans from "./allotmentFormTrans";
+import AllotmentFormTrans from "@/components/project/allotmentFormTrans";
 
 let {TextArea} = Input;
 let timer = null;
@@ -96,7 +96,7 @@ class AllotmentForm extends Component {
         };
         let params = {...projectBase, ...projectFinancing, ...projectAllotment, ...materials, ...projectApply};
         this.props.setFieldsValue(params);
-        this.$AllotmentFormTrans.setServiceFeeRateUnit(projectAllotmentDetailsDTO.serviceFeeRateUnit)
+        this.$AllotmentFormTrans.setServiceFeeRateUnit(projectAllotmentDetailsDTO.serviceFeeRateUnit);
     };
     getFormValue = (values) => {
         let projectBaseForm = {
@@ -128,7 +128,7 @@ class AllotmentForm extends Component {
             debtOwnerInfo: this.formatUploadFile(values.debtOwnerInfo),
             creditMethod: values.creditMethod,
             exitMethod: values.exitMethod,
-            serviceFeeRateUnit: this.$AllotmentFormTrans.state.serviceFeeRateUnit
+            serviceFeeRateUnit: this.$AllotmentFormTrans.getServiceFeeRateUnit()
         };
         return {projectBaseForm, projectForm};
     };
@@ -188,7 +188,7 @@ class AllotmentForm extends Component {
                 this.setState({[`${type}Options`]: options});
             } else {
                 this.setState({[`${type}Options`]: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -267,7 +267,10 @@ class AllotmentForm extends Component {
                     </Col>
                 </Row>
                 <p className="fullScreenTitle">交易信息</p>
-                <AllotmentFormTrans onRef={ref => this.$AllotmentFormTrans = ref} calRate={this.calRate} showType='allotment'/>
+                <Row>
+                    <AllotmentFormTrans onRef={ref => this.$AllotmentFormTrans = ref} calRate={this.calRate}
+                                        showType="allotment"/>
+                </Row>
                 <p className="fullScreenTitle">材料附件</p>
                 <Row>
                     {

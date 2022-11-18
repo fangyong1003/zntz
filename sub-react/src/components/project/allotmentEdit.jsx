@@ -44,48 +44,47 @@ class AllotmentEdit extends Component {
     getAllotment = (typeDetail) => {
         return typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER';
     };
-    init = (modalType = 'add', record) => {
+    init = async (modalType = 'add', record, allotmentDetail) => {
         this.setState({record: record, modalType: modalType});
         if (modalType !== 'add') {
-            this.getAllotmentDetail(record).then(detail => {
-                if (detail) {
-                    let {projectBaseDTO = {}, previousDTO = {}, personDetailsDTOS = []} = detail;
-                    let projectBase = {
-                        projectNo: projectBaseDTO.projectNo,
-                        name: projectBaseDTO.name,
-                        type: projectBaseDTO.type,
-                        typeDetail: projectBaseDTO.typeDetail
+            let detail = modalType === 'disposalAcquisition' ? allotmentDetail : await this.getAllotmentDetail(record);
+            if (detail) {
+                let {projectBaseDTO = {}, previousDTO = {}, personDetailsDTOS = []} = detail;
+                let projectBase = {
+                    projectNo: projectBaseDTO.projectNo,
+                    name: projectBaseDTO.name,
+                    type: projectBaseDTO.type,
+                    typeDetail: projectBaseDTO.typeDetail
+                };
+                let managerList = personDetailsDTOS.filter(item => item.type === '主办');
+                let personApplyFormList = personDetailsDTOS.filter(item => item.type === '经办');
+                let personDetails = {};
+                if (managerList.length > 0) {
+                    personDetails = {
+                        operatorId: managerList[0].operatorId,
+                        operatorName: managerList[0].operatorName,
+                        operatorDeptId: managerList[0].operatorDeptId,
+                        operatorDeptName: managerList[0].operatorDeptName
                     };
-                    let managerList = personDetailsDTOS.filter(item => item.type === '主办');
-                    let personApplyFormList = personDetailsDTOS.filter(item => item.type === '经办');
-                    let personDetails = {}
-                    if(managerList.length > 0) {
-                        personDetails = {
-                            operatorId: managerList[0].operatorId,
-                            operatorName: managerList[0].operatorName,
-                            operatorDeptId: managerList[0].operatorDeptId,
-                            operatorDeptName: managerList[0].operatorDeptName
-                        };
-                    }
-                    this.props.setFieldsValue({...projectBase, ...previousDTO, ...personDetails});
-                    this.setState({personApplyFormList: personApplyFormList}, () => {
-                        this.initPersonApplyList();
-                    });
-                    if (this.getAllotment(projectBaseDTO.typeDetail)) {
-                        //配资类
-                        this.$AllotmentForm.init(detail);
-                    } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
-                        //不良资产收购
-                        this.$AcquisitionForm.init(detail);
-                    } else if (projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND') {
-                        //不良资产次级档证券收购
-                        this.$SecuritiesForm.init(detail);
-                    } else if (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') {
-                        //通道/管理业务
-                        this.$ManageForm.init(detail);
-                    }
                 }
-            });
+                this.props.setFieldsValue({...projectBase, ...previousDTO, ...personDetails});
+                this.setState({personApplyFormList: personApplyFormList}, () => {
+                    this.initPersonApplyList();
+                });
+                if (this.getAllotment(projectBaseDTO.typeDetail)) {
+                    //配资类
+                    this.$AllotmentForm.init(detail);
+                } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+                    //不良资产收购
+                    this.$AcquisitionForm.init(detail);
+                } else if (projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND') {
+                    //不良资产次级档证券收购
+                    this.$SecuritiesForm.init(detail);
+                } else if (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') {
+                    //通道/管理业务
+                    this.$ManageForm.init(detail);
+                }
+            }
         }
     };
     getAllotmentDetail = (rowData) => {
@@ -165,7 +164,7 @@ class AllotmentEdit extends Component {
             if (res.code === '000000') {
                 this.props.goBack(true);
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -255,7 +254,7 @@ class AllotmentEdit extends Component {
                 this.setState({assetPackageOptions: assetPackageOptions});
             } else {
                 this.setState({assetPackageOptions: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -274,7 +273,7 @@ class AllotmentEdit extends Component {
                 this.setState({[`${type}Options`]: options});
             } else {
                 this.setState({[`${type}Options`]: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -341,7 +340,7 @@ class AllotmentEdit extends Component {
             <div>
                 <Row>
                     {
-                        this.state.modalType !== 'add' &&
+                        (this.state.modalType !== 'add' && this.props.showType !== 'disposalAcquisition') &&
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="项目编号：" name="projectNo">
                                 <Input placeholder="请输入" disabled/>
@@ -356,7 +355,7 @@ class AllotmentEdit extends Component {
                                     options={this.state.assetPackageOptions}
                                     onSearch={value => this.selectSearch(value, 'assetPackage')}
                                     onChange={(value, option) => this.selectChange(value, option, 'assetPackage')}
-                                    disabled={this.state.modalType === 'update'}/>
+                                    disabled={this.state.modalType === 'update' || this.props.showType === 'disposalAcquisition'}/>
                         </Form.Item>
                     </Col>
                     <Col xl={{span: 8}} lg={{span: 12}}>

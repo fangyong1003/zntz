@@ -89,7 +89,7 @@ class DisposalReocrd extends Component {
                     total: res.data ? res.data.total : 0
                 });
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
                 this.setState({
                     dataList: [],
                     total: 0

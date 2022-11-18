@@ -92,7 +92,7 @@ class WarrantEdit extends Component {
                 this.setState({assetPackageOptions: assetPackageOptions});
             } else {
                 this.setState({assetPackageOptions: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -116,7 +116,7 @@ class WarrantEdit extends Component {
                 this.setState({obligorOptions: obligorOptions});
             } else {
                 this.setState({obligorOptions: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -168,7 +168,7 @@ class WarrantEdit extends Component {
             if (res.code === '000000') {
                 this.props.goBack(true);
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

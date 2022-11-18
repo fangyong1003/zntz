@@ -201,7 +201,7 @@ class TransBasic extends Component {
             if (res.code === '000000') {
                 this.setState({obligorRepaymentDataList: res.data ? res.data : []});
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
                 this.setState({obligorRepaymentDataList: []});
             }
         });

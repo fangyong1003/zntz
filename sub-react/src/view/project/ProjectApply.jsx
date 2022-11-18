@@ -1831,6 +1831,9 @@ class ProjectApply extends Component {
         }
         if (record.type === 'ALLOTMENT') {
             apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/apply`;
+            if(record.operationType === 'PROJECT_PA_ACQUISITION') {//配资转自营
+                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
+            }
         }
         API.GET(apiDetailPath, {projectApplyId: record.id}).then(async res => {
             if (res.code == '000000') {

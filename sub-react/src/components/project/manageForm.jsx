@@ -200,7 +200,7 @@ class ManageForm extends Component {
                 this.setState({[`${type}Options`]: options});
             } else {
                 this.setState({[`${type}Options`]: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

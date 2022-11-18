@@ -3,7 +3,7 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import * as API from '@api/index';
 import {Col, Pagination, Row, Table} from "antd";
-import {filterQueryString} from "../../contract/contractShow";
+import {filterQueryString} from '@public/';
 
 class SupplementBasic extends Component {
     state = {

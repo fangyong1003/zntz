@@ -75,7 +75,7 @@ class AssignorCustomerForm extends Component {
                 this.setState({[`${type}`]: options});
             } else {
                 this.setState({[`${type}`]: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

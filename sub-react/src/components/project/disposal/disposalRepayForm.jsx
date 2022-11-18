@@ -10,7 +10,7 @@ let {TextArea} = Input;
 let timer = null;
 
 class DisposalRepayForm extends Component {
-    repayFormRef = React.createRef();
+    formRef = React.createRef();
     state = {
         repaymentMethodOptions: [//还款类型
             {label: '按期还款', value: '按期还款'},
@@ -30,6 +30,13 @@ class DisposalRepayForm extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    init = (planPeriod) => {
+        let planPeriodOptions = [];
+        for (let i = 0; i < Number(planPeriod); i++) {
+            planPeriodOptions.push(i + 1);
+        }
+        this.setState({planPeriodOptions});
+    };
     validatorNumber = (rule, value, callback, reg) => {
         reg = reg ? reg : /^\d*(\.\d*)?$/;
         if (value === '' || value === undefined) {
@@ -45,12 +52,12 @@ class DisposalRepayForm extends Component {
         }
     };
     calAmount = () => {
-        let allValues = this.repayFormRef.current.getFieldsValue();
+        let allValues = this.formRef.current.getFieldsValue();
         //实还总额 = 还款本金 + 还款利息 + 还款服务费
         let totalAmount = new Big(allValues.principal || 0).plus(new Big(allValues.interest || 0)).plus(new Big(allValues.managementAmount || 0));
         //剩余金额 = 打款金额 - 实还总额
         let remainPrincipal = new Big(allValues.repayTotalAmount || 0).minus(new Big(totalAmount || 0));
-        this.repayFormRef.current.setFieldsValue({
+        this.formRef.current.setFieldsValue({
             totalAmount: Number(totalAmount).toFixed(2),
             remainPrincipal: Number(remainPrincipal).toFixed(2)
         });
@@ -63,7 +70,7 @@ class DisposalRepayForm extends Component {
             }, 500);
         } else {
             this.setState({staffOptions: []});
-            this.repayFormRef.current.setFieldsValue({
+            this.formRef.current.setFieldsValue({
                 repayOperatorId: '',
                 repayOperatorName: ''
             });
@@ -72,7 +79,7 @@ class DisposalRepayForm extends Component {
     selectChange = (value, option) => {
         option = option.info;
         if (value) {
-            this.repayFormRef.current.setFieldsValue({
+            this.formRef.current.setFieldsValue({
                 repayOperatorId: option.id,
                 repayOperatorName: option.name
             });
@@ -93,19 +100,19 @@ class DisposalRepayForm extends Component {
                 this.setState({staffOptions: options});
             } else {
                 this.setState({staffOptions: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
     uploadCallBack = (fileList, formName) => {
-        this.repayFormRef.current.setFieldsValue({[formName]: fileList});
+        this.formRef.current.setFieldsValue({[formName]: fileList});
     };
 
     render() {
         return (
             <div>
                 <p className="fullScreenTitle">还款信息</p>
-                <Form ref={this.repayFormRef} className="common_formStyle accountForm" labelWrap>
+                <Form ref={this.formRef} className="common_formStyle accountForm" labelWrap>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="还款类型：" name="repaymentMethod" rules={[{required: true, message: '不能为空'}]}>

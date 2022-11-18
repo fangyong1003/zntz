@@ -104,7 +104,7 @@ class ObligatoryRightEdit extends Component {
                 this.setState({assetPackageOptions: assetPackageOptions});
             } else {
                 this.setState({assetPackageOptions: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -169,7 +169,7 @@ class ObligatoryRightEdit extends Component {
             if (res.code === '000000') {
                 this.props.goBack(true);
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

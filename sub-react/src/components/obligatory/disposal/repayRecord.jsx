@@ -70,7 +70,7 @@ class RepayRecord extends Component {
                     dataList: res.data ? res.data : []
                 });
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
                 this.setState({
                     dataList: []
                 });

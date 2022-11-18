@@ -62,7 +62,7 @@ class DisposalRepayBasicForm extends Component {
                 this.setState({staffOptions: staffOptions});
             } else {
                 this.setState({staffOptions: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };

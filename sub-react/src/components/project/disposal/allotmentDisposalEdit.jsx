@@ -9,20 +9,26 @@ import {filterQueryString} from '@/public/';
 import AllotmentFormTrans from "@/components/project/allotmentFormTrans";
 import RepaymentRecordModal from "@/components/project/disposal/repaymentRecordModal";
 import DisposalRepayForm from "@/components/project/disposal/disposalRepayForm";
+import DisposalExtensionForm from "@/components/project/disposal/disposalExtensionForm";
+import DisposalAcquisitionForm from "@/components/project/disposal/disposalAcquisitionForm";
+
+let {TextArea} = Input;
 
 class AllotmentDisposalEdit extends Component {
     basicFormRef = React.createRef();
+    overFormRef = React.createRef();
     state = {
         record: {},
+        detail: {},
         projectRepaymentZgDetailsDTOS: {},
         loading: false,
         disposalMethodOptions: [//处置方式
-            {label: '还款确认', value: '还款确认'},
-            {label: '展期', value: '展期'},
-            {label: '配资转自营', value: '配资转自营'},
-            {label: '结清处置', value: '结清处置'}
+            {label: '还款确认', value: 'ALLOTMENT_REPAY'},
+            {label: '展期', value: 'PROJECT_PA_EXTENSION'},
+            {label: '配资转自营', value: 'PROJECT_PA_ACQUISITION'},
+            {label: '结清处置', value: 'PROJECT_PA_OVER'}
         ],
-        disposalMethod: '还款确认'
+        disposalMethod: 'ALLOTMENT_REPAY'
     };
 
     componentDidMount() {
@@ -41,9 +47,8 @@ class AllotmentDisposalEdit extends Component {
                     typeDetail: projectBaseDTO.typeDetail,
                     assetsNo: projectAllotmentDetailsDTO.assetsNo,
                     assetsName: projectAllotmentDetailsDTO.assetsName,
-                    disposalMethod: this.state.disposalMethod
+                    disposalMethod: projectBaseDTO.operationType || this.state.disposalMethod
                 };
-                //交易信息
                 let allotmentRate = new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100;
                 let projectAllotment = {
                     amount: projectBaseDTO.amount,
@@ -63,26 +68,32 @@ class AllotmentDisposalEdit extends Component {
                     debtTransNum: projectAllotmentDetailsDTO.debtTransNum,
                     proTransDate: projectAllotmentDetailsDTO.proTransDate ? moment(projectAllotmentDetailsDTO.proTransDate, 'YYYY-MM-DD') : ''
                 };
-                this.setState({projectRepaymentZgDetailsDTOS: projectRepaymentZgDetailsDTOS});
+                this.basicFormRef.current.setFieldsValue({...projectBase, ...projectAllotment});
+                this.$AllotmentFormTrans.setServiceFeeRateUnit(projectAllotmentDetailsDTO.serviceFeeRateUnit);
+                this.setState({projectRepaymentZgDetailsDTOS: projectRepaymentZgDetailsDTOS, detail: detail});
                 //退回编辑
                 if (record.processTaskType === 'START_NODE') {
-                    //todo
-                    this.setState({disposalMethod: record.disposalMethod});
-                    projectBase.disposalMethod = record.disposalMethod;
-                    if (record.disposalMethod === '还款确认') {
-                        let params = projectRepaymentZgDetailsDTOS;
+                    this.setState({disposalMethod: projectBaseDTO.operationType});
+                    projectBase.disposalMethod = projectBaseDTO.operationType;
+                    if (projectBase.disposalMethod === 'ALLOTMENT_REPAY') {
+                        let params = projectRepaymentZgDetailsDTOS.length > 0 ? projectRepaymentZgDetailsDTOS[0] : {};
                         params.repayTime = params.repayTime ? moment(params.repayTime, 'YYYY-MM-DD') : '';
                         this.$DisposalRepayForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
-                        this.$DisposalRepayForm.repayFormRef.current.setFieldsValue(params);
-                    } else if (record.disposalMethod === '展期') {
-
-                    } else if (record.disposalMethod === '配资转自营') {
-
-                    } else if (record.disposalMethod === '结清处置') {
-
+                        this.$DisposalRepayForm.formRef.current.setFieldsValue(params);
+                        this.$DisposalRepayForm.init(projectAllotmentDetailsDTO.planPeriod);
+                    } else if (projectBaseDTO.disposalMethod === 'PROJECT_PA_EXTENSION') {
+                        let params = record.projectExtensionDetailsDTO || {};
+                        params.processRemark = projectBaseDTO.processRemark;
+                        params.repayTime = params.repayTime ? moment(params.repayTime, 'YYYY-MM-DD') : '';
+                        this.$DisposalExtensionForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
+                        this.$DisposalExtensionForm.formRef.current.setFieldsValue(params);
+                        this.$DisposalExtensionForm.setServiceFeeRateUnit(params.serviceFeeRateUnit);
+                    } else if (projectBaseDTO.disposalMethod === 'PROJECT_PA_ACQUISITION') {
+                        this.$DisposalAcquisitionForm.init(record, detail);
+                    } else if (projectBaseDTO.disposalMethod === 'PROJECT_PA_OVER') {
+                        this.overFormRef.current.setFieldsValue({processRemark: projectBaseDTO.processRemark});
                     }
                 }
-                this.basicFormRef.current.setFieldsValue({...projectBase, ...projectAllotment});
             }
         });
     };
@@ -90,8 +101,13 @@ class AllotmentDisposalEdit extends Component {
         this.$RepaymentRecordModal.openModal(this.state.projectRepaymentZgDetailsDTOS);
     };
     getAllotmentDetail = (rowData) => {
-        let url = `/${API.ApiPath}/v1/project/allotment/details/apply`;
-        return API.GET(url, {projectApplyId: rowData.id}).then(async res => {
+        let url = `/${API.ApiPath}/v1/project/allotment/details`;
+        let params = {projectNo: rowData.projectNo};
+        if (rowData.processTaskType === 'START_NODE' && rowData.operationType === 'PROJECT_PA_ACQUISITION') {
+            url = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
+            params = {projectApplyId: rowData.id};
+        }
+        return API.GET(url, params).then(async res => {
             if (res.code === '000000') {
                 return res.data;
             } else {
@@ -100,69 +116,58 @@ class AllotmentDisposalEdit extends Component {
         });
     };
     disposalMethodChange = (value) => {
-        this.setState({disposalMethod: value});
+        this.setState({disposalMethod: value}, () => {
+            if (value === 'ALLOTMENT_REPAY') {
+                this.$DisposalRepayForm.formRef.current.resetFields();
+            } else if (value === 'PROJECT_PA_EXTENSION') {
+                this.$DisposalExtensionForm.formRef.current.resetFields();
+            } else if (value === 'PROJECT_PA_ACQUISITION') {
+                this.$DisposalAcquisitionForm.formRef.current.resetFields();
+                this.$DisposalAcquisitionForm.init(this.state.record, this.state.detail);
+            } else if (value === 'PROJECT_PA_OVER') {
+                this.overFormRef.current.resetFields();
+            }
+        });
         this.basicFormRef.current.setFieldsValue({disposalMethod: value});
-        if (value === '还款确认') {
-            this.$DisposalRepayForm.repayFormRef.current.resetFields();
-        } else if (value === '展期') {
-
-        } else if (value === '配资转自营') {
-
-        } else if (value === '结清处置') {
-
-        }
     };
     submitApply = async () => {
         try {
+            let params = {projectNo: this.state.record.projectNo}, url = '';
             let values = await this.basicFormRef.current.validateFields();
-            if (values.disposalMethod === '还款确认') {
-                await this.$DisposalRepayForm.repayFormRef.current.validateFields();
-            } else if (values.disposalMethod === '展期') {
-
-            } else if (values.disposalMethod === '配资转自营') {
-
-            } else if (values.disposalMethod === '结清处置') {
-
-            }
-            let params = {};
-            if (values.disposalMethod === '还款确认') {
-                params = this.$DisposalRepayForm.repayFormRef.current.getFieldsValue();
+            if (values.disposalMethod === 'ALLOTMENT_REPAY') {
+                url = `/${API.ApiPath}/v1/project/apply/allotment/repay`;
+                await this.$DisposalRepayForm.formRef.current.validateFields();
+                params = this.$DisposalRepayForm.formRef.current.getFieldsValue();
                 params.repayTime = params.repayTime ? moment(params.repayTime).format('YYYY-MM-DD') : '';
                 this.$DisposalRepayForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.formatUploadFile(params[`${item.formName}`]));
-            } else if (values.disposalMethod === '展期') {
-
-            } else if (values.disposalMethod === '配资转自营') {
-
-            } else if (values.disposalMethod === '结清处置') {
-
+            } else if (values.disposalMethod === 'PROJECT_PA_EXTENSION') {
+                url = `/${API.ApiPath}/v1/project/apply/allotment/extension`;
+                await this.$DisposalExtensionForm.formRef.current.validateFields();
+                params = this.$DisposalExtensionForm.formRef.current.getFieldsValue();
+                params.repayTime = params.repayTime ? moment(params.repayTime).format('YYYY-MM-DD') : '';
+                this.$DisposalExtensionForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.formatUploadFile(params[`${item.formName}`]));
+            } else if (values.disposalMethod === 'PROJECT_PA_ACQUISITION') {
+                url = `/${API.ApiPath}/v1/project/apply/allotment/acquisition`;
+                await this.$DisposalAcquisitionForm.formRef.current.validateFields();
+                params = this.$DisposalAcquisitionForm.getFormValue();
+                params.oldProjectNo = values.projectNo;
+            } else if (values.disposalMethod === 'PROJECT_PA_OVER') {
+                url = `/${API.ApiPath}/v1/project/apply/allotment/settle`;
+                await this.overFormRef.current.validateFields();
+                params = this.overFormRef.current.getFieldsValue();
             }
             this.setState({loading: true});
-            this.submit(params);
+            API.POST(url, params).then((res) => {
+                this.setState({loading: false});
+                if (res.code === '000000') {
+                    this.props.goBack(true);
+                } else {
+                    message.error(res.msg);
+                }
+            });
         } catch (e) {
             console.log(e);
         }
-    };
-    submit = (values) => {
-        let params = JSON.parse(JSON.stringify(values));
-        let url = '';
-        if (values.disposalMethod === '还款确认') {
-            url = `/${API.ApiPath}/v1/project/apply/allotment/repay`;
-        } else if (values.disposalMethod === '展期') {
-            url = `/${API.ApiPath}/v1/project/apply/allotment/extension`;
-        } else if (values.disposalMethod === '配资转自营') {
-            url = `/${API.ApiPath}/v1/project/apply/allotment/acquisition`;
-        } else if (values.disposalMethod === '结清处置') {
-            url = `/${API.ApiPath}/v1/project/apply/allotment/settle`;
-        }
-        this.setState({loading: true});
-        API.POST(url, params).then((res) => {
-            this.setState({loading: false});
-            if (res.code === '000000') {
-                this.props.goBack(true);
-            } else {
-                message.error(res.msg, 5);
-            }
-        });
     };
     initUploadFile = (file, formName) => {
         let fileList = [];
@@ -203,19 +208,37 @@ class AllotmentDisposalEdit extends Component {
                                 <Input placeholder="请输入" disabled/>
                             </Form.Item>
                         </Col>
+                        <AllotmentFormTrans onRef={ref => this.$AllotmentFormTrans = ref} showType="allotmentDisposal"/>
+                        <Col xl={{span: 8}} lg={{span: 12}}>
+                            <Form.Item label="实还记录：">
+                                <Button type="link" className="goldLink" size="small"
+                                        onClick={this.openModal}>查看</Button>
+                            </Form.Item>
+                        </Col>
                     </Row>
-                    <AllotmentFormTrans onRef={ref => this.$AllotmentFormTrans = ref} calRate={this.calRate}
-                                        showType="allotmentDisposal"/>
-                    <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="实还记录：">
-                            <Button type="link" className="goldLink" size="small"
-                                    onClick={this.openModal}>查看</Button>
-                        </Form.Item>
-                    </Col>
                 </Form>
                 {/*还款确认*/
-                    this.state.disposalMethod === '还款确认' &&
+                    this.state.disposalMethod === 'ALLOTMENT_REPAY' &&
                     <DisposalRepayForm onRef={ref => this.$DisposalRepayForm = ref}/>
+                }
+                {/*展期申请*/
+                    this.state.disposalMethod === 'PROJECT_PA_EXTENSION' &&
+                    <DisposalExtensionForm onRef={ref => this.$DisposalExtensionForm = ref}/>
+                }
+                {/*配资转自营*/
+                    this.state.disposalMethod === 'PROJECT_PA_ACQUISITION' &&
+                    <DisposalAcquisitionForm onRef={ref => this.$DisposalAcquisitionForm = ref}/>
+                }
+                {/*结清*/
+                    this.state.disposalMethod === 'PROJECT_PA_OVER' &&
+                    <Form ref={this.overFormRef} className="common_formStyle accountForm" labelWrap>
+                        <Col span={24}>
+                            <Form.Item label="申请说明：" name="processRemark" className="textareaForm"
+                                       rules={[{required: true, message: '不能为空'}]}>
+                                <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
+                            </Form.Item>
+                        </Col>
+                    </Form>
                 }
                 <div className="FuscreenFooter">
                     <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>

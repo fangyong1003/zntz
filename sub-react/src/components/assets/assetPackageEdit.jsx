@@ -136,7 +136,7 @@ class AssetPackageEdit extends Component {
                 this.setState({[`${type}`]: options});
             } else {
                 this.setState({[`${type}`]: []});
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
@@ -191,7 +191,7 @@ class AssetPackageEdit extends Component {
             if (res.code === '000000') {
                 this.props.goBack(true);
             } else {
-                message.error(res.msg, 5);
+                message.error(res.msg);
             }
         });
     };
