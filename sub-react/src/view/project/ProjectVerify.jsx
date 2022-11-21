@@ -205,6 +205,12 @@ class ProjectVerify extends Component {
                                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
                                 break
                         }
+                        if (record.type === 'ALLOTMENT') {
+                            apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/apply`;
+                            if(record.operationType === 'PROJECT_PA_ACQUISITION') {//配资转自营
+                                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
+                            }
+                        }
                         API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
                             if(res.code=='000000'){
                                 this.setState({detailMsg:res.data})
@@ -234,7 +240,7 @@ class ProjectVerify extends Component {
                             showToggle:3,
                             workflowData:res.data||{},
                         },()=>{
-                            if(record.operationType=='ADD_UPDATE'){
+                            if(record.operationType=='ADD_UPDATE' || record.operationType=='ALLOTMENT_REPAY' || record.operationType=='PROJECT_PA_EXTENSION' || record.operationType=='PROJECT_PA_ACQUISITION' || record.operationType=='PROJECT_PA_OVER'){
                                 this.getProjectDetail(record,2);
                             }else if(record.operationType=='OVER'){
                                 API.GET(`/${API.ApiPath}/v1/project/over/apply/view`,{
@@ -299,7 +305,7 @@ class ProjectVerify extends Component {
             url = `/${API.ApiPath}/v1/project/repayment/approval`;
         }else if(this.state.rowData.operationType=='OVER'){
             url = `/${API.ApiPath}/v1/project/over/approval`;
-        }else if(this.state.rowData.operationType=='ADD_UPDATE'){
+        }else if(this.state.rowData.operationType=='ADD_UPDATE' || this.state.rowData.operationType=='ALLOTMENT_REPAY' || this.state.rowData.operationType=='PROJECT_PA_EXTENSION' || this.state.rowData.operationType=='PROJECT_PA_ACQUISITION' || this.state.rowData.operationType=='PROJECT_PA_OVER'){
             url = `/${API.ApiPath}/v1/project/approval/execute`;
         }
         // 上传批单和生成批单节点
@@ -398,10 +404,12 @@ class ProjectVerify extends Component {
         })
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
-        this.getRepayDetail(record);
-        this.getFinanceDetail(record);
-        this.getContractDetail(record);
-        this.getOverDetail(record);
+        if (record.type !== 'ALLOTMENT') {
+            this.getRepayDetail(record);
+            this.getFinanceDetail(record);
+            this.getContractDetail(record);
+            this.getOverDetail(record);
+        }
         this.$Records.getList(record.processId);
     }  
     getProjectDetail = (record,type) => {//项目信息
@@ -432,6 +440,12 @@ class ProjectVerify extends Component {
             case 'JJ_FUND'://证券投资基金
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
                 break
+        }
+        if (record.type === 'ALLOTMENT') {
+            apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/apply`;
+            if(record.operationType === 'PROJECT_PA_ACQUISITION') {//配资转自营
+                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
+            }
         }
         API.GET(apiDetailPath,{projectApplyId:record.id}).then(async res=>{
             if(res.code=='000000'){
@@ -550,7 +564,6 @@ class ProjectVerify extends Component {
             total:0,
             listData:[],
             tabKey:key,
-            pageNum:1,
             searchFormValue:clearForm,
         },()=>this.getList())
     }
@@ -663,7 +676,7 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display:`${this.state.showToggle==3?'':'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     {
-                        this.state.rowData.operationType=='ADD_UPDATE'?
+                        (this.state.rowData.operationType=='ADD_UPDATE' || this.state.rowData.operationType=='ALLOTMENT_REPAY' || this.state.rowData.operationType=='PROJECT_PA_EXTENSION' || this.state.rowData.operationType=='PROJECT_PA_ACQUISITION' || this.state.rowData.operationType=='PROJECT_PA_OVER')?
                         <>
                             {
                                 // 下载控股审批单、生成审批通知书

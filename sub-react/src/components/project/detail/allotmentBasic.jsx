@@ -148,8 +148,31 @@ class AllotmentBasic extends Component {
                     (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') &&
                     <ManageDetail record={record}/>
                 }
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>申请信息</p>
                 <table className="commonTable">
                     <tbody>
+                    {/*配资类*/
+                        this.getAllotment(projectBaseDTO.typeDetail) &&
+                        <tr>
+                            <td>增信措施</td>
+                            <td colSpan="3">{projectDetails.creditMethod}</td>
+                        </tr>
+                    }
+                    {/*配资类、通道/管理业务*/
+                        projectBaseDTO.typeDetail !== 'PA_ACQUISITION' && projectBaseDTO.typeDetail !== 'PA_SUBORDINATED_BOND' &&
+                        <tr>
+                            <td>退出方案</td>
+                            <td colSpan="3">{projectDetails.exitMethod}</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td>特殊事项</td>
+                        <td colSpan="3">{projectBaseDTO.specialRemark}</td>
+                    </tr>
+                    <tr>
+                        <td>申请说明</td>
+                        <td colSpan="3">{projectBaseDTO.processRemark}</td>
+                    </tr>
                     <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
                                  detailMsg={record}/>
                     </tbody>

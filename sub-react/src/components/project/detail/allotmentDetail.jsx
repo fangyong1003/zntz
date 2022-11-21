@@ -71,27 +71,6 @@ class AllotmentDetail extends Component {
                     }
                     </tbody>
                 </table>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>申请信息</p>
-                <table className="commonTable">
-                    <tbody>
-                    <tr>
-                        <td>增信措施</td>
-                        <td colSpan="3">{projectAllotmentDetailsDTO.creditMethod}</td>
-                    </tr>
-                    <tr>
-                        <td>退出方案</td>
-                        <td colSpan="3">{projectAllotmentDetailsDTO.exitMethod}</td>
-                    </tr>
-                    <tr>
-                        <td>特殊事项</td>
-                        <td colSpan="3">{projectBaseDTO.specialRemark}</td>
-                    </tr>
-                    <tr>
-                        <td>申请说明</td>
-                        <td colSpan="3">{projectBaseDTO.processRemark}</td>
-                    </tr>
-                    </tbody>
-                </table>
             </div>
         );
     }

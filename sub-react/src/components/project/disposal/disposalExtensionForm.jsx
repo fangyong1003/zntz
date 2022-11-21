@@ -81,29 +81,29 @@ class DisposalExtensionForm extends Component {
                                 <DatePicker format="YYYY-MM-DD"/>
                             </Form.Item>
                         </Col>
-                        <p className="fullScreenTitle">材料附件</p>
-                        <Row>
-                            {
-                                this.state.uploadFileArray.map(item => (
-                                    <Col xl={{span: 8}} lg={{span: 12}} key={item.key}>
-                                        <Form.Item label={item.formLabel} name={item.formName}>
-                                            <UploadFile onRef={ref => this[`${item.refName}`] = ref}
-                                                        maxCount={item.maxCount || 10}
-                                                        uploadCallBack={fileList => {
-                                                            this.uploadCallBack(fileList, item.formName);
-                                                        }}/>
-                                        </Form.Item>
-                                    </Col>
-                                ))
-                            }
-                        </Row>
-                        <Col span={24}>
-                            <Form.Item label="申请说明：" name="processRemark" className="textareaForm"
-                                       rules={[{required: true, message: '不能为空'}]}>
-                                <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
-                            </Form.Item>
-                        </Col>
                     </Row>
+                    <p className="fullScreenTitle">材料附件</p>
+                    <Row>
+                        {
+                            this.state.uploadFileArray.map(item => (
+                                <Col xl={{span: 8}} lg={{span: 12}} key={item.key}>
+                                    <Form.Item label={item.formLabel} name={item.formName}>
+                                        <UploadFile onRef={ref => this[`${item.refName}`] = ref}
+                                                    maxCount={item.maxCount || 10}
+                                                    uploadCallBack={fileList => {
+                                                        this.uploadCallBack(fileList, item.formName);
+                                                    }}/>
+                                    </Form.Item>
+                                </Col>
+                            ))
+                        }
+                    </Row>
+                    <Col span={24}>
+                        <Form.Item label="申请说明：" name="processRemark" className="textareaForm"
+                                   rules={[{required: true, message: '不能为空'}]}>
+                            <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
+                        </Form.Item>
+                    </Col>
                 </Form>
             </div>
         );

@@ -5,13 +5,12 @@ import '@assets/css/public.scss'
 import ProjectLgsWtdk from '@view/project/ProjectLgsWtdk.jsx'
 import ProjectLgsKzz from '@view/project/ProjectLgsKzz.jsx'
 import ProjectLgsKjz from '@view/project/ProjectLgsKjz.jsx'
-
 import ProjectGqFss from '@view/project/ProjectGqFss.jsx'
 import ProjectGqEjdt from '@view/project/ProjectGqEjdt.jsx'
-
 import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
-
 import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
+import AllotmentDisposalDetail from "@/components/project/disposal/detail/allotmentDisposalDetail";
+import AllotmentBasic from "@/components/project/detail/allotmentBasic";
 
 import { filterQueryString, dateTime } from '@public/'
 export default class VerifyDetail extends Component {
@@ -19,6 +18,7 @@ export default class VerifyDetail extends Component {
         const detailMsg = this.props.detailMsg || {};
         const parWorkflowData = this.props.parWorkflowData || {};
         const countMsg = this.props.countMsg || {};
+        let projectBaseDTO = detailMsg.projectBaseDTO || {};
         return(
             <div>
                 {
@@ -48,6 +48,13 @@ export default class VerifyDetail extends Component {
                 {
                     // 证券投资基金
                     detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg} parWorkflowData={parWorkflowData} listType="verifyType"/>:null
+                }
+                {
+                    //不良资产
+                    projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' &&
+                    (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
+                        <AllotmentDisposalDetail details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} /> :
+                        <AllotmentBasic details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} />
                 }
                 {
                     detailMsg.supplementList&&detailMsg.supplementList.length>0?<>

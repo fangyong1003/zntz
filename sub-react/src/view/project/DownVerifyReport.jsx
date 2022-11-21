@@ -9,13 +9,13 @@ import * as API from '@api/index'
 import ProjectLgsWtdk from '@view/project/ProjectLgsWtdk.jsx'
 import ProjectLgsKzz from '@view/project/ProjectLgsKzz.jsx'
 import ProjectLgsKjz from '@view/project/ProjectLgsKjz.jsx'
-
 import ProjectGqFss from '@view/project/ProjectGqFss.jsx'
 import ProjectGqEjdt from '@view/project/ProjectGqEjdt.jsx'
-
 import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
-
 import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
+import AllotmentDisposalDetail from "@/components/project/disposal/detail/allotmentDisposalDetail";
+import AllotmentBasic from "@/components/project/detail/allotmentBasic";
+
 const { TextArea } = Input;
 export default class downVerifyReport extends Component {
     submitformRef = React.createRef();
@@ -51,6 +51,7 @@ export default class downVerifyReport extends Component {
     render(){
         const detailMsg = this.props.detailMsg || {};
         const parWorkflowData = this.props.workflowData || {};
+        let projectBaseDTO = detailMsg.projectBaseDTO || {};
         const fileChange = info => {
             if(info.file.status === 'error'){
                 message.error('上传失败')
@@ -97,6 +98,13 @@ export default class downVerifyReport extends Component {
                 {
                     // 证券投资基金
                     detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg}/>:null
+                }
+                {
+                    //不良资产
+                    projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' &&
+                    (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
+                    <AllotmentDisposalDetail details={detailMsg} listType="verifyType"/> :
+                    <AllotmentBasic details={detailMsg} listType="verifyType"/>
                 }
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {

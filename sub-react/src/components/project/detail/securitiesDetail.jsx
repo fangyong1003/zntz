@@ -12,7 +12,7 @@ class SecuritiesDetail extends Component {
 
     getScaleTr = (type, securitiesDetails) => {
         return (
-            <tr>
+            <tr key={type}>
                 <td>{type === 'first' ? '优先档' : '次级档'}</td>
                 <td>{securitiesDetails[`${type}Scale`]}</td>
                 <td>{securitiesDetails[`${type}Ratio`]}</td>
@@ -26,14 +26,16 @@ class SecuritiesDetail extends Component {
     initScale = (securitiesDetails) => {
         let firstScale = this.getScaleTr('first', securitiesDetails);
         let secondScale = this.getScaleTr('second', securitiesDetails);
-        let total = <tr>
+        let totalScale = new Big(securitiesDetails.firstScale || 0).plus(new Big(securitiesDetails.secondScale || 0)).toFixed(2);
+        let totalRatio = new Big(securitiesDetails.firstRatio || 0).plus(new Big(securitiesDetails.secondRatio || 0)).toFixed(2);
+        let total = <tr key="total">
             <td>合计</td>
-            <td>{new Big(securitiesDetails.firstScale || 0).plus(new Big(securitiesDetails.secondScale || 0))}</td>
-            <td>{new Big(securitiesDetails.firstRatio || 0).plus(new Big(securitiesDetails.secondRatio || 0))}</td>
+            <td>{filterThousands(totalScale)}</td>
+            <td>{filterThousands(totalRatio)}</td>
             <td>——</td>
-            <td/>
-            <td/>
-            <td/>
+            <td>——</td>
+            <td>——</td>
+            <td>——</td>
         </tr>;
         return [firstScale, secondScale, total];
     };
@@ -92,7 +94,7 @@ class SecuritiesDetail extends Component {
                     </tr>
                     </tbody>
                 </table>
-                <table className="commonTableLine commonTableFixed">
+                <table className="commonTableLine commonTableFixed" style={{marginTop: '20px'}}>
                     <tbody>
                     <tr className="titleLine">
                         <td>分层结构</td>
@@ -106,7 +108,7 @@ class SecuritiesDetail extends Component {
                     {this.initScale(securitiesAcquisition)}
                     </tbody>
                 </table>
-                <p className="fullScreenTitle">ABS基础资产池信息</p>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>ABS基础资产池信息</p>
                 <table className="commonTable">
                     <tbody>
                     <tr>
@@ -168,19 +170,6 @@ class SecuritiesDetail extends Component {
                             </tr>
                         ))
                     }
-                    </tbody>
-                </table>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>申请信息</p>
-                <table className="commonTable">
-                    <tbody>
-                    <tr>
-                        <td>特殊事项</td>
-                        <td colSpan="3">{projectBaseDTO.specialRemark}</td>
-                    </tr>
-                    <tr>
-                        <td>申请说明</td>
-                        <td colSpan="3">{projectBaseDTO.processRemark}</td>
-                    </tr>
                     </tbody>
                 </table>
             </div>

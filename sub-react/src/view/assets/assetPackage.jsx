@@ -295,6 +295,8 @@ class AssetPackage extends Component {
                     this.setState({
                         showToggle: 3,
                         rowData: detail
+                    }, () => {
+                        this.$AssetPackageDetail.init();
                     });
                 }
             });
@@ -411,7 +413,8 @@ class AssetPackage extends Component {
                 }
                 {
                     this.state.showToggle === 3 &&
-                    <AssetPackageDetail record={this.state.rowData}
+                    <AssetPackageDetail onRef={ref => this.$AssetPackageDetail = ref}
+                                        record={this.state.rowData}
                                         goBack={isQuery => {
                                             this.goBack(isQuery);
                                         }}/>

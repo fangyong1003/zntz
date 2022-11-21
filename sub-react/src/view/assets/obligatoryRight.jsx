@@ -344,25 +344,19 @@ class ObligatoryRight extends Component {
     };
     openModal = (type, record, tabType) => {
         if (type === 'stop') {
-            this.setState({
-                showToggle: 4
-            }, () => {
+            this.setState({showToggle: 4}, () => {
                 this.$ApplyStop.init(record, {url: `/${API.ApiPath}/v1/obligor/apply/stop`, method: 'GET'});
             });
         } else if (type === 'detail') {
             this.getDetail(record, tabType).then((detail) => {
                 if (detail) {
                     if (tabType === 'transApply') {
-                        this.setState({
-                            showToggle: 7,
-                            rowData: detail
-                        }, () => {
+                        this.setState({showToggle: 7, rowData: detail}, () => {
                             this.$TransDetail.init(detail);
                         });
                     } else {
-                        this.setState({
-                            showToggle: 5,
-                            rowData: detail
+                        this.setState({showToggle: 5, rowData: detail}, () => {
+                            this.$ObligatoryRightDetail.init(record);
                         });
                     }
                 }
@@ -496,8 +490,9 @@ class ObligatoryRight extends Component {
                 }
                 {
                     this.state.showToggle === 5 &&
-                    <ObligatoryRightDetail record={this.state.rowData}
-                                           showType='obligatory'
+                    <ObligatoryRightDetail onRef={ref => this.$ObligatoryRightDetail = ref}
+                                           record={this.state.rowData}
+                                           showType="obligatory"
                                            goBack={isQuery => {
                                                this.goBack(isQuery);
                                            }}/>

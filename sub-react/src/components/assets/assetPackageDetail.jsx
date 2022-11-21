@@ -5,6 +5,7 @@ import '@/assets/css/public.scss';
 import ObligatoryRightList from "@/components/obligatory/obligatoryRightList";
 import WorkReportsList from "@/components/assets/workReportsList";
 import AssetPackageDetailBasic from "@/components/assets/assetPackageDetailBasic";
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx';
 
 const {TabPane} = Tabs;
 
@@ -17,6 +18,11 @@ class AssetPackageDetail extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    init = () => {
+        if (this.state.tabsActiveKey === '1') {
+            this.$WorkFlowRd && this.$WorkFlowRd.getList(this.props.record.processId);
+        }
+    };
     onTabsChange = (activeKey) => {
         this.setState({
             tabsActiveKey: activeKey
@@ -37,6 +43,9 @@ class AssetPackageDetail extends Component {
                       onChange={this.onTabsChange}>
                     <TabPane tab="基本信息" key="1">
                         <AssetPackageDetailBasic record={record}/>
+                        {/*审批记录*/}
+                        <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>
+                        <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>
                         <div className="FuscreenFooter">
                             <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
                         </div>

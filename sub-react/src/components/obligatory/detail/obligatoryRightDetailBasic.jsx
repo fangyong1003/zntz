@@ -130,13 +130,13 @@ class ObligatoryRightDetailBasic extends Component {
                 </table>
                 {/*计划处置方案信息,代理信息*/}
                 <DisposalPlanDetail record={record}/>
-                {
-                    this.props.showType !== 'assetPackage' &&
-                    <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
-                    </div>
+                {/*{*/}
+                {/*    this.props.showType !== 'assetPackage' &&*/}
+                {/*    <div className="FuscreenFooter">*/}
+                {/*        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>*/}
+                {/*    </div>*/}
 
-                }
+                {/*}*/}
             </div>
         );
     }

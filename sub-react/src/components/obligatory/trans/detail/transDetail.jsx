@@ -6,6 +6,7 @@ import {filterQueryString} from '@public/';
 import ObligorsForm from "@/components/obligatory/trans/obligorsForm";
 import AssigneeCustomerDetail from "@/components/obligatory/trans/detail/assigneeCustomerDetail";
 import AssignorCustomerDetail from "@/components/obligatory/trans/detail/assignorCustomerDetail";
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx';
 
 class TransDetail extends Component {
     state = {
@@ -19,6 +20,9 @@ class TransDetail extends Component {
     init = (record) => {
         this.setState({record: record});
         this.$ObligorsForm && this.$ObligorsForm.init(record);
+        if (this.props.showType === 'obligatory') {
+            this.$WorkFlowRd && this.$WorkFlowRd.getList(record.processId);
+        }
     };
 
     render() {
@@ -82,8 +86,12 @@ class TransDetail extends Component {
                 </table>
                 {
                     this.props.showType === 'obligatory' &&
-                    <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                    <div>
+                        <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>
+                        <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>
+                        <div className="FuscreenFooter">
+                            <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                        </div>
                     </div>
                 }
             </div>

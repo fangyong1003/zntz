@@ -72,26 +72,13 @@ class AcquisitionDetail extends Component {
                                 <td colSpan={3}>
                                     {
                                         item.node[item.formName] && (item.node[item.formName].split(',').map((it, i) =>
-                                            <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                            <a key={i} target="_blank" style={{marginRight: 10}} className="goldLink"
                                                href={it}>{filterQueryString(it) ? filterQueryString(it) : ''}</a>))
                                     }
                                 </td>
                             </tr>
                         ))
                     }
-                    </tbody>
-                </table>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>申请信息</p>
-                <table className="commonTable">
-                    <tbody>
-                    <tr>
-                        <td>特殊事项</td>
-                        <td colSpan="3">{projectBaseDTO.specialRemark}</td>
-                    </tr>
-                    <tr>
-                        <td>申请说明</td>
-                        <td colSpan="3">{projectBaseDTO.processRemark}</td>
-                    </tr>
                     </tbody>
                 </table>
             </div>

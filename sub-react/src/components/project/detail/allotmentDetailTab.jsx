@@ -42,7 +42,8 @@ class AllotmentDetailTab extends Component {
             <div>
                 {
                     (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
-                        <AllotmentDisposalDetail details={record}/> :
+                        <AllotmentDisposalDetail details={record} listType={this.props.listType}
+                                                 parWorkflowData={this.props.parWorkflowData}/> :
                         <Tabs defaultActiveKey="1" onChange={this.onTabsChange} className="common_tab_card"
                               activeKey={this.state.tabsActiveKey}>
                             <TabPane tab="基本信息" key="1">

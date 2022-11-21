@@ -217,10 +217,12 @@ class ProjectApply extends Component {
         })
         this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
-        this.getRepayDetail(record);
-        this.getFinanceDetail(record);
-        this.getContractDetail(record);
-        this.getOverDetail(record);
+        if (record.type !== 'ALLOTMENT') {
+            this.getRepayDetail(record);
+            this.getFinanceDetail(record);
+            this.getContractDetail(record);
+            this.getOverDetail(record);
+        }
         if(this.$Recordss){
             this.$Recordss.getList(record.processId);
         }
@@ -253,6 +255,12 @@ class ProjectApply extends Component {
             case 'JJ_FUND'://证券投资基金
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/securities/fund`;
                 break
+        }
+        if (record.type === 'ALLOTMENT') {
+            apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details`;
+            if(record.operationType === 'PROJECT_PA_ACQUISITION') {//配资转自营
+                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition`;
+            }
         }
         API.GET(apiDetailPath,{projectNo:record.projectNo}).then(async res=>{
             if(res.code=='000000'){
@@ -345,7 +353,6 @@ class ProjectApply extends Component {
             total:0,
             listData:[],
             tabKey:key,
-            pageNum:1,
         },()=>this.getList())
     }
 	render(){
