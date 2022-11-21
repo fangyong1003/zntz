@@ -204,13 +204,13 @@ class AssetPackage extends Component {
         });
     };
     onTabsChange = (activeKey) => {
-        this[`queryFormRef${activeKey}`].current.resetFields();
         this.setState({
             tabsActiveKey: activeKey,
             dataList: [],
             total: 0,
             [`pageNum${activeKey}`]: 1
         }, () => {
+            this[`queryFormRef${activeKey}`].current.resetFields();
             this.getList(activeKey);
         });
     };
@@ -242,11 +242,6 @@ class AssetPackage extends Component {
     };
     resets = () => {
         this[`queryFormRef${this.state.tabsActiveKey}`].current.resetFields();
-        this.setState({
-            [`pageNum${this.state.tabsActiveKey}`]: 1
-        }, () => this.getList(this.state.tabsActiveKey));
-    };
-    search = () => {
         this.setState({
             [`pageNum${this.state.tabsActiveKey}`]: 1
         }, () => this.getList(this.state.tabsActiveKey));
@@ -329,76 +324,71 @@ class AssetPackage extends Component {
                         {
                             this.state.tabPaneArray.map(item => (
                                 <TabPane tab={item.tabName} key={item.key}>
-                                    {
-                                        <div>
-                                            <Card bordered={false} className="common_cardStyle noHover">
-                                                <Form layout="inline" ref={this[`queryFormRef${item.key}`]} name="query"
-                                                      initialValues={{
-                                                          searchName: '',
-                                                          assetsType: '',
-                                                          acquisitionMethod: '',
-                                                          applyStatus: ''
-                                                      }}
-                                                      onFinish={this.search}>
-                                                    <Row style={{width: '100%'}}>
-                                                        <Form.Item name="searchName" label="名称">
-                                                            <Input placeholder="请输入资产包编号/资产包/前手名称"/>
-                                                        </Form.Item>
-                                                        <Form.Item label="业务类型：" name="assetsType">
-                                                            <Select options={this.state.assetsTypeOptions}
-                                                                    defaultValue=""/>
-                                                        </Form.Item>
-                                                        <Form.Item label="收购方式：" name="acquisitionMethod">
-                                                            <Select options={this.state.acquisitionMethodOptions}
-                                                                    defaultValue=""/>
-                                                        </Form.Item>
-                                                        {
-                                                            item.key === '1' &&
-                                                            <Form.Item label="状态：" name="applyStatus">
-                                                                <Select options={this.state.applyStatusOptions}
-                                                                        defaultValue=""/>
-                                                            </Form.Item>
-                                                        }
-                                                        <Col>
-                                                            <Button className={`goldBtn`}
-                                                                    onClick={() => this.getList(item.key)}>查询</Button>
-                                                            <Button className={`defaultBtn`}
-                                                                    onClick={() => this.resets()}>重置</Button>
-                                                        </Col>
-                                                        <Col style={{marginLeft: 'auto'}}>
-                                                            {
-                                                                ishasBtn(this.props.location.state, '新增') &&
-                                                                item.key === '1' &&
-                                                                <Button className={`goldBorderBtn`}
-                                                                        onClick={() => this.edit('add')}>新增</Button>
-                                                            }
-                                                        </Col>
-                                                    </Row>
-                                                </Form>
-                                            </Card>
-                                            <Row style={{marginBottom: 20, padding: '0 20px'}}>
-                                                <Col span={24}>
-                                                    <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                                        <Table rowKey={e => e.id} className="common_table"
-                                                               scroll={{x: 'max-content'}}
-                                                               rowClassName={(record, index) => tableStyleFun(index)}
-                                                               columns={this.state[item.columnName]}
-                                                               dataSource={this.state.dataList}
-                                                               pagination={false}/>
-                                                    </Spin>
+                                    <Card bordered={false} className="common_cardStyle noHover">
+                                        <Form layout="inline" ref={this[`queryFormRef${item.key}`]} name="query"
+                                              initialValues={{
+                                                  searchName: '',
+                                                  assetsType: '',
+                                                  acquisitionMethod: '',
+                                                  applyStatus: ''
+                                              }}>
+                                            <Row style={{width: '100%'}}>
+                                                <Form.Item name="searchName" label="名称">
+                                                    <Input placeholder="请输入资产包编号/资产包/前手名称"/>
+                                                </Form.Item>
+                                                <Form.Item label="业务类型：" name="assetsType">
+                                                    <Select options={this.state.assetsTypeOptions}
+                                                            defaultValue=""/>
+                                                </Form.Item>
+                                                <Form.Item label="收购方式：" name="acquisitionMethod">
+                                                    <Select options={this.state.acquisitionMethodOptions}
+                                                            defaultValue=""/>
+                                                </Form.Item>
+                                                {
+                                                    item.key === '1' &&
+                                                    <Form.Item label="状态：" name="applyStatus">
+                                                        <Select options={this.state.applyStatusOptions}
+                                                                defaultValue=""/>
+                                                    </Form.Item>
+                                                }
+                                                <Col>
+                                                    <Button className={`goldBtn`}
+                                                            onClick={() => this.getList(item.key)}>查询</Button>
+                                                    <Button className={`defaultBtn`}
+                                                            onClick={() => this.resets()}>重置</Button>
+                                                </Col>
+                                                <Col style={{marginLeft: 'auto'}}>
+                                                    {
+                                                        ishasBtn(this.props.location.state, '新增') &&
+                                                        item.key === '1' &&
+                                                        <Button className={`goldBorderBtn`}
+                                                                onClick={() => this.edit('add')}>新增</Button>
+                                                    }
                                                 </Col>
                                             </Row>
-                                            <Row style={{textAlign: 'right', padding: '0 20px'}}>
-                                                <Col span={24}>
-                                                    <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
-                                                                current={this.state[`pageNum${item.key}`]}
-                                                                total={this.state.total}
-                                                                pageSize={this.state.pageSize} showSizeChanger={false}
-                                                                onChange={this.pageChange}/>
-                                                </Col>
-                                            </Row>
-                                        </div>
-                                    }
+                                        </Form>
+                                    </Card>
+                                    <Row style={{marginBottom: 20, padding: '0 20px'}}>
+                                        <Col span={24}>
+                                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                                <Table rowKey={e => e.id} className="common_table"
+                                                       scroll={{x: 'max-content'}}
+                                                       rowClassName={(record, index) => tableStyleFun(index)}
+                                                       columns={this.state[item.columnName]}
+                                                       dataSource={this.state.dataList}
+                                                       pagination={false}/>
+                                            </Spin>
+                                        </Col>
+                                    </Row>
+                                    <Row style={{textAlign: 'right', padding: '0 20px'}}>
+                                        <Col span={24}>
+                                            <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
+                                                        current={this.state[`pageNum${item.key}`]}
+                                                        total={this.state.total}
+                                                        pageSize={this.state.pageSize} showSizeChanger={false}
+                                                        onChange={this.pageChange}/>
+                                        </Col>
+                                    </Row>
                                 </TabPane>
                             ))
                         }

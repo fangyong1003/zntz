@@ -15,7 +15,7 @@ class AssetsApproval extends Component {
     queryFormRef2 = React.createRef();
     state = {
         tabPaneArray: [
-            {key: '1', tabName: '待审批', columnName: 'approvalPend'},
+            {key: '1', tabName: '待审批', columnName: 'approvalPendColumns'},
             {key: '2', tabName: '已审批', columnName: 'approvalColumns'}
         ],
         getListUrl: {
@@ -23,7 +23,7 @@ class AssetsApproval extends Component {
             '2': `/${API.ApiPath}/v1/assets/common/approval/complete/list`
         },
         tabsActiveKey: '1',
-        approvalPend: [
+        approvalPendColumns: [
             {
                 title: '流程名称',
                 dataIndex: 'processName',
@@ -189,47 +189,45 @@ class AssetsApproval extends Component {
                         {
                             this.state.tabPaneArray.map(item => (
                                 <TabPane tab={item.tabName} key={item.key} forceRender>
-                                    <div>
-                                        <Card bordered={false} className="common_cardStyle noHover">
-                                            <Form layout="inline" ref={this[`queryFormRef${item.key}`]}
-                                                  name="query"
-                                                  initialValues={{processName: ''}}>
-                                                <Row style={{width: '100%'}}>
-                                                    <Form.Item name="processName" label="名称">
-                                                        <Input placeholder="请输入流程名称"/>
-                                                    </Form.Item>
-                                                    <Col>
-                                                        <Button className={`goldBtn`}
-                                                                onClick={() => this.getList(item.key)}>查询</Button>
-                                                        <Button className={`defaultBtn`}
-                                                                onClick={() => this.resets()}>重置</Button>
-                                                    </Col>
-                                                </Row>
-                                            </Form>
-                                        </Card>
-                                        <Row style={{marginBottom: 20, padding: '0 20px'}}>
-                                            <Col span={24}>
-                                                <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                                                    <Table rowKey={e => e.processId} className="common_table"
-                                                           scroll={{x: 'max-content'}}
-                                                           rowClassName={(record, index) => tableStyleFun(index)}
-                                                           columns={this.state[item.columnName]}
-                                                           dataSource={this.state.dataList}
-                                                           pagination={false}/>
-                                                </Spin>
-                                            </Col>
-                                        </Row>
-                                        <Row style={{textAlign: 'right', padding: '0 20px'}}>
-                                            <Col span={24}>
-                                                <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
-                                                            current={this.state[`pageNum${item.key}`]}
-                                                            total={this.state.total}
-                                                            pageSize={this.state.pageSize}
-                                                            showSizeChanger={false}
-                                                            onChange={this.pageChange}/>
-                                            </Col>
-                                        </Row>
-                                    </div>
+                                    <Card bordered={false} className="common_cardStyle noHover">
+                                        <Form layout="inline" ref={this[`queryFormRef${item.key}`]}
+                                              name="query"
+                                              initialValues={{processName: ''}}>
+                                            <Row style={{width: '100%'}}>
+                                                <Form.Item name="processName" label="名称">
+                                                    <Input placeholder="请输入流程名称"/>
+                                                </Form.Item>
+                                                <Col>
+                                                    <Button className={`goldBtn`}
+                                                            onClick={() => this.getList(item.key)}>查询</Button>
+                                                    <Button className={`defaultBtn`}
+                                                            onClick={() => this.resets()}>重置</Button>
+                                                </Col>
+                                            </Row>
+                                        </Form>
+                                    </Card>
+                                    <Row style={{marginBottom: 20, padding: '0 20px'}}>
+                                        <Col span={24}>
+                                            <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                                <Table rowKey={e => e.processId} className="common_table"
+                                                       scroll={{x: 'max-content'}}
+                                                       rowClassName={(record, index) => tableStyleFun(index)}
+                                                       columns={this.state[item.columnName]}
+                                                       dataSource={this.state.dataList}
+                                                       pagination={false}/>
+                                            </Spin>
+                                        </Col>
+                                    </Row>
+                                    <Row style={{textAlign: 'right', padding: '0 20px'}}>
+                                        <Col span={24}>
+                                            <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
+                                                        current={this.state[`pageNum${item.key}`]}
+                                                        total={this.state.total}
+                                                        pageSize={this.state.pageSize}
+                                                        showSizeChanger={false}
+                                                        onChange={this.pageChange}/>
+                                        </Col>
+                                    </Row>
                                 </TabPane>
                             ))
                         }
