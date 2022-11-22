@@ -30,7 +30,7 @@ class AssetPackageDetail extends Component {
             if (activeKey === '2') {
                 this.$ObligatoryRightList && this.$ObligatoryRightList.init();
             } else if (activeKey === '3') {
-                this.$WorkReportsList && this.$WorkReportsList.init(this.props.record);
+                this.$WorkReportsList && this.$WorkReportsList.init();
             }
         });
     };
@@ -52,10 +52,10 @@ class AssetPackageDetail extends Component {
                     </TabPane>
                     <TabPane tab="单户债权列表" key="2">
                         <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref} showType="assetPackage"
-                                             goBack={this.props.goBack}/>
+                                             record={record} goBack={this.props.goBack}/>
                     </TabPane>
                     <TabPane tab="工作简报" key="3">
-                        <WorkReportsList onRef={ref => this.$WorkReportsList = ref}/>
+                        <WorkReportsList onRef={ref => this.$WorkReportsList = ref} record={record}/>
                         <div className="FuscreenFooter">
                             <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
                         </div>

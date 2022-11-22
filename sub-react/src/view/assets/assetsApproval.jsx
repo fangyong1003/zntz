@@ -41,8 +41,8 @@ class AssetsApproval extends Component {
             },
             {
                 title: '接收时间',
-                dataIndex: 'startTime',
-                key: 'startTime'
+                dataIndex: 'taskStartTime',
+                key: 'taskStartTime'
             },
             {
                 title: '操作',
@@ -85,8 +85,8 @@ class AssetsApproval extends Component {
             },
             {
                 title: '接收时间',
-                dataIndex: 'startTime',
-                key: 'startTime'
+                dataIndex: 'taskStartTime',
+                key: 'taskStartTime'
             },
             {
                 title: '操作',

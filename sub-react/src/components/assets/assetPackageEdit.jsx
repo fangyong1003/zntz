@@ -39,6 +39,33 @@ class AssetPackageEdit extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
+    }
+
+    init = (modalType, record) => {
+        this.setState({
+            record: record || {},
+            modalType: modalType
+        }, () => {
+            if (modalType === 'add') {
+                this.initUint();
+                return;
+            }
+            if(modalType === 'update') {
+                delete record.id;
+            }
+            if (modalType === 'update' || record.operationType === 'UPDATE') {
+                record.acquisitionDate = record.acquisitionDate && moment(record.acquisitionDate, 'YYYY-MM-DD');
+            }
+            this.setState({
+                preAcquisitionAmountUnit: record.preAcquisitionAmountUnit,
+                preInvestmentAmountUnit: record.preInvestmentAmountUnit
+            }, () => {
+                this.initUint();
+            });
+            this.editFormRef.current.setFieldsValue(record);
+        });
+    };
+    initUint = () => {
         let preAcquisitionAmountAfter = (
             <Select defaultValue={this.state.preAcquisitionAmountUnit} className="select-after"
                     onChange={value => this.unitChange(value, 'preAcquisitionAmount')}
@@ -59,22 +86,6 @@ class AssetPackageEdit extends Component {
             preAcquisitionAmountAfter: preAcquisitionAmountAfter,
             preInvestmentAmountAfter: preInvestmentAmountAfter
         });
-    }
-
-    init = (modalType, record) => {
-        this.setState({
-            record: record || {},
-            modalType: modalType
-        }, modalType !== 'add' ? () => {
-            if (this.state.modalType === 'update') {
-                record.acquisitionDate = record.acquisitionDate && moment(record.acquisitionDate, 'YYYY-MM-DD');
-            }
-            this.setState({
-                preAcquisitionAmountUnit: record.preAcquisitionAmountUnit,
-                preInvestmentAmountUnit: record.preInvestmentAmountUnit
-            });
-            this.editFormRef.current.setFieldsValue(record);
-        } : null);
     };
     validatorNumber = (rule, value, callback) => {
         let reg = /^\d*(\.\d*)?$/;
@@ -174,7 +185,7 @@ class AssetPackageEdit extends Component {
         let params = JSON.parse(JSON.stringify(values));
         params.preAcquisitionAmountUnit = this.state.preAcquisitionAmountUnit;
         params.preInvestmentAmountUnit = this.state.preInvestmentAmountUnit;
-        if (this.state.modalType === 'update') {
+        if (this.state.modalType === 'update' || params.operationType === 'UPDATE') {
             params.operationType = 'UPDATE';
             params.acquisitionDate = params.acquisitionDate ? moment(params.acquisitionDate).format('YYYY-MM-DD') : '';
         } else {
@@ -197,7 +208,7 @@ class AssetPackageEdit extends Component {
     };
     unitChange = (value, type) => {
         this.setState({[`${type}Unit`]: value}, () => {
-            this.onValuesChange()
+            this.onValuesChange();
         });
         this[`${type}UnitRef`].current.blur();
     };
@@ -218,7 +229,7 @@ class AssetPackageEdit extends Component {
                         }
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="资产包名称：" name="assetsName" rules={[{required: true, message: '不能为空'}]}>
-                                <Input placeholder="请输入"/>
+                                <Input placeholder="请输入" disabled={this.state.modalType === 'update'}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -275,7 +286,7 @@ class AssetPackageEdit extends Component {
                             </Form.Item>
                         </Col>
                         {
-                            this.state.modalType === 'update' &&
+                            (this.state.modalType === 'update' || this.state.record.operationType === 'UPDATE') &&
                             <Col xl={{span: 8}} lg={{span: 12}}>
                                 <Form.Item label="收购日期" name="acquisitionDate">
                                     <DatePicker format="YYYY-MM-DD"/>
@@ -294,7 +305,7 @@ class AssetPackageEdit extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="remarks" className="textareaForm marginC"
+                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}
                                           showCount/>
@@ -304,8 +315,11 @@ class AssetPackageEdit extends Component {
                 </Form>
                 <div className="FuscreenFooter">
                     <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
-                    <Button className="defaultBtn" loading={this.state.loading}
-                            onClick={() => this.submitApply('save')}>保存</Button>
+                    {
+                        this.state.modalType !== 'update' &&
+                        <Button className="defaultBtn" loading={this.state.loading}
+                                onClick={() => this.submitApply('save')}>保存</Button>
+                    }
                     <Button className="goldBtn" loading={this.state.loading}
                             onClick={() => this.submitApply('submit')}>提交</Button>
                 </div>

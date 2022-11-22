@@ -58,7 +58,7 @@ class ObligatoryRight extends Component {
             },
             {
                 title: '司法状态',
-                dataIndex: 'judicialStatusStr',
+                dataIndex: 'judicialStatus',
                 key: 'judicialStatus'
             },
             {
@@ -406,7 +406,7 @@ class ObligatoryRight extends Component {
                                                           }}>
                                                         <Row style={{width: '100%'}}>
                                                             <Form.Item name="searchName" label="名称">
-                                                                <Input placeholder="请输入债权人名称/所在地名称/所属资产包查询"/>
+                                                                <Input placeholder="请输入资产包/债权人/所在地名称查询"/>
                                                             </Form.Item>
                                                             {
                                                                 item.key !== '3' &&

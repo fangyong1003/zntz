@@ -10,18 +10,18 @@ class WorkReportsList extends Component {
         defaultColumns: [
             {
                 title: '提交人',
-                dataIndex: 'packageNo',
-                key: 'packageNo'
+                dataIndex: 'applyOperatorName',
+                key: 'applyOperatorName'
             },
             {
                 title: '提交部门',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'applyOperatorDeptName',
+                key: 'applyOperatorDeptName'
             },
             {
                 title: '提交日期',
-                dataIndex: 'packageName',
-                key: 'packageName'
+                dataIndex: 'applyTime',
+                key: 'applyTime'
             },
             {
                 title: '所属资产包',
@@ -30,47 +30,47 @@ class WorkReportsList extends Component {
             },
             {
                 title: '工作简报',
-                dataIndex: 'approvalReport',
-                key: 'approvalReport',
+                dataIndex: 'workFile',
+                key: 'workFile',
                 render: (text, record) => {
                     return (
-                        <a target="_blank" style={{marginRight: 10}} className="goldLink"
-                           href={record.approvalReport}>{filterQueryString(record.approvalReport)}</a>
+                        record.workFile && (record.workFile.split(',').map((it, i) =>
+                            <a key={i} target="_blank" style={{marginRight: 10}} className="goldLink"
+                               href={it}>{filterQueryString(it)}</a>))
                     );
                 }
             },
             {
                 title: '备注',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'remark',
+                key: 'remark'
             },
             {
                 title: '更新日期',
-                dataIndex: 'establishTime',
-                key: 'establishTime'
+                dataIndex: 'updateTime',
+                key: 'updateTime'
             }
         ],
         dataList: [],
         loading: false,
         total: 0,
         pageSize: 10,
-        pageNum: 1,
-        rowData: {}
+        pageNum: 1
     };
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (rowData) => {
-        this.setState({rowData: rowData || {}});
+    init = () => {
         this.getList();
     };
     getList = () => {
         this.setState({loading: true});
         let params = {
             pageNum: this.state.pageNum || 1,
-            pageSize: this.state.pageSize
+            pageSize: this.state.pageSize,
+            operationType: 'BRIEFING'
         };
         API.POST(`/${API.ApiPath}/v1/work/log/list`, params).then(res => {
             this.setState({loading: false});

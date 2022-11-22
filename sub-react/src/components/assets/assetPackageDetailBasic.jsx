@@ -36,18 +36,18 @@ class AssetPackageDetailBasic extends Component {
                     <tr>
                         <td>收购方式</td>
                         <td>{record.acquisitionMethodStr}</td>
-                        <td>预收购金额（{record.preAcquisitionAmountUnit}）</td>
-                        <td>{filterThousands(record.preAcquisitionAmount)}</td>
+                        <td>预收购金额</td>
+                        <td>{filterThousands(record.preAcquisitionAmountStr)}</td>
                     </tr>
                     <tr>
-                        <td>我司预投资金额（{record.preInvestmentAmountUnit}）</td>
-                        <td>{filterThousands(record.preInvestmentAmount)}</td>
-                        <td>投资比例（%）</td>
-                        <td>{record.investmentProportion}</td>
+                        <td>我司预投资金额</td>
+                        <td>{filterThousands(record.preInvestmentAmountStr)}</td>
+                        <td>投资比例</td>
+                        <td>{record.investmentProportion && record.investmentProportion + '%'}</td>
                     </tr>
                     <tr>
                         <td>服务商</td>
-                        <td colSpan={record.establishTime ? 1 : 3}>{record.serviceProviderName}</td>
+                        <td colSpan={record.acquisitionDate ? 1 : 3}>{record.serviceProviderName}</td>
                         {record.acquisitionDate && <td>收购日期</td>}
                         {record.acquisitionDate && <td>{record.acquisitionDate}</td>}
                     </tr>

@@ -28,7 +28,7 @@ class AssetsApprovalSubmit extends Component {
         this.setState({record: record, showType: showType}, () => {
             this.getDetail(record).then((detail) => {
                 if (detail) {
-                    if (record.type === 'ASSETS_ADD' || record.type === 'ASSETS_UPDATE' || record.type === 'OBLIGOR_ADD' || record.type === 'OBLIGOR_UPDATE' || record.type === 'OBLIGOR_REPAY_CONFIRM' || record.type === 'OBLIGOR_SINGLE_LIQUIDATE' || record.type === 'OBLIGOR_WRITE_OFF') {
+                    if (record.type === 'ASSETS_PACKAGE_ADD' || record.type === 'ASSETS_PACKAGE_UPDATE' || record.type === 'OBLIGOR_ADD' || record.type === 'OBLIGOR_UPDATE' || record.type === 'OBLIGOR_REPAY_CONFIRM' || record.type === 'OBLIGOR_SINGLE_LIQUIDATE' || record.type === 'OBLIGOR_WRITE_OFF') {
                         //资产包新建/信息变更、单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
                         this.setState({detail: detail});
                     } else if (record.type === 'OBLIGOR_WARRANT_ADD' || record.type === 'OBLIGOR_WARRANT_UPDATE') {//担保品新建/修改
@@ -46,8 +46,8 @@ class AssetsApprovalSubmit extends Component {
     };
     getDetail = (record) => {
         let url = '';
-        let params = {applyId: record.id};
-        if (record.type === 'ASSETS_ADD' || record.type === 'ASSETS_UPDATE') {//新建、信息变更
+        let params = {applyId: record.businessPrimaryKey};
+        if (record.type === 'ASSETS_PACKAGE_ADD' || record.type === 'ASSETS_PACKAGE_UPDATE') {//新建、信息变更
             url = `/${API.ApiPath}/v1/assets/apply/detail`;
         } else if (record.type === 'OBLIGOR_ADD' || record.type === 'OBLIGOR_UPDATE' || record.type === 'OBLIGOR_REPAY_CONFIRM' || record.type === 'OBLIGOR_SINGLE_LIQUIDATE' || record.type === 'OBLIGOR_WRITE_OFF') {
             //单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
@@ -66,8 +66,8 @@ class AssetsApprovalSubmit extends Component {
         });
     };
     submitVerify = async () => {
-        const verifyData = await this.$WorkflowVerify.submitForm();
-        verifyData.applyId = this.state.record.id || this.state.record.businessPrimaryKey;
+        let verifyData = await this.$WorkflowVerify.submitForm();
+        verifyData.applyId = this.state.record.businessPrimaryKey;
         verifyData.wfType = this.state.record.type;
         API.POST(`/${API.ApiPath}/v1/assets/common/approval/execute`, verifyData).then(res => {
             if (res.code === '000000') {
@@ -85,7 +85,7 @@ class AssetsApprovalSubmit extends Component {
         return (
             <div className="fullScreenModal">
                 {/*资产包新建/修改*/
-                    (record.type === 'ASSETS_ADD' || record.type === 'ASSETS_UPDATE') &&
+                    (record.type === 'ASSETS_PACKAGE_ADD' || record.type === 'ASSETS_PACKAGE_UPDATE') &&
                     <AssetPackageDetailBasic record={detail}/>
                 }
                 {/*单户债权新建/修改*/

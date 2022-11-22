@@ -74,7 +74,7 @@ class AssetPackage extends Component {
                 render: (text, record) => <div>{filterThousands(record.preInvestmentAmount)}</div>
             },
             {
-                title: '投资比例',
+                title: '投资比例（%）',
                 dataIndex: 'investmentProportion',
                 key: 'investmentProportion'
             },
@@ -103,7 +103,8 @@ class AssetPackage extends Component {
             {label: '审批中', value: '1'},
             {label: '退回', value: '99'},
             {label: '不通过', value: '3'},
-            {label: '通过', value: '2'}
+            {label: '通过', value: '2'},
+            {label: '终止', value: '9'}
         ],
         loading: false,
         dataList: [],
@@ -190,7 +191,7 @@ class AssetPackage extends Component {
                                         onClick={() => this.openModal('detail', record, 'record')}>查看</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '信息变更') &&
+                                ishasBtn(this.props.location.state, '信息变更') && record.applyStatus !== '1' &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('update', record, 'record')}>信息变更</Button>
                             }
