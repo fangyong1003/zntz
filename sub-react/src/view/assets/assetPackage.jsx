@@ -147,8 +147,8 @@ class AssetPackage extends Component {
                                         onClick={() => this.openModal('detail', record, 'apply')}>查看</Button>
                             }
                             {
-                                //草稿、退回、不通过
-                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
+                                //草稿、退回
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('edit', record, 'apply')}>编辑</Button>
                             }
@@ -159,7 +159,7 @@ class AssetPackage extends Component {
                                         onClick={() => this.openModal('stop', record, 'apply')}>终止</Button>
                             }
                             {
-                                //草稿、不通过
+                                //草稿
                                 ishasBtn(this.props.location.state, '删除') &&
                                 <Col>
                                     <Popconfirm
@@ -167,7 +167,7 @@ class AssetPackage extends Component {
                                         onConfirm={() => this.delete(record)}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.applyStatus === '0' || record.applyStatus === '3') &&
+                                        {record.applyStatus === '0' &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>

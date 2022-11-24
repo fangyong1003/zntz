@@ -50,7 +50,7 @@ class AssetPackageEdit extends Component {
                 this.initUint();
                 return;
             }
-            if(modalType === 'update') {
+            if (modalType === 'update') {
                 delete record.id;
             }
             if (modalType === 'update' || record.operationType === 'UPDATE') {
@@ -109,13 +109,14 @@ class AssetPackageEdit extends Component {
     };
     onValuesChange = () => {
         let allValues = this.editFormRef.current.getFieldsValue();
-        if (allValues.preInvestmentAmount && allValues.preAcquisitionAmount && allValues.preAcquisitionAmount !== 0) {
-            let preAcquisitionAmount = this.state.preAcquisitionAmountUnit === 'TEN_THOUSAND_YUAN' ? allValues.preAcquisitionAmount * 10000 : allValues.preAcquisitionAmount;
-            let preInvestmentAmount = this.state.preInvestmentAmountUnit === 'TEN_THOUSAND_YUAN' ? allValues.preInvestmentAmount * 10000 : allValues.preInvestmentAmount;
-            // 投资比例 = 我司预计投资金额÷收购金额
-            let investmentProportion = new Big(preInvestmentAmount || 0).div(new Big(preAcquisitionAmount)) * 100;
-            this.editFormRef.current.setFieldsValue({investmentProportion: Number(investmentProportion).toFixed(2)});
+        let preAcquisitionAmount = this.state.preAcquisitionAmountUnit === 'TEN_THOUSAND_YUAN' ? (allValues.preAcquisitionAmount || 0) * 10000 : allValues.preAcquisitionAmount;
+        let preInvestmentAmount = this.state.preInvestmentAmountUnit === 'TEN_THOUSAND_YUAN' ? (allValues.preInvestmentAmount || 0) * 10000 : allValues.preInvestmentAmount;
+        // 投资比例 = 我司预计投资金额÷收购金额
+        let investmentProportion = '';
+        if (preAcquisitionAmount && preAcquisitionAmount !== 0) {
+            investmentProportion = new Big(preInvestmentAmount || 0).div(new Big(preAcquisitionAmount)) * 100;
         }
+        this.editFormRef.current.setFieldsValue({investmentProportion: Number(investmentProportion).toFixed(2)});
     };
     selectSearch = (value, type) => {
         if (value) {

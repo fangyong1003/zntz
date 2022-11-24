@@ -2,6 +2,7 @@
 import React, {Component} from "react";
 import {filterThousands} from '@public/';
 import '@/assets/css/public.scss';
+import Big from "big.js";
 
 class ObligatoryDetail extends Component {
     render() {
@@ -28,7 +29,7 @@ class ObligatoryDetail extends Component {
                         <td>债权利息（元）</td>
                         <td>{filterThousands(obligorApplyWrapper.interest)}</td>
                         <td>本息合计（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.totalRealPrincipalInterest)}</td>
+                        <td>{filterThousands(new Big(obligorApplyWrapper.principal || 0).plus(new Big(obligorApplyWrapper.interest || 0)).toFixed(2))}</td>
                     </tr>
                     <tr>
                         <td>处置状态</td>

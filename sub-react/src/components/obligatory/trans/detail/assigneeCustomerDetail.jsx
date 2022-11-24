@@ -2,6 +2,9 @@
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterThousands} from '@public/';
+import {Input} from "antd";
+
+let {TextArea} = Input;
 
 class AssigneeCustomerDetail extends Component {
     render() {
@@ -16,7 +19,7 @@ class AssigneeCustomerDetail extends Component {
                         <td>受让人名称</td>
                         <td>{assigneeCustomerData.customerName}</td>
                         <td>证件类型</td>
-                        <td>{assigneeCustomerData.customerCertType}</td>
+                        <td>{assigneeCustomerData.customerName && '社会信用代码'}</td>
                     </tr>
                     <tr>
                         <td>证件号</td>
@@ -39,14 +42,17 @@ class AssigneeCustomerDetail extends Component {
                     <tr>
                         <td>拟转让基准日</td>
                         <td>{record.preTransBaseDate}</td>
-                        <td>{`拟转让价格（${record.preTransAmountUnit || '元'}）`}</td>
+                        <td>{`拟转让价格（${(record.preTransAmountUnit === 'YUAN' ? '元' : '万元') || '元'}）`}</td>
                         <td>{filterThousands(record.preTransAmount)}</td>
                     </tr>
                     <tr>
                         <td>付款方式</td>
                         <td>{record.paymentMethod}</td>
                         <td>分期还款计划</td>
-                        <td>{record.repayPlanRemark}</td>
+                        <td>
+                            <TextArea value={record.repayPlanRemark} readOnly bordered={false} autoSize
+                                      style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

@@ -1,6 +1,6 @@
 /* 担保品管理-查看-担保品信息 */
 import React, {Component} from 'react';
-import {Button, message} from 'antd';
+import {Button} from 'antd';
 import '@/assets/css/public.scss';
 import CollateralList from "@/components/warrant/collateralList";
 import GuaranteeList from "@/components/warrant/guaranteeList";

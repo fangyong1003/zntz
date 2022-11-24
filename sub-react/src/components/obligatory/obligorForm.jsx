@@ -32,13 +32,13 @@ class ObligorForm extends Component {
             {label: '清算', value: '清算'}
         ],
         warrantTypeOptions: [//担保方式
-            {label: 'ENSURE', value: '保证'},
-            {label: 'MORTGAGE', value: '抵押'},
-            {label: 'PLEDGE', value: '质押'},
-            {label: 'LIEN', value: '留置'},
-            {label: 'DEPOSIT', value: '定金'},
-            {label: 'CREDIT', value: '信用'},
-            {label: 'OTHER', value: '其他'}
+            {label: '保证', value: 'ENSURE'},
+            {label: '抵押', value: 'MORTGAGE'},
+            {label: '质押', value: 'PLEDGE'},
+            {label: '留置', value: 'LIEN'},
+            {label: '定金', value: 'DEPOSIT'},
+            {label: '信用', value: 'CREDIT'},
+            {label: '其他', value: 'OTHER'}
         ],
         isFlag: [
             {label: '是', value: '1'},
@@ -62,14 +62,7 @@ class ObligorForm extends Component {
             investProportion: '',
             remark: ''
         },
-        investApplyList: [{
-            companyName: '',
-            companyNature: '',
-            companyAddress: '',
-            registerAmount: '',
-            investProportion: '',
-            remark: ''
-        }],
+        investApplyList: [],
         showOtherAssetsTag: false,
         assetsApplyBasic: {
             assetsType: '',
@@ -79,14 +72,7 @@ class ObligorForm extends Component {
             areaNum: '',
             remark: ''
         },
-        assetsApplyList: [{
-            assetsType: '',
-            assetsAddress: '',
-            ownerName: '',
-            certificateNo: '',
-            areaNum: '',
-            remark: ''
-        }]
+        assetsApplyList: []
     };
 
     componentDidMount() {
@@ -98,10 +84,10 @@ class ObligorForm extends Component {
         let investApplyList = record.investApplyList || record.investList || [];
         let assetsApplyList = record.assetsApplyList || record.assetsList || [];
         if (obligorApplyWrapper.investTag === '1') {
-            this.setState({investApplyList: investApplyList});
+            this.setState({showInvestTag: true, investApplyList: investApplyList});
         }
         if (obligorApplyWrapper.otherAssetsTag === '1') {
-            this.setState({assetsApplyList: assetsApplyList});
+            this.setState({showOtherAssetsTag: true, assetsApplyList: assetsApplyList});
         }
         this.editFormRef.current.setFieldsValue(obligorApplyWrapper);
     };
@@ -152,26 +138,27 @@ class ObligorForm extends Component {
         item.push(this.state[`${type}Basic`]);
         this.setState({[`${type}List`]: item});
     };
-
-    render() {
+    initInvestApplyList = () => {
         let investApplyList = [];
         this.state.investApplyList.map((item, i) => investApplyList.push(
             <tr key={i}>
                 <td>{i + 1}</td>
-                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.companyName}
+                <td><Input bordered={!item.companyName} className="noneBorder" placeholder="请输入"
+                           value={item.companyName} status={item.companyName ? '' : 'error'}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'companyName')}/>
                 </td>
                 <td><Select options={this.state.companyNatureOptions}
                             value={item.companyNature}
-                            style={{marginTop: '3px'}}
-                            className="noneBorder table-td-select"
+                            className={`noneBorder ${item.companyNature ? 'table-td-select' : 'table-td-select-error'}`}
                             placeholder="请选择"
                             onChange={(value, option) => this.setSelectedRow(option, i, 'investApplyList', 'companyNature')}/>
                 </td>
-                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.companyAddress}
+                <td><Input bordered={!item.companyAddress} className="noneBorder" placeholder="请输入"
+                           value={item.companyAddress} status={item.companyAddress ? '' : 'error'}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'companyAddress')}/>
                 </td>
-                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.registerAmount}
+                <td><Input bordered={!item.registerAmount} className="noneBorder" placeholder="请输入"
+                           value={item.registerAmount} status={item.registerAmount ? '' : 'error'}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'investApplyList', 'registerAmount')}/>
                 </td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入"
@@ -186,7 +173,9 @@ class ObligorForm extends Component {
                 </td>
             </tr>
         ));
-
+        return investApplyList;
+    };
+    initAssetsApplyList = () => {
         let assetsApplyList = [];
         this.state.assetsApplyList.map((item, i) => assetsApplyList.push(
             <tr key={i}>
@@ -194,15 +183,15 @@ class ObligorForm extends Component {
                 <td><Select options={this.state.assetsTypeOptions}
                             value={item.assetsType}
                             style={{marginTop: '3px'}}
-                            className="noneBorder table-td-select"
+                            className={`noneBorder ${item.assetsType ? 'table-td-select' : 'table-td-select-error'}`}
                             placeholder="请选择"
                             onChange={(value, option) => this.setSelectedRow(option, i, 'assetsApplyList', 'assetsType')}/>
                 </td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.assetsAddress}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'assetsApplyList', 'assetsAddress')}/>
                 </td>
-                <td><Input bordered={false} className="noneBorder" placeholder="请输入"
-                           value={item.ownerName}
+                <td><Input bordered={!item.ownerName} className="noneBorder" placeholder="请输入"
+                           value={item.ownerName} status={item.ownerName ? '' : 'error'}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'assetsApplyList', 'ownerName')}/>
                 </td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.certificateNo}
@@ -218,7 +207,10 @@ class ObligorForm extends Component {
                 </td>
             </tr>
         ));
+        return assetsApplyList;
+    };
 
+    render() {
         return (
             <div>
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>债务人基本信息</p>
@@ -307,7 +299,7 @@ class ObligorForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="所在地：" name="packageName">
+                            <Form.Item label="所在地：" name="area">
                                 <Input placeholder="请输入,多个所在地用,分开"/>
                             </Form.Item>
                         </Col>
@@ -337,7 +329,7 @@ class ObligorForm extends Component {
                                                         onClick={() => this.addTableRow('investApply')}/>
                                 </td>
                             </tr>
-                            {investApplyList}
+                            {this.initInvestApplyList()}
                             </tbody>
                         </table>
                     </div>
@@ -361,7 +353,7 @@ class ObligorForm extends Component {
                                                         onClick={() => this.addTableRow('assetsApply')}/>
                                 </td>
                             </tr>
-                            {assetsApplyList}
+                            {this.initAssetsApplyList()}
                             </tbody>
                         </table>
                     </div>

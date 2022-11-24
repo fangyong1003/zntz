@@ -20,30 +20,17 @@ class AssignorCustomerForm extends Component {
     init = (record) => {
         record.entrustDate = record.entrustDate && moment(record.entrustDate, 'YYYY-MM-DD');
         let assignorCustomerData = record.assignorCustomerData || {};
+        delete assignorCustomerData.id;
         let params = {
-            assignorCustomerData,
+            ...assignorCustomerData,
             entrustDate: record.entrustDate
         };
         this.editFormRef.current.setFieldsValue(params);
     };
     getFormValue = () => {
-        let values = this.editFormRef.current.getFieldsValue(true);
+        let values = Object.assign({}, this.editFormRef.current.getFieldsValue(true));
         values.entrustDate = values.entrustDate && moment(values.entrustDate).format('YYYY-MM-DD');
         return values;
-    };
-    validatorNumber = (rule, value, callback) => {
-        let reg = /^\d*(\.\d*)?$/;
-        if (value === '' || value === undefined) {
-            if (rule.required) {
-                callback('不能为空');
-            } else {
-                callback();
-            }
-        } else if (reg.test(value)) {
-            callback();
-        } else {
-            callback('仅支持数字格式');
-        }
     };
     selectSearch = (value, type) => {
         if (value) {
@@ -58,7 +45,7 @@ class AssignorCustomerForm extends Component {
     getOptions = (value, type) => {
         return API.POST(`/${API.ApiPath}/v1/customer/list`, {
             searchName: value,
-            type: '',
+            type: 'PERSON',
             pageNum: 1,
             pageSize: 10
         }).then((res) => {
@@ -84,7 +71,9 @@ class AssignorCustomerForm extends Component {
         if (value) {
             this.editFormRef.current.setFieldsValue({
                 customerNo: option.customerNo,
-                name: option.name
+                name: option.name,
+                type: '身份证号',
+                certNumber: option.certNumber
             });
         }
     };
@@ -107,12 +96,12 @@ class AssignorCustomerForm extends Component {
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="证件类型：" name="type">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="证件号：" name="certNumber">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>

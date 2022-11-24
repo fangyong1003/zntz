@@ -66,7 +66,7 @@ class DisposalLiquidateDetail extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.disposalPlan && (obligorApplyWrapper.disposalPlan.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -76,7 +76,7 @@ class DisposalLiquidateDetail extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.otherDebtFile && (obligorApplyWrapper.otherDebtFile.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>

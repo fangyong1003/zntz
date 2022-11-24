@@ -1,6 +1,7 @@
 /* 我的日志-审批/查看 */
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
+import * as API from '@/api/index';
 import {filterQueryString} from '@public/';
 import {Button, message} from "antd";
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx';
@@ -109,7 +110,7 @@ class WorkLogDetail extends Component {
                                     <td colSpan="3">
                                         {
                                             record.workFile && (record.workFile.split(',').map((it, i) =>
-                                                <a key={i} target="_blank" style={{marginRight: 10}}
+                                                <a key={i} target="_blank" style={{display: 'block'}}
                                                    className="goldLink"
                                                    href={it}>{filterQueryString(it)}</a>))
                                         }

@@ -15,7 +15,7 @@ class AssignorCustomerDetail extends Component {
                         <td>委托人名称</td>
                         <td>{assignorCustomerData.name}</td>
                         <td>证件类型</td>
-                        <td>{assignorCustomerData.type}</td>
+                        <td>{assignorCustomerData.name && '身份证号'}</td>
                     </tr>
                     <tr>
                         <td>证件号</td>

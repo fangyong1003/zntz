@@ -2,6 +2,9 @@
 import React, {Component} from "react";
 import {filterThousands, filterQueryString} from '@public/';
 import '@/assets/css/public.scss';
+import {Input} from "antd";
+
+let {TextArea} = Input;
 
 class DisposalPlanDetail extends Component {
     initAgentApplyList = (record) => {
@@ -18,7 +21,7 @@ class DisposalPlanDetail extends Component {
                     <td>
                         {
                             item.agentFile && (item.agentFile.split(',').map((it, i) =>
-                                <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                    href={it}>{filterQueryString(it)}</a>))
                         }
                     </td>
@@ -65,14 +68,16 @@ class DisposalPlanDetail extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.debtReport && (obligorApplyWrapper.debtReport.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
                     </tr>
                     <tr>
                         <td>处置方案</td>
-                        <td colSpan={3}>{obligorApplyWrapper.disposalPlan}</td>
+                        <td colSpan={3}>
+                            <TextArea value= {obligorApplyWrapper.disposalPlan} readOnly bordered={false} autoSize style={{paddingLeft:'0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

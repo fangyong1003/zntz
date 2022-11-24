@@ -19,10 +19,9 @@ class ObligatoryRightEdit extends Component {
     state = {
         record: {},
         modalType: '',
-        operationType: '',
         projectOptions: [],
-        disposalMethodOptions: [//处置方式
-            {label: '转让', value: '转让'}
+        operationTypeOptions: [//处置方式
+            {label: '转让', value: 'TRANS'}
         ],
         loading: false,
         uploadFileArray: [
@@ -42,13 +41,16 @@ class ObligatoryRightEdit extends Component {
             modalType: modalType
         }, () => {
             if (modalType === 'trans') {
-                this.setState({operationType: 'TRANS'});
+                this.basicFormRef.current.setFieldsValue({operationType: 'TRANS'});
+                this.$AssigneeCustomerForm && this.$AssigneeCustomerForm.initUint();
                 return;
             }
-            this.setState({operationType: record.operationType});
             this.basicFormRef.current.setFieldsValue({
                 projectNo: record.projectNo,
-                projectName: record.projectName
+                projectName: record.projectName,
+                assetsNo: record.assetsNo,
+                assetsName: record.assetsName,
+                operationType: record.operationType
             });
             this.$ObligorsForm && this.$ObligorsForm.init(record);
             this.$AssigneeCustomerForm && this.$AssigneeCustomerForm.init(record);
@@ -69,9 +71,9 @@ class ObligatoryRightEdit extends Component {
         }
     };
     getProjectOptions = (value) => {
-        return API.POST(`/${API.ApiPath}/v1/project/apply/list`, {
+        return API.POST(`/${API.ApiPath}/v2/project/list`, {
             projectName: value,
-            type: 'ZY',
+            type: 'ALLOTMENT',
             status: '3',
             pageNum: 1,
             pageSize: 10
@@ -80,11 +82,13 @@ class ObligatoryRightEdit extends Component {
                 let projectOptions = [];
                 let data = res.data || {};
                 (data.list || []).forEach((item) => {
-                    projectOptions.push({
-                        label: item.name,
-                        value: item.projectNo,
-                        info: item
-                    });
+                    if (item.typeDetail === 'PA_ACQUISITION' || item.typeDetail === 'PA_SUBORDINATED_BOND' || item.typeDetail === 'PA_ADMINISTRATION' || item.typeDetail === 'PA_PASSAGEWAY') {
+                        projectOptions.push({
+                            label: item.name,
+                            value: item.projectNo,
+                            info: item
+                        });
+                    }
                 });
                 this.setState({projectOptions: projectOptions});
             } else {
@@ -98,30 +102,37 @@ class ObligatoryRightEdit extends Component {
         if (value) {
             this.basicFormRef.current.setFieldsValue({
                 projectNo: option.projectNo,
-                projectName: option.name
+                projectName: option.name,
+                assetsNo: option.assetsNo,
+                assetsName: option.assetsName
             });
         }
     };
     submitApply = async (type) => {
-        if (type === "submit") {
-            try {
+        try {
+            if (type === "save") {
+                await this.basicFormRef.current.validateFields(['projectName']);
+                await this.$AssigneeCustomerForm.editFormRef.current.validateFields(['customerName']);
+            } else if (type === "submit") {
                 await this.basicFormRef.current.validateFields();
                 await this.$AssigneeCustomerForm.editFormRef.current.validateFields();
                 await this.$AssignorCustomerForm.editFormRef.current.validateFields();
                 await this.materialsFormRef.current.validateFields();
                 await this.applyRemarkFormRef.current.validateFields();
-            } catch (e) {
-                console.log(e);
-                return;
             }
+        } catch (e) {
+            console.log(e);
+            return;
+        }
+        if (type === "submit" && this.$ObligorsForm.state.obligorList.length <= 0) {
+            message.error('债权人列表不可为空');
+            return;
         }
         let assigneeCustomerData = this.$AssigneeCustomerForm.getFormValue();
         let assignorCustomerData = this.$AssignorCustomerForm.getFormValue();
         let materialsInfo = this.materialsFormRef.current.getFieldsValue();
         this.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(materialsInfo[`${item.formName}`]));
         let params = Object.assign({
-                assetsNo: this.state.record.assetsNo,
-                assetsName: this.state.record.assetsName,
                 assigneeCustomerNo: assigneeCustomerData.customerNo,
                 preTransDate: assigneeCustomerData.preTransDate,
                 preTransBaseDate: assigneeCustomerData.preTransBaseDate,
@@ -131,13 +142,15 @@ class ObligatoryRightEdit extends Component {
                 repayPlanRemark: assigneeCustomerData.repayPlanRemark,
                 assignorCustomerNo: assignorCustomerData.customerNo,
                 entrustDate: assignorCustomerData.entrustDate,
-                operationType: this.state.operationType,
                 obligorNoList: this.$ObligorsForm.getFormValue()
             },
             this.basicFormRef.current.getFieldsValue(true),
             materialsInfo,
             this.applyRemarkFormRef.current.getFieldsValue()
         );
+        if (this.state.modalType === 'transEdit') {
+            params.id = this.state.record.id;
+        }
         this.setState({loading: true});
         this.submit(type, params);
     };
@@ -196,8 +209,8 @@ class ObligatoryRightEdit extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="处置方式：" name="disposalMethod">
-                                <Select options={this.state.disposalMethodOptions} disabled/>
+                            <Form.Item label="处置方式：" name="operationType">
+                                <Select options={this.state.operationTypeOptions} disabled/>
                             </Form.Item>
                         </Col>
                     </Row>

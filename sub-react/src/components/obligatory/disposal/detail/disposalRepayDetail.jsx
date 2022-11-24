@@ -3,16 +3,32 @@ import React, {Component} from 'react';
 import {Button} from 'antd';
 import '@/assets/css/public.scss';
 import {filterQueryString, filterThousands} from '@public/';
+import Big from "big.js";
 
 class DisposalRepayDetail extends Component {
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
 
+    calAmount = (obligorApplyWrapper, repayApplyWrapper) => {
+        //剩余本金=债权本金-回款本金
+        let remainPrincipal = new Big(obligorApplyWrapper.principal || 0).minus(new Big(obligorApplyWrapper.realPrincipal || 0)).toFixed(2);
+        //剩余利息=债权利息-回款利息
+        let remainInterest = new Big(obligorApplyWrapper.interest || 0).minus(new Big(obligorApplyWrapper.realInterest || 0)).toFixed(2);
+        //回款本息 = 回款本金 + 回款利息
+        let totalRealPrincipalInterest = new Big(repayApplyWrapper.realPrincipal || 0).plus(new Big(repayApplyWrapper.realInterest || 0)).toFixed(2);
+        //当前剩余本金 = 债权剩余本金（取项目信息）- 回款本金
+        let currentRemainPrincipal = new Big(remainPrincipal || 0).minus(new Big(repayApplyWrapper.realPrincipal || 0)).toFixed(2);
+        //当前剩余利息 = 债权剩余利息（取项目信息）- 回款利息
+        let currentRemainInterest = new Big(remainInterest || 0).minus(new Big(repayApplyWrapper.realInterest || 0)).toFixed(2);
+        return {remainPrincipal,remainInterest, totalRealPrincipalInterest, currentRemainPrincipal, currentRemainInterest}
+    }
+
     render() {
         let record = this.props.record || {};
         let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
         let repayApplyWrapper = record.repayApplyWrapper || {};
+        let remainAmountInfo = this.calAmount(obligorApplyWrapper, repayApplyWrapper)
 
         return (
             <div>
@@ -39,9 +55,9 @@ class DisposalRepayDetail extends Component {
                     </tr>
                     <tr>
                         <td>剩余本金（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.remainPrincipal)}</td>
+                        <td>{filterThousands(remainAmountInfo.remainPrincipal)}</td>
                         <td>剩余利息（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.remainInterest)}</td>
+                        <td>{filterThousands(remainAmountInfo.remainInterest)}</td>
                     </tr>
                     <tr>
                         <td>回款本金（元）</td>
@@ -51,13 +67,13 @@ class DisposalRepayDetail extends Component {
                     </tr>
                     <tr>
                         <td>回款本息（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.totalRealPrincipalInterest)}</td>
+                        <td>{filterThousands(remainAmountInfo.totalRealPrincipalInterest)}</td>
                         <td>当前剩余本金（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.currentRemainPrincipal)}</td>
+                        <td>{filterThousands(remainAmountInfo.currentRemainPrincipal)}</td>
                     </tr>
                     <tr>
                         <td>当前剩余利息（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.currentRemainInterest)}</td>
+                        <td>{filterThousands(remainAmountInfo.currentRemainInterest)}</td>
                         <td>清收责任人（元）</td>
                         <td>{repayApplyWrapper.managerName}</td>
                     </tr>
@@ -75,7 +91,7 @@ class DisposalRepayDetail extends Component {
                         <td colSpan={3}>
                             {
                                 repayApplyWrapper.repayVoucher && (repayApplyWrapper.repayVoucher.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -85,7 +101,7 @@ class DisposalRepayDetail extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.otherDebtFile && (obligorApplyWrapper.otherDebtFile.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>

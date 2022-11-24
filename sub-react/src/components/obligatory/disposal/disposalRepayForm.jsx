@@ -3,6 +3,7 @@ import React, {Component} from 'react';
 import {Form, Col, Row} from 'antd';
 import '@/assets/css/public.scss';
 import UploadFile from "@/components/common/uploadFile";
+import {filterQueryString} from '@/public/';
 
 class DisposalRepayForm extends Component {
     materialsFormRef = React.createRef();
@@ -18,6 +19,24 @@ class DisposalRepayForm extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    init = (record) => {
+        let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
+        let repayApplyWrapper = record.repayApplyWrapper || {};
+        let params = {
+            repayVoucher: repayApplyWrapper.repayVoucher,
+            otherDebtFile: obligorApplyWrapper.otherDebtFile
+        };
+        this.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
+        this.materialsFormRef.current.setFieldsValue(params);
+    };
+    initUploadFile = (file, formName) => {
+        let fileList = [];
+        if (file) {
+            (file.split(',') || []).map(item => fileList.push({name: filterQueryString(item), url: item}));
+            this[`${formName}`].initValues(fileList);
+        }
+        return fileList;
+    };
     uploadCallBack = (fileList, formName) => {
         this.materialsFormRef.current.setFieldsValue({[formName]: fileList});
     };

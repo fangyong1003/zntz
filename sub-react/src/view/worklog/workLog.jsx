@@ -63,19 +63,16 @@ class WorkLog extends Component {
                                         onClick={() => this.openModal('detail', record)}>查看</Button>
                             }
                             {
-                                //草稿、退回、不通过
-                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('edit', record)}>编辑</Button>
                             }
                             {
-                                //退回
                                 ishasBtn(this.props.location.state, '终止') && record.applyStatus === '99' &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.openModal('stop', record)}>终止</Button>
                             }
                             {
-                                //草稿、不通过
                                 ishasBtn(this.props.location.state, '删除') &&
                                 <Col>
                                     <Popconfirm
@@ -83,7 +80,7 @@ class WorkLog extends Component {
                                         onConfirm={() => this.delete(record)}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.applyStatus === '0' || record.applyStatus === '3') &&
+                                        {record.applyStatus === '0' &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>

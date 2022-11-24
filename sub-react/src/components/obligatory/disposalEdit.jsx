@@ -20,12 +20,12 @@ class DisposalEdit extends Component {
         loading: false,
         modalType: '',
         obligorApplyWrapper: {},
-        disposalMethodOptions: [//处置方式
-            {label: '回款确认', value: '回款确认'},
-            {label: '单户清收', value: '单户清收'},
-            {label: '销账', value: '销账'}
+        operationTypeOptions: [//处置方式
+            {label: '回款确认', value: 'REPAY_CONFIRM'},
+            {label: '单户清收', value: 'SINGLE_LIQUIDATE'},
+            {label: '销账', value: 'WRITE_OFF'}
         ],
-        disposalMethod: '回款确认'
+        operationType: 'REPAY_CONFIRM'
     };
 
     componentDidMount() {
@@ -37,36 +37,51 @@ class DisposalEdit extends Component {
         this.setState({
             obligorApplyWrapper: obligorApplyWrapper,
             modalType: modalType,
-            disposalMethod: obligorApplyWrapper.disposalMethod || '回款确认'
+            operationType: modalType === 'add' ? 'REPAY_CONFIRM' : obligorApplyWrapper.operationType || 'REPAY_CONFIRM'
         }, () => {
-            let repayApplyWrapper = record.repayApplyWrapper || {};
-            let basicForm = Object.assign({}, obligorApplyWrapper, {
-                disposalMethod: this.state.disposalMethod,
-                managerId: repayApplyWrapper.managerId,
-                managerName: repayApplyWrapper.managerName,
-                repayMethod: repayApplyWrapper.repayMethod
-            });
-            this.basicFormRef.current.setFieldsValue(basicForm);
-            if (this.state.disposalMethod === '回款确认') {
-                let params = {
-                    repayVoucher: repayApplyWrapper.repayVoucher,
-                    otherDebtFile: obligorApplyWrapper.otherDebtFile
-                };
-                this.$DisposalRepayForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
-                this.$DisposalRepayForm.materialsFormRef.current.setFieldsValue(params);
-            } else if (this.state.disposalMethod === '单户清收') {
-                this.$DisposalLiquidateForm.init(obligorApplyWrapper);
-            } else if (this.state.disposalMethod === '销账') {
-                this.$DisposalWriteOffForm.editFormRef.current.setFieldsValue(obligorApplyWrapper);
+            //剩余本金=债权本金-回款本金
+            let remainPrincipal = new Big(obligorApplyWrapper.principal || 0).minus(new Big(obligorApplyWrapper.realPrincipal || 0)).toFixed(2);
+            //剩余利息=债权利息-回款利息
+            let remainInterest = new Big(obligorApplyWrapper.interest || 0).minus(new Big(obligorApplyWrapper.realInterest || 0)).toFixed(2);
+            let basicForm = {
+                projectName: obligorApplyWrapper.projectName,
+                operationType: this.state.operationType,
+                obligorNo: obligorApplyWrapper.obligorNo,
+                obligorName: obligorApplyWrapper.obligorName,
+                principal: obligorApplyWrapper.principal,
+                interest: obligorApplyWrapper.interest,
+                remainPrincipal: remainPrincipal,
+                remainInterest: remainInterest
+            };
+            if (modalType !== 'add') {
+                if (this.state.operationType === 'REPAY_CONFIRM') {
+                    let repayApplyWrapper = record.repayApplyWrapper || {};
+                    basicForm = Object.assign(basicForm, {
+                        managerId: repayApplyWrapper.managerId,
+                        managerName: repayApplyWrapper.managerName,
+                        repayMethod: repayApplyWrapper.repayMethod,
+                        realPrincipal: repayApplyWrapper.realPrincipal,
+                        realInterest: repayApplyWrapper.realInterest
+                    });
+                    this.$DisposalRepayForm.init(record);
+                } else if (this.state.operationType === 'SINGLE_LIQUIDATE') {
+                    this.$DisposalLiquidateForm.init(obligorApplyWrapper);
+                } else if (this.state.operationType === 'WRITE_OFF') {
+                    this.$DisposalWriteOffForm.editFormRef.current.setFieldsValue(obligorApplyWrapper);
+                }
+                this.applyRemarkFormRef && this.applyRemarkFormRef.current.setFieldsValue({applyRemark: obligorApplyWrapper.applyRemark});
             }
-            this.applyRemarkFormRef && this.applyRemarkFormRef.current.setFieldsValue({applyRemark: obligorApplyWrapper.applyRemark});
+            this.basicFormRef.current.setFieldsValue(basicForm);
+            if (this.state.operationType === 'REPAY_CONFIRM') {
+                this.onValuesChange();
+            }
         });
     };
     submitApply = async (type) => {
         if (type === "submit") {
             try {
                 await this.basicFormRef.current.validateFields();
-                if (this.state.disposalMethod === '销账') {
+                if (this.state.operationType === 'WRITE_OFF') {
                     await this.$DisposalWriteOffForm.editFormRef.current.validateFields();
                 }
                 await this.applyRemarkFormRef.current.validateFields();
@@ -75,12 +90,6 @@ class DisposalEdit extends Component {
                 return;
             }
         }
-        let operationType;
-        if (this.state.modalType === 'add') {
-            operationType = this.state.disposalMethod === '回款确认' ? 'REPAY_CONFIRM' : this.state.disposalMethod === '单户清收' ? 'SINGLE_LIQUIDATE' : 'WRITE_OFF';
-        } else {
-            operationType = this.state.obligorApplyWrapper.operationType;
-        }
         let basicInfo = this.basicFormRef.current.getFieldsValue(true);
         let params = {};
         let mainApplyDTO = {
@@ -88,10 +97,12 @@ class DisposalEdit extends Component {
             obligorName: this.state.obligorApplyWrapper.obligorName,
             assetsNo: this.state.obligorApplyWrapper.assetsNo,
             assetsName: this.state.obligorApplyWrapper.assetsName,
-            operationType: operationType,
-            disposalMethod: basicInfo.disposalMethod
+            operationType: basicInfo.operationType
         };
-        if (this.state.disposalMethod === '回款确认') {
+        if (this.state.modalType !== 'add') {
+            mainApplyDTO.id = this.state.obligorApplyWrapper.id;
+        }
+        if (this.state.operationType === 'REPAY_CONFIRM') {
             let materialsInfo = this.$DisposalRepayForm.materialsFormRef.current.getFieldsValue();
             this.$DisposalRepayForm.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(materialsInfo[`${item.formName}`]));
             mainApplyDTO.otherDebtFile = materialsInfo.otherDebtFile;
@@ -104,13 +115,13 @@ class DisposalEdit extends Component {
                 repayVoucher: materialsInfo.repayVoucher
             };
             params = {mainApplyDTO, repayApplyDTO};
-        } else if (this.state.disposalMethod === '单户清收') {
+        } else if (this.state.operationType === 'SINGLE_LIQUIDATE') {
             let materialsInfo = this.$DisposalLiquidateForm.materialsFormRef.current.getFieldsValue();
             this.$DisposalLiquidateForm.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(materialsInfo[`${item.formName}`]));
             mainApplyDTO.disposalPlan = materialsInfo.disposalPlan;
             mainApplyDTO.otherDebtFile = materialsInfo.otherDebtFile;
             params = {mainApplyDTO};
-        } else if (this.state.disposalMethod === '销账') {
+        } else if (this.state.operationType === 'WRITE_OFF') {
             let writeOffInfo = this.$DisposalWriteOffForm.editFormRef.current.getFieldsValue();
             mainApplyDTO.judicialStatus = writeOffInfo.judicialStatus;
             mainApplyDTO.judicialStatusRemark = writeOffInfo.judicialStatusRemark;
@@ -137,14 +148,6 @@ class DisposalEdit extends Component {
             }
         });
     };
-    initUploadFile = (file, formName) => {
-        let fileList = [];
-        if (file) {
-            (file.split(',') || []).map(item => fileList.push({name: filterQueryString(item), url: item}));
-            this[`${formName}`].initValues(fileList);
-        }
-        return fileList;
-    };
     formatUploadFile = (file) => {
         if (file) {
             let filePath = [];
@@ -156,23 +159,23 @@ class DisposalEdit extends Component {
     onValuesChange = () => {
         let allValues = this.basicFormRef.current.getFieldsValue();
         //回款本息 = 回款本金 + 回款利息
-        let totalRealPrincipalInterest = new Big(allValues.realPrincipal || 0).plus(new Big(allValues.realInterest || 0));
+        let totalRealPrincipalInterest = new Big(allValues.realPrincipal || 0).plus(new Big(allValues.realInterest || 0)).toFixed(2);
         //当前剩余本金 = 债权剩余本金（取项目信息）- 回款本金
-        let currentRemainPrincipal = new Big(allValues.remainPrincipal || 0).minus(new Big(allValues.realPrincipal || 0));
+        let currentRemainPrincipal = new Big(allValues.remainPrincipal || 0).minus(new Big(allValues.realPrincipal || 0)).toFixed(2);
         //当前剩余利息 = 债权剩余利息（取项目信息）- 回款利息
-        let currentRemainInterest = new Big(allValues.remainInterest || 0).minus(new Big(allValues.realInterest || 0));
+        let currentRemainInterest = new Big(allValues.remainInterest || 0).minus(new Big(allValues.realInterest || 0)).toFixed(2);
         this.basicFormRef.current.setFieldsValue({
-            totalRealPrincipalInterest: Number(totalRealPrincipalInterest).toFixed(2),
-            currentRemainPrincipal: Number(currentRemainPrincipal).toFixed(2),
-            currentRemainInterest: Number(currentRemainInterest).toFixed(2)
+            totalRealPrincipalInterest: totalRealPrincipalInterest,
+            currentRemainPrincipal: currentRemainPrincipal,
+            currentRemainInterest: currentRemainInterest
         });
     };
-    disposalMethodChange = (value) => {
-        this.setState({disposalMethod: value});
+    operationTypeChange = (value) => {
+        this.setState({operationType: value});
         this.basicFormRef.current.resetFields();
         this.basicFormRef.current.setFieldsValue(
             {
-                disposalMethod: value,
+                operationType: value,
                 projectNo: this.state.obligorApplyWrapper.projectNo,
                 projectName: this.state.obligorApplyWrapper.projectName,
                 obligorName: this.state.obligorApplyWrapper.obligorName,
@@ -196,9 +199,9 @@ class DisposalEdit extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="处置方式：" name="disposalMethod" rules={[{required: true, message: '不能为空'}]}>
-                                <Select options={this.state.disposalMethodOptions}
-                                        onChange={this.disposalMethodChange}
+                            <Form.Item label="处置方式：" name="operationType" rules={[{required: true, message: '不能为空'}]}>
+                                <Select options={this.state.operationTypeOptions}
+                                        onChange={this.operationTypeChange}
                                         disabled={this.state.modalType === 'edit'}/>
                             </Form.Item>
                         </Col>
@@ -213,26 +216,26 @@ class DisposalEdit extends Component {
                             </Form.Item>
                         </Col>
                         {
-                            this.state.disposalMethod === '回款确认' &&
+                            this.state.operationType === 'REPAY_CONFIRM' &&
                             <DisposalRepayBasicForm setFieldsValue={value => this.setFieldsValue(value)}
                                                     onValuesChange={this.onValuesChange}/>
                         }
                         {
-                            (this.state.disposalMethod === '单户清收' || this.state.disposalMethod === '销账') &&
+                            (this.state.operationType === 'SINGLE_LIQUIDATE' || this.state.operationType === 'WRITE_OFF') &&
                             <DisposalLiquidateBasicForm/>
                         }
                     </Row>
                 </Form>
                 {
-                    this.state.disposalMethod === '回款确认' &&
+                    this.state.operationType === 'REPAY_CONFIRM' &&
                     <DisposalRepayForm onRef={ref => this.$DisposalRepayForm = ref}/>
                 }
                 {
-                    this.state.disposalMethod === '单户清收' &&
+                    this.state.operationType === 'SINGLE_LIQUIDATE' &&
                     <DisposalLiquidateForm onRef={ref => this.$DisposalLiquidateForm = ref}/>
                 }
                 {
-                    this.state.disposalMethod === '销账' &&
+                    this.state.operationType === 'WRITE_OFF' &&
                     <DisposalWriteOffForm onRef={ref => this.$DisposalWriteOffForm = ref}/>
                 }
                 <Form ref={this.applyRemarkFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}

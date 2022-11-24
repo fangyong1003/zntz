@@ -37,7 +37,7 @@ class TransDetail extends Component {
                             <td>所属项目</td>
                             <td>{record.projectName}</td>
                             <td>处置方式</td>
-                            <td>{record.disposalMethod}</td>
+                            <td>{record.operationType === 'TRANS' ? '转让' : record.operationType}</td>
                         </tr>
                         </tbody>
                     </table>
@@ -57,7 +57,7 @@ class TransDetail extends Component {
                         <td colSpan={3}>
                             {
                                 record.applyFile && (record.applyFile.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -67,7 +67,7 @@ class TransDetail extends Component {
                         <td colSpan={3}>
                             {
                                 record.transAgreement && (record.transAgreement.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -77,7 +77,7 @@ class TransDetail extends Component {
                         <td colSpan={3}>
                             {
                                 record.otherFile && (record.otherFile.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>

@@ -24,6 +24,28 @@ class AssigneeCustomerForm extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
+    }
+
+    init = (record) => {
+        record.preTransDate = record.preTransDate && moment(record.preTransDate, 'YYYY-MM-DD');
+        record.preTransBaseDate = record.preTransBaseDate && moment(record.preTransBaseDate, 'YYYY-MM-DD');
+        let assigneeCustomerData = record.assigneeCustomerData || {};
+        delete assigneeCustomerData.id;
+        let params = {
+            ...assigneeCustomerData,
+            customerCertType: '社会信用代码',
+            preTransDate: record.preTransDate,
+            paymentMethod: record.paymentMethod,
+            preTransBaseDate: record.preTransBaseDate,
+            preTransAmount: record.preTransAmount,
+            repayPlanRemark: record.repayPlanRemark
+        };
+        this.editFormRef.current.setFieldsValue(params);
+        this.setState({preTransAmountUnit: record.preTransAmountUnit}, () => {
+            this.initUint();
+        });
+    };
+    initUint = () => {
         let preTransAmountAfter = (
             <Select defaultValue={this.state.preTransAmountUnit} className="select-after"
                     onChange={value => this.unitChange(value, 'preTransAmount')}
@@ -33,26 +55,13 @@ class AssigneeCustomerForm extends Component {
             </Select>
         );
         this.setState({preTransAmountAfter: preTransAmountAfter});
-    }
-
-    init = (record) => {
-        record.preTransDate = record.preTransDate && moment(record.preTransDate, 'YYYY-MM-DD');
-        record.preTransBaseDate = record.preTransBaseDate && moment(record.preTransBaseDate, 'YYYY-MM-DD');
-        let assigneeCustomerData = record.assigneeCustomerData || {};
-        let params = {
-            assigneeCustomerData,
-            customerCertType: '身份证',
-            preTransDate: record.preTransDate,
-            paymentMethod: record.paymentMethod,
-            preTransBaseDate: record.preTransBaseDate,
-            preTransAmount: record.preTransAmount,
-            repayPlanRemark: record.repayPlanRemark
-        };
-        this.editFormRef.current.setFieldsValue(params);
-        this.setState({preTransAmountUnit: record.preTransAmountUnit});
+    };
+    unitChange = (value, type) => {
+        this.setState({[`${type}Unit`]: value});
+        this[`${type}UnitRef`].current.blur();
     };
     getFormValue = () => {
-        let values = this.editFormRef.current.getFieldsValue(true);
+        let values = Object.assign({}, this.editFormRef.current.getFieldsValue(true));
         values.preTransDate = values.preTransDate && moment(values.preTransDate).format('YYYY-MM-DD');
         values.preTransBaseDate = values.preTransBaseDate && moment(values.preTransBaseDate).format('YYYY-MM-DD');
         values.preTransAmountUnit = this.state.preTransAmountUnit;
@@ -85,7 +94,7 @@ class AssigneeCustomerForm extends Component {
     getOptions = (value, type) => {
         return API.POST(`/${API.ApiPath}/v1/customer/list`, {
             searchName: value,
-            type: '',
+            type: 'COMPANY',
             pageNum: 1,
             pageSize: 10
         }).then((res) => {
@@ -111,9 +120,27 @@ class AssigneeCustomerForm extends Component {
         if (value) {
             this.editFormRef.current.setFieldsValue({
                 customerNo: option.customerNo,
-                customerName: option.name
+                customerName: option.name,
+                customerCertType: '社会信用代码'
             });
+            this.getCustomerDetail(option.customerNo);
         }
+    };
+    getCustomerDetail = (customerNo) => {
+        API.GET(`/${API.ApiPath}/v1/customer/view`, {customerNo: customerNo}).then((res) => {
+            if (res.code === '000000') {
+                let data = res.data || {};
+                this.editFormRef.current.setFieldsValue({
+                    customerCertNumber: data.certNumber,
+                    legalCustomerName: data.legalName,
+                    legalCustomerCertNumber: data.legalIdNo,
+                    actualCustomerName: data.actualName,
+                    actualCustomerCertNumber: data.actualIdNo
+                });
+            } else {
+                message.error(res.msg);
+            }
+        });
     };
 
     render() {
@@ -135,32 +162,32 @@ class AssigneeCustomerForm extends Component {
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="证件类型：" name="customerCertType">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="证件号：" name="customerCertNumber">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="法人代表：" name="legalCustomerName">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="法人代表人证件号：" name="legalCustomerCertNumber">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="实际控制人：" name="actualCustomerName">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="实际控制人证件号：" name="actualCustomerCertNumber">
-                                <Input placeholder="请输入" disabled/>
+                                <Input placeholder="" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>

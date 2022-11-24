@@ -37,6 +37,7 @@ class ObligatoryRightForm extends Component {
         record.baseDate = record.baseDate && moment(record.baseDate, 'YYYY-MM-DD');
         record.concernDate = record.concernDate && moment(record.concernDate, 'YYYY-MM-DD');
         this.editFormRef.current.setFieldsValue(record);
+        this.onValuesChange();
     };
     getFormValue = () => {
         let values = this.editFormRef.current.getFieldsValue();
@@ -62,17 +63,16 @@ class ObligatoryRightForm extends Component {
     onValuesChange = () => {
         let allValues = this.editFormRef.current.getFieldsValue();
         //本息合计 = 债权本金 + 债权利息
-        if (allValues.principal && allValues.interest) {
-            let total = new Big(allValues.principal || 0).plus(new Big(allValues.interest || 0));
-            this.editFormRef.current.setFieldsValue({totalRealPrincipalInterest: Number(total).toFixed(2)});
-        }
+        let total = new Big(allValues.principal || 0).plus(new Big(allValues.interest || 0));
+        this.editFormRef.current.setFieldsValue({totalRealPrincipalInterest: Number(total).toFixed(2)});
     };
 
     render() {
         return (
             <div>
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>债权基本信息</p>
-                <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
+                <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}
+                      initialValues={{disposalStatus: '0'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="基准日" name="baseDate" rules={[{required: true, message: '不能为空'}]}>
@@ -119,11 +119,11 @@ class ObligatoryRightForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="关注日" name="concernDate">
-                                <Tooltip title="关注日为债权法律允许有效追偿时间">
+                            <Tooltip title="关注日为债权法律允许有效追偿时间">
+                                <Form.Item label="关注日" name="concernDate">
                                     <DatePicker format="YYYY-MM-DD"/>
-                                </Tooltip>
-                            </Form.Item>
+                                </Form.Item>
+                            </Tooltip>
                         </Col>
                         <Col xl={{span: 16}} lg={{span: 24}}>
                             <Form.Item label="关注日说明：" name="concernDateRemark">

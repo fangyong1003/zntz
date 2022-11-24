@@ -78,7 +78,7 @@ class ManageDetail extends Component {
                                 <td colSpan={3}>
                                     {
                                         item.node[item.formName] && (item.node[item.formName].split(',').map((it, i) =>
-                                            <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                            <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                                href={it}>{filterQueryString(it) ? filterQueryString(it) : ''}</a>))
                                     }
                                 </td>

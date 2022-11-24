@@ -71,7 +71,7 @@ class DisposalRepayDetail extends Component {
                         <td colSpan={3}>
                             {
                                 repaymentDetail.repayVoucher && (repaymentDetail.repayVoucher.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -81,7 +81,7 @@ class DisposalRepayDetail extends Component {
                         <td colSpan={3}>
                             {
                                 repaymentDetail.otherInfo && (repaymentDetail.otherInfo.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>

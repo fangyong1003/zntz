@@ -13,6 +13,7 @@ import ObligatoryRightDetail from "@/components/obligatory/detail/obligatoryRigh
 import ApplyStop from "@/components/common/applyStop";
 import DisposalEdit from "@/components/obligatory/disposalEdit";
 import TransDetail from "@/components/obligatory/trans/detail/transDetail";
+import DisposalDetail from '@/components/obligatory/disposal/detail/disposalDetail';
 
 const {TabPane} = Tabs;
 
@@ -125,7 +126,7 @@ class ObligatoryRight extends Component {
                                         onClick={() => this.openModal('detail', record, 'apply')}>查看</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('edit', record, 'apply')}>编辑</Button>
                             }
@@ -142,7 +143,7 @@ class ObligatoryRight extends Component {
                                         onConfirm={() => this.delete(record, 'apply')}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.applyStatus === '0' || record.applyStatus === '3') &&
+                                        {record.applyStatus === '0' &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>
@@ -155,8 +156,8 @@ class ObligatoryRight extends Component {
         transColumns: [
             {
                 title: '债务人名称',
-                dataIndex: 'obligorName',
-                key: 'obligorName'
+                dataIndex: 'obligorNameList',
+                key: 'obligorNameList'
             },
             {
                 title: '所属资产包',
@@ -203,7 +204,7 @@ class ObligatoryRight extends Component {
                                         onClick={() => this.openModal('detail', record, 'transApply')}>查看</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('transEdit', record, 'transApply')}>编辑</Button>
                             }
@@ -215,7 +216,7 @@ class ObligatoryRight extends Component {
                                         onConfirm={() => this.delete(record, 'transApply')}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
+                                        {record.applyStatus === '0' &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>
@@ -240,7 +241,7 @@ class ObligatoryRight extends Component {
         pageSize: 10,
         pageNum1: 1,
         pageNum2: 1,
-        showToggle: 1, //1-列表，2-申请编辑，3-转让编辑，4-终止，5-查看，6-自营处置编辑，7-转让查看
+        showToggle: 1, //1-列表，2-申请编辑，3-转让编辑，4-终止，5-申请查看，6-自营处置编辑，7-转让查看，8-自营处置查看
         rowData: {}
     };
 
@@ -355,9 +356,15 @@ class ObligatoryRight extends Component {
                             this.$TransDetail.init(detail);
                         });
                     } else {
-                        this.setState({showToggle: 5, rowData: detail}, () => {
-                            this.$ObligatoryRightDetail.init(record);
-                        });
+                        if (record.operationType === 'ADD' || record.operationType === 'UPDATE') {
+                            this.setState({showToggle: 5, rowData: detail}, () => {
+                                this.$ObligatoryRightDetail.init(record);
+                            });
+                        } else {
+                            this.setState({showToggle: 8, rowData: detail}, () => {
+                                this.$DisposalDetail.init(record);
+                            });
+                        }
                     }
                 }
             });
@@ -406,7 +413,7 @@ class ObligatoryRight extends Component {
                                                           }}>
                                                         <Row style={{width: '100%'}}>
                                                             <Form.Item name="searchName" label="名称">
-                                                                <Input placeholder="请输入资产包/债权人/所在地名称查询"/>
+                                                                <Input placeholder="请输入资产包/债务人/所在地名称查询"/>
                                                             </Form.Item>
                                                             {
                                                                 item.key !== '3' &&
@@ -510,6 +517,14 @@ class ObligatoryRight extends Component {
                                  goBack={isQuery => {
                                      this.goBack(isQuery);
                                  }}/>
+                }
+                {
+                    this.state.showToggle === 8 &&
+                    <DisposalDetail onRef={ref => this.$DisposalDetail = ref}
+                                    record={this.state.rowData}
+                                    goBack={isQuery => {
+                                        this.goBack(isQuery);
+                                    }}/>
                 }
             </div>
         );

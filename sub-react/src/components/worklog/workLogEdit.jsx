@@ -248,7 +248,7 @@ class WorkLogEdit extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="更新时间" name="updateTime">
+                            <Form.Item label="更新时间" name="applyTime">
                                 <DatePicker format="YYYY-MM-DD" disabled/>
                             </Form.Item>
                         </Col>

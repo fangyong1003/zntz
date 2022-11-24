@@ -150,6 +150,9 @@ class WarrantEdit extends Component {
             this.basicFormRef.current.getFieldsValue(true),
             this.applyRemarkFormRef.current.getFieldsValue()
         );
+        if (this.state.modalType === 'edit') {
+            params.id = this.state.warrantWrapper;
+        }
         params.collateralList = this.$CollateralList.state.collateralList;
         params.guaranteeList = this.$GuaranteeList.state.guaranteeList;
         this.setState({loading: true});

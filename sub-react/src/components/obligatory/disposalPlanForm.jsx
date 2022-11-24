@@ -68,18 +68,19 @@ class DisposalPlanForm extends Component {
 
     init = (record) => {
         let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
-        let agentApplyList = record.agentApplyList || record.agentList || [];
         obligorApplyWrapper.planClearTime = obligorApplyWrapper.planClearTime && moment(obligorApplyWrapper.planClearTime, 'YYYY-MM-DD');
         if (obligorApplyWrapper.debtReport) {
-            this.initUploadFile(record.debtReport, '$DebtReport');
+            obligorApplyWrapper.debtReport = this.initUploadFile(obligorApplyWrapper.debtReport, '$DebtReport');
         }
         if (obligorApplyWrapper.agentDisposalTag === '1') {
+            let agentApplyList = record.agentApplyList || record.agentList || [];
             agentApplyList.map(item => {
-                return item.agentFileList = this.initUploadFile(item.agentFile, '', false);
+                item.agentFileList = this.initUploadFile(item.agentFile, '', false);
+                return item;
             });
-            this.setState({agentApplyList: agentApplyList});
+            this.setState({agentDisposalTag: true, agentApplyList: agentApplyList});
         }
-        this.editFormRef.current.setFieldsValue(record);
+        this.editFormRef.current.setFieldsValue(obligorApplyWrapper);
     };
     initUploadFile = (file, formName, isInit = true) => {
         let fileList = [];
@@ -184,7 +185,8 @@ class DisposalPlanForm extends Component {
         values.planClearTime = values.planClearTime && moment(values.planClearTime).format('YYYY-MM-DD');
         values.debtReport = values.debtReport && this.formatUploadFile(values.debtReport);
         let agentApplyList = this.state.agentApplyList.map(item => {
-            return item.agentFile = this.formatUploadFile(item.agentFileList);
+            item.agentFile = this.formatUploadFile(item.agentFileList);
+            return item;
         });
         return {
             disposalPlan: values,
@@ -221,7 +223,7 @@ class DisposalPlanForm extends Component {
                                 uploadCallBack={fileList => {
                                     this.tableUploadCallBack(fileList, 'agentFileList', i);
                                 }}/></td>
-                <td style={{textAlign:'center'}}>
+                <td style={{textAlign: 'center'}}>
                     <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
                                          onClick={() => this.delSelectedRow(i, 'agentApplyList')}/>
                 </td>

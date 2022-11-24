@@ -6,7 +6,7 @@ import '@/assets/css/public.scss';
 import {filterThousands} from '@public/';
 import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx';
 
-class DisposalReocrd extends Component {
+class DisposalRecord extends Component {
     state = {
         defaultColumns: [
             {
@@ -69,8 +69,9 @@ class DisposalReocrd extends Component {
     }
 
     init = (rowData) => {
-        this.setState({rowData: rowData || {}});
-        this.getList();
+        this.setState({rowData: rowData || {}}, () => {
+            this.getList();
+        });
     };
     getList = () => {
         let rowData = this.state.rowData.obligorApplyWrapper || this.state.rowData.obligorWrapper || this.state.rowData || {};
@@ -101,9 +102,13 @@ class DisposalReocrd extends Component {
         this.setState({pageNum: page}, () => this.getList());
     };
     openModal = (processId) => {
-        this.setState({isModalVisible: true}, () => {
-            this.$WorkFlowRd.getList(processId);
-        });
+        if(processId) {
+            this.setState({isModalVisible: true}, () => {
+                this.$WorkFlowRd.getList(processId);
+            });
+        } else {
+            message.info('该条处置记录不存在审批流程')
+        }
     };
     closeModal = () => {
         this.setState({isModalVisible: false});
@@ -138,7 +143,7 @@ class DisposalReocrd extends Component {
                     </div>
                 }
                 <Modal title="审批记录" width={960} visible={this.state.isModalVisible}
-                       onCancel={this.closeModal}
+                       onCancel={this.closeModal} className="moDalF4bg"
                        footer={[<Button className="goldBtn" onClick={this.closeModal}
                                         maskClosable={false}>关闭</Button>]}>
                     <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>
@@ -148,4 +153,4 @@ class DisposalReocrd extends Component {
     }
 }
 
-export default DisposalReocrd;
+export default DisposalRecord;

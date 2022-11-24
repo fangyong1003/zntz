@@ -93,7 +93,7 @@ class WarrantManage extends Component {
                                         onClick={() => this.openModal('detail', record, 'apply')}>查看</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '3' || record.applyStatus === '99') &&
+                                ishasBtn(this.props.location.state, '编辑') && (record.applyStatus === '0' || record.applyStatus === '99') &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('edit', record, 'apply')}>编辑</Button>
                             }
@@ -110,7 +110,7 @@ class WarrantManage extends Component {
                                         onConfirm={() => this.delete(record)}
                                         okText="确 定"
                                         cancelText="取 消">
-                                        {(record.applyStatus === '0' || record.applyStatus === '3') &&
+                                        {record.applyStatus === '0' &&
                                         <Button type="link" className="goldLink" size="small">删除</Button>}
                                     </Popconfirm>
                                 </Col>
@@ -162,7 +162,7 @@ class WarrantManage extends Component {
                                         onClick={() => this.openModal('detail', record, 'transApply')}>查看</Button>
                             }
                             {
-                                ishasBtn(this.props.location.state, '信息变更') &&
+                                ishasBtn(this.props.location.state, '信息变更') && record.applyStatus !== '1' &&
                                 <Button type="link" className="goldLink" size="small"
                                         onClick={() => this.edit('update', record, 'record')}>信息变更</Button>
                             }
@@ -177,8 +177,8 @@ class WarrantManage extends Component {
             {label: '审批中', value: '1'},
             {label: '退回', value: '99'},
             {label: '不通过', value: '3'},
-            {label: '通过', value: '2'}
-            // {label: '终止', value: '9'}
+            {label: '通过', value: '2'},
+            {label: '终止', value: '9'}
         ],
         loading: false,
         dataList: [],
@@ -339,7 +339,7 @@ class WarrantManage extends Component {
                                               }}>
                                             <Row style={{width: '100%'}}>
                                                 <Form.Item name="searchName" label="名称">
-                                                    <Input placeholder="请输入债权名称/所属资产包查询"/>
+                                                    <Input placeholder="请输入资产包/债务人名称查询"/>
                                                 </Form.Item>
                                                 {
                                                     item.key === '1' &&

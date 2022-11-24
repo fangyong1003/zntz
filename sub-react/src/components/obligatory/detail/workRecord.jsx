@@ -1,8 +1,9 @@
 /* 单户债权管理-查看-工作日志 */
 import React, {Component} from 'react';
-import {Button, Col, message, Modal, Pagination, Row, Spin, Table} from 'antd';
+import {Button, Col, message, Pagination, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
+import WorkLogDetail from "@/components/worklog/workLogDetail";
 
 class WorkRecord extends Component {
     state = {
@@ -47,8 +48,8 @@ class WorkRecord extends Component {
         total: 0,
         pageSize: 10,
         pageNum: 1,
-        rowData: {},
-        isModalVisible: false
+        showToggle: 1, //1-列表，2-查看
+        rowData: {}
     };
 
     componentDidMount() {
@@ -56,16 +57,15 @@ class WorkRecord extends Component {
     }
 
     init = (rowData) => {
-        this.setState({rowData: rowData || {}});
-        this.getList();
+        this.setState({rowData: rowData || {}}, () => {
+            this.getList();
+        });
     };
     getList = () => {
         this.setState({loading: true});
         let rowData = this.state.rowData.obligorApplyWrapper || this.state.rowData.obligorWrapper || this.state.rowData || {};
-        let assetsNo = rowData.assetsNo;
         let obligorNo = rowData.obligorNo;
         let params = {
-            assetsNo: assetsNo,
             obligorNo: obligorNo,
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize
@@ -90,46 +90,62 @@ class WorkRecord extends Component {
         this.setState({pageNum: page}, () => this.getList());
     };
     openModal = (record) => {
-        this.setState({isModalVisible: true});
+        this.getDetail(record).then((detail) => {
+            if (detail) {
+                this.setState({
+                    showToggle: 2,
+                    rowData: detail
+                }, () => {
+                    this.$WorkLogDetail.init('workDetail');
+                });
+            }
+        });
     };
-    closeModal = () => {
-        this.setState({isModalVisible: false});
+    goBack = () => {
+        this.setState({showToggle: 1, pageNum: 1});
     };
 
     render() {
         return (
             <div>
-                <Row style={{padding: '20px 0'}}>
-                    <Col span={24}>
-                        <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
-                            <Table rowKey={e => e.id} className="common_table common_table_border"
-                                   scroll={{x: 'max-content'}}
-                                   columns={this.state.defaultColumns}
-                                   dataSource={this.state.dataList}
-                                   pagination={false} bordered/>
-                        </Spin>
-                    </Col>
-                </Row>
-                <Row style={{textAlign: 'right', padding: '0 20px'}}>
-                    <Col span={24}>
-                        <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
-                                    current={this.state.pageNum} total={this.state.total}
-                                    pageSize={this.state.pageSize} showSizeChanger={false}
-                                    onChange={this.pageChange} bordered/>
-                    </Col>
-                </Row>
                 {
-                    this.props.showType !== 'assetPackage' &&
-                    <div className="FuscreenFooter">
-                        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                    this.state.showToggle === 1 &&
+                    <div>
+                        <Row style={{padding: '20px 0'}}>
+                            <Col span={24}>
+                                <Spin spinning={this.state.loading} size="large" tip="努力加载中...">
+                                    <Table rowKey={e => e.id} className="common_table common_table_border"
+                                           scroll={{x: 'max-content'}}
+                                           columns={this.state.defaultColumns}
+                                           dataSource={this.state.dataList}
+                                           pagination={false} bordered/>
+                                </Spin>
+                            </Col>
+                        </Row>
+                        <Row style={{textAlign: 'right', padding: '0 20px'}}>
+                            <Col span={24}>
+                                <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}
+                                            current={this.state.pageNum} total={this.state.total}
+                                            pageSize={this.state.pageSize} showSizeChanger={false}
+                                            onChange={this.pageChange} bordered/>
+                            </Col>
+                        </Row>
+                        {
+                            this.props.showType !== 'assetPackage' &&
+                            <div className="FuscreenFooter">
+                                <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                            </div>
+                        }
                     </div>
                 }
-                <Modal title="查看" width={960} visible={this.state.isModalVisible}
-                       onCancel={this.closeModal}
-                       footer={[<Button className="goldBtn" onClick={this.closeModal}
-                                        maskClosable={false}>关闭</Button>]}>
-                    <div>....</div>
-                </Modal>
+                {
+                    this.state.showToggle === 2 &&
+                    <WorkLogDetail onRef={ref => this.$WorkLogDetail = ref}
+                                   record={this.state.rowData}
+                                   goBack={isQuery => {
+                                       this.goBack(isQuery);
+                                   }}/>
+                }
             </div>
         );
     }

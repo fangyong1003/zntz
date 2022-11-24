@@ -8,6 +8,7 @@ import {tableStyleFun, filterThousands} from '@public/';
 import DisposalEdit from "@/components/obligatory/disposalEdit";
 import ObligatoryRightEdit from "@/components/obligatory/obligatoryRightEdit";
 import ObligatoryRightDetail from "@/components/obligatory/detail/obligatoryRightDetail";
+import DisposalDetail from '@/components/obligatory/disposal/detail/disposalDetail';
 
 class ObligatoryRightList extends Component {
     queryFormRef = React.createRef();
@@ -40,8 +41,8 @@ class ObligatoryRightList extends Component {
             },
             {
                 title: '司法状态',
-                dataIndex: 'judicialStatusStr',
-                key: 'judicialStatusStr'
+                dataIndex: 'judicialStatus',
+                key: 'judicialStatus'
             },
             {
                 title: '时效时间（天）',
@@ -97,7 +98,7 @@ class ObligatoryRightList extends Component {
         total: 0,
         pageSize: 10,
         pageNum: 1,
-        showToggle: 1, //1-列表，2-自营处置，3-信息变更，4-查看
+        showToggle: 1, //1-列表，2-自营处置，3-信息变更，4-申请查看，5-自营处置查看
         rowData: {}
     };
 
@@ -128,12 +129,12 @@ class ObligatoryRightList extends Component {
                                             onClick={() => this.openModal('detail', record)}>查看</Button>
                                 }
                                 {
-                                    ishasBtn(authLocation.state, '自营处置') &&
+                                    ishasBtn(authLocation.state, '自营处置') && record.applyStatus !== '1' &&
                                     <Button type="link" className="goldLink" size="small"
                                             onClick={() => this.openModal('disposal', record)}>自营处置</Button>
                                 }
                                 {
-                                    ishasBtn(authLocation.state, '信息变更') &&
+                                    ishasBtn(authLocation.state, '信息变更') && record.applyStatus !== '1' &&
                                     <Button type="link" className="goldLink" size="small"
                                             onClick={() => this.openModal('update', record)}>信息变更</Button>
                                 }
@@ -167,6 +168,9 @@ class ObligatoryRightList extends Component {
             pageSize: this.state.pageSize,
             isSort: sortOrder || null
         }, this.queryFormRef.current && this.queryFormRef.current.getFieldsValue());
+        if (this.props.showType === 'assetPackage') {
+            params.assetsNo = this.props.record.assetsNo;
+        }
         API.POST(`/${API.ApiPath}/v1/obligor/list`, params).then(res => {
             this.setState({loading: false});
             if (res.code === '000000') {
@@ -201,16 +205,37 @@ class ObligatoryRightList extends Component {
             }
         });
     };
-    openModal = (type, record) => {
+    getProjectByAssets = (record) => {
+        return API.GET(`/${API.ApiPath}/v1/project/get/by/assets`, {assetsNo: record.assetsNo}).then((res) => {
+            if (res.code === '000000') {
+                if (res.data) {
+                    let typeDetail = res.data.typeDetail;
+                    if (typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER') {
+                        message.error('该项目为配资项目，请到项目申请中处置');
+                    } else {
+                        return true;
+                    }
+                }
+            } else {
+                message.error('该债权未有匹配项目，请查看该项目是否申请通过');
+            }
+        });
+    };
+    openModal = async (type, record) => {
+        if (type === 'disposal') {
+            if (record.disposalStatus === '2') {
+                //处置状态为“销账”，不可进行自营处置操作
+                message.info('该债权已处置完成，不可操作');
+                return;
+            }
+            let project = await this.getProjectByAssets(record);
+            if (!project) {
+                return;
+            }
+        }
         this.getDetail(record).then((detail) => {
             if (detail) {
                 if (type === 'disposal') {
-                    //todo
-                    /*
-                    * 1、点击“自营处置”按钮，需先判断资产包是否关联已存续项目，若无关联，无法进行处置，toast提示“该债权未有匹配项目，请查看该项目是否申请通过”
-                      2、点击“自营处置”按钮，项目存在，但项目类型非自营项目（即：二级细分类型为：不良资产收购、不良资产次级档证券收购、通道业务、管理业务）。toast提示“该项目为配资项目，请到项目申请中处置”
-                      3、处置状态为“销账”，不可进行自营处置操作，toast提示 该债权已处置完成，不可操作
-                    * */
                     this.setState({showToggle: 2}, () => {
                         this.$DisposalEdit.init('add', detail);
                     });
@@ -219,10 +244,16 @@ class ObligatoryRightList extends Component {
                         this.$ObligatoryRightEdit.init(type, detail);
                     });
                 } else if (type === 'detail') {
-                    this.setState({
-                        showToggle: 4,
-                        rowData: detail
-                    });
+                    let obligorApplyWrapper = detail.obligorApplyWrapper || detail.obligorWrapper || {};
+                    if (obligorApplyWrapper.operationType === 'ADD' || obligorApplyWrapper.operationType === 'UPDATE') {
+                        this.setState({showToggle: 4, rowData: detail}, () => {
+                            this.$ObligatoryRightDetail.init(record);
+                        });
+                    } else {
+                        this.setState({showToggle: 5, rowData: detail}, () => {
+                            this.$DisposalDetail.init(record);
+                        });
+                    }
                 }
             }
         });
@@ -230,11 +261,15 @@ class ObligatoryRightList extends Component {
     tableChange = (pagination, filters, sorter) => {
         this.getList(sorter.order === 'descend' ? 1 : sorter.order === 'ascend' ? 2 : null);
     };
-    goBack = () => {
+    goBack = (isQuery) => {
         if (this.state.showToggle === 1) {
             this.props.goBack();
         } else {
-            this.setState({showToggle: 1});
+            this.setState({showToggle: 1, pageNum: 1}, () => {
+                if (isQuery) {
+                    this.getList();
+                }
+            });
         }
     };
 
@@ -255,7 +290,7 @@ class ObligatoryRightList extends Component {
                                       initialValues={{searchName: ''}}>
                                     <Row style={{width: '100%'}}>
                                         <Form.Item name="searchName" label="名称">
-                                            <Input placeholder="请输入债权人名称/所在地名称所属资产包查询查询"/>
+                                            <Input placeholder="请输入资产包/债务人/所在地名称查询"/>
                                         </Form.Item>
                                         <Col>
                                             <Button className={`goldBtn`}
@@ -306,11 +341,20 @@ class ObligatoryRightList extends Component {
                 }
                 {
                     this.state.showToggle === 4 &&
-                    <ObligatoryRightDetail record={this.state.rowData}
+                    <ObligatoryRightDetail onRef={ref => this.$ObligatoryRightDetail = ref}
+                                           record={this.state.rowData}
                                            showType={this.props.showType}
                                            goBack={isQuery => {
                                                this.goBack(isQuery);
                                            }}/>
+                }
+                {
+                    this.state.showToggle === 5 &&
+                    <DisposalDetail onRef={ref => this.$DisposalDetail = ref}
+                                    record={this.state.rowData}
+                                    goBack={isQuery => {
+                                        this.goBack(isQuery);
+                                    }}/>
                 }
                 {
                     this.props.showType !== 'obligatory' &&

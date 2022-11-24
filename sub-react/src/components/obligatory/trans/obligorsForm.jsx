@@ -32,9 +32,8 @@ class ObligorsForm extends Component {
                     <td>{item.obligorName}</td>
                     <td>{item.assetsName}</td>
                     <td>{item.judicialStatus}</td>
-                    <td>{filterThousands(item.totalRealPrincipalInterest)}</td>
                     <td>{filterThousands(item.principal)}</td>
-                    <td>{filterThousands(item.interest)}</td>
+                    <td>{filterThousands(item.totalPrincipalInterest)}</td>
                     <td>{filterThousands(item.remainPrincipal)}</td>
                     <td>{filterThousands(item.remainPrincipalInterest)}</td>
                     <td>{filterThousands(item.latestValuation)}</td>
@@ -49,7 +48,7 @@ class ObligorsForm extends Component {
         } else {
             obligorList.push(
                 <tr key={1}>
-                    <td colSpan={this.props.showType !== 'detail' ? 11 : 10} style={{textAlign: 'center'}}>暂无数据</td>
+                    <td colSpan={this.props.showType !== 'detail' ? 10 : 9} style={{textAlign: 'center'}}>暂无数据</td>
                 </tr>
             );
         }
@@ -82,9 +81,8 @@ class ObligorsForm extends Component {
                         <td>债务人名称</td>
                         <td>所属资产包</td>
                         <td>司法状态</td>
-                        <td>本息合计（元）</td>
                         <td>债权本金（元）</td>
-                        <td>债权利息（元）</td>
+                        <td>本息合计（元）</td>
                         <td>剩余本金（元）</td>
                         <td>剩余本息合计（元）</td>
                         <td>最新估值（元）</td>

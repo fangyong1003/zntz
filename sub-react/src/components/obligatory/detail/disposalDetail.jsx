@@ -2,6 +2,9 @@
 import React, {Component} from "react";
 import {filterThousands} from '@public/';
 import '@/assets/css/public.scss';
+import {Input} from "antd";
+
+let {TextArea} = Input;
 
 class DisposalDetail extends Component {
     render() {
@@ -38,12 +41,15 @@ class DisposalDetail extends Component {
                     </tr>
                     <tr>
                         <td>其他费用支付</td>
-                        <td colSpan={3}>{obligorApplyWrapper.otherAmountRemark}</td>
+                        <td colSpan={3}>
+                            <TextArea value={obligorApplyWrapper.otherAmountRemark} readOnly bordered={false} autoSize
+                                      style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-        )
+        );
     }
 }
 

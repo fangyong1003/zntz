@@ -2,6 +2,8 @@
 import React, {Component} from "react";
 import {filterThousands} from '@public/';
 import '@/assets/css/public.scss';
+import {Input} from "antd";
+let {TextArea} = Input;
 
 class ObligorDetail extends Component {
 
@@ -20,7 +22,6 @@ class ObligorDetail extends Component {
                     <td>{item.remark}</td>
                 </tr>;
             });
-            console.log(investApplyList);
         } else {
             investApplyList.push(
                 <tr key={1}>
@@ -116,7 +117,9 @@ class ObligorDetail extends Component {
                     </tr>
                     <tr>
                         <td>备注</td>
-                        <td colSpan={3}>{obligorApplyWrapper.remark}</td>
+                        <td colSpan={3}>
+                            <TextArea value= {obligorApplyWrapper.remark} readOnly bordered={false} autoSize style={{paddingLeft:'0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

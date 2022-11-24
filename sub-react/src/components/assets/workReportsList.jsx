@@ -35,7 +35,7 @@ class WorkReportsList extends Component {
                 render: (text, record) => {
                     return (
                         record.workFile && (record.workFile.split(',').map((it, i) =>
-                            <a key={i} target="_blank" style={{marginRight: 10}} className="goldLink"
+                            <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                href={it}>{filterQueryString(it)}</a>))
                     );
                 }

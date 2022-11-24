@@ -37,8 +37,8 @@ class ObligatoryRightChoose extends Component {
             },
             {
                 title: '司法状态',
-                dataIndex: 'judicialStatusStr',
-                key: 'judicialStatusStr'
+                dataIndex: 'judicialStatus',
+                key: 'judicialStatus'
             },
             {
                 title: '处置状态',
@@ -82,8 +82,8 @@ class ObligatoryRightChoose extends Component {
             },
             {
                 title: '状态',
-                dataIndex: 'applyStatus',
-                key: 'applyStatus'
+                dataIndex: 'applyStatusStr',
+                key: 'applyStatusStr'
             },
             {
                 title: '操作',

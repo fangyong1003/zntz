@@ -17,7 +17,7 @@ class DisposalForm extends Component {
         this.editFormRef.current.setFieldsValue(record);
     };
     validatorNumber = (rule, value, callback) => {
-        let reg = /^\d*(\.\d*)?$/;
+        let reg = /^([-+])?\d*(\.\d*)?$/;
         if (value === '' || value === undefined) {
             if (rule.required) {
                 callback('不能为空');

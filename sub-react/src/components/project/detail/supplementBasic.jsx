@@ -30,7 +30,7 @@ class SupplementBasic extends Component {
                 render: (text, record) => (
                     <div>
                         {record.supplementReport && (record.supplementReport.split(',').map((it, i) =>
-                            <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                            <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                href={it}>{filterQueryString(it)}</a>))
                         }
                     </div>

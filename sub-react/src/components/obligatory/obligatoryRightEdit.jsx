@@ -55,6 +55,10 @@ class ObligatoryRightEdit extends Component {
             modalType: modalType
         }, modalType !== 'add' ? () => {
             let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
+            if (modalType === 'update') {
+                delete obligorApplyWrapper.id;
+                obligorApplyWrapper.operationType = 'UPDATE';
+            }
             let operationType = modalType === 'update' ? 'UPDATE' : obligorApplyWrapper.operationType;
             this.setState({operationType: operationType});
             this.assetPackageFormRef.current.setFieldsValue({
@@ -70,8 +74,15 @@ class ObligatoryRightEdit extends Component {
                 });
             }
             this.$DisposalPlanForm && this.$DisposalPlanForm.init(record);
-            this.state.uploadFileArray.map(item => record[`${item.formName}`] = this.initUploadFile(record[`${item.formName}`], item.refName));
-            this.materialsFormRef.current.setFieldsValue(record);
+            let materials = {
+                loanContract: obligorApplyWrapper.loanContract,
+                debtTransNotice: obligorApplyWrapper.debtTransNotice,
+                adjudicativeDoc: obligorApplyWrapper.adjudicativeDoc,
+                warrantFile: obligorApplyWrapper.warrantFile,
+                otherDebtFile: obligorApplyWrapper.otherDebtFile
+            };
+            this.state.uploadFileArray.map(item => materials[`${item.formName}`] = this.initUploadFile(materials[`${item.formName}`], item.refName));
+            this.materialsFormRef.current.setFieldsValue(materials);
             this.applyRemarkFormRef && this.applyRemarkFormRef.current.setFieldsValue({applyRemark: obligorApplyWrapper.applyRemark});
         } : null);
     };
@@ -118,8 +129,10 @@ class ObligatoryRightEdit extends Component {
         }
     };
     submitApply = async (type) => {
-        if (type === "submit") {
-            try {
+        try {
+            if (type === "save") {
+                await this.$ObligorForm.editFormRef.current.validateFields(['obligorName']);
+            } else if (type === "submit") {
                 await this.assetPackageFormRef.current.validateFields();
                 await this.$ObligorForm.editFormRef.current.validateFields();
                 await this.$ObligatoryRightForm.editFormRef.current.validateFields();
@@ -127,10 +140,10 @@ class ObligatoryRightEdit extends Component {
                 await this.materialsFormRef.current.validateFields();
                 await this.$DisposalPlanForm.editFormRef.current.validateFields();
                 await this.applyRemarkFormRef.current.validateFields();
-            } catch (e) {
-                console.log(e);
-                return;
             }
+        } catch (e) {
+            console.log(e);
+            return;
         }
         let obligorInfo = this.$ObligorForm.getFormValue();
         let obligatoryRightInfo = this.$ObligatoryRightForm.getFormValue();
@@ -146,13 +159,33 @@ class ObligatoryRightEdit extends Component {
             disposalPlanInfo.disposalPlan,
             this.applyRemarkFormRef.current.getFieldsValue()
         );
+        if (type === "submit") {
+            if (this.state.relevantPersonApplyList.some(item => !item.personType || !item.personName)) {
+                message.error('相关人员不能为空');
+                return;
+            }
+        }
         let params = {
             mainApplyDTO: mainApplyDTO,
-            investApplyList: obligorInfo.investApplyList,
-            assetsApplyList: obligorInfo.assetsApplyList,
-            relevantPersonApplyList: this.state.relevantPersonApplyList,
-            agentApplyList: disposalPlanInfo.agentApplyList
+            relevantPersonApplyList: this.state.relevantPersonApplyList
         };
+        if (mainApplyDTO.investTag === '1') {
+            if (type === "submit" && obligorInfo.investApplyList.some(item => !item.companyName || !item.companyNature || !item.companyAddress || !item.registerAmount)) {
+                message.error('对外投资信息不能为空');
+                return;
+            }
+            params.investApplyList = obligorInfo.investApplyList;
+        }
+        if (mainApplyDTO.otherAssetsTag === '1') {
+            if (type === "submit" && obligorInfo.assetsApplyList.some(item => !item.assetsType || !item.ownerName)) {
+                message.error('主债务人其他资产信息不能为空');
+                return;
+            }
+            params.assetsApplyList = obligorInfo.assetsApplyList;
+        }
+        if (mainApplyDTO.agentDisposalTag === '1') {
+            params.agentApplyList = disposalPlanInfo.agentApplyList;
+        }
         this.setState({loading: true});
         this.submit(type, params);
     };
@@ -211,16 +244,17 @@ class ObligatoryRightEdit extends Component {
     uploadCallBack = (fileList, formName) => {
         this.materialsFormRef.current.setFieldsValue({[formName]: fileList});
     };
-
-    render() {
+    initRelevantPersonApplyList = () => {
         let relevantPersonApplyList = [];
         this.state.relevantPersonApplyList.map((item, i) => relevantPersonApplyList.push(
             <tr key={i}>
                 <td>{i + 1}</td>
-                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.personType}
+                <td><Input bordered={!item.personType} className="noneBorder" placeholder="请输入" value={item.personType}
+                           status={item.personType ? '' : 'error'}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'relevantPersonApplyList', 'personType')}/>
                 </td>
-                <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.personName}
+                <td><Input bordered={!item.personName} className="noneBorder" placeholder="请输入" value={item.personName}
+                           status={item.personName ? '' : 'error'}
                            onChange={(...arg) => this.setSelectedRow(...arg, i, 'relevantPersonApplyList', 'personName')}/>
                 </td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入" value={item.personContact}
@@ -235,7 +269,10 @@ class ObligatoryRightEdit extends Component {
                 </td>
             </tr>
         ));
+        return relevantPersonApplyList;
+    };
 
+    render() {
         return (
             <div className="fullScreenModal">
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>资产包信息</p>
@@ -276,7 +313,7 @@ class ObligatoryRightEdit extends Component {
                                                     onClick={() => this.addTableRow('relevantPersonApply')}/>
                             </td>
                         </tr>
-                        {relevantPersonApplyList}
+                        {this.initRelevantPersonApplyList()}
                         </tbody>
                     </table>
                 </div>
@@ -316,8 +353,11 @@ class ObligatoryRightEdit extends Component {
                 </Form>
                 <div className="FuscreenFooter">
                     <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
-                    <Button className="defaultBtn" loading={this.state.loading}
-                            onClick={() => this.submitApply('save')}>保存</Button>
+                    {
+                        this.state.modalType !== 'update' &&
+                        <Button className="defaultBtn" loading={this.state.loading}
+                                onClick={() => this.submitApply('save')}>保存</Button>
+                    }
                     <Button className="goldBtn" loading={this.state.loading}
                             onClick={() => this.submitApply('submit')}>提交</Button>
                 </div>

@@ -513,8 +513,15 @@ $goldColor: #BA9152;//金色
             min-width: 160px;
         }
     }
+    .table-td-select-error{
+        width: 100%;
+        .ant-select-selector{
+            border:1px solid #ff4d4f;
+            min-width: 160px;
+        }
+    }
     .noneBorder{
-        border:none;
+        //border:none;
         padding-left: 0
     }
     .td-required::before {

@@ -81,7 +81,7 @@ class ObligatoryRightDetailBasic extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.loanContract && (obligorApplyWrapper.loanContract.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -91,7 +91,7 @@ class ObligatoryRightDetailBasic extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.debtTransNotice && (obligorApplyWrapper.debtTransNotice.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -101,7 +101,7 @@ class ObligatoryRightDetailBasic extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.adjudicativeDoc && (obligorApplyWrapper.adjudicativeDoc.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -111,7 +111,7 @@ class ObligatoryRightDetailBasic extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.warrantFile && (obligorApplyWrapper.warrantFile.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -121,7 +121,7 @@ class ObligatoryRightDetailBasic extends Component {
                         <td colSpan={3}>
                             {
                                 obligorApplyWrapper.otherDebtFile && (obligorApplyWrapper.otherDebtFile.split(',').map((it, i) =>
-                                    <a target="_blank" style={{marginRight: 10}} className="goldLink"
+                                    <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }
                         </td>
@@ -130,13 +130,6 @@ class ObligatoryRightDetailBasic extends Component {
                 </table>
                 {/*计划处置方案信息,代理信息*/}
                 <DisposalPlanDetail record={record}/>
-                {/*{*/}
-                {/*    this.props.showType !== 'assetPackage' &&*/}
-                {/*    <div className="FuscreenFooter">*/}
-                {/*        <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>*/}
-                {/*    </div>*/}
-
-                {/*}*/}
             </div>
         );
     }
