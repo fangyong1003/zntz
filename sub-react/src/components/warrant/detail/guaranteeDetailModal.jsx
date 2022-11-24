@@ -71,7 +71,8 @@ class GuaranteeDetailModal extends Component {
                         <tr>
                             <td>备注</td>
                             <td colSpan={3}>
-                                <TextArea value={record.remark} readOnly bordered={false} autoSize/>
+                                <TextArea value={record.remark} readOnly bordered={false} autoSize
+                                          style={{paddingLeft: '0'}}/>
                             </td>
                         </tr>
                         </tbody>

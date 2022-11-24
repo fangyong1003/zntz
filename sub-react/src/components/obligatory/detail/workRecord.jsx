@@ -130,12 +130,9 @@ class WorkRecord extends Component {
                                             onChange={this.pageChange} bordered/>
                             </Col>
                         </Row>
-                        {
-                            this.props.showType !== 'assetPackage' &&
-                            <div className="FuscreenFooter">
-                                <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
-                            </div>
-                        }
+                        <div className="FuscreenFooter">
+                            <Button className="goldBtn" onClick={() => this.props.goBack()}>关闭</Button>
+                        </div>
                     </div>
                 }
                 {

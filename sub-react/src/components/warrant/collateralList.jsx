@@ -8,6 +8,8 @@ import CollateralDetailModal from "@/components/warrant/detail/collateralDetailM
 import CollateralFormModal from "@/components/warrant/collateralFormModal";
 import Big from "big.js";
 
+let {TextArea} = Input;
+
 class CollateralList extends Component {
     state = {
         defaultColumns: [
@@ -56,8 +58,8 @@ class CollateralList extends Component {
             },
             {
                 title: '抵押顺位',
-                dataIndex: 'seqCodeStr',
-                key: 'seqCodeStr'
+                dataIndex: 'seqCode',
+                key: 'seqCode'
             },
             {
                 title: '最高抵押额（元）',
@@ -80,14 +82,17 @@ class CollateralList extends Component {
             {
                 title: '备注',
                 dataIndex: 'remark',
-                key: 'remark'
-                // render: (text, record) => <TextArea value={record.remark}  readOnly bordered={false} autoSize/>
+                key: 'remark',
+                render: (text, record) => <TextArea value={record.remark} readOnly bordered={false} autoSize
+                                                    style={{paddingLeft: '0'}}/>
             }
         ],
         columns: [],
         dataList: [],
         totalNewAmount: '',
-        totalDisposalAmount: ''
+        totalDisposalAmount: '',
+        modalType: '',
+        editIndex: ''
     };
 
     componentDidMount() {
@@ -121,7 +126,7 @@ class CollateralList extends Component {
                         return (
                             <Row>
                                 <FormOutlined style={{color: '#ba9152', fontSize: 20, paddingRight: '20px'}}
-                                              onClick={() => this.openModal('edit', record)}/>
+                                              onClick={() => this.openModal('edit', record, index)}/>
                                 <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
                                                      onClick={() => this.delSelectedRow(index)}/>
                             </Row>
@@ -147,10 +152,12 @@ class CollateralList extends Component {
         }
         this.setState({columns: columns});
     };
-    openModal = (type, record) => {
+    openModal = (type, record, index) => {
         if (type === 'add') {
+            this.setState({modalType: type});
             this.$CollateralFormModal.openModal(type);
         } else if (type === 'edit') {
+            this.setState({modalType: type, editIndex: index});
             this.$CollateralFormModal.openModal(type, record);
         } else if (type === 'detail') {
             this.$CollateralDetailModal.openModal(record);
@@ -158,7 +165,11 @@ class CollateralList extends Component {
     };
     addCollateral = (item) => {
         let dataList = [...this.state.dataList];
-        dataList.push(item);
+        if (this.state.modalType === 'add') {
+            dataList.push(item);
+        } else {
+            dataList[this.state.editIndex] = item;
+        }
         this.setState({dataList: dataList}, () => {
             this.calAmount();
         });

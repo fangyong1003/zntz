@@ -2,10 +2,12 @@
 import React, {Component} from "react";
 import {filterThousands} from '@/public';
 import '@/assets/css/public.scss';
-import {Button, Col, Row, Spin, Table} from "antd";
+import {Button, Col, Input, Row, Spin, Table} from "antd";
 import GuaranteeDetailModal from "@/components/warrant/detail/guaranteeDetailModal";
 import GuaranteeFormModal from "@/components/warrant/guaranteeFormModal";
 import {FormOutlined, MinusCircleOutlined, PlusCircleOutlined} from "@ant-design/icons";
+
+let {TextArea} = Input;
 
 class GuaranteeList extends Component {
     state = {
@@ -77,11 +79,15 @@ class GuaranteeList extends Component {
             {
                 title: '备注',
                 dataIndex: 'remark',
-                key: 'remark'
+                key: 'remark',
+                render: (text, record) => <TextArea value={record.remark} readOnly bordered={false} autoSize
+                                                    style={{paddingLeft: '0'}}/>
             }
         ],
         columns: [],
-        dataList: []
+        dataList: [],
+        modalType: '',
+        editIndex: ''
     };
 
     componentDidMount() {
@@ -110,7 +116,7 @@ class GuaranteeList extends Component {
                         return (
                             <Row>
                                 <FormOutlined style={{color: '#ba9152', fontSize: 20, paddingRight: '20px'}}
-                                              onClick={() => this.openModal('edit', record)}/>
+                                              onClick={() => this.openModal('edit', record, index)}/>
                                 <MinusCircleOutlined style={{color: '#ba9152', fontSize: 20}}
                                                      onClick={() => this.delSelectedRow(index)}/>
                             </Row>
@@ -136,10 +142,12 @@ class GuaranteeList extends Component {
         }
         this.setState({columns: columns});
     };
-    openModal = (type, record) => {
+    openModal = (type, record, index) => {
         if (type === 'add') {
+            this.setState({modalType: type});
             this.$GuaranteeFormModal.openModal(type);
         } else if (type === 'edit') {
+            this.setState({modalType: type, editIndex: index});
             this.$GuaranteeFormModal.openModal(type, record);
         } else if (type === 'detail') {
             this.$GuaranteeDetailModal.openModal(record);
@@ -147,7 +155,11 @@ class GuaranteeList extends Component {
     };
     addGuarantee = (item) => {
         let dataList = [...this.state.dataList];
-        dataList.push(item);
+        if (this.state.modalType === 'add') {
+            dataList.push(item);
+        } else {
+            dataList[this.state.editIndex] = item;
+        }
         this.setState({dataList: dataList});
     };
     delSelectedRow = (i) => {

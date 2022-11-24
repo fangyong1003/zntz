@@ -251,6 +251,7 @@ class ObligatoryRight extends Component {
 
     onTabsChange = (activeKey) => {
         if (activeKey === '3') {
+            this.setState({tabsActiveKey: activeKey});
             this.$ObligatoryRightList && this.$ObligatoryRightList.init(this.props.location);
         } else {
             this.setState({
@@ -302,7 +303,7 @@ class ObligatoryRight extends Component {
         }, () => this.getList(this.state.tabsActiveKey));
     };
     getDetail = (record, tabType) => {
-        let url = tabType === 'apply' ? `/${API.ApiPath}/v1/obligor/apply/detail` : `/${API.ApiPath}/v1/obligor/trans/apply/detail`;
+        let url = tabType === 'transApply' ? `/${API.ApiPath}/v1/obligor/trans/apply/detail` : `/${API.ApiPath}/v1/obligor/apply/detail`;
         let params = {applyId: record.id};
         return API.GET(url, params).then((res) => {
             if (res.code === '000000') {
@@ -388,6 +389,11 @@ class ObligatoryRight extends Component {
             }
         });
     };
+    showDetail = (record, detail) => {
+        this.setState({showToggle: 5, rowData: detail}, () => {
+            this.$ObligatoryRightDetail.init(record);
+        });
+    };
 
     render() {
         return (
@@ -401,8 +407,8 @@ class ObligatoryRight extends Component {
                                     {
                                         item.key === '3' ?
                                             <ObligatoryRightList onRef={ref => this.$ObligatoryRightList = ref}
-                                                                 showType="obligatory"
-                                                                 goBack={this.props.goBack}/> :
+                                                                 showType="obligatory" goBack={this.goBack}
+                                                                 showDetail={(record, detail) => this.showDetail(record, detail)}/> :
                                             <div>
                                                 <Card bordered={false} className="common_cardStyle noHover">
                                                     <Form layout="inline" ref={this[`queryFormRef${item.key}`]}

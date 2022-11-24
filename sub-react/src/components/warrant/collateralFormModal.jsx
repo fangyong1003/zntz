@@ -27,9 +27,9 @@ class CollateralFormModal extends Component {
             {label: '其他', value: '其他'}
         ],
         seqCodeOptions: [//抵押顺位
-            {label: '第一顺位', value: '第一顺位'},
-            {label: '第二顺位', value: '第二顺位'},
-            {label: '第三顺位', value: '第三顺位'}
+            {label: '第一顺位', value: '1'},
+            {label: '第二顺位', value: '2'},
+            {label: '第三顺位', value: '3'}
         ]
     };
 

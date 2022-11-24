@@ -7,7 +7,7 @@ import ObligatoryRightDetailBasic from "@/components/obligatory/detail/obligator
 import WarrantDetail from "@/components/warrant/detail/warrantDetail";
 import DisposalRecord from "@/components/obligatory/detail/disposalRecord";
 import WorkRecord from "@/components/obligatory/detail/workRecord";
-import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx';
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord';
 
 const {TabPane} = Tabs;
 
@@ -62,8 +62,7 @@ class ObligatoryRightDetail extends Component {
                 <Tabs defaultActiveKey={this.state.tabsActiveKey} className="common_tab_card"
                       onChange={this.onTabsChange}>
                     <TabPane tab="基本信息" key="1">
-                        <ObligatoryRightDetailBasic record={record} goBack={this.props.goBack}
-                                                    showType={this.props.showType}/>
+                        <ObligatoryRightDetailBasic record={record}/>
                         <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>
                         <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>
                         <div className="FuscreenFooter">

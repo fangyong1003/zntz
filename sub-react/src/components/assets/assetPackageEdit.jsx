@@ -306,7 +306,7 @@ class AssetPackageEdit extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm marginC"
+                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}
                                           showCount/>

@@ -3,6 +3,7 @@ import React, {Component} from "react";
 import {filterThousands} from '@public/';
 import '@/assets/css/public.scss';
 import {Button, Modal, Card, Input} from "antd";
+
 let {TextArea} = Input;
 
 class CollateralDetailModal extends Component {
@@ -55,7 +56,7 @@ class CollateralDetailModal extends Component {
                             <td>面积（m²）</td>
                             <td>{record.area}</td>
                             <td>抵押顺位</td>
-                            <td>{record.seqCodeStr}</td>
+                            <td>{record.seqCode}</td>
                         </tr>
                         <tr>
                             <td>最高抵押额（元）</td>
@@ -70,7 +71,8 @@ class CollateralDetailModal extends Component {
                         <tr>
                             <td>备注</td>
                             <td colSpan={3}>
-                                <TextArea value= {record.remark} readOnly bordered={false} autoSize/>
+                                <TextArea value={record.remark} readOnly bordered={false} autoSize
+                                          style={{paddingLeft: '0'}}/>
                             </td>
                         </tr>
                         </tbody>

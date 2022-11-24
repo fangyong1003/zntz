@@ -1,6 +1,5 @@
 /* 单户债权管理-查看-基本信息 */
 import React, {Component} from 'react';
-import {Button} from 'antd';
 import '@/assets/css/public.scss';
 import {filterQueryString} from '@public/';
 import ObligorDetail from "@/components/obligatory/detail/obligorDetail";

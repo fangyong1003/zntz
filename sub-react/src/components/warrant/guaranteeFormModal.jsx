@@ -65,6 +65,7 @@ class GuaranteeFormModal extends Component {
     };
     warrantMethodChange = value => {
         this.setState({isMaxAmountRequired: value === '最高额担保'});
+        this.editFormRef.current.validateFields(['maxAmount']);
     };
     validatorNumber = (rule, value, callback) => {
         let reg = /^\d*(\.\d*)?$/;

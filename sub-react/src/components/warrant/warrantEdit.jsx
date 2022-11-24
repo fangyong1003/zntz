@@ -108,8 +108,8 @@ class WarrantEdit extends Component {
                 let data = res.data || {};
                 (data.list || []).forEach((item) => {
                     obligorOptions.push({
-                        label: item.obligorNo,
-                        value: item.obligorName,
+                        label: item.obligorName,
+                        value: item.obligorNo,
                         info: item
                     });
                 });
@@ -137,24 +137,26 @@ class WarrantEdit extends Component {
         }
     };
     submitApply = async (type) => {
-        if (type === "submit") {
-            try {
+        try {
+            if (type === "save") {
+                await this.basicFormRef.current.validateFields();
+            } else if (type === "submit") {
                 await this.basicFormRef.current.validateFields();
                 await this.applyRemarkFormRef.current.validateFields();
-            } catch (e) {
-                console.log(e);
-                return;
             }
+        } catch (e) {
+            console.log(e);
+            return;
         }
         let params = Object.assign({operationType: this.state.operationType},
             this.basicFormRef.current.getFieldsValue(true),
             this.applyRemarkFormRef.current.getFieldsValue()
         );
         if (this.state.modalType === 'edit') {
-            params.id = this.state.warrantWrapper;
+            params.id = this.state.warrantWrapper.id;
         }
-        params.collateralList = this.$CollateralList.state.collateralList;
-        params.guaranteeList = this.$GuaranteeList.state.guaranteeList;
+        params.collateralList = this.$CollateralList.state.dataList;
+        params.guaranteeList = this.$GuaranteeList.state.dataList;
         this.setState({loading: true});
         this.submit(type, params);
     };
@@ -179,7 +181,7 @@ class WarrantEdit extends Component {
     render() {
         return (
             <div className="fullScreenModal">
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>债务人信息</p>
+                <p className="fullScreenTitle">债务人信息</p>
                 <Form ref={this.basicFormRef} labelWrap className="common_formStyle" labelCol={{flex: '100px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>

@@ -218,10 +218,15 @@ class WarrantManage extends Component {
             pageNum: this.state[`pageNum${type}`] || 1,
             pageSize: this.state.pageSize,
             searchName: queryForm.searchName,
-            applyStatus: queryForm.applyStatus,
-            applyTimeStart: this.state.applyTimeStart,
-            applyTimeEnd: this.state.applyTimeEnd
+            applyStatus: queryForm.applyStatus
         };
+        if (type === '1') {
+            params.applyTimeStart = this.state.applyTimeStart;
+            params.applyTimeEnd = this.state.applyTimeEnd;
+        } else {
+            params.updateTimeStart = this.state.applyTimeStart;
+            params.updateTimeEnd = this.state.applyTimeEnd;
+        }
         API.POST(this.state.getListUrl[type], params).then(res => {
             this.setState({
                 loading: false

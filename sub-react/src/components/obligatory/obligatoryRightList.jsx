@@ -246,9 +246,7 @@ class ObligatoryRightList extends Component {
                 } else if (type === 'detail') {
                     let obligorApplyWrapper = detail.obligorApplyWrapper || detail.obligorWrapper || {};
                     if (obligorApplyWrapper.operationType === 'ADD' || obligorApplyWrapper.operationType === 'UPDATE') {
-                        this.setState({showToggle: 4, rowData: detail}, () => {
-                            this.$ObligatoryRightDetail.init(record);
-                        });
+                        this.props.showDetail(record, detail);
                     } else {
                         this.setState({showToggle: 5, rowData: detail}, () => {
                             this.$DisposalDetail.init(record);
@@ -339,15 +337,15 @@ class ObligatoryRightList extends Component {
                                              this.goBack(isQuery);
                                          }}/>
                 }
-                {
-                    this.state.showToggle === 4 &&
-                    <ObligatoryRightDetail onRef={ref => this.$ObligatoryRightDetail = ref}
-                                           record={this.state.rowData}
-                                           showType={this.props.showType}
-                                           goBack={isQuery => {
-                                               this.goBack(isQuery);
-                                           }}/>
-                }
+                {/*{*/}
+                {/*    this.state.showToggle === 4 &&*/}
+                {/*    <ObligatoryRightDetail onRef={ref => this.$ObligatoryRightDetail = ref}*/}
+                {/*                           record={this.state.rowData}*/}
+                {/*                           showType={this.props.showType}*/}
+                {/*                           goBack={isQuery => {*/}
+                {/*                               this.goBack(isQuery);*/}
+                {/*                           }}/>*/}
+                {/*}*/}
                 {
                     this.state.showToggle === 5 &&
                     <DisposalDetail onRef={ref => this.$DisposalDetail = ref}
