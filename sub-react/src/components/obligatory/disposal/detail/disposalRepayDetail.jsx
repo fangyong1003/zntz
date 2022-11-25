@@ -32,7 +32,7 @@ class DisposalRepayDetail extends Component {
 
         return (
             <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>基础信息</p>
+                <p className="fullScreenTitle">基础信息</p>
                 <table className="commonTable">
                     <tbody>
                     <tr>

@@ -288,7 +288,7 @@ class TransBasic extends Component {
         return (
             <div>
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>用款记录</p>
-                <Table className="common_table common_table_border"
+                <Table rowKey={e => e.id} className="common_table common_table_border"
                        scroll={{x: 'max-content'}}
                        columns={this.state.financeColumns}
                        dataSource={this.state.financeDataList}
@@ -297,7 +297,7 @@ class TransBasic extends Component {
                     this.getAllotment(projectBaseDTO.typeDetail) ?
                         <div>
                             <p className="fullScreenTitle" style={{margin: '20px 0'}}>实还记录</p>
-                            <Table className="common_table common_table_border"
+                            <Table rowKey={e => e.id} className="common_table common_table_border"
                                    scroll={{x: 'max-content'}}
                                    columns={this.state.repaymentColumns}
                                    dataSource={this.state.repaymentDataList}

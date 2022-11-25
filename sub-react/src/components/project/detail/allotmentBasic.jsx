@@ -6,6 +6,9 @@ import AllotmentDetail from "@/components/project/detail/allotmentDetail";
 import AcquisitionDetail from "@/components/project/detail/acquisitionDetail";
 import SecuritiesDetail from "@/components/project/detail/securitiesDetail";
 import ManageDetail from "@/components/project/detail/manageDetail";
+import {Input} from "antd";
+
+let {TextArea} = Input;
 
 class AllotmentBasic extends Component {
     componentDidMount() {
@@ -48,6 +51,28 @@ class AllotmentBasic extends Component {
         }
         return personApplyList;
     };
+    formatTypeDetail = (typeDetail) => {
+        switch (typeDetail) {
+            case 'ALLOTMENT_BUYBACK':
+                return '回购配资';
+            case 'ALLOTMENT_REAL_RIGHT':
+                return '物权配资';
+            case 'ALLOTMENT_MANAGEMENT':
+                return '经营处置配资';
+            case 'ALLOTMENT_OTHER':
+                return '其他配资';
+            case 'PA_ACQUISITION':
+                return '不良资产收购';
+            case 'PA_SUBORDINATED_BOND':
+                return '不良资产次级档证券收购';
+            case 'PA_ADMINISTRATION':
+                return '管理业务';
+            case 'PA_PASSAGEWAY':
+                return '通道业务';
+            default:
+                return '';
+        }
+    };
 
     render() {
         let record = this.props.details || {};
@@ -68,9 +93,9 @@ class AllotmentBasic extends Component {
                     </tr>
                     <tr>
                         <td>金融业务分类</td>
-                        <td>{projectBaseDTO.typeStr}</td>
+                        <td>{projectBaseDTO.type === 'ALLOTMENT' ? '不良资产业务' : projectBaseDTO.type}</td>
                         <td>二级细分业务</td>
-                        <td>{projectBaseDTO.typeDetailStr}</td>
+                        <td>{this.formatTypeDetail(projectBaseDTO.typeDetail)}</td>
                     </tr>
                     <tr>
                         <td>所含资产包</td>
@@ -91,7 +116,7 @@ class AllotmentBasic extends Component {
                     </tr>
                     </tbody>
                 </table>
-                <table className="commonTableLine commonTableFixed">
+                <table className="commonTableLine">
                     <tbody>
                     <tr>
                         <td colSpan={4} className="tdTitle">经办人员</td>
@@ -155,23 +180,35 @@ class AllotmentBasic extends Component {
                         this.getAllotment(projectBaseDTO.typeDetail) &&
                         <tr>
                             <td>增信措施</td>
-                            <td colSpan="3">{projectDetails.creditMethod}</td>
+                            <td colSpan="3">
+                                <TextArea value={projectDetails.creditMethod} readOnly bordered={false} autoSize
+                                          style={{paddingLeft: '0'}}/>
+                            </td>
                         </tr>
                     }
                     {/*配资类、通道/管理业务*/
                         projectBaseDTO.typeDetail !== 'PA_ACQUISITION' && projectBaseDTO.typeDetail !== 'PA_SUBORDINATED_BOND' &&
                         <tr>
                             <td>退出方案</td>
-                            <td colSpan="3">{projectDetails.exitMethod}</td>
+                            <td colSpan="3">
+                                <TextArea value={projectDetails.exitMethod} readOnly bordered={false} autoSize
+                                          style={{paddingLeft: '0'}}/>
+                            </td>
                         </tr>
                     }
                     <tr>
                         <td>特殊事项</td>
-                        <td colSpan="3">{projectBaseDTO.specialRemark}</td>
+                        <td colSpan="3">
+                            <TextArea value={projectBaseDTO.specialRemark} readOnly bordered={false} autoSize
+                                      style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     <tr>
                         <td>申请说明</td>
-                        <td colSpan="3">{projectBaseDTO.processRemark}</td>
+                        <td colSpan="3">
+                            <TextArea value={projectBaseDTO.processRemark} readOnly bordered={false} autoSize
+                                      style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
                                  detailMsg={record}/>

@@ -275,7 +275,7 @@ class ObligatoryRightEdit extends Component {
     render() {
         return (
             <div className="fullScreenModal">
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>资产包信息</p>
+                <p className="fullScreenTitle">资产包信息</p>
                 <Form ref={this.assetPackageFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -344,7 +344,7 @@ class ObligatoryRightEdit extends Component {
                       style={{margin: '20px 0'}}>
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm"
+                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>

@@ -194,7 +194,7 @@ class ObligatoryRightEdit extends Component {
     render() {
         return (
             <div className="fullScreenModal">
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>基础信息</p>
+                <p className="fullScreenTitle">基础信息</p>
                 <Form ref={this.basicFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -223,7 +223,7 @@ class ObligatoryRightEdit extends Component {
                 <AssignorCustomerForm onRef={ref => this.$AssignorCustomerForm = ref}/>
                 {/*材料附件*/}
                 <div>
-                    <p className="fullScreenTitle" style={{margin: '20px 0'}}>材料附件</p>
+                    <p className="fullScreenTitle">材料附件</p>
                     <Form ref={this.materialsFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                         <Row>
                             {
@@ -246,7 +246,7 @@ class ObligatoryRightEdit extends Component {
                       style={{margin: '20px 0'}}>
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm"
+                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>

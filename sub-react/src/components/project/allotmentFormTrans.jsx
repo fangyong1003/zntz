@@ -22,6 +22,9 @@ class AllotmentFormTrans extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    initUint = () => {
+        this.$AllotmentFormTransCommon.initUint();
+    };
     setServiceFeeRateUnit = (serviceFeeRateUnit) => {
         this.$AllotmentFormTransCommon.setServiceFeeRateUnit(serviceFeeRateUnit);
     };
@@ -94,8 +97,9 @@ class AllotmentFormTrans extends Component {
                                    required: !isDisposal,
                                    validator: (rule, value, callback) => this.validatorNumber(rule, value, callback, /^\d*?$/)
                                }]}
+                               initialValue="3"
                                validateTrigger={['onChange']}>
-                        <Input placeholder="请输入" suffix="月" defaultValue="3" disabled={isDisposal}/>
+                        <Input placeholder="请输入" suffix="月" disabled={isDisposal}/>
                     </Form.Item>
                 </Col>
                 <AllotmentFormTransCommon onRef={ref => this.$AllotmentFormTransCommon = ref}

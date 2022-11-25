@@ -12,6 +12,18 @@ class DisposalRepayDetail extends Component {
     openModal = (projectRepaymentZgDetailsDTOS) => {
         this.$RepaymentRecordModal.openModal(projectRepaymentZgDetailsDTOS);
     };
+    formatRepaymentMethod = (repaymentMethod) => {
+        switch (repaymentMethod) {
+            case 'MONTH':
+                return '按月付息，到期还本';
+            case 'QUARTERLY':
+                return '按季付息，到期还本';
+            case 'YEAR':
+                return '按年付息，到期还本';
+            default:
+                return '';
+        }
+    };
 
     render() {
         let record = this.props.record || {};
@@ -36,9 +48,9 @@ class DisposalRepayDetail extends Component {
                     </tr>
                     <tr>
                         <td>资金占用费年计费天数</td>
-                        <td>{projectExtensionDetailsDTO.rateYearDays}</td>
+                        <td>{projectExtensionDetailsDTO.rateYearDays ? projectExtensionDetailsDTO.rateYearDays + '天' :''}</td>
                         <td>资金占用费还款方式</td>
-                        <td>{projectExtensionDetailsDTO.repaymentMethod}</td>
+                        <td>{this.formatRepaymentMethod(projectExtensionDetailsDTO.repaymentMethod)}</td>
                     </tr>
                     <tr>
                         <td>管理费类型</td>

@@ -262,24 +262,24 @@ class WorkLogEdit extends Component {
                                   labelCol={{flex: '140px'}}>
                                 <Row>
                                     <Col span={24}>
-                                        <Form.Item label="内容：" name="content" className="textareaForm">
+                                        <Form.Item label="内容：" name="content" className="textareaForm marginC">
                                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"
                                                       maxLength={1000} showCount/>
                                         </Form.Item>
                                     </Col>
                                     <Col span={24}>
-                                        <Form.Item label="难点：" name="difficulty" className="textareaForm">
+                                        <Form.Item label="难点：" name="difficulty" className="textareaForm marginC">
                                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"
                                                       maxLength={1000} showCount/>
                                         </Form.Item>
                                     </Col>
                                     <Col span={24}>
-                                        <Form.Item label="下一步计划：" name="nextPlan" className="textareaForm">
+                                        <Form.Item label="下一步计划：" name="nextPlan" className="textareaForm marginC">
                                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"
                                                       maxLength={1000} showCount/>
                                         </Form.Item>
                                     </Col><Col span={24}>
-                                    <Form.Item label="备注：" name="remark" className="textareaForm">
+                                    <Form.Item label="备注：" name="remark" className="textareaForm marginC">
                                         <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"
                                                   maxLength={1000} showCount/>
                                     </Form.Item>
@@ -303,7 +303,7 @@ class WorkLogEdit extends Component {
                                         </Form.Item>
                                     </Col>
                                     <Col span={24}>
-                                        <Form.Item label="备注：" name="remark" className="textareaForm">
+                                        <Form.Item label="备注：" name="remark" className="textareaForm marginC">
                                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"
                                                       maxLength={1000} showCount/>
                                         </Form.Item>

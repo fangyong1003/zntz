@@ -73,7 +73,8 @@ class ObligorsForm extends Component {
     render() {
         return (
             <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>转让债权信息</p>
+                <p className="fullScreenTitle"
+                   style={this.props.showType === 'detail' ? {margin: '20px 0'} : {}}>转让债权信息</p>
                 <table className="commonTableLine">
                     <tbody>
                     <tr className="titleLine">

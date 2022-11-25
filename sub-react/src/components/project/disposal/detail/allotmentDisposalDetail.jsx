@@ -17,11 +17,30 @@ class AllotmentDisposalDetail extends Component {
     openModal = (projectRepaymentZgDetailsDTOS) => {
         this.$RepaymentRecordModal.openModal(projectRepaymentZgDetailsDTOS);
     };
+    calRate = (allotmentAmount, amount) => {
+        let allotmentRate = '';
+        if (allotmentAmount && amount && amount !== 0) {
+            allotmentRate = Number(new Big(allotmentAmount || 0).div(new Big(amount)) * 100).toFixed(2);
+        }
+        return allotmentRate
+    };
+    formatRepaymentMethod = (repaymentMethod) => {
+        switch (repaymentMethod) {
+            case 'MONTH':
+                return '按月付息，到期还本';
+            case 'QUARTERLY':
+                return '按季付息，到期还本';
+            case 'YEAR':
+                return '按年付息，到期还本';
+            default:
+                return '';
+        }
+    }
 
     render() {
         let record = this.props.details || {};
         let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
-        let allotmentRate = new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100;
+        let allotmentRate = this.calRate(projectAllotmentDetailsDTO.allotmentAmount,projectBaseDTO.amount)
 
         return (
             <div>
@@ -60,9 +79,9 @@ class AllotmentDisposalDetail extends Component {
                     </tr>
                     <tr>
                         <td>资金占用费年计费天数</td>
-                        <td>{projectAllotmentDetailsDTO.rateYearDays}</td>
+                        <td>{projectAllotmentDetailsDTO.rateYearDays ? projectAllotmentDetailsDTO.rateYearDays + '天' :''}</td>
                         <td>资金占用费还款方式</td>
-                        <td>{projectAllotmentDetailsDTO.repaymentMethod}</td>
+                        <td>{this.formatRepaymentMethod(projectAllotmentDetailsDTO.repaymentMethod)}</td>
                     </tr>
                     <tr>
                         <td>管理费类型</td>
@@ -80,7 +99,7 @@ class AllotmentDisposalDetail extends Component {
                         <td>交易结构模式</td>
                         <td>{projectAllotmentDetailsDTO.transModel}</td>
                         <td>债权流转次数</td>
-                        <td>{projectAllotmentDetailsDTO.debtTransNum}</td>
+                        <td>{projectAllotmentDetailsDTO.debtTransNum === '1' ? '一手包' : '二手包'}</td>
                     </tr>
                     <tr>
                         <td>预计交易时间</td>

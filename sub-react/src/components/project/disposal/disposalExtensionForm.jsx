@@ -99,7 +99,7 @@ class DisposalExtensionForm extends Component {
                         }
                     </Row>
                     <Col span={24}>
-                        <Form.Item label="申请说明：" name="processRemark" className="textareaForm"
+                        <Form.Item label="申请说明：" name="processRemark" className="textareaForm marginC"
                                    rules={[{required: true, message: '不能为空'}]}>
                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                         </Form.Item>

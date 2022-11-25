@@ -49,12 +49,15 @@ class AllotmentDisposalEdit extends Component {
                     assetsName: projectAllotmentDetailsDTO.assetsName,
                     disposalMethod: projectBaseDTO.operationType || this.state.disposalMethod
                 };
-                let allotmentRate = new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100;
+                let allotmentRate = '';
+                if (projectAllotmentDetailsDTO.allotmentAmount && projectBaseDTO.amount && projectBaseDTO.amount !== 0) {
+                    allotmentRate = Number(new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100).toFixed(2);
+                }
                 let projectAllotment = {
                     amount: projectBaseDTO.amount,
                     firstAmount: projectAllotmentDetailsDTO.firstAmount,
                     allotmentAmount: projectAllotmentDetailsDTO.allotmentAmount,
-                    allotmentRate: Number(allotmentRate).toFixed(2),
+                    allotmentRate: allotmentRate,
                     allotmentTerm: projectAllotmentDetailsDTO.allotmentTerm,
                     prepaymentTerm: projectAllotmentDetailsDTO.prepaymentTerm,
                     rate: projectAllotmentDetailsDTO.rate,
@@ -233,7 +236,7 @@ class AllotmentDisposalEdit extends Component {
                     this.state.disposalMethod === 'PROJECT_PA_OVER' &&
                     <Form ref={this.overFormRef} className="common_formStyle accountForm" labelWrap>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="processRemark" className="textareaForm"
+                            <Form.Item label="申请说明：" name="processRemark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>

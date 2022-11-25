@@ -35,10 +35,6 @@ class AllotmentForm extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    unitChange = (value, type) => {
-        this.setState({[`${type}Unit`]: value});
-        this[`${type}UnitRef`].current.blur();
-    };
     init = (detail) => {
         let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectFinancingDTO = {}} = detail;
         let projectBase = {
@@ -51,6 +47,7 @@ class AllotmentForm extends Component {
             financingCustomerNo: projectFinancingDTO.financingCustomerNo,
             financingCustomerName: projectFinancingDTO.financingCustomerName,
             financingCustomerType: projectFinancingDTO.financingCustomerType,
+            financingCustomerTypeStr: projectFinancingDTO.financingCustomerType && this.formatCustomerType(projectFinancingDTO.financingCustomerType),
             financingCustomerIdNo: projectFinancingDTO.financingCustomerIdNo,
             financingLegalName: projectFinancingDTO.legalCustomerName,
             financingLegalIdNo: projectFinancingDTO.legalCustomerIdNo,
@@ -58,12 +55,15 @@ class AllotmentForm extends Component {
             financingActualIdNo: projectFinancingDTO.controlCustomerIdNo
         };
         //交易信息
-        let allotmentRate = new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100;
+        let allotmentRate = '';
+        if (projectAllotmentDetailsDTO.allotmentAmount && projectBaseDTO.amount && projectBaseDTO.amount !== 0) {
+            allotmentRate = Number(new Big(projectAllotmentDetailsDTO.allotmentAmount || 0).div(new Big(projectBaseDTO.amount)) * 100).toFixed(2);
+        }
         let projectAllotment = {
             amount: projectBaseDTO.amount,
             firstAmount: projectAllotmentDetailsDTO.firstAmount,
             allotmentAmount: projectAllotmentDetailsDTO.allotmentAmount,
-            allotmentRate: Number(allotmentRate).toFixed(2),
+            allotmentRate: allotmentRate,
             allotmentTerm: projectAllotmentDetailsDTO.allotmentTerm,
             prepaymentTerm: projectAllotmentDetailsDTO.prepaymentTerm,
             rate: projectAllotmentDetailsDTO.rate,
@@ -97,6 +97,9 @@ class AllotmentForm extends Component {
         let params = {...projectBase, ...projectFinancing, ...projectAllotment, ...materials, ...projectApply};
         this.props.setFieldsValue(params);
         this.$AllotmentFormTrans.setServiceFeeRateUnit(projectAllotmentDetailsDTO.serviceFeeRateUnit);
+    };
+    initUint = () => {
+        this.$AllotmentFormTrans.initUint();
     };
     getFormValue = (values) => {
         let projectBaseForm = {
@@ -145,7 +148,9 @@ class AllotmentForm extends Component {
             if (type === 'customer') {
                 let params = {
                     financingCustomerNo: '',
+                    financingCustomerName: '',
                     financingCustomerType: '',
+                    financingCustomerTypeStr: '',
                     financingCustomerIdNo: '',
                     financingLegalName: '',
                     financingLegalIdNo: '',
@@ -164,6 +169,7 @@ class AllotmentForm extends Component {
                     financingCustomerNo: option.customerNo,
                     financingCustomerName: option.name,
                     financingCustomerType: option.type,
+                    financingCustomerTypeStr: this.formatCustomerType(option.type),
                     financingCustomerIdNo: option.certNumber,
                     financingLegalName: option.legalName,
                     financingLegalIdNo: option.legalIdNo,
@@ -213,11 +219,15 @@ class AllotmentForm extends Component {
     };
     calRate = () => {
         let allValues = this.props.getFieldsValue();
+        // 配置比例 = 配资金额÷交易金额*100
+        let allotmentRate = '';
         if (allValues.allotmentAmount && allValues.amount && allValues.amount !== 0) {
-            // 配置比例 = 配资金额÷交易金额*100
-            let allotmentRate = new Big(allValues.allotmentAmount || 0).div(new Big(allValues.amount)) * 100;
-            this.props.setFieldsValue({allotmentRate: Number(allotmentRate).toFixed(2)});
+            allotmentRate = Number(new Big(allValues.allotmentAmount || 0).div(new Big(allValues.amount)) * 100).toFixed(2);
         }
+        this.props.setFieldsValue({allotmentRate: allotmentRate});
+    };
+    formatCustomerType = (customerType) => {
+        return customerType === 'PERSON' ? '身份证' : '社会信用代码';
     };
 
     render() {
@@ -226,7 +236,7 @@ class AllotmentForm extends Component {
                 <p className="fullScreenTitle">配资人基本信息</p>
                 <Row>
                     <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="配资人：" name="financingCustomerNo"
+                        <Form.Item label="配资人：" name="financingCustomerName"
                                    rules={[{required: true, message: '不能为空'}]}>
                             <Select showSearch defaultActiveFirstOption={false}
                                     showArrow={false} filterOption={false}
@@ -236,7 +246,7 @@ class AllotmentForm extends Component {
                         </Form.Item>
                     </Col>
                     <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="配资人证件类型：" name="financingCustomerType">
+                        <Form.Item label="配资人证件类型：" name="financingCustomerTypeStr">
                             <Input placeholder="请输入" disabled/>
                         </Form.Item>
                     </Col>
@@ -291,13 +301,13 @@ class AllotmentForm extends Component {
                 </Row>
                 <p className="fullScreenTitle">申请信息</p>
                 <Col span={24}>
-                    <Form.Item label="增信措施：" name="creditMethod" className="textareaForm"
+                    <Form.Item label="增信措施：" name="creditMethod" className="textareaForm marginC"
                                rules={[{required: true, message: '不能为空'}]}>
                         <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={200} showCount/>
                     </Form.Item>
                 </Col>
                 <Col span={24}>
-                    <Form.Item label="退出方案：" name="exitMethod" className="textareaForm"
+                    <Form.Item label="退出方案：" name="exitMethod" className="textareaForm marginC"
                                rules={[{required: true, message: '不能为空'}]}>
                         <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={200} showCount/>
                     </Form.Item>

@@ -48,7 +48,7 @@ class DisposalForm extends Component {
     render() {
         return (
             <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>处置价值信息</p>
+                <p className="fullScreenTitle">处置价值信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -108,7 +108,7 @@ class DisposalForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="其他费用支付：" name="otherAmountRemark" className="textareaForm">
+                            <Form.Item label="其他费用支付：" name="otherAmountRemark" className="textareaForm marginC">
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"/>
                             </Form.Item>
                         </Col>

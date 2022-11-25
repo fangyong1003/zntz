@@ -7,11 +7,12 @@ import {filterQueryString} from '@public/';
 
 class SupplementBasic extends Component {
     state = {
-        financeColumns: [
+        columns: [
             {
                 title: '补充日期',
                 dataIndex: 'updateTime',
-                key: 'updateTime'
+                key: 'updateTime',
+                width: 280
             },
             {
                 title: '补充人',
@@ -77,12 +78,15 @@ class SupplementBasic extends Component {
     render() {
         return (
             <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>补充信息</p>
-                <Table className="common_table common_table_border"
-                       scroll={{x: 'max-content'}}
-                       columns={this.state.financeColumns}
-                       dataSource={this.state.financeDataList}
-                       pagination={false} bordered/>
+                <Row style={{margin: '20px 0'}}>
+                    <Col span={24}>
+                        <Table rowKey={e => e.id} className="common_table common_table_border"
+                               scroll={{x: 'max-content'}}
+                               columns={this.state.columns}
+                               dataSource={this.state.dataList}
+                               pagination={false} bordered/>
+                    </Col>
+                </Row>
                 <Row style={{textAlign: 'right', padding: '0 20px'}}>
                     <Col span={24}>
                         <Pagination showTotal={total => `共${total}条`} defaultCurrent={1}

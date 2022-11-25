@@ -114,9 +114,9 @@ class AssetPackageEdit extends Component {
         // 投资比例 = 我司预计投资金额÷收购金额
         let investmentProportion = '';
         if (preAcquisitionAmount && preAcquisitionAmount !== 0) {
-            investmentProportion = new Big(preInvestmentAmount || 0).div(new Big(preAcquisitionAmount)) * 100;
+            investmentProportion = Number(new Big(preInvestmentAmount || 0).div(new Big(preAcquisitionAmount)) * 100).toFixed(2);
         }
-        this.editFormRef.current.setFieldsValue({investmentProportion: Number(investmentProportion).toFixed(2)});
+        this.editFormRef.current.setFieldsValue({investmentProportion: investmentProportion});
     };
     selectSearch = (value, type) => {
         if (value) {
@@ -306,7 +306,7 @@ class AssetPackageEdit extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm"
+                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}
                                           showCount/>

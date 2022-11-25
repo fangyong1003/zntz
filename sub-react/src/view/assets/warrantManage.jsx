@@ -353,7 +353,7 @@ class WarrantManage extends Component {
                                                                 defaultValue=""/>
                                                     </Form.Item>
                                                 }
-                                                <Form.Item name="applyTime" label="更新日期">
+                                                <Form.Item name="applyTime" label={item.key === '1' ? '申请日期' : '更新日期'}>
                                                     <RangePicker format="YYYY-MM-DD" onChange={this.dateChange}/>
                                                 </Form.Item>
                                                 <Col>

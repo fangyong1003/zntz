@@ -39,6 +39,7 @@ class ProjectApply extends Component {
     finishFormRef = React.createRef();
     repayFormRef = React.createRef();
     suppleFormRef = React.createRef();
+    shutFormRef = React.createRef();
     state = {
         list: [
             {
@@ -455,7 +456,8 @@ class ProjectApply extends Component {
         curCompanyOption: [],
         JTreport: '',
         recordReport: '',
-        noticeReport: ''
+        noticeReport: '',
+        allotmentTab: '1'
     };
 
     UNSAFE_componentWillMount() {
@@ -1095,6 +1097,10 @@ class ProjectApply extends Component {
             bondIssueTermVal: [],
             priceCapTagVal: '',
             curCompanyOption: []
+        }, () => {
+            if (this.state.dialogTitle.includes('项目申请') && this.state.typeShow === 'ALLOTMENT') {
+                this.$AllotmentEdit.init('add');
+            }
         });
     };
     curChange = async value => {
@@ -1789,16 +1795,18 @@ class ProjectApply extends Component {
             this.downRecord();
             this.downReport();
             this.downNote();
+            if (record.type !== 'ALLOTMENT') {
+                this.$ProjectDetail.resetTabKey();
+                this.getRepayDetail(record);
+                this.getFinanceDetail(record);
+                this.getContractDetail(record);
+                this.getOverDetail(record);
+            } else {
+                this.$ProjectDetail.initAllotmentTab();
+            }
+            this.$Recordss.getList(record.processId);
         });
-        this.$ProjectDetail.resetTabKey();
         this.getProjectDetail(record);
-        if (record.type !== 'ALLOTMENT') {
-            this.getRepayDetail(record);
-            this.getFinanceDetail(record);
-            this.getContractDetail(record);
-            this.getOverDetail(record);
-        }
-        this.$Recordss.getList(record.processId);
     };
     getProjectDetail = record => {//项目信息
         let apiDetailPath;
@@ -1831,7 +1839,7 @@ class ProjectApply extends Component {
         }
         if (record.type === 'ALLOTMENT') {
             apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/apply`;
-            if(record.operationType === 'PROJECT_PA_ACQUISITION') {//配资转自营
+            if (record.operationType === 'PROJECT_PA_ACQUISITION') {//配资转自营
                 apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
             }
         }
@@ -1925,7 +1933,8 @@ class ProjectApply extends Component {
     };
     cancelModal = type => {
         this.setState({
-            showToggle: 1
+            showToggle: 1,
+            allotmentTab: '1'
         });
         if (type == 1) {
             if (this.getQueryStr()) {
@@ -1947,17 +1956,8 @@ class ProjectApply extends Component {
     };
     submitAllotment = (type) => {
         let values = this.submitformRef.current.getFieldsValue(true);
-        if (type === "save") {
-            this.setState({loadings: true});
-            this.$AllotmentEdit.submit(type, values, () => this.setState({loadings: false}));
-        } else {
-            try {
-                this.setState({loadings: true});
-                this.$AllotmentEdit.submit(type, values, () => this.setState({loadings: false}));
-            } catch (e) {
-                console.log(e);
-            }
-        }
+        this.setState({loadings: true});
+        this.$AllotmentEdit.submit(type, values, () => this.setState({loadings: false}));
     };
     goBack = (isQuery) => {
         this.setState({showToggle: 1, loadings: false}, () => {
@@ -1978,6 +1978,13 @@ class ProjectApply extends Component {
     goDisposal = (rowData) => {
         this.setState({showToggle: 8}, () => {
             this.$AllotmentDisposalEdit.init(rowData);
+        });
+    };
+    allotmentDetailTabChange = (activeKey) => {
+        this.setState({allotmentTab: activeKey}, () => {
+            if (activeKey === '1') {
+                this.$Recordss.getList(this.state.rowData.processId);
+            }
         });
     };
 
@@ -2112,42 +2119,43 @@ class ProjectApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display: `${this.state.showToggle == 2 ? '' : 'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail onRef={(ref) => {
-                        this.$ProjectDetail = ref;
-                    }} parentFun={this.changeTabState} detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg}
+                    <ProjectDetail onRef={(ref) => this.$ProjectDetail = ref} parentFun={this.changeTabState}
+                                   detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg}
                                    financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg}
                                    overMsg={this.state.overMsg}
-                                   listType={this.state.rowData.status == 1 ? 'projectList' : ''}/>
+                                   listType={this.state.rowData.status == 1 ? 'projectList' : ''}
+                                   allotmentDetailTabChange={activeKey => this.allotmentDetailTabChange(activeKey)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
                     </div>
                     {
-                        this.state.parentState.tabsVal == '0' || this.state.parentState.tabsVal == '5' ? <>
-                            <p className="fullScreenTitle">
-                                <span>审批记录</span>
-                                {
-                                    this.state.rowData.processTaskType == 'END_NODE' ?
-                                        <span style={{float: 'right'}}>
+                        ((this.state.rowData.type !== 'ALLOTMENT' && this.state.parentState.tabsVal == '0' || this.state.parentState.tabsVal == '5') || this.state.allotmentTab === '1') ?
+                            <>
+                                <p className="fullScreenTitle">
+                                    <span>审批记录</span>
+                                    {
+                                        this.state.rowData.processTaskType == 'END_NODE' ?
+                                            <span style={{float: 'right'}}>
                                             {
                                                 (isHaveReportAuth('项目审批表（控股）') && this.state.detailMsg.projectPermissionRange == 'JT_RANGE' && this.state.JTreport) ?
                                                     <a className="goldLink" target="blank"
                                                        href={this.state.JTreport}>项目审批表（控股） </a> : null
                                             }
-                                            {
-                                                (isHaveReportAuth('审批记录') && this.state.recordReport) ?
-                                                    <a className="goldLink" target="blank"
-                                                       href={this.state.recordReport}>审批记录 </a> : null
-                                            }
-                                            {
-                                                (isHaveReportAuth('审批通知书') && this.state.detailMsg.declareType != 'POOL_ENTRY' && this.state.noticeReport) ?
-                                                    <a className="goldLink" target="blank"
-                                                       href={this.state.noticeReport}>审批通知书</a> : null
-                                            }
+                                                {
+                                                    (isHaveReportAuth('审批记录') && this.state.recordReport) ?
+                                                        <a className="goldLink" target="blank"
+                                                           href={this.state.recordReport}>审批记录 </a> : null
+                                                }
+                                                {
+                                                    (isHaveReportAuth('审批通知书') && this.state.detailMsg.declareType != 'POOL_ENTRY' && this.state.noticeReport) ?
+                                                        <a className="goldLink" target="blank"
+                                                           href={this.state.noticeReport}>审批通知书</a> : null
+                                                }
                                         </span> : null
-                                }
-                            </p>
-                            <WorkFlowRecord onRef={ref => this.$Recordss = ref}/>
-                        </> : null
+                                    }
+                                </p>
+                                <WorkFlowRecord onRef={ref => this.$Recordss = ref}/>
+                            </> : null
                     }
                 </div>
                 <div className="fullScreenModal" style={{display: `${this.state.showToggle == 3 ? '' : 'none'}`}}>
@@ -3972,8 +3980,10 @@ class ProjectApply extends Component {
                         <Button className="goldBtn" onClick={this.submitShut}>提 交</Button>
                     </div>
                 </div>
+                {/*配资处置*/}
                 <div className="fullScreenModal" style={{display: `${this.state.showToggle == 8 ? '' : 'none'}`}}>
-                    <AllotmentDisposalEdit onRef={ref => this.$AllotmentDisposalEdit = ref} goBack={isQuery => this.goBack(isQuery)}/>
+                    <AllotmentDisposalEdit onRef={ref => this.$AllotmentDisposalEdit = ref}
+                                           goBack={isQuery => this.goBack(isQuery)}/>
                 </div>
             </div>
         );

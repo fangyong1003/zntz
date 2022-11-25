@@ -231,7 +231,7 @@ class DisposalPlanForm extends Component {
         ));
         return (
             <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>计划处置方案信息</p>
+                <p className="fullScreenTitle">计划处置方案信息</p>
                 <Form ref={this.editFormRef} labelWrap className="common_formStyle" labelCol={{flex: '140px'}}>
                     <Row>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -271,7 +271,7 @@ class DisposalPlanForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="处置方案：" name="disposalPlan" className="textareaForm">
+                            <Form.Item label="处置方案：" name="disposalPlan" className="textareaForm marginC">
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入"/>
                             </Form.Item>
                         </Col>

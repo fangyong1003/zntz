@@ -198,7 +198,8 @@ class CollateralList extends Component {
     render() {
         return (
             <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>抵质押信息</p>
+                <p className="fullScreenTitle"
+                   style={this.props.showType === 'detail' ? {margin: '20px 0'} : {}}>抵质押信息</p>
                 {
                     this.props.showType === 'detail' ?
                         <div style={{marginBottom: '20px'}}>
@@ -235,7 +236,7 @@ class CollateralList extends Component {
                 <Row>
                     <Col span={24}>
                         <Spin spinning={false} size="large" tip="努力加载中...">
-                            <Table rowKey={e => e.id} className="common_table common_table_border"
+                            <Table rowKey={e => e.id || Math.random()} className="common_table common_table_border"
                                    scroll={{x: 'max-content'}}
                                    columns={this.state.columns}
                                    dataSource={this.state.dataList}

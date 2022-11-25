@@ -61,7 +61,7 @@ class ObligatoryRightDetail extends Component {
             <div className="fullScreenModal">
                 <Tabs defaultActiveKey={this.state.tabsActiveKey} className="common_tab_card"
                       onChange={this.onTabsChange}>
-                    <TabPane tab="基本信息" key="1">
+                    <TabPane tab="基本信息" key="1" style={{marginTop: '20px'}}>
                         <ObligatoryRightDetailBasic record={record}/>
                         <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>
                         <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>

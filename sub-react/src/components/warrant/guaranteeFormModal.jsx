@@ -154,7 +154,7 @@ class GuaranteeFormModal extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="备注：" name="remark" className="textareaForm">
+                            <Form.Item label="备注：" name="remark" className="textareaForm marginC">
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>
                         </Col>

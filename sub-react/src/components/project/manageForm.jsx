@@ -38,6 +38,9 @@ class ManageForm extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
+    }
+
+    initUint = () => {
         let contractTermAfter = (
             <Select defaultValue={this.state.contractTermUnit} className="select-after"
                     onChange={value => this.unitChange(value, 'contractTerm')}
@@ -57,8 +60,7 @@ class ManageForm extends Component {
             </Select>
         );
         this.setState({contractTermAfter, manageFeeAfter});
-    }
-
+    };
     unitChange = (value, type) => {
         this.setState({[`${type}Unit`]: value});
         this[`${type}UnitRef`].current.blur();
@@ -107,6 +109,8 @@ class ManageForm extends Component {
         this.setState({
             contractTermUnit: projectManageDetailsDTO.contractTermUnit,
             manageFeeUnit: projectManageDetailsDTO.manageFeeUnit
+        }, () => {
+            this.initUint();
         });
     };
     getFormValue = (values) => {
@@ -324,7 +328,7 @@ class ManageForm extends Component {
                 </Row>
                 <p className="fullScreenTitle">申请信息</p>
                 <Col span={24}>
-                    <Form.Item label="退出方案：" name="exitMethod" className="textareaForm"
+                    <Form.Item label="退出方案：" name="exitMethod" className="textareaForm marginC"
                                rules={[{required: true, message: '不能为空'}]}>
                         <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000} showCount/>
                     </Form.Item>

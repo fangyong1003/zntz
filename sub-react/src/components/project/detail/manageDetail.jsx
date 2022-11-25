@@ -33,17 +33,17 @@ class ManageDetail extends Component {
                         <td>后手证件号</td>
                         <td>{projectFinancingDTO.financingCustomerIdNo}</td>
                         <td>法定代表人</td>
-                        <td>{projectFinancingDTO.financingLegalName}</td>
+                        <td>{projectFinancingDTO.legalCustomerName}</td>
                     </tr>
                     <tr>
                         <td>法定代表人证件号</td>
-                        <td>{projectFinancingDTO.financingLegalIdNo}</td>
+                        <td>{projectFinancingDTO.legalCustomerIdNo}</td>
                         <td>实际控制人</td>
-                        <td>{projectFinancingDTO.financingActualIdNo}</td>
+                        <td>{projectFinancingDTO.controlCustomerName}</td>
                     </tr>
                     <tr>
                         <td>实际控制人证件号</td>
-                        <td colSpan={3}>{projectFinancingDTO.financingActualIdNo}</td>
+                        <td colSpan={3}>{projectFinancingDTO.controlCustomerIdNo}</td>
                     </tr>
                     </tbody>
                 </table>

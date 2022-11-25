@@ -28,9 +28,9 @@ class TransDetail extends Component {
     render() {
         let record = this.state.record || {};
         return (
-            <div className="fullScreenModal">
+            <div className={this.props.showType === 'approval' ? '' : "fullScreenModal"}>
                 <div>
-                    <p className="fullScreenTitle" style={{margin: '20px 0'}}>基础信息</p>
+                    <p className="fullScreenTitle">基础信息</p>
                     <table className="commonTable">
                         <tbody>
                         <tr>

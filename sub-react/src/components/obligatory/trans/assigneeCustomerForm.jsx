@@ -214,7 +214,7 @@ class AssigneeCustomerForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="分期还款计划：" name="repayPlanRemark" className="textareaForm">
+                            <Form.Item label="分期还款计划：" name="repayPlanRemark" className="textareaForm marginC">
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>
                         </Col>

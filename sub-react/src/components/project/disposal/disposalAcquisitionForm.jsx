@@ -107,13 +107,13 @@ class DisposalAcquisitionForm extends Component {
                                        setFieldsValue={value => this.setFieldsValue(value)}
                                        getFieldsValue={this.getFieldsValue}/>
                         <Col span={24}>
-                            <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm">
+                            <Form.Item label="特殊事项：" name="specialRemark" className="textareaForm marginC">
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={200}
                                           showCount/>
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="processRemark" className="textareaForm"
+                            <Form.Item label="申请说明：" name="processRemark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>

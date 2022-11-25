@@ -57,7 +57,7 @@ class AssetPackageDetail extends Component {
                     <div className="fullScreenModal">
                         <Tabs defaultActiveKey={this.state.tabsActiveKey} className="common_tab_card"
                               onChange={this.onTabsChange}>
-                            <TabPane tab="基本信息" key="1">
+                            <TabPane tab="基本信息" key="1" style={{marginTop: '20px'}}>
                                 <AssetPackageDetailBasic record={record}/>
                                 {/*审批记录*/}
                                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>

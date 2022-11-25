@@ -80,7 +80,7 @@ class DisposalWriteOffForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item label="备注：" name="judicialStatusRemark" className="textareaForm">
+                            <Form.Item label="备注：" name="judicialStatusRemark" className="textareaForm marginC">
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={200}/>
                             </Form.Item>
                         </Col>

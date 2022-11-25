@@ -31,6 +31,9 @@ class AllotmentFormTransCommon extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
+    }
+
+    initUint = () => {
         let serviceFeeRateAfter = (
             <Select defaultValue={this.state.serviceFeeRateUnit} className="select-after"
                     onChange={value => this.unitChange(value, 'serviceFeeRate')}
@@ -40,10 +43,11 @@ class AllotmentFormTransCommon extends Component {
             </Select>
         );
         this.setState({serviceFeeRateAfter: serviceFeeRateAfter});
-    }
-
+    };
     setServiceFeeRateUnit = (serviceFeeRateUnit) => {
-        this.setState({serviceFeeRateUnit: serviceFeeRateUnit});
+        this.setState({serviceFeeRateUnit: serviceFeeRateUnit || '%/月'}, () => {
+            this.initUint();
+        });
     };
     unitChange = (value, type) => {
         this.setState({[`${type}Unit`]: value});
@@ -65,7 +69,7 @@ class AllotmentFormTransCommon extends Component {
     };
 
     render() {
-        let isDisposal = this.props.showType === 'allotmentDisposal'
+        let isDisposal = this.props.showType === 'allotmentDisposal';
         return (
             <>
                 <Col xl={{span: 8}} lg={{span: 12}}>

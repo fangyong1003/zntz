@@ -18,8 +18,11 @@ class AllotmentDetailTab extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    resetTabsActiveKey = () => {
+        this.setState({tabsActiveKey: '1'});
+    };
     onTabsChange = (activeKey) => {
-        this.props.parentFun(activeKey);
+        this.props.allotmentDetailTabChange(activeKey);
         this.setState({
             tabsActiveKey: activeKey
         }, () => {
@@ -58,9 +61,7 @@ class AllotmentDetailTab extends Component {
                             {
                                 this.getAllotment(projectBaseDTO.typeDetail) &&
                                 <TabPane tab="补充信息" key="3">
-                                    <SupplementBasic onRef={ref => this.$SupplementBasic = ref} details={record}
-                                                     listType={this.props.listType}
-                                                     parWorkflowData={this.props.parWorkflowData}/>
+                                    <SupplementBasic onRef={ref => this.$SupplementBasic = ref} details={record}/>
                                 </TabPane>
                             }
                         </Tabs>

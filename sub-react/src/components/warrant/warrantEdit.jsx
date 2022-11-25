@@ -39,6 +39,7 @@ class WarrantEdit extends Component {
                 let operationType = modalType === 'update' ? 'UPDATE' : warrantWrapper.operationType;
                 this.setState({operationType: operationType, warrantWrapper: warrantWrapper});
                 this.basicFormRef.current.setFieldsValue({
+                    warrantNo: warrantWrapper.warrantNo,
                     assetsNo: warrantWrapper.assetsNo,
                     assetsName: warrantWrapper.assetsName,
                     obligorNo: warrantWrapper.obligorNo,
@@ -216,7 +217,7 @@ class WarrantEdit extends Component {
                       style={{margin: '20px 0'}}>
                     <Row>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm"
+                            <Form.Item label="申请说明：" name="applyRemark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>
@@ -225,8 +226,11 @@ class WarrantEdit extends Component {
                 </Form>
                 <div className="FuscreenFooter">
                     <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
-                    <Button className="defaultBtn" loading={this.state.loading}
-                            onClick={() => this.submitApply('save')}>保存</Button>
+                    {
+                        this.state.modalType !== 'update' &&
+                        <Button className="defaultBtn" loading={this.state.loading}
+                                onClick={() => this.submitApply('save')}>保存</Button>
+                    }
                     <Button className="goldBtn" loading={this.state.loading}
                             onClick={() => this.submitApply('submit')}>提交</Button>
                 </div>

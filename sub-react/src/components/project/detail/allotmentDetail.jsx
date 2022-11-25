@@ -1,7 +1,7 @@
 /* 项目申请-不良资产配资类-查看-基本信息 */
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
-import {filterQueryString, filterThousands} from '@public/';
+import {filterQueryString} from '@public/';
 import AllotmentDetailTrans from "@/components/project/detail/allotmentDetailTrans";
 
 class AllotmentDetail extends Component {
@@ -30,23 +30,23 @@ class AllotmentDetail extends Component {
                         <td>配资人</td>
                         <td>{projectFinancingDTO.financingCustomerName}</td>
                         <td>配资人证件类型</td>
-                        <td>{projectFinancingDTO.financingCustomerType}</td>
+                        <td>{projectFinancingDTO.financingCustomerType === 'PERSON' ? '身份证' : '社会信用代码'}</td>
                     </tr>
                     <tr>
                         <td>配资人证件号</td>
                         <td>{projectFinancingDTO.financingCustomerIdNo}</td>
                         <td>法定代表人</td>
-                        <td>{projectFinancingDTO.financingLegalName}</td>
+                        <td>{projectFinancingDTO.legalCustomerName}</td>
                     </tr>
                     <tr>
                         <td>法定代表人证件号</td>
-                        <td>{projectFinancingDTO.financingLegalIdNo}</td>
+                        <td>{projectFinancingDTO.legalCustomerIdNo}</td>
                         <td>实际控制人</td>
-                        <td>{projectFinancingDTO.financingActualIdNo}</td>
+                        <td>{projectFinancingDTO.controlCustomerName}</td>
                     </tr>
                     <tr>
                         <td>实际控制人证件号</td>
-                        <td colSpan={3}>{projectFinancingDTO.financingActualIdNo}</td>
+                        <td colSpan={3}>{projectFinancingDTO.controlCustomerIdNo}</td>
                     </tr>
                     </tbody>
                 </table>
