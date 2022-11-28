@@ -14,6 +14,18 @@ import AllotmentBasic from "@/components/project/detail/allotmentBasic";
 
 import { filterQueryString, dateTime } from '@public/'
 export default class VerifyDetail extends Component {
+    componentDidMount() {
+        this.props.onRef && this.props.onRef(this);
+    }
+
+    init = () => {
+        let detailMsg = this.props.detailMsg || {}
+        let {projectBaseDTO = {}} = detailMsg;
+        if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+            this.$AllotmentBasic.init(detailMsg);
+        }
+    };
+
     render(){
         const detailMsg = this.props.detailMsg || {};
         const parWorkflowData = this.props.parWorkflowData || {};
@@ -54,7 +66,7 @@ export default class VerifyDetail extends Component {
                     projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' &&
                     (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
                         <AllotmentDisposalDetail details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} /> :
-                        <AllotmentBasic details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} />
+                        <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} />
                 }
                 {
                     detailMsg.supplementList&&detailMsg.supplementList.length>0?<>

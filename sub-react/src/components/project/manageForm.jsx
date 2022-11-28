@@ -21,8 +21,8 @@ class ManageForm extends Component {
         creditMethodOptions: [//增信措施
             {label: '100%保证金', value: '100%保证金'},
             {label: 'AAA评级金融机构信用保证', value: 'AAA评级金融机构信用保证'},
-            {label: ' 无', value: ' 无'},
-            {label: '其他', value: '其他'}
+            {label: '其他', value: '其他'},
+            {label: ' 无', value: ' 无'}
         ],
         customerOptions: [],
         contractTermUnit: '年',

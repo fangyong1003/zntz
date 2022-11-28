@@ -1,10 +1,10 @@
 /* 项目申请-不良资产次级档证券收购-新增/编辑/信息变更 */
 import React, {Component} from 'react';
-import {Form, Row, Col, Input, DatePicker} from 'antd';
+import {Col, DatePicker, Form, Input, Row} from 'antd';
 import '@/assets/css/public.scss';
 import moment from "moment";
 import UploadFile from "@/components/common/uploadFile";
-import {filterQueryString} from '@public/';
+import {filterQueryString, filterThousands} from '@public/';
 import Big from "big.js";
 
 let {TextArea} = Input;
@@ -20,7 +20,9 @@ class SecuritiesForm extends Component {
             {key: '5', formLabel: '其他资料', formName: 'otherReport', refName: '$OtherReport'},
             {key: '6', formLabel: '审查报告', formName: 'reviewReport', refName: '$ReviewReport'},
             {key: '7', formLabel: '评审会议纪要', formName: 'meetingReport', refName: '$MeetingReport'}
-        ]
+        ],
+        firstScaleInfo: {},
+        secondScaleInfo: {}
     };
 
     componentDidMount() {
@@ -48,17 +50,30 @@ class SecuritiesForm extends Component {
             meetingReport: projectBaseDTO.meetingReport
         };
         this.state.uploadFileArray.map(item => materials[item.formName] = this.initUploadFile(materials[item.formName], item.refName));
-        console.log(materials);
         //申请信息
         let projectApply = {
             specialRemark: projectBaseDTO.specialRemark,
             processRemark: projectBaseDTO.processRemark
         };
+        let firstScaleInfo = this.initScale(securitiesAcquisition, 'first');
+        let secondScaleInfo = this.initScale(securitiesAcquisition, 'second');
+        this.setState({firstScaleInfo: firstScaleInfo, secondScaleInfo: secondScaleInfo});
         let params = {...projectBase, ...securitiesAcquisition, ...materials, ...projectApply};
         this.props.setFieldsValue(params);
     };
+    initScale = (securitiesAcquisition, type) => {
+        return {
+            [`${type}Scale`]: securitiesAcquisition[`${type}Scale`],
+            [`${type}Ratio`]: securitiesAcquisition[`${type}Ratio`],
+            [`${type}Rate`]: securitiesAcquisition[`${type}Rate`],
+            [`${type}PreEndDate`]: securitiesAcquisition[`${type}PreEndDate`] ? moment(securitiesAcquisition[`${type}PreEndDate`], 'YYYY-MM-DD') : '',
+            [`${type}LegalEndDate`]: securitiesAcquisition[`${type}LegalEndDate`] ? moment(securitiesAcquisition[`${type}LegalEndDate`], 'YYYY-MM-DD') : '',
+            [`${type}CreditLevel`]: securitiesAcquisition[`${type}CreditLevel`]
+        };
+    };
     getFormValue = (values) => {
         let projectBaseForm = {
+            amount: values.amount,
             dueDiligenceReport: this.formatUploadFile(values.dueDiligenceReport),
             projectMaterialReport: this.formatUploadFile(values.projectMaterialReport),
             otherReport: this.formatUploadFile(values.otherReport),
@@ -66,12 +81,25 @@ class SecuritiesForm extends Component {
             meetingReport: this.formatUploadFile(values.meetingReport)
         };
         let projectForm = Object.assign({}, values, {
+            dueDiligenceReport: '',
+            projectMaterialReport: '',
+            otherReport: '',
+            reviewReport: '',
+            meetingReport: '',
             preTrustCreateDate: values.preTrustCreateDate ? moment(values.preTrustCreateDate).format('YYYY-MM-DD') : '',
-            initStartDate: values.transBaseDate ? moment(values.initStartDate).format('YYYY-MM-DD') : '',
-            firstPreEndDate: values.firstPreEndDate ? moment(values.firstPreEndDate).format('YYYY-MM-DD') : '',
-            firstLegalEndDate: values.firstLegalEndDate ? moment(values.firstLegalEndDate).format('YYYY-MM-DD') : '',
-            secondPreEndDate: values.secondPreEndDate ? moment(values.secondPreEndDate).format('YYYY-MM-DD') : '',
-            secondLegalEndDate: values.secondLegalEndDate ? moment(values.secondLegalEndDate).format('YYYY-MM-DD') : '',
+            firstScale: this.state.firstScaleInfo.firstScale,
+            firstRatio: this.state.firstScaleInfo.firstRatio,
+            firstRate: this.state.firstScaleInfo.firstRate,
+            firstPreEndDate: this.state.firstScaleInfo.firstPreEndDate ? moment(this.state.firstScaleInfo.firstPreEndDate).format('YYYY-MM-DD') : '',
+            firstLegalEndDate: this.state.firstScaleInfo.firstLegalEndDate ? moment(this.state.firstScaleInfo.firstLegalEndDate).format('YYYY-MM-DD') : '',
+            firstCreditLevel: this.state.firstScaleInfo.firstCreditLevel,
+            secondScale: this.state.secondScaleInfo.secondScale,
+            secondRatio: this.state.secondScaleInfo.secondRatio,
+            secondRate: this.state.secondScaleInfo.secondRate,
+            secondPreEndDate: this.state.secondScaleInfo.secondPreEndDate ? moment(this.state.secondScaleInfo.secondPreEndDate).format('YYYY-MM-DD') : '',
+            secondLegalEndDate: this.state.secondScaleInfo.secondLegalEndDate ? moment(this.state.secondScaleInfo.secondLegalEndDate).format('YYYY-MM-DD') : '',
+            secondCreditLevel: this.state.secondScaleInfo.secondCreditLevel,
+            initStartDate: values.initStartDate ? moment(values.initStartDate).format('YYYY-MM-DD') : '',
             supplementInfo: this.formatUploadFile(values.supplementInfo),
             transInfo: this.formatUploadFile(values.transInfo)
         });
@@ -112,54 +140,54 @@ class SecuritiesForm extends Component {
     };
     getScaleTr = (type, securitiesDetails) => {
         return (
-            <tr>
+            <tr key={type}>
                 <td>{type === 'first' ? '优先档' : '次级档'}</td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入"
                            value={securitiesDetails[`${type}Scale`]}
-                           onChange={(...arg) => this.setSelectedRow(...arg, [`${type}ScaleInfo`], [`${type}Scale`])}/>
+                           onChange={(...arg) => this.setSelectedRow(...arg, `${type}ScaleInfo`, `${type}Scale`)}/>
                 </td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入"
                            value={securitiesDetails[`${type}Ratio`]}
-                           onChange={(...arg) => this.setSelectedRow(...arg, [`${type}ScaleInfo`], [`${type}Ratio`])}/>
+                           onChange={(...arg) => this.setSelectedRow(...arg, `${type}ScaleInfo`, `${type}Ratio`)}/>
                 </td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入"
                            value={securitiesDetails[`${type}Rate`]}
-                           onChange={(...arg) => this.setSelectedRow(...arg, [`${type}ScaleInfo`], [`${type}Rate`])}/>
+                           onChange={(...arg) => this.setSelectedRow(...arg, `${type}ScaleInfo`, `${type}Rate`)}/>
                 </td>
                 <td><DatePicker bordered={false} className="noneBorder" format="YYYY-MM-DD"
                                 value={securitiesDetails[`${type}PreEndDate`]}
-                                onChange={(...arg) => this.setSelectedRow(...arg, [`${type}ScaleInfo`], [`${type}PreEndDate`])}/>
+                                onChange={(date, dateString) => this.setSelectedRow(date, `${type}ScaleInfo`, `${type}PreEndDate`)}/>
                 </td>
                 <td><DatePicker bordered={false} className="noneBorder" format="YYYY-MM-DD"
                                 value={securitiesDetails[`${type}LegalEndDate`]}
-                                onChange={(date, dateString) => this.setSelectedRow(dateString, [`${type}ScaleInfo`], [`${type}LegalEndDate`])}/>
+                                onChange={(date, dateString) => this.setSelectedRow(date, `${type}ScaleInfo`, `${type}LegalEndDate`)}/>
                 </td>
                 <td><Input bordered={false} className="noneBorder" placeholder="请输入"
                            value={securitiesDetails[`${type}CreditLevel`]}
-                           onChange={(...arg) => this.setSelectedRow(...arg, [`${type}ScaleInfo`], [`${type}CreditLevel`])}/>
+                           onChange={(...arg) => this.setSelectedRow(...arg, `${type}ScaleInfo`, `${type}CreditLevel`)}/>
                 </td>
             </tr>
         );
     };
-    initScale = () => {
-        let securitiesDetails = this.state.record.projectSecuritiesAcquisitionDetailsDTO || {};
-        let firstScale = this.getScaleTr('first', securitiesDetails);
-        let secondScale = this.getScaleTr('second', securitiesDetails);
-        let total = <tr>
+    initScaleTr = () => {
+        let firstScale = this.getScaleTr('first', this.state.firstScaleInfo);
+        let secondScale = this.getScaleTr('second', this.state.secondScaleInfo);
+        let totalScale = new Big(this.state.firstScaleInfo.firstScale || 0).plus(new Big(this.state.secondScaleInfo.secondScale || 0)).toFixed(2);
+        let totalRatio = new Big(this.state.firstScaleInfo.firstRatio || 0).plus(new Big(this.state.secondScaleInfo.secondRatio || 0)).toFixed(2);
+        let total = <tr key="total">
             <td>合计</td>
-            <td>{new Big(securitiesDetails.firstScale || 0).plus(new Big(securitiesDetails.secondScale || 0))}</td>
-            <td>{new Big(securitiesDetails.firstRatio || 0).plus(new Big(securitiesDetails.secondRatio || 0))}</td>
+            <td>{filterThousands(totalScale)}</td>
+            <td>{filterThousands(totalRatio)}</td>
             <td>——</td>
-            <td/>
-            <td/>
-            <td/>
+            <td>——</td>
+            <td>——</td>
+            <td>——</td>
         </tr>;
         return [firstScale, secondScale, total];
     };
     setSelectedRow = (e, type, field) => {
-        debugger
         let item = this.state[`${type}`];
-        item[field] = e.target ? e.target.value : e.value;
+        item[field] = e === null ? '' : e.target ? e.target.value : e.value ? e.value : e;
         this.setState({[`${type}`]: item});
     };
 
@@ -190,7 +218,7 @@ class SecuritiesForm extends Component {
                         </Form.Item>
                     </Col>
                     <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="我司拟收购总额：" name="preAcquisitionAmount"
+                        <Form.Item label="我司拟收购总额：" name="amount"
                                    rules={[{required: true, validator: this.validatorNumber}]}
                                    validateTrigger={['onChange']}>
                             <Input placeholder="请输入" suffix="元"/>
@@ -230,16 +258,16 @@ class SecuritiesForm extends Component {
                         </Form.Item>
                     </Col>
                     <Col span={24}>
-                        <Form.Item label="备注：" name="remark" className="textareaForm marginC">
+                        <Form.Item label="备注：" name="remark" className="textareaForm">
                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                         </Form.Item>
                     </Col>
                 </Row>
                 <Row>
-                    <table className="commonTableLine">
+                    <table className="commonTableLine commonTableFixed">
                         <tbody>
                         <tr className="titleLine">
-                            <td>分层结构</td>
+                            <td style={{width: '100px'}}>分层结构</td>
                             <td>发行金额（元）</td>
                             <td>占比（%）</td>
                             <td>发行利率（%/年）</td>
@@ -247,11 +275,11 @@ class SecuritiesForm extends Component {
                             <td>法定到期日</td>
                             <td>最高信用评级</td>
                         </tr>
-                        {this.initScale()}
+                        {this.initScaleTr()}
                         </tbody>
                     </table>
                 </Row>
-                <p className="fullScreenTitle">ABS基础资产池信息</p>
+                <p className="fullScreenTitle" style={{margin: '20px 0'}}>ABS基础资产池信息</p>
                 <Row>
                     <Col xl={{span: 8}} lg={{span: 12}}>
                         <Form.Item label="初始起算日" name="initStartDate"
@@ -312,7 +340,7 @@ class SecuritiesForm extends Component {
                             <Input placeholder="请输入" suffix="元"/>
                         </Form.Item>
                     </Col>
-                    <Col xl={{span: 8}} lg={{span: 12}}>
+                    <Col xl={{span: 8}} lg={{span: 12}} className="labelWrap">
                         <Form.Item label="单笔贷款最大未偿本息费余额：" name="singleNotRepayBalance"
                                    rules={[{required: false, validator: this.validatorNumber}]}
                                    validateTrigger={['onChange']}>

@@ -16,10 +16,13 @@ class AllotmentDetailTab extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
+        this.$AllotmentBasic.init(this.props.details || {})
     }
 
     resetTabsActiveKey = () => {
-        this.setState({tabsActiveKey: '1'});
+        this.setState({tabsActiveKey: '1'}, () => {
+            this.$AllotmentBasic.init(this.props.details || {})
+        });
     };
     onTabsChange = (activeKey) => {
         this.props.allotmentDetailTabChange(activeKey);
@@ -50,7 +53,8 @@ class AllotmentDetailTab extends Component {
                         <Tabs defaultActiveKey="1" onChange={this.onTabsChange} className="common_tab_card"
                               activeKey={this.state.tabsActiveKey}>
                             <TabPane tab="基本信息" key="1">
-                                <AllotmentBasic details={record} listType={this.props.listType}
+                                <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref}
+                                                details={record} listType={this.props.listType}
                                                 parWorkflowData={this.props.parWorkflowData}/>
                             </TabPane>
                             <TabPane tab="交易记录" key="2">

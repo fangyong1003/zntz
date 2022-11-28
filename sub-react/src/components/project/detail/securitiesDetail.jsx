@@ -3,6 +3,10 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterQueryString, filterThousands} from '@public/';
 import Big from "big.js";
+import {Input} from "antd";
+import moment from 'moment';
+
+let {TextArea} = Input;
 
 class SecuritiesDetail extends Component {
     componentDidMount() {
@@ -16,8 +20,8 @@ class SecuritiesDetail extends Component {
                 <td>{securitiesDetails[`${type}Scale`]}</td>
                 <td>{securitiesDetails[`${type}Ratio`]}</td>
                 <td>{securitiesDetails[`${type}Rate`]}</td>
-                <td>{securitiesDetails[`${type}PreEndDate`]}</td>
-                <td>{securitiesDetails[`${type}LegalEndDate`]}</td>
+                <td>{securitiesDetails[`${type}PreEndDate`] && moment(securitiesDetails[`${type}PreEndDate`]).format('YYYY-MM-DD')}</td>
+                <td>{securitiesDetails[`${type}LegalEndDate`] && moment(securitiesDetails[`${type}LegalEndDate`]).format('YYYY-MM-DD')}</td>
                 <td>{securitiesDetails[`${type}CreditLevel`]}</td>
             </tr>
         );
@@ -67,7 +71,7 @@ class SecuritiesDetail extends Component {
                         <td>次级档收购金额（元）</td>
                         <td>{filterThousands(securitiesAcquisition.secondAmount)}</td>
                         <td>我司拟收购总额（元）</td>
-                        <td>{filterThousands(securitiesAcquisition.preAcquisitionAmount)}</td>
+                        <td>{filterThousands(projectBaseDTO.amount)}</td>
                     </tr>
                     <tr>
                         <td>贷款服务机构</td>
@@ -85,18 +89,21 @@ class SecuritiesDetail extends Component {
                         <td>信用评级机构</td>
                         <td>{securitiesAcquisition.creditLevelCompany}</td>
                         <td>预计信托设立日</td>
-                        <td>{securitiesAcquisition.preTrustCreateDate}</td>
+                        <td>{securitiesAcquisition.preTrustCreateDate && moment(securitiesAcquisition.preTrustCreateDate).format('YYYY-MM-DD')}</td>
                     </tr>
                     <tr>
                         <td>备注</td>
-                        <td colSpan={3}>{securitiesAcquisition.remark}</td>
+                        <td colSpan={3}>
+                            <TextArea value={securitiesAcquisition.remark} readOnly bordered={false}
+                                      autoSize style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
                 <table className="commonTableLine commonTableFixed" style={{marginTop: '20px'}}>
                     <tbody>
                     <tr className="titleLine">
-                        <td>分层结构</td>
+                        <td style={{width: '100px'}}>分层结构</td>
                         <td>发行金额（元）</td>
                         <td>占比（%）</td>
                         <td>发行利率（%/年）</td>
@@ -112,7 +119,7 @@ class SecuritiesDetail extends Component {
                     <tbody>
                     <tr>
                         <td>初始起算日</td>
-                        <td>{securitiesAcquisition.initStartDate}</td>
+                        <td>{securitiesAcquisition.initStartDate && moment(securitiesAcquisition.initStartDate).format('YYYY-MM-DD')}</td>
                         <td>贷款笔数</td>
                         <td>{securitiesAcquisition.loanNum}</td>
                     </tr>

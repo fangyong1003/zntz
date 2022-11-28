@@ -23,8 +23,17 @@ export default class downVerifyReport extends Component {
         fileList:[],
     }
     componentDidMount(){
-        this.props.onRef(this);
+        this.props.onRef && this.props.onRef(this);
     }
+
+    init = () => {
+        let detailMsg = this.props.detailMsg || {}
+        let {projectBaseDTO = {}} = detailMsg;
+        if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+            this.$AllotmentBasic.init(detailMsg);
+        }
+    };
+
     setReviewRemark = objVal => {
         this.submitformRef.current.setFieldsValue({
             // reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
@@ -104,7 +113,7 @@ export default class downVerifyReport extends Component {
                     projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' &&
                     (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
                     <AllotmentDisposalDetail details={detailMsg} listType="verifyType"/> :
-                    <AllotmentBasic details={detailMsg} listType="verifyType"/>
+                    <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType"/>
                 }
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {

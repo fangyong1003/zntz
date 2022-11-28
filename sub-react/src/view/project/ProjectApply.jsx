@@ -457,7 +457,8 @@ class ProjectApply extends Component {
         JTreport: '',
         recordReport: '',
         noticeReport: '',
-        allotmentTab: '1'
+        allotmentTab: '1',
+        dialogType: ''
     };
 
     UNSAFE_componentWillMount() {
@@ -1372,6 +1373,7 @@ class ProjectApply extends Component {
     addItem = async (type, record) => {
         await this.submitformRef.current.resetFields();
         this.setState({
+            dialogType: type,
             dialogTitle: type == 1 ? '项目申请' : '编辑项目',
             rowData: record || {},
             showToggle: 3,
@@ -3813,9 +3815,12 @@ class ProjectApply extends Component {
                     </Form>
                     <div className="FuscreenFooter">
                         <Button className="defaultBtn" onClick={() => this.cancelModal(1)}>取 消</Button>
-                        <Button loading={this.state.loadings} className="defaultBtn" onClick={this.saveForm}>保
-                            存</Button>
-                        <Button className="goldBtn" loading={this.state.loadings} onClick={this.submitForm}>提 交</Button>
+                        {
+                            this.state.dialogType !== 3 &&
+                            <Button loading={this.state.loadings} className="defaultBtn"
+                                    onClick={this.saveForm}>保存</Button>
+                        }
+                        <Button className="goldBtn" loading={this.state.loadings} onClick={this.submitForm}>提交</Button>
                     </div>
                     {
                         this.state.rowData.processTaskType == 'START_NODE' ?

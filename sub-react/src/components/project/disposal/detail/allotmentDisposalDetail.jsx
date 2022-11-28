@@ -14,6 +14,13 @@ class AllotmentDisposalDetail extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    init = () => {
+        let details = this.props.details || {};
+        let {projectBaseDTO = {}} = details;
+        if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+            this.$AllotmentBasic.init(details);
+        }
+    };
     openModal = (projectRepaymentZgDetailsDTOS) => {
         this.$RepaymentRecordModal.openModal(projectRepaymentZgDetailsDTOS);
     };
@@ -22,7 +29,7 @@ class AllotmentDisposalDetail extends Component {
         if (allotmentAmount && amount && amount !== 0) {
             allotmentRate = Number(new Big(allotmentAmount || 0).div(new Big(amount)) * 100).toFixed(2);
         }
-        return allotmentRate
+        return allotmentRate;
     };
     formatRepaymentMethod = (repaymentMethod) => {
         switch (repaymentMethod) {
@@ -35,12 +42,12 @@ class AllotmentDisposalDetail extends Component {
             default:
                 return '';
         }
-    }
+    };
 
     render() {
         let record = this.props.details || {};
         let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
-        let allotmentRate = this.calRate(projectAllotmentDetailsDTO.allotmentAmount,projectBaseDTO.amount)
+        let allotmentRate = this.calRate(projectAllotmentDetailsDTO.allotmentAmount, projectBaseDTO.amount);
 
         return (
             <div>
@@ -79,7 +86,7 @@ class AllotmentDisposalDetail extends Component {
                     </tr>
                     <tr>
                         <td>资金占用费年计费天数</td>
-                        <td>{projectAllotmentDetailsDTO.rateYearDays ? projectAllotmentDetailsDTO.rateYearDays + '天' :''}</td>
+                        <td>{projectAllotmentDetailsDTO.rateYearDays ? projectAllotmentDetailsDTO.rateYearDays + '天' : ''}</td>
                         <td>资金占用费还款方式</td>
                         <td>{this.formatRepaymentMethod(projectAllotmentDetailsDTO.repaymentMethod)}</td>
                     </tr>
@@ -120,7 +127,8 @@ class AllotmentDisposalDetail extends Component {
                 }
                 {
                     projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' &&
-                    <AllotmentBasic details={record} listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
+                    <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={record}
+                                    listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
                 }
                 <RepaymentRecordModal onRef={ref => this.$RepaymentRecordModal = ref}/>
             </div>

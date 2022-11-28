@@ -2,7 +2,8 @@
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterQueryString, filterThousands} from '@public/';
-import Big from "big.js";
+import {Input} from "antd";
+let {TextArea} = Input;
 
 class ManageDetail extends Component {
     componentDidMount() {
@@ -64,7 +65,10 @@ class ManageDetail extends Component {
                     </tr>
                     <tr>
                         <td>增信措施</td>
-                        <td colSpan={3}>{projectManageDetailsDTO.creditMethod}</td>
+                        <td colSpan={3}>
+                            <TextArea value={projectManageDetailsDTO.creditMethod} readOnly bordered={false}
+                                      autoSize style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

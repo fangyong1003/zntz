@@ -1,8 +1,10 @@
 /* 项目申请-不良资产-配资处置申请-查看-展期 */
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
-import Big from "big.js";
 import {filterThousands, filterQueryString} from '@public/';
+import {Input} from "antd";
+
+let {TextArea} = Input;
 
 class DisposalRepayDetail extends Component {
     componentDidMount() {
@@ -48,7 +50,7 @@ class DisposalRepayDetail extends Component {
                     </tr>
                     <tr>
                         <td>资金占用费年计费天数</td>
-                        <td>{projectExtensionDetailsDTO.rateYearDays ? projectExtensionDetailsDTO.rateYearDays + '天' :''}</td>
+                        <td>{projectExtensionDetailsDTO.rateYearDays ? projectExtensionDetailsDTO.rateYearDays + '天' : ''}</td>
                         <td>资金占用费还款方式</td>
                         <td>{this.formatRepaymentMethod(projectExtensionDetailsDTO.repaymentMethod)}</td>
                     </tr>
@@ -66,7 +68,10 @@ class DisposalRepayDetail extends Component {
                     </tr>
                     <tr>
                         <td>管理费说明</td>
-                        <td colSpan={3}>{projectExtensionDetailsDTO.serviceFeeRemark}</td>
+                        <td colSpan={3}>
+                            <TextArea value={projectExtensionDetailsDTO.serviceFeeRemark} readOnly bordered={false}
+                                      autoSize style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

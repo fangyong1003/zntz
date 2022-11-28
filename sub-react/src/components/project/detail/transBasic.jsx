@@ -2,7 +2,7 @@
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import * as API from '@api/index';
-import {filterThousands} from '@public/';
+import {filterThousands, dateTime} from '@public/';
 import Big from "big.js";
 import {message, Table} from "antd";
 
@@ -20,7 +20,8 @@ class TransBasic extends Component {
             {
                 title: '用款日期',
                 dataIndex: 'paymentTime',
-                key: 'paymentTime'
+                key: 'paymentTime',
+                render: (text, record) => <div>{dateTime(record.paymentTime)}</div>
             },
             {
                 title: '用款类别',
@@ -40,8 +41,8 @@ class TransBasic extends Component {
             },
             {
                 title: '付款方式',
-                dataIndex: 'paymentMethod',
-                key: 'paymentMethod'
+                dataIndex: 'payType',
+                key: 'payType'
             }
         ],
         financeDataList: [],
@@ -188,8 +189,21 @@ class TransBasic extends Component {
             pageSize: 100
         }).then(res => {
             if (res.code === '000000') {
-                let data = res.data || {};
-                this.setState({financeDataList: data.list || []});
+                let dataList = (res.data || {}).list || [];
+                let financeDataList = [];
+                dataList.forEach(item => {
+                    (item.detailList || []).forEach(detail => {
+                        financeDataList.push({
+                            id: item.id,
+                            paymentTime: item.paymentTime,
+                            typeStr: item.typeStr,
+                            applyOperatorName: item.applyOperatorName,
+                            payType: item.payType,
+                            amount: detail.amount
+                        });
+                    });
+                });
+                this.setState({financeDataList: financeDataList});
             } else {
                 this.setState({financeDataList: []});
             }

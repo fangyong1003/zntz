@@ -62,7 +62,6 @@ class AcquisitionForm extends Component {
             transInfo: projectAcquisitionDetailsDTO.transInfo
         };
         this.state.uploadFileArray.map(item => materials[item.formName] = this.initUploadFile(materials[item.formName], item.refName));
-        console.log(materials);
         //申请信息
         let projectApply = {
             specialRemark: projectBaseDTO.specialRemark,
@@ -185,7 +184,7 @@ class AcquisitionForm extends Component {
                         </Form.Item>
                     </Col>
                     <Col span={24}>
-                        <Form.Item label="分期付款计划：" name="paymentPlan" className="textareaForm marginC">
+                        <Form.Item label="分期付款计划：" name="paymentPlan" className="textareaForm">
                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                         </Form.Item>
                     </Col>

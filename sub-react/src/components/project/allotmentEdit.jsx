@@ -62,7 +62,8 @@ class AllotmentEdit extends Component {
                     projectNo: projectBaseDTO.projectNo,
                     name: projectBaseDTO.name,
                     type: projectBaseDTO.type,
-                    typeDetail: projectBaseDTO.typeDetail
+                    typeDetail: projectBaseDTO.typeDetail,
+                    amount: projectBaseDTO.amount
                 };
                 let managerList = personDetailsDTOS.filter(item => item.type === '主办');
                 let personApplyFormList = personDetailsDTOS.filter(item => item.type === '经办');
@@ -85,6 +86,8 @@ class AllotmentEdit extends Component {
                 } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
                     //不良资产收购
                     this.$AcquisitionForm.init(detail);
+                    let projectAcquisitionDetailsDTO = detail.projectAcquisitionDetailsDTO || {};
+                    this.getAllotmentAssets(projectAcquisitionDetailsDTO.assetsNo);
                 } else if (projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND') {
                     //不良资产次级档证券收购
                     this.$SecuritiesForm.init(detail);
@@ -246,6 +249,14 @@ class AllotmentEdit extends Component {
                     assetsNo: option.assetsNo,
                     assetsName: option.assetsName
                 });
+                if (this.props.typeDetail === 'PA_SUBORDINATED_BOND') {
+                    let amount = this.props.getFieldsValue().amount;
+                    if (!amount) {
+                        this.props.setFieldsValue({
+                            amount: option.amount
+                        });
+                    }
+                }
                 this.getAllotmentAssets(option.assetsNo);
             } else if (type === 'manager') {
                 this.props.setFieldsValue({

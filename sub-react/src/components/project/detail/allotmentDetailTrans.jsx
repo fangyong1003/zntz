@@ -3,6 +3,9 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterThousands} from '@public/';
 import Big from "big.js";
+import {Input} from "antd";
+
+let {TextArea} = Input;
 
 class AllotmentDetailTrans extends Component {
     componentDidMount() {
@@ -71,7 +74,10 @@ class AllotmentDetailTrans extends Component {
                     <td>{`管理费率（${projectAllotmentDetailsDTO.serviceFeeRateUnit || '%/月'}）`}</td>
                     <td>{projectAllotmentDetailsDTO.serviceFeeRate}</td>
                     <td>管理费说明</td>
-                    <td>{projectAllotmentDetailsDTO.serviceFeeRemark}</td>
+                    <td>
+                        <TextArea value={projectAllotmentDetailsDTO.serviceFeeRemark} readOnly bordered={false}
+                                  autoSize style={{paddingLeft: '0'}}/>
+                    </td>
                 </tr>
                 <tr>
                     <td>管理支付方式</td>

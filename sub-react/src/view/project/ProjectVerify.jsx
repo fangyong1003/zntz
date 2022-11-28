@@ -462,6 +462,14 @@ class ProjectVerify extends Component {
             if (res.code == '000000') {
                 this.setState({detailMsg: res.data}, async () => {
                     if (type == 2) {
+                        if (record.typeDetail === 'PA_ACQUISITION') {
+                            //不良资产收购
+                           if(this.$downVerifyReportRef) {
+                               this.$downVerifyReportRef.init()
+                           } else if(this.$VerifyDetail) {
+                               this.$VerifyDetail.init()
+                           }
+                        }
                         // 定制化页面处理
                         if (this.state.workflowData.businessCode == 'UPLOAD_GROUP_REPORT_APPROVAL' ||
                             this.state.workflowData.businessCode == 'GENERATE_GROUP_REPORT_APPROVAL') {
@@ -749,7 +757,8 @@ class ProjectVerify extends Component {
                                         this.state.workflowData.businessCode != 'DIRECTOR_REVIEW_GROUP_REPORT_APPROVAL' &&
                                         this.state.workflowData.businessCode != 'CHAIRMAN_ENDORSEMENT_APPROVAL' &&
                                         this.state.workflowData.businessCode != 'CHAIRMAN_REVIEW_GROUP_REPORT_APPROVAL') ?
-                                        <VerifyDetail countMsg={this.state.countMsg} detailMsg={this.state.detailMsg}
+                                        <VerifyDetail onRef={(ref) => this.$VerifyDetail = ref}
+                                                      countMsg={this.state.countMsg} detailMsg={this.state.detailMsg}
                                                       parWorkflowData={this.state.workflowData}/> : null
                                 }
 

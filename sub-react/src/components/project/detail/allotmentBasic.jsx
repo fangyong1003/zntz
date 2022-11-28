@@ -15,6 +15,12 @@ class AllotmentBasic extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    init = (record) => {
+        let {projectBaseDTO = {}} = record;
+        if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+            this.$AcquisitionDetail.getAllotmentAssets(this.props.details || {});
+        }
+    };
     getAllotment = (typeDetail) => {
         return typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER';
     };
@@ -163,7 +169,7 @@ class AllotmentBasic extends Component {
                 }
                 {/*不良资产收购*/
                     projectBaseDTO.typeDetail === 'PA_ACQUISITION' &&
-                    <AcquisitionDetail record={record}/>
+                    <AcquisitionDetail onRef={ref => this.$AcquisitionDetail = ref} record={record}/>
                 }
                 {/*不良资产次级档证券收购*/
                     projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND' &&

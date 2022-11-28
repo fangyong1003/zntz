@@ -3,6 +3,9 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import Big from "big.js";
 import {filterThousands, filterQueryString} from '@public/';
+import {Input} from "antd";
+
+let {TextArea} = Input;
 
 class DisposalRepayDetail extends Component {
     componentDidMount() {
@@ -59,7 +62,10 @@ class DisposalRepayDetail extends Component {
                     </tr>
                     <tr>
                         <td>备注</td>
-                        <td colSpan={3}>{repaymentDetail.remark}</td>
+                        <td colSpan={3}>
+                            <TextArea value={repaymentDetail.remark} readOnly bordered={false}
+                                      autoSize style={{paddingLeft: '0'}}/>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
