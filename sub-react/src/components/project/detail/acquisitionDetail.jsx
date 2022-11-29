@@ -16,7 +16,6 @@ class AcquisitionDetail extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-
     getAllotmentAssets = (record) => {
         let projectAcquisitionDetailsDTO = record.projectAcquisitionDetailsDTO || {};
         let assetsNo = projectAcquisitionDetailsDTO.assetsNo;

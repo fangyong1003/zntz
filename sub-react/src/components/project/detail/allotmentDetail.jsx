@@ -30,7 +30,7 @@ class AllotmentDetail extends Component {
                         <td>配资人</td>
                         <td>{projectFinancingDTO.financingCustomerName}</td>
                         <td>配资人证件类型</td>
-                        <td>{projectFinancingDTO.financingCustomerType === 'PERSON' ? '身份证' : '社会信用代码'}</td>
+                        <td>{projectFinancingDTO.financingCustomerType}</td>
                     </tr>
                     <tr>
                         <td>配资人证件号</td>

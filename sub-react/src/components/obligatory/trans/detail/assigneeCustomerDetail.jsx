@@ -19,7 +19,7 @@ class AssigneeCustomerDetail extends Component {
                         <td>受让人名称</td>
                         <td>{assigneeCustomerData.customerName}</td>
                         <td>证件类型</td>
-                        <td>{assigneeCustomerData.customerName && '社会信用代码'}</td>
+                        <td>{assigneeCustomerData.customerName && '营业执照'}</td>
                     </tr>
                     <tr>
                         <td>证件号</td>

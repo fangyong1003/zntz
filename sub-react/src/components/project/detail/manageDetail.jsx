@@ -65,10 +65,7 @@ class ManageDetail extends Component {
                     </tr>
                     <tr>
                         <td>增信措施</td>
-                        <td colSpan={3}>
-                            <TextArea value={projectManageDetailsDTO.creditMethod} readOnly bordered={false}
-                                      autoSize style={{paddingLeft: '0'}}/>
-                        </td>
+                        <td colSpan={3}>{projectManageDetailsDTO.creditMethod}</td>
                     </tr>
                     </tbody>
                 </table>

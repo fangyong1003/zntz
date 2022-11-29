@@ -33,7 +33,7 @@ class DisposalRepayForm extends Component {
     init = (planPeriod) => {
         let planPeriodOptions = [];
         for (let i = 0; i < Number(planPeriod); i++) {
-            planPeriodOptions.push(i + 1);
+            planPeriodOptions.push({value: i + 1, label: i + 1});
         }
         this.setState({planPeriodOptions});
     };
@@ -205,7 +205,7 @@ class DisposalRepayForm extends Component {
                         }
                     </Row>
                     <Col span={24}>
-                        <Form.Item label="申请说明：" name="remark" className="textareaForm marginC"
+                        <Form.Item label="申请说明：" name="processRemark" className="textareaForm marginC"
                                    rules={[{required: true, message: '不能为空'}]}>
                             <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                         </Form.Item>

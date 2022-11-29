@@ -18,6 +18,7 @@ class AllotmentDisposalEdit extends Component {
     basicFormRef = React.createRef();
     overFormRef = React.createRef();
     state = {
+        modalType: 'add',
         record: {},
         detail: {},
         projectRepaymentZgDetailsDTOS: {},
@@ -28,15 +29,16 @@ class AllotmentDisposalEdit extends Component {
             {label: '配资转自营', value: 'PROJECT_PA_ACQUISITION'},
             {label: '结清处置', value: 'PROJECT_PA_OVER'}
         ],
-        disposalMethod: 'ALLOTMENT_REPAY'
+        disposalMethod: 'ALLOTMENT_REPAY',
+        planPeriod: ''
     };
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (record) => {
-        this.setState({record: record});
+    init = (modalType = 'add', record) => {
+        this.setState({record: record, modalType: modalType});
         this.getAllotmentDetail(record).then(detail => {
             if (detail) {
                 let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = []} = detail;
@@ -47,7 +49,7 @@ class AllotmentDisposalEdit extends Component {
                     typeDetail: projectBaseDTO.typeDetail,
                     assetsNo: projectAllotmentDetailsDTO.assetsNo,
                     assetsName: projectAllotmentDetailsDTO.assetsName,
-                    disposalMethod: projectBaseDTO.operationType || this.state.disposalMethod
+                    disposalMethod: modalType === 'add' ? this.state.disposalMethod : record.operationType
                 };
                 let allotmentRate = '';
                 if (projectAllotmentDetailsDTO.allotmentAmount && projectBaseDTO.amount && projectBaseDTO.amount !== 0) {
@@ -73,28 +75,36 @@ class AllotmentDisposalEdit extends Component {
                 };
                 this.basicFormRef.current.setFieldsValue({...projectBase, ...projectAllotment});
                 this.$AllotmentFormTrans.setServiceFeeRateUnit(projectAllotmentDetailsDTO.serviceFeeRateUnit);
-                this.setState({projectRepaymentZgDetailsDTOS: projectRepaymentZgDetailsDTOS, detail: detail});
-                //退回编辑
-                if (record.processTaskType === 'START_NODE') {
-                    this.setState({disposalMethod: projectBaseDTO.operationType});
-                    projectBase.disposalMethod = projectBaseDTO.operationType;
+                //还款信息
+                this.setState({
+                    projectRepaymentZgDetailsDTOS: projectRepaymentZgDetailsDTOS,
+                    detail: detail,
+                    planPeriod: projectAllotmentDetailsDTO.planPeriod
+                });
+                if (modalType === 'edit') { //退回编辑
+                    this.setState({disposalMethod: record.operationType});
+                    projectBase.disposalMethod = record.operationType;
                     if (projectBase.disposalMethod === 'ALLOTMENT_REPAY') {
                         let params = projectRepaymentZgDetailsDTOS.length > 0 ? projectRepaymentZgDetailsDTOS[0] : {};
                         params.repayTime = params.repayTime ? moment(params.repayTime, 'YYYY-MM-DD') : '';
                         this.$DisposalRepayForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
                         this.$DisposalRepayForm.formRef.current.setFieldsValue(params);
                         this.$DisposalRepayForm.init(projectAllotmentDetailsDTO.planPeriod);
-                    } else if (projectBaseDTO.disposalMethod === 'PROJECT_PA_EXTENSION') {
+                    } else if (projectBase.disposalMethod === 'PROJECT_PA_EXTENSION') {
                         let params = record.projectExtensionDetailsDTO || {};
                         params.processRemark = projectBaseDTO.processRemark;
                         params.repayTime = params.repayTime ? moment(params.repayTime, 'YYYY-MM-DD') : '';
                         this.$DisposalExtensionForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
                         this.$DisposalExtensionForm.formRef.current.setFieldsValue(params);
                         this.$DisposalExtensionForm.setServiceFeeRateUnit(params.serviceFeeRateUnit);
-                    } else if (projectBaseDTO.disposalMethod === 'PROJECT_PA_ACQUISITION') {
-                        this.$DisposalAcquisitionForm.init(record, detail);
-                    } else if (projectBaseDTO.disposalMethod === 'PROJECT_PA_OVER') {
-                        this.overFormRef.current.setFieldsValue({processRemark: projectBaseDTO.processRemark});
+                    } else if (projectBase.disposalMethod === 'PROJECT_PA_ACQUISITION') {
+                        this.$DisposalAcquisitionForm.init(record, detail, 'edit');
+                    } else if (projectBase.disposalMethod === 'PROJECT_PA_OVER') {
+                        this.overFormRef.current.setFieldsValue({remark: projectBaseDTO.processRemark});
+                    }
+                } else {
+                    if (this.state.disposalMethod === 'ALLOTMENT_REPAY') {
+                        this.$DisposalRepayForm && this.$DisposalRepayForm.init(projectAllotmentDetailsDTO.planPeriod);
                     }
                 }
             }
@@ -122,11 +132,13 @@ class AllotmentDisposalEdit extends Component {
         this.setState({disposalMethod: value}, () => {
             if (value === 'ALLOTMENT_REPAY') {
                 this.$DisposalRepayForm.formRef.current.resetFields();
+                this.$DisposalRepayForm.init(this.state.planPeriod);
             } else if (value === 'PROJECT_PA_EXTENSION') {
                 this.$DisposalExtensionForm.formRef.current.resetFields();
+                this.$DisposalExtensionForm.init(this.state.detail);
             } else if (value === 'PROJECT_PA_ACQUISITION') {
                 this.$DisposalAcquisitionForm.formRef.current.resetFields();
-                this.$DisposalAcquisitionForm.init(this.state.record, this.state.detail);
+                this.$DisposalAcquisitionForm.init(this.state.record, this.state.detail, 'add');
             } else if (value === 'PROJECT_PA_OVER') {
                 this.overFormRef.current.resetFields();
             }
@@ -135,19 +147,20 @@ class AllotmentDisposalEdit extends Component {
     };
     submitApply = async () => {
         try {
-            let params = {projectNo: this.state.record.projectNo}, url = '';
+            let params = {}, url = '';
             let values = await this.basicFormRef.current.validateFields();
             if (values.disposalMethod === 'ALLOTMENT_REPAY') {
                 url = `/${API.ApiPath}/v1/project/apply/allotment/repay`;
                 await this.$DisposalRepayForm.formRef.current.validateFields();
-                params = this.$DisposalRepayForm.formRef.current.getFieldsValue();
+                params = Object.assign({}, this.$DisposalRepayForm.formRef.current.getFieldsValue(true));
                 params.repayTime = params.repayTime ? moment(params.repayTime).format('YYYY-MM-DD') : '';
                 this.$DisposalRepayForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.formatUploadFile(params[`${item.formName}`]));
             } else if (values.disposalMethod === 'PROJECT_PA_EXTENSION') {
                 url = `/${API.ApiPath}/v1/project/apply/allotment/extension`;
                 await this.$DisposalExtensionForm.formRef.current.validateFields();
-                params = this.$DisposalExtensionForm.formRef.current.getFieldsValue();
+                params = Object.assign({}, this.$DisposalExtensionForm.formRef.current.getFieldsValue());
                 params.repayTime = params.repayTime ? moment(params.repayTime).format('YYYY-MM-DD') : '';
+                params.serviceFeeRateUnit = this.$DisposalExtensionForm.getServiceFeeRateUnit();
                 this.$DisposalExtensionForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.formatUploadFile(params[`${item.formName}`]));
             } else if (values.disposalMethod === 'PROJECT_PA_ACQUISITION') {
                 url = `/${API.ApiPath}/v1/project/apply/allotment/acquisition`;
@@ -159,6 +172,8 @@ class AllotmentDisposalEdit extends Component {
                 await this.overFormRef.current.validateFields();
                 params = this.overFormRef.current.getFieldsValue();
             }
+            params.applyId = this.state.record.id;
+            params.projectNo = this.state.record.projectNo;
             this.setState({loading: true});
             API.POST(url, params).then((res) => {
                 this.setState({loading: false});
@@ -188,6 +203,15 @@ class AllotmentDisposalEdit extends Component {
         }
         return file;
     };
+    goBack = () => {
+        this.setState({
+            projectRepaymentZgDetailsDTOS: {},
+            detail: {},
+            disposalMethod: 'ALLOTMENT_REPAY',
+            planPeriod: ''
+        });
+        this.props.goBack();
+    };
 
     render() {
         return (
@@ -203,7 +227,8 @@ class AllotmentDisposalEdit extends Component {
                         <Col xl={{span: 8}} lg={{span: 12}}>
                             <Form.Item label="处置方式：" name="disposalMethod" rules={[{required: true, message: '不能为空'}]}>
                                 <Select options={this.state.disposalMethodOptions}
-                                        onChange={this.disposalMethodChange}/>
+                                        onChange={this.disposalMethodChange}
+                                        disabled={this.state.modalType === 'edit'}/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
@@ -236,7 +261,7 @@ class AllotmentDisposalEdit extends Component {
                     this.state.disposalMethod === 'PROJECT_PA_OVER' &&
                     <Form ref={this.overFormRef} className="common_formStyle accountForm" labelWrap>
                         <Col span={24}>
-                            <Form.Item label="申请说明：" name="processRemark" className="textareaForm marginC"
+                            <Form.Item label="申请说明：" name="remark" className="textareaForm marginC"
                                        rules={[{required: true, message: '不能为空'}]}>
                                 <TextArea autoSize={{minRows: 5, maxRows: 10}} placeholder="请输入" maxLength={1000}/>
                             </Form.Item>
@@ -244,7 +269,7 @@ class AllotmentDisposalEdit extends Component {
                     </Form>
                 }
                 <div className="FuscreenFooter">
-                    <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
+                    <Button className="defaultBtn" onClick={this.goBack}>取消</Button>
                     {/*<Button className="defaultBtn" loading={this.state.loading}*/}
                     {/*        onClick={() => this.submitApply('save')}>保存</Button>*/}
                     <Button className="goldBtn" loading={this.state.loading}

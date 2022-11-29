@@ -36,7 +36,7 @@ class Apply extends Component {
             {
                 title: '证件类型',
                 width: 120,
-                render: (text, record) => (<div>{record.type == 'PERSON' ? '身份证号' : '社会信用代码'}</div>)
+                render: (text, record) => (<div>{record.type == 'PERSON' ? '身份证号' : '营业执照'}</div>)
             },
             {
                 title: '证件号',

@@ -46,7 +46,7 @@ class DisposalRepayDetail extends Component {
                         <td>展期期限（月）</td>
                         <td>{projectExtensionDetailsDTO.term}</td>
                         <td>资金占用费（%/年）</td>
-                        <td>{filterThousands(projectExtensionDetailsDTO.principal)}</td>
+                        <td>{projectExtensionDetailsDTO.rate}</td>
                     </tr>
                     <tr>
                         <td>资金占用费年计费天数</td>

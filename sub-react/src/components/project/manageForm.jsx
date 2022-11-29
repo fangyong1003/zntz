@@ -31,7 +31,13 @@ class ManageForm extends Component {
         manageFeeAfter: '',
         uploadFileArray: [
             {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', refName: '$DueDiligenceReport'},
-            {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', refName: '$ProjectMaterialReport'},
+            {
+                key: '2',
+                formLabel: '项目资料',
+                formName: 'projectMaterialReport',
+                refName: '$ProjectMaterialReport',
+                tip: '合作方营业执照、公司章程、法定代表人证件、实际控制人证件等'
+            },
             {key: '3', formLabel: '其他资料', formName: 'otherReport', refName: '$OtherReport'}
         ]
     };
@@ -161,6 +167,7 @@ class ManageForm extends Component {
             if (type === 'customer') {
                 let params = {
                     financingCustomerNo: '',
+                    financingCustomerName: '',
                     financingCustomerType: '',
                     financingCustomerIdNo: '',
                     financingLegalName: '',
@@ -179,7 +186,7 @@ class ManageForm extends Component {
                 this.props.setFieldsValue({
                     financingCustomerNo: option.customerNo,
                     financingCustomerName: option.name,
-                    financingCustomerType: option.type,
+                    financingCustomerType: this.formatCustomerType(option.type),
                     financingCustomerIdNo: option.certNumber,
                     financingLegalName: option.legalName,
                     financingLegalIdNo: option.legalIdNo,
@@ -227,6 +234,9 @@ class ManageForm extends Component {
         }
         return file;
     };
+    formatCustomerType = (customerType) => {
+        return customerType === 'PERSON' ? '身份证' : '营业执照';
+    };
 
     render() {
         return (
@@ -234,7 +244,7 @@ class ManageForm extends Component {
                 <p className="fullScreenTitle">后手基本信息</p>
                 <Row>
                     <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="后手名称：" name="financingCustomerNo"
+                        <Form.Item label="后手名称：" name="financingCustomerName"
                                    rules={[{required: true, message: '不能为空'}]}>
                             <Select showSearch defaultActiveFirstOption={false}
                                     showArrow={false} filterOption={false}
@@ -318,6 +328,7 @@ class ManageForm extends Component {
                                            name={item.formName}>
                                     <UploadFile onRef={ref => this[`${item.refName}`] = ref}
                                                 maxCount={item.maxCount || 10}
+                                                remark={item.tip}
                                                 uploadCallBack={fileList => {
                                                     this.uploadCallBack(fileList, item.formName);
                                                 }}/>

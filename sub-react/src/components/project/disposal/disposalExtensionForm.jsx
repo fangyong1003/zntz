@@ -4,6 +4,7 @@ import {Form, Row, Col, Input, DatePicker} from 'antd';
 import '@/assets/css/public.scss';
 import UploadFile from "@/components/common/uploadFile";
 import AllotmentFormTransCommon from "@/components/project/allotmentFormTransCommon";
+import Big from "big.js";
 
 let {TextArea} = Input;
 
@@ -20,6 +21,20 @@ class DisposalExtensionForm extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    init = (record) => {
+        this.initUint();
+        let {projectBaseDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
+        let totalPrincipal = 0;
+        //展期本金=交易金额(项目信息)-实还总本金和
+        projectRepaymentZgDetailsDTOS.forEach(({principal}) => {
+            totalPrincipal = new Big(totalPrincipal).plus(new Big(principal || 0));
+        });
+        let extensionPrincipal = new Big(projectBaseDTO.amount || 0).minus(new Big(totalPrincipal)).toFixed(2);
+        this.formRef.current.setFieldsValue({principal: extensionPrincipal});
+    };
+    initUint = () => {
+        this.$AllotmentFormTransCommon.initUint();
+    };
     setServiceFeeRateUnit = (serviceFeeRateUnit) => {
         this.$AllotmentFormTransCommon.setServiceFeeRateUnit(serviceFeeRateUnit);
     };

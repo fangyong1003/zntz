@@ -15,8 +15,7 @@ class AllotmentBasic extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (record) => {
-        let {projectBaseDTO = {}} = record;
+    init = (projectBaseDTO) => {
         if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
             this.$AcquisitionDetail.getAllotmentAssets(this.props.details || {});
         }

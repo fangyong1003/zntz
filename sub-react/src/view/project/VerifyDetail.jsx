@@ -18,11 +18,18 @@ export default class VerifyDetail extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
+    getAllotmentDisposal = (operationType) => {
+        return operationType === 'ALLOTMENT_REPAY' || operationType === 'PROJECT_PA_EXTENSION' || operationType === 'PROJECT_PA_ACQUISITION' || operationType === 'PROJECT_PA_OVER'
+    };
     init = () => {
         let detailMsg = this.props.detailMsg || {}
         let {projectBaseDTO = {}} = detailMsg;
-        if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
-            this.$AllotmentBasic.init(detailMsg);
+        if(this.getAllotmentDisposal(projectBaseDTO.operationType)) {
+            this.$AllotmentDisposalDetail.init()
+        } else {
+            if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+                this.$AllotmentBasic.init(projectBaseDTO);
+            }
         }
     };
 
@@ -63,9 +70,8 @@ export default class VerifyDetail extends Component {
                 }
                 {
                     //不良资产
-                    projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' &&
-                    (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
-                        <AllotmentDisposalDetail details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} /> :
+                    projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' && this.getAllotmentDisposal(projectBaseDTO.operationType) ?
+                        <AllotmentDisposalDetail onRef={ref => this.$AllotmentDisposalDetail = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} /> :
                         <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} />
                 }
                 {

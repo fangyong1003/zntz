@@ -33,7 +33,7 @@ class AssigneeCustomerForm extends Component {
         delete assigneeCustomerData.id;
         let params = {
             ...assigneeCustomerData,
-            customerCertType: '社会信用代码',
+            customerCertType: '营业执照',
             preTransDate: record.preTransDate,
             paymentMethod: record.paymentMethod,
             preTransBaseDate: record.preTransBaseDate,
@@ -121,7 +121,7 @@ class AssigneeCustomerForm extends Component {
             this.editFormRef.current.setFieldsValue({
                 customerNo: option.customerNo,
                 customerName: option.name,
-                customerCertType: '社会信用代码'
+                customerCertType: '营业执照'
             });
             this.getCustomerDetail(option.customerNo);
         }

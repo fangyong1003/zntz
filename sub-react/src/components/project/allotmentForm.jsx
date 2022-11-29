@@ -47,7 +47,6 @@ class AllotmentForm extends Component {
             financingCustomerNo: projectFinancingDTO.financingCustomerNo,
             financingCustomerName: projectFinancingDTO.financingCustomerName,
             financingCustomerType: projectFinancingDTO.financingCustomerType,
-            financingCustomerTypeStr: projectFinancingDTO.financingCustomerType && this.formatCustomerType(projectFinancingDTO.financingCustomerType),
             financingCustomerIdNo: projectFinancingDTO.financingCustomerIdNo,
             financingLegalName: projectFinancingDTO.legalCustomerName,
             financingLegalIdNo: projectFinancingDTO.legalCustomerIdNo,
@@ -150,7 +149,6 @@ class AllotmentForm extends Component {
                     financingCustomerNo: '',
                     financingCustomerName: '',
                     financingCustomerType: '',
-                    financingCustomerTypeStr: '',
                     financingCustomerIdNo: '',
                     financingLegalName: '',
                     financingLegalIdNo: '',
@@ -168,8 +166,7 @@ class AllotmentForm extends Component {
                 this.props.setFieldsValue({
                     financingCustomerNo: option.customerNo,
                     financingCustomerName: option.name,
-                    financingCustomerType: option.type,
-                    financingCustomerTypeStr: this.formatCustomerType(option.type),
+                    financingCustomerType: this.formatCustomerType(option.type),
                     financingCustomerIdNo: option.certNumber,
                     financingLegalName: option.legalName,
                     financingLegalIdNo: option.legalIdNo,
@@ -227,7 +224,7 @@ class AllotmentForm extends Component {
         this.props.setFieldsValue({allotmentRate: allotmentRate});
     };
     formatCustomerType = (customerType) => {
-        return customerType === 'PERSON' ? '身份证' : '社会信用代码';
+        return customerType === 'PERSON' ? '身份证' : '营业执照';
     };
 
     render() {
@@ -246,7 +243,7 @@ class AllotmentForm extends Component {
                         </Form.Item>
                     </Col>
                     <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="配资人证件类型：" name="financingCustomerTypeStr">
+                        <Form.Item label="配资人证件类型：" name="financingCustomerType">
                             <Input placeholder="请输入" disabled/>
                         </Form.Item>
                     </Col>

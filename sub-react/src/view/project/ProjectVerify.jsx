@@ -121,7 +121,8 @@ class ProjectVerify extends Component {
         JTreport: '',
         recordReport: '',
         noticeReport: '',
-        allotmentTab: '1'
+        allotmentTab: '1',
+        supplementMsg: {}
     };
 
     UNSAFE_componentWillMount() {
@@ -249,7 +250,7 @@ class ProjectVerify extends Component {
                         showToggle: 3,
                         workflowData: res.data || {}
                     }, () => {
-                        if (record.operationType == 'ADD_UPDATE' || record.operationType == 'ALLOTMENT_REPAY' || record.operationType == 'PROJECT_PA_EXTENSION' || record.operationType == 'PROJECT_PA_ACQUISITION' || record.operationType == 'PROJECT_PA_OVER') {
+                        if (record.operationType == 'ADD_UPDATE' || record.operationType == 'UPDATE' || record.operationType == 'ALLOTMENT_REPAY' || record.operationType == 'PROJECT_PA_EXTENSION' || record.operationType == 'PROJECT_PA_ACQUISITION' || record.operationType == 'PROJECT_PA_OVER') {
                             this.getProjectDetail(record, 2);
                         } else if (record.operationType == 'OVER') {
                             API.GET(`/${API.ApiPath}/v1/project/over/apply/view`, {
@@ -314,7 +315,7 @@ class ProjectVerify extends Component {
             url = `/${API.ApiPath}/v1/project/repayment/approval`;
         } else if (this.state.rowData.operationType == 'OVER') {
             url = `/${API.ApiPath}/v1/project/over/approval`;
-        } else if (this.state.rowData.operationType == 'ADD_UPDATE' || this.state.rowData.operationType == 'ALLOTMENT_REPAY' || this.state.rowData.operationType == 'PROJECT_PA_EXTENSION' || this.state.rowData.operationType == 'PROJECT_PA_ACQUISITION' || this.state.rowData.operationType == 'PROJECT_PA_OVER') {
+        } else if (this.state.rowData.operationType == 'ADD_UPDATE' || this.state.rowData.operationType == 'UPDATE' || this.state.rowData.operationType == 'ALLOTMENT_REPAY' || this.state.rowData.operationType == 'PROJECT_PA_EXTENSION' || this.state.rowData.operationType == 'PROJECT_PA_ACQUISITION' || this.state.rowData.operationType == 'PROJECT_PA_OVER') {
             url = `/${API.ApiPath}/v1/project/approval/execute`;
         }
         // 上传批单和生成批单节点
@@ -418,7 +419,9 @@ class ProjectVerify extends Component {
                 this.getContractDetail(record);
                 this.getOverDetail(record);
             } else {
-                this.$ProjectDetail.initAllotmentTab();
+                if (record.operationType === 'ADD_UPDATE' || record.operationType === 'UPDATE') {
+                    this.getSupplementList(record);
+                }
             }
             this.$Records.getList(record.processId);
         });
@@ -461,14 +464,17 @@ class ProjectVerify extends Component {
         API.GET(apiDetailPath, {projectApplyId: record.id}).then(async res => {
             if (res.code == '000000') {
                 this.setState({detailMsg: res.data}, async () => {
+                    if (type !== 2 && record.type === 'ALLOTMENT') {
+                        this.$ProjectDetail.initAllotmentTab();
+                    }
                     if (type == 2) {
                         if (record.typeDetail === 'PA_ACQUISITION') {
                             //不良资产收购
-                           if(this.$downVerifyReportRef) {
-                               this.$downVerifyReportRef.init()
-                           } else if(this.$VerifyDetail) {
-                               this.$VerifyDetail.init()
-                           }
+                            if (this.$downVerifyReportRef) {
+                                this.$downVerifyReportRef.init();
+                            } else if (this.$VerifyDetail) {
+                                this.$VerifyDetail.init();
+                            }
                         }
                         // 定制化页面处理
                         if (this.state.workflowData.businessCode == 'UPLOAD_GROUP_REPORT_APPROVAL' ||
@@ -568,10 +574,27 @@ class ProjectVerify extends Component {
             }
         });
     };
+    getSupplementList = (record) => {//补充信息
+        API.POST(`/${API.ApiPath}/v1/project/details/supplement`, {
+            projectNo: record.projectNo,
+            pageNum: 1,
+            pageSize: 10
+        }).then(res => {
+            if (res.code === '000000') {
+                this.setState({supplementMsg: res.data || {}});
+            } else {
+                this.setState({supplementMsg: {}});
+            }
+        });
+    };
     cancelModal = () => {
+        if (this.state.showToggle === 2 && this.state.rowData.type === 'ALLOTMENT') {//查看关闭
+            this.$ProjectDetail.resetAllotmentTab();
+        }
         this.setState({
             showToggle: 1,
-            allotmentTab: '1'
+            allotmentTab: '1',
+            supplementMsg: {}
         });
     };
     tabCallBack = async key => {
@@ -691,7 +714,8 @@ class ProjectVerify extends Component {
                     <ProjectDetail onRef={(ref) => this.$ProjectDetail = ref} parentFun={this.changeTabState}
                                    detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg}
                                    financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg}
-                                   overMsg={this.state.overMsg} listType="projectList"
+                                   overMsg={this.state.overMsg} supplementMsg={this.state.supplementMsg}
+                                   listType="projectList"
                                    allotmentDetailTabChange={activeKey => this.allotmentDetailTabChange(activeKey)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
@@ -728,7 +752,7 @@ class ProjectVerify extends Component {
                 <div className="fullScreenModal" style={{display: `${this.state.showToggle == 3 ? '' : 'none'}`}}>
                     <p className="fullScreenTitle">审批</p>
                     {
-                        (this.state.rowData.operationType == 'ADD_UPDATE' || this.state.rowData.operationType == 'ALLOTMENT_REPAY' || this.state.rowData.operationType == 'PROJECT_PA_EXTENSION' || this.state.rowData.operationType == 'PROJECT_PA_ACQUISITION' || this.state.rowData.operationType == 'PROJECT_PA_OVER') ?
+                        (this.state.rowData.operationType == 'ADD_UPDATE' || this.state.rowData.operationType == 'UPDATE' || this.state.rowData.operationType == 'ALLOTMENT_REPAY' || this.state.rowData.operationType == 'PROJECT_PA_EXTENSION' || this.state.rowData.operationType == 'PROJECT_PA_ACQUISITION' || this.state.rowData.operationType == 'PROJECT_PA_OVER') ?
                             <>
                                 {
                                     // 下载控股审批单、生成审批通知书

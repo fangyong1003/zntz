@@ -18,7 +18,7 @@ class AllotmentDisposalDetail extends Component {
         let details = this.props.details || {};
         let {projectBaseDTO = {}} = details;
         if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
-            this.$AllotmentBasic.init(details);
+            this.$AllotmentBasic.init(projectBaseDTO);
         }
     };
     openModal = (projectRepaymentZgDetailsDTOS) => {
@@ -31,6 +31,20 @@ class AllotmentDisposalDetail extends Component {
         }
         return allotmentRate;
     };
+    formatOperationType = (operationType) => {
+        switch (operationType) {
+            case 'ALLOTMENT_REPAY':
+                return '还款确认';
+            case 'PROJECT_PA_EXTENSION':
+                return '展期';
+            case 'PROJECT_PA_ACQUISITION':
+                return '配资转自营';
+            case 'PROJECT_PA_OVER':
+                return '结清处置';
+            default:
+                return '';
+        }
+    };
     formatRepaymentMethod = (repaymentMethod) => {
         switch (repaymentMethod) {
             case 'MONTH':
@@ -39,6 +53,16 @@ class AllotmentDisposalDetail extends Component {
                 return '按季付息，到期还本';
             case 'YEAR':
                 return '按年付息，到期还本';
+            default:
+                return '';
+        }
+    };
+    formatDebtTransNum = (debtTransNum) => {
+        switch (debtTransNum) {
+            case '1':
+                return '一手包';
+            case '2':
+                return '二手包';
             default:
                 return '';
         }
@@ -58,7 +82,7 @@ class AllotmentDisposalDetail extends Component {
                         <td>项目名称</td>
                         <td>{projectBaseDTO.name}</td>
                         <td>处置方式</td>
-                        <td>{projectBaseDTO.operationType}</td>
+                        <td>{this.formatOperationType(projectBaseDTO.operationType)}</td>
                     </tr>
                     <tr>
                         <td>资产包名称</td>
@@ -106,7 +130,7 @@ class AllotmentDisposalDetail extends Component {
                         <td>交易结构模式</td>
                         <td>{projectAllotmentDetailsDTO.transModel}</td>
                         <td>债权流转次数</td>
-                        <td>{projectAllotmentDetailsDTO.debtTransNum === '1' ? '一手包' : '二手包'}</td>
+                        <td>{this.formatDebtTransNum(projectAllotmentDetailsDTO.debtTransNum)}</td>
                     </tr>
                     <tr>
                         <td>预计交易时间</td>

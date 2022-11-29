@@ -48,12 +48,14 @@ class SupplementBasic extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (record) => {
-        this.getList(record.projectBaseDTO || {});
+    init = () => {
+        this.setState({dataList: [], total: 0, pageNum: 1}, () => {
+            this.getList();
+        });
     };
-    getList = (record) => {
+    getList = () => {
         API.POST(`/${API.ApiPath}/v1/project/details/supplement`, {
-            projectNo: record.projectNo,
+            projectNo: this.props.record.projectNo,
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize
         }).then(res => {

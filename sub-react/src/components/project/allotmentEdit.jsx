@@ -1,4 +1,4 @@
-/* 项目申请-不良资产新增/编辑 */
+/* 项目申请-不良资产新增/编辑/信息变更 */
 import React, {Component} from 'react';
 import {Form, Row, Col, Input, Select, message} from 'antd';
 import '@/assets/css/public.scss';
@@ -54,8 +54,15 @@ class AllotmentEdit extends Component {
                 //通道/管理业务
                 this.$ManageForm.initUint();
             }
+            if (this.props.showType === 'disposalAcquisition') {//配资转自营
+                let {projectAllotmentDetailsDTO = {}} = allotmentDetail;
+                this.props.setFieldsValue({
+                    assetsNo: projectAllotmentDetailsDTO.assetsNo,
+                    assetsName: projectAllotmentDetailsDTO.assetsName
+                });
+            }
         } else {
-            let detail = modalType === 'disposalAcquisition' ? allotmentDetail : await this.getAllotmentDetail(record);
+            let detail = this.props.showType === 'disposalAcquisition' ? allotmentDetail : await this.getAllotmentDetail(record);
             if (detail) {
                 let {projectBaseDTO = {}, previousDTO = {}, personDetailsDTOS = []} = detail;
                 let projectBase = {
@@ -125,9 +132,13 @@ class AllotmentEdit extends Component {
                 type: values.type,
                 typeDetail: values.typeDetail,
                 specialRemark: values.specialRemark,
-                processRemark: values.processRemark,
-                operationType: 'ADD_UPDATE'
+                processRemark: values.processRemark
             };
+            if (this.state.modalType === 'update' || this.state.record.operationType === 'UPDATE') {
+                projectBaseForm.operationType = 'UPDATE';
+            } else {
+                projectBaseForm.operationType = 'ADD_UPDATE';
+            }
             let params = {
                 assetsNo: values.assetsNo,
                 purpose: values.purpose,

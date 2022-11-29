@@ -16,13 +16,22 @@ class AllotmentDetailTab extends Component {
 
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
-        this.$AllotmentBasic.init(this.props.details || {})
     }
 
-    resetTabsActiveKey = () => {
-        this.setState({tabsActiveKey: '1'}, () => {
-            this.$AllotmentBasic.init(this.props.details || {})
-        });
+    getAllotmentDisposal = (operationType) => {
+        return operationType === 'ALLOTMENT_REPAY' || operationType === 'PROJECT_PA_EXTENSION' || operationType === 'PROJECT_PA_ACQUISITION' || operationType === 'PROJECT_PA_OVER';
+    };
+    init = (record) => {
+        this.setState({tabsActiveKey: '1'});
+        let {projectBaseDTO = {}} = record;
+        if(this.getAllotmentDisposal(projectBaseDTO.operationType)) {
+            this.$AllotmentDisposalDetail.init()
+        } else {
+            this.$AllotmentBasic.init(projectBaseDTO);
+        }
+    };
+    resetTab = () => {
+        this.setState({tabsActiveKey: '1'});
     };
     onTabsChange = (activeKey) => {
         this.props.allotmentDetailTabChange(activeKey);
@@ -32,12 +41,9 @@ class AllotmentDetailTab extends Component {
             if (activeKey === '2') {
                 this.$TransBasic.init(this.props.details || {});
             } else if (activeKey === '3') {
-                this.$SupplementBasic.init(this.props.details || {});
+                this.$SupplementBasic.init();
             }
         });
-    };
-    getAllotment = (typeDetail) => {
-        return typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER';
     };
 
     render() {
@@ -47,8 +53,9 @@ class AllotmentDetailTab extends Component {
         return (
             <div>
                 {
-                    (projectBaseDTO.operationType === 'ALLOTMENT_REPAY' || projectBaseDTO.operationType === 'PROJECT_PA_EXTENSION' || projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' || projectBaseDTO.operationType === 'PROJECT_PA_OVER') ?
-                        <AllotmentDisposalDetail details={record} listType={this.props.listType}
+                    this.getAllotmentDisposal(projectBaseDTO.operationType) ?
+                        <AllotmentDisposalDetail onRef={ref => this.$AllotmentDisposalDetail = ref}
+                                                 details={record} listType={this.props.listType}
                                                  parWorkflowData={this.props.parWorkflowData}/> :
                         <Tabs defaultActiveKey="1" onChange={this.onTabsChange} className="common_tab_card"
                               activeKey={this.state.tabsActiveKey}>
@@ -63,9 +70,10 @@ class AllotmentDetailTab extends Component {
                                             parWorkflowData={this.props.parWorkflowData}/>
                             </TabPane>
                             {
-                                this.getAllotment(projectBaseDTO.typeDetail) &&
+                                (this.props.supplementMsg.list || []).length > 0 &&
                                 <TabPane tab="补充信息" key="3">
-                                    <SupplementBasic onRef={ref => this.$SupplementBasic = ref} details={record}/>
+                                    <SupplementBasic onRef={ref => this.$SupplementBasic = ref}
+                                                     record={projectBaseDTO}/>
                                 </TabPane>
                             }
                         </Tabs>

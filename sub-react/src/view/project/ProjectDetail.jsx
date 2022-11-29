@@ -135,7 +135,10 @@ export default class ProjectDetail extends Component {
         });
     };
     initAllotmentTab = () => {
-        this.$AllotmentDetailTab && this.$AllotmentDetailTab.resetTabsActiveKey()
+        this.$AllotmentDetailTab && this.$AllotmentDetailTab.init(this.props.detailMsg || {});
+    };
+    resetAllotmentTab = () => {
+        this.$AllotmentDetailTab && this.$AllotmentDetailTab.resetTab();
     };
     allotmentDetailTabChange = (activeKey) => {
         this.props.allotmentDetailTabChange(activeKey);
@@ -147,6 +150,7 @@ export default class ProjectDetail extends Component {
         const financeMsg = this.props.financeMsg || {};
         const contractMsg = this.props.contractMsg || {};
         const overMsg = this.props.overMsg || {};
+        let supplementMsg = this.props.supplementMsg || {}
         const HeaderLoan = props => {
             return (
                 <table className="commonTable" style={{marginTop: 0}}>
@@ -194,7 +198,7 @@ export default class ProjectDetail extends Component {
                     detailMsg.projectBaseDTO && detailMsg.projectBaseDTO.type === 'ALLOTMENT' ?
                         <AllotmentDetailTab onRef={ref => this.$AllotmentDetailTab = ref}
                                             details={detailMsg} listType={this.props.listType}
-                                            parWorkflowData={this.props.parWorkflowData}
+                                            parWorkflowData={this.props.parWorkflowData} supplementMsg={supplementMsg}
                                             allotmentDetailTabChange={activeKey => this.allotmentDetailTabChange(activeKey)}/> :
                         <Tabs defaultActiveKey="0" onChange={this.tabCallBack} className="common_tab_card"
                               activeKey={this.state.tabsVal}>

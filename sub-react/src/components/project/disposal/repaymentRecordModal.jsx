@@ -79,6 +79,16 @@ class RepaymentRecordModal extends Component {
     closeModal = () => {
         this.setState({modalVisible: false, dataList: []});
     };
+    calAmount = (record, type) => {
+        //实还总额 = 还款本金 + 还款利息 + 还款服务费
+        let totalAmount = new Big(record.principal || 0).plus(new Big(record.interest || 0)).plus(new Big(record.managementAmount || 0)).toFixed(2);
+        if (type === 'total') {
+            return totalAmount;
+        } else if (type === 'remain') {
+            //剩余金额 = 打款金额 - 实还总额
+            return new Big(record.repayTotalAmount || 0).minus(new Big(totalAmount || 0)).toFixed(2);
+        }
+    };
 
     render() {
         let summary = (currentData) => {
@@ -86,7 +96,8 @@ class RepaymentRecordModal extends Component {
             let totalRealPrincipal = 0;
             let totalRealInterest = 0;
             let totalManagementAmount = 0;
-            currentData.forEach(({totalAmount, principal, interest, managementAmount}) => {
+            currentData.forEach(({principal, interest, managementAmount}) => {
+                let totalAmount = this.calAmount({principal, interest, managementAmount}, 'total');
                 totalRealAmount = new Big(totalRealAmount).plus(new Big(totalAmount || 0)).toFixed(2);
                 totalRealPrincipal = new Big(totalRealPrincipal).plus(new Big(principal || 0)).toFixed(2);
                 totalRealInterest = new Big(totalRealInterest).plus(new Big(interest || 0)).toFixed(2);

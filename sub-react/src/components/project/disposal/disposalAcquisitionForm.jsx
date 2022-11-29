@@ -35,11 +35,13 @@ class DisposalAcquisitionForm extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (record, detail) => {
+    init = (record, detail, modalType) => {
         let projectBaseDTO = detail.projectBaseDTO || {};
-        projectBaseDTO.type = 'ALLOTMENT'
-        projectBaseDTO.typeDetail = 'PA_ACQUISITION'
-        this.$AllotmentEdit.init('disposalAcquisition', record, detail);
+        if (modalType === 'add') {
+            projectBaseDTO.type = 'ALLOTMENT';
+            projectBaseDTO.typeDetail = 'PA_ACQUISITION';
+        }
+        this.$AllotmentEdit.init(modalType, record, detail);
     };
     getFormValue = () => {
         let values = this.formRef.current.getFieldsValue(true);

@@ -126,7 +126,7 @@ class ProjectApply extends Component {
                                     record.type === 'ALLOTMENT' && this.getAllotment(record.typeDetail) &&
                                     ishasBtn(this.props.location.state, '配资处置') &&
                                     <Button type="link" className="goldLink" size="small"
-                                            onClick={() => this.goDisposal(record)}>配资处置</Button>
+                                            onClick={() => this.goDisposal('add',record)}>配资处置</Button>
                                 }
                             </> : null
                         }
@@ -458,7 +458,8 @@ class ProjectApply extends Component {
         recordReport: '',
         noticeReport: '',
         allotmentTab: '1',
-        dialogType: ''
+        dialogType: '',
+        supplementMsg: {}
     };
 
     UNSAFE_componentWillMount() {
@@ -574,7 +575,8 @@ class ProjectApply extends Component {
         await this.suppleFormRef.current.resetFields();
         this.setState({
             showToggle: 6,
-            rowData: record
+            rowData: record,
+            suppleFileList: []
         });
     };
     shutDown = async record => {
@@ -1368,6 +1370,10 @@ class ProjectApply extends Component {
             this.finish(record);
         } else if (record.operationType == 'REPAYMENT') {//还款退回申请
             this.repay(record);
+        } else if (record.operationType === 'UPDATE') {//信息变更退回
+            this.addItem(3, record);
+        } else if(record.operationType == 'ALLOTMENT_REPAY' || record.operationType == 'PROJECT_PA_EXTENSION' || record.operationType == 'PROJECT_PA_ACQUISITION' || record.operationType == 'PROJECT_PA_OVER') {//配资处置退回
+            this.goDisposal('edit', record)
         }
     };
     addItem = async (type, record) => {
@@ -1797,6 +1803,7 @@ class ProjectApply extends Component {
             this.downRecord();
             this.downReport();
             this.downNote();
+            this.getProjectDetail(record);
             if (record.type !== 'ALLOTMENT') {
                 this.$ProjectDetail.resetTabKey();
                 this.getRepayDetail(record);
@@ -1804,11 +1811,12 @@ class ProjectApply extends Component {
                 this.getContractDetail(record);
                 this.getOverDetail(record);
             } else {
-                this.$ProjectDetail.initAllotmentTab();
+                if (record.operationType === 'ADD_UPDATE' || record.operationType === 'UPDATE') {
+                    this.getSupplementList(record);
+                }
             }
             this.$Recordss.getList(record.processId);
         });
-        this.getProjectDetail(record);
     };
     getProjectDetail = record => {//项目信息
         let apiDetailPath;
@@ -1849,6 +1857,10 @@ class ProjectApply extends Component {
             if (res.code == '000000') {
                 this.setState({
                     detailMsg: res.data
+                }, () => {
+                    if (record.type === 'ALLOTMENT') {
+                        this.$ProjectDetail.initAllotmentTab();
+                    }
                 });
             } else {
                 message.error(res.msg);
@@ -1933,10 +1945,27 @@ class ProjectApply extends Component {
             }
         });
     };
+    getSupplementList = (record) => {//补充信息
+        API.POST(`/${API.ApiPath}/v1/project/details/supplement`, {
+            projectNo: record.projectNo,
+            pageNum: 1,
+            pageSize: 10
+        }).then(res => {
+            if (res.code === '000000') {
+                this.setState({supplementMsg: res.data || {}});
+            } else {
+                this.setState({supplementMsg: {}});
+            }
+        });
+    };
     cancelModal = type => {
+        if (this.state.showToggle === 2 && this.state.rowData.type === 'ALLOTMENT') {//查看关闭
+            this.$ProjectDetail.resetAllotmentTab();
+        }
         this.setState({
             showToggle: 1,
-            allotmentTab: '1'
+            allotmentTab: '1',
+            supplementMsg: {}
         });
         if (type == 1) {
             if (this.getQueryStr()) {
@@ -1977,9 +2006,9 @@ class ProjectApply extends Component {
     setFieldsValue = (params) => {
         this.submitformRef.current.setFieldsValue(params);
     };
-    goDisposal = (rowData) => {
+    goDisposal = (modalType, rowData) => {
         this.setState({showToggle: 8}, () => {
-            this.$AllotmentDisposalEdit.init(rowData);
+            this.$AllotmentDisposalEdit.init(modalType, rowData);
         });
     };
     allotmentDetailTabChange = (activeKey) => {
@@ -2124,7 +2153,7 @@ class ProjectApply extends Component {
                     <ProjectDetail onRef={(ref) => this.$ProjectDetail = ref} parentFun={this.changeTabState}
                                    detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg}
                                    financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg}
-                                   overMsg={this.state.overMsg}
+                                   overMsg={this.state.overMsg} supplementMsg={this.state.supplementMsg}
                                    listType={this.state.rowData.status == 1 ? 'projectList' : ''}
                                    allotmentDetailTabChange={activeKey => this.allotmentDetailTabChange(activeKey)}/>
                     <div className="FuscreenFooter">
