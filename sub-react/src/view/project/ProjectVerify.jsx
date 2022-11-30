@@ -348,6 +348,7 @@ class ProjectVerify extends Component {
                 }, () => this.getList());
                 message.success(res.msg);
             } else {
+                this.setState({btnLoading: false});
                 message.error(res.msg);
             }
         });
@@ -465,7 +466,7 @@ class ProjectVerify extends Component {
             if (res.code == '000000') {
                 this.setState({detailMsg: res.data}, async () => {
                     if (type !== 2 && record.type === 'ALLOTMENT') {
-                        this.$ProjectDetail.initAllotmentTab();
+                        this.$ProjectDetail.initAllotmentTab('projectVerify');
                     }
                     if (type == 2) {
                         if (record.typeDetail === 'PA_ACQUISITION') {

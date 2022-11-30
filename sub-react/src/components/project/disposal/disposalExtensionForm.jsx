@@ -5,6 +5,8 @@ import '@/assets/css/public.scss';
 import UploadFile from "@/components/common/uploadFile";
 import AllotmentFormTransCommon from "@/components/project/allotmentFormTransCommon";
 import Big from "big.js";
+import moment from "moment";
+import {filterQueryString} from '@/public/';
 
 let {TextArea} = Input;
 
@@ -21,16 +23,19 @@ class DisposalExtensionForm extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (record) => {
-        this.initUint();
-        let {projectBaseDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
-        let totalPrincipal = 0;
-        //展期本金=交易金额(项目信息)-实还总本金和
-        projectRepaymentZgDetailsDTOS.forEach(({principal}) => {
-            totalPrincipal = new Big(totalPrincipal).plus(new Big(principal || 0));
-        });
-        let extensionPrincipal = new Big(projectBaseDTO.amount || 0).minus(new Big(totalPrincipal)).toFixed(2);
-        this.formRef.current.setFieldsValue({principal: extensionPrincipal});
+    init = (record, modalType) => {
+        if (modalType === 'edit') {
+            let {projectBaseDTO = {}, projectExtensionDetailsDTO = {}} = record;
+            let params = Object.assign({}, projectExtensionDetailsDTO);
+            params.processRemark = projectBaseDTO.processRemark;
+            params.extensionStartTime = params.extensionStartTime ? moment(params.extensionStartTime, 'YYYY-MM-DD') : '';
+            this.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
+            this.formRef.current.setFieldsValue(params);
+            this.setServiceFeeRateUnit(params.serviceFeeRateUnit);
+        } else {
+            this.initUint();
+        }
+        this.calAmount(record);
     };
     initUint = () => {
         this.$AllotmentFormTransCommon.initUint();
@@ -55,8 +60,26 @@ class DisposalExtensionForm extends Component {
             callback('仅支持数字格式');
         }
     };
+    initUploadFile = (file, formName) => {
+        let fileList = [];
+        if (file) {
+            (file.split(',') || []).map(item => fileList.push({name: filterQueryString(item), url: item}));
+            this[`${formName}`].initValues(fileList);
+        }
+        return fileList;
+    };
     uploadCallBack = (fileList, formName) => {
         this.formRef.current.setFieldsValue({[formName]: fileList});
+    };
+    calAmount = (record) => {
+        let {projectBaseDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
+        let totalPrincipal = 0;
+        //展期本金=交易金额(项目信息)-实还总本金和
+        projectRepaymentZgDetailsDTOS.forEach(({principal}) => {
+            totalPrincipal = new Big(totalPrincipal).plus(new Big(principal || 0));
+        });
+        let extensionPrincipal = new Big(projectBaseDTO.amount || 0).minus(new Big(totalPrincipal)).toFixed(2);
+        this.formRef.current.setFieldsValue({principal: extensionPrincipal});
     };
 
     render() {
@@ -92,7 +115,8 @@ class DisposalExtensionForm extends Component {
                         <AllotmentFormTransCommon onRef={ref => this.$AllotmentFormTransCommon = ref}
                                                   showType="allotmentExtension"/>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="展期开始时间" name="repayTime" rules={[{required: true, message: '不能为空'}]}>
+                            <Form.Item label="展期开始时间" name="extensionStartTime"
+                                       rules={[{required: true, message: '不能为空'}]}>
                                 <DatePicker format="YYYY-MM-DD"/>
                             </Form.Item>
                         </Col>

@@ -134,8 +134,8 @@ export default class ProjectDetail extends Component {
             visible: false
         });
     };
-    initAllotmentTab = () => {
-        this.$AllotmentDetailTab && this.$AllotmentDetailTab.init(this.props.detailMsg || {});
+    initAllotmentTab = (showType) => {
+        this.$AllotmentDetailTab && this.$AllotmentDetailTab.init(showType);
     };
     resetAllotmentTab = () => {
         this.$AllotmentDetailTab && this.$AllotmentDetailTab.resetTab();

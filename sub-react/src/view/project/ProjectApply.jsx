@@ -126,7 +126,7 @@ class ProjectApply extends Component {
                                     record.type === 'ALLOTMENT' && this.getAllotment(record.typeDetail) &&
                                     ishasBtn(this.props.location.state, '配资处置') &&
                                     <Button type="link" className="goldLink" size="small"
-                                            onClick={() => this.goDisposal('add',record)}>配资处置</Button>
+                                            onClick={() => this.goDisposal('add', record)}>配资处置</Button>
                                 }
                             </> : null
                         }
@@ -1372,8 +1372,8 @@ class ProjectApply extends Component {
             this.repay(record);
         } else if (record.operationType === 'UPDATE') {//信息变更退回
             this.addItem(3, record);
-        } else if(record.operationType == 'ALLOTMENT_REPAY' || record.operationType == 'PROJECT_PA_EXTENSION' || record.operationType == 'PROJECT_PA_ACQUISITION' || record.operationType == 'PROJECT_PA_OVER') {//配资处置退回
-            this.goDisposal('edit', record)
+        } else if (this.getAllotmentDisposal(record.operationType)) {//配资处置退回
+            this.goDisposal('edit', record);
         }
     };
     addItem = async (type, record) => {
@@ -1820,6 +1820,7 @@ class ProjectApply extends Component {
     };
     getProjectDetail = record => {//项目信息
         let apiDetailPath;
+        let params = {projectApplyId: record.id};
         switch (record.typeDetail) {
             case 'LSG_DEBT_WTDK'://委托贷款
             case 'LSG_DEBT_MGSZ'://明股实债
@@ -1853,13 +1854,13 @@ class ProjectApply extends Component {
                 apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
             }
         }
-        API.GET(apiDetailPath, {projectApplyId: record.id}).then(async res => {
+        API.GET(apiDetailPath, params).then(async res => {
             if (res.code == '000000') {
                 this.setState({
                     detailMsg: res.data
                 }, () => {
                     if (record.type === 'ALLOTMENT') {
-                        this.$ProjectDetail.initAllotmentTab();
+                        this.$ProjectDetail.initAllotmentTab('projectApply');
                     }
                 });
             } else {
@@ -2017,6 +2018,9 @@ class ProjectApply extends Component {
                 this.$Recordss.getList(this.state.rowData.processId);
             }
         });
+    };
+    getAllotmentDisposal = (operationType) => {
+        return operationType === 'ALLOTMENT_REPAY' || operationType === 'PROJECT_PA_EXTENSION' || operationType === 'PROJECT_PA_ACQUISITION' || operationType === 'PROJECT_PA_OVER';
     };
 
     render() {

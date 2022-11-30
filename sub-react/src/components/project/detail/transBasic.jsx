@@ -172,12 +172,12 @@ class TransBasic extends Component {
     };
     calAmount = (record, type) => {
         //实还总额 = 还款本金 + 还款利息 + 还款服务费
-        let totalAmount = new Big(record.principal || 0).plus(new Big(record.interest || 0)).plus(new Big(record.managementAmount || 0));
+        let totalAmount = new Big(record.principal || 0).plus(new Big(record.interest || 0)).plus(new Big(record.managementAmount || 0)).toFixed(2);
         if (type === 'total') {
             return totalAmount;
         } else if (type === 'remain') {
             //剩余金额 = 打款金额 - 实还总额
-            return new Big(record.repayTotalAmount || 0).minus(new Big(totalAmount || 0));
+            return new Big(record.repayTotalAmount || 0).minus(new Big(totalAmount || 0)).toFixed(2);
         }
     };
     getFinanceDetail = (record) => {//用款记录

@@ -5,6 +5,8 @@ import '@/assets/css/public.scss';
 import Big from "big.js";
 import * as API from '@/api/index';
 import UploadFile from "@/components/common/uploadFile";
+import {filterQueryString} from '@/public/';
+import moment from "moment";
 
 let {TextArea} = Input;
 let timer = null;
@@ -30,15 +32,29 @@ class DisposalRepayForm extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    init = (planPeriod) => {
+    init = (planPeriod, projectRepayment) => {
         let planPeriodOptions = [];
         for (let i = 0; i < Number(planPeriod); i++) {
             planPeriodOptions.push({value: i + 1, label: i + 1});
         }
         this.setState({planPeriodOptions});
+        if (projectRepayment) {
+            projectRepayment.repayTime = projectRepayment.repayTime ? moment(projectRepayment.repayTime, 'YYYY-MM-DD') : '';
+            this.state.uploadFileArray.map(item => projectRepayment[`${item.formName}`] = this.initUploadFile(projectRepayment[`${item.formName}`], item.refName));
+            this.formRef.current.setFieldsValue(projectRepayment);
+            this.calAmount();
+        }
+    };
+    initUploadFile = (file, formName) => {
+        let fileList = [];
+        if (file) {
+            (file.split(',') || []).map(item => fileList.push({name: filterQueryString(item), url: item}));
+            this[`${formName}`].initValues(fileList);
+        }
+        return fileList;
     };
     validatorNumber = (rule, value, callback, reg) => {
-        reg = reg ? reg : /^\d*(\.\d*)?$/;
+        reg = reg ? reg : /^([-+])?\d*(\.\d*)?$/;
         if (value === '' || value === undefined) {
             if (rule.required) {
                 callback('不能为空');

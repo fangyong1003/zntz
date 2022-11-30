@@ -18,12 +18,11 @@ class DisposalRepayDetail extends Component {
 
     render() {
         let record = this.props.record || {};
-        let {projectRepaymentZgDetailsDTOS = []} = record;
-        let repaymentDetail = projectRepaymentZgDetailsDTOS.length > 0 ? projectRepaymentZgDetailsDTOS[0] : {};
+        let {projectRepaymentZgDetailsDTO: repaymentDetail = {}} = record;
         //实还总额 = 还款本金 + 还款利息 + 还款服务费
-        let totalAmount = new Big(repaymentDetail.principal || 0).plus(new Big(repaymentDetail.interest || 0)).plus(new Big(repaymentDetail.managementAmount || 0));
+        let totalAmount = new Big(repaymentDetail.principal || 0).plus(new Big(repaymentDetail.interest || 0)).plus(new Big(repaymentDetail.managementAmount || 0)).toFixed(2);
         //剩余金额 = 打款金额 - 实还总额
-        let remainPrincipal = new Big(repaymentDetail.repayTotalAmount || 0).minus(new Big(totalAmount || 0));
+        let remainPrincipal = new Big(repaymentDetail.repayTotalAmount || 0).minus(new Big(totalAmount || 0)).toFixed(2);
 
         return (
             <div>

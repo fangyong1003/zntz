@@ -5,7 +5,6 @@ import '@/assets/css/public.scss';
 import * as API from '@/api/index';
 import Big from "big.js";
 import moment from "moment";
-import {filterQueryString} from '@/public/';
 import AllotmentFormTrans from "@/components/project/allotmentFormTrans";
 import RepaymentRecordModal from "@/components/project/disposal/repaymentRecordModal";
 import DisposalRepayForm from "@/components/project/disposal/disposalRepayForm";
@@ -39,7 +38,7 @@ class AllotmentDisposalEdit extends Component {
 
     init = (modalType = 'add', record) => {
         this.setState({record: record, modalType: modalType});
-        this.getAllotmentDetail(record).then(detail => {
+        this.getAllotmentDetail(modalType, record).then(detail => {
             if (detail) {
                 let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = []} = detail;
                 let projectBase = {
@@ -85,18 +84,12 @@ class AllotmentDisposalEdit extends Component {
                     this.setState({disposalMethod: record.operationType});
                     projectBase.disposalMethod = record.operationType;
                     if (projectBase.disposalMethod === 'ALLOTMENT_REPAY') {
-                        let params = projectRepaymentZgDetailsDTOS.length > 0 ? projectRepaymentZgDetailsDTOS[0] : {};
-                        params.repayTime = params.repayTime ? moment(params.repayTime, 'YYYY-MM-DD') : '';
-                        this.$DisposalRepayForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
-                        this.$DisposalRepayForm.formRef.current.setFieldsValue(params);
-                        this.$DisposalRepayForm.init(projectAllotmentDetailsDTO.planPeriod);
+                        let projectRepayment = detail.projectRepaymentZgDetailsDTO || {};
+                        projectRepayment.processRemark = projectBaseDTO.processRemark;
+                        this.$DisposalRepayForm.init(projectRepayment.planPeriod, projectRepayment);
+                        this.setState({planPeriod: projectRepayment.planPeriod})
                     } else if (projectBase.disposalMethod === 'PROJECT_PA_EXTENSION') {
-                        let params = record.projectExtensionDetailsDTO || {};
-                        params.processRemark = projectBaseDTO.processRemark;
-                        params.repayTime = params.repayTime ? moment(params.repayTime, 'YYYY-MM-DD') : '';
-                        this.$DisposalExtensionForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));
-                        this.$DisposalExtensionForm.formRef.current.setFieldsValue(params);
-                        this.$DisposalExtensionForm.setServiceFeeRateUnit(params.serviceFeeRateUnit);
+                        this.$DisposalExtensionForm.init(detail, modalType);
                     } else if (projectBase.disposalMethod === 'PROJECT_PA_ACQUISITION') {
                         this.$DisposalAcquisitionForm.init(record, detail, 'edit');
                     } else if (projectBase.disposalMethod === 'PROJECT_PA_OVER') {
@@ -113,9 +106,9 @@ class AllotmentDisposalEdit extends Component {
     openModal = () => {
         this.$RepaymentRecordModal.openModal(this.state.projectRepaymentZgDetailsDTOS);
     };
-    getAllotmentDetail = (rowData) => {
-        let url = `/${API.ApiPath}/v1/project/allotment/details`;
-        let params = {projectNo: rowData.projectNo};
+    getAllotmentDetail = (modalType, rowData) => {
+        let url = modalType === 'add' ? `/${API.ApiPath}/v1/project/allotment/details` : `/${API.ApiPath}/v1/project/allotment/details/apply`;
+        let params = modalType === 'add' ? {projectNo: rowData.projectNo} : {projectApplyId: rowData.id};
         if (rowData.processTaskType === 'START_NODE' && rowData.operationType === 'PROJECT_PA_ACQUISITION') {
             url = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
             params = {projectApplyId: rowData.id};
@@ -159,7 +152,7 @@ class AllotmentDisposalEdit extends Component {
                 url = `/${API.ApiPath}/v1/project/apply/allotment/extension`;
                 await this.$DisposalExtensionForm.formRef.current.validateFields();
                 params = Object.assign({}, this.$DisposalExtensionForm.formRef.current.getFieldsValue());
-                params.repayTime = params.repayTime ? moment(params.repayTime).format('YYYY-MM-DD') : '';
+                params.extensionStartTime = params.extensionStartTime ? moment(params.extensionStartTime).format('YYYY-MM-DD') : '';
                 params.serviceFeeRateUnit = this.$DisposalExtensionForm.getServiceFeeRateUnit();
                 this.$DisposalExtensionForm.state.uploadFileArray.map(item => params[`${item.formName}`] = this.formatUploadFile(params[`${item.formName}`]));
             } else if (values.disposalMethod === 'PROJECT_PA_ACQUISITION') {
@@ -187,14 +180,6 @@ class AllotmentDisposalEdit extends Component {
             console.log(e);
         }
     };
-    initUploadFile = (file, formName) => {
-        let fileList = [];
-        if (file) {
-            (file.split(',') || []).map(item => fileList.push({name: filterQueryString(item), url: item}));
-            this[`${formName}`].initValues(fileList);
-        }
-        return fileList;
-    };
     formatUploadFile = (file) => {
         if (file) {
             let filePath = [];
@@ -205,7 +190,7 @@ class AllotmentDisposalEdit extends Component {
     };
     goBack = () => {
         this.setState({
-            projectRepaymentZgDetailsDTOS: {},
+            projectRepaymentZgDetailsDTOS: [],
             detail: {},
             disposalMethod: 'ALLOTMENT_REPAY',
             planPeriod: ''

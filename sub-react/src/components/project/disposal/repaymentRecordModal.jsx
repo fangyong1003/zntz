@@ -133,7 +133,7 @@ class RepaymentRecordModal extends Component {
                    ]}>
                 <Row>
                     <Col span={24}>
-                        <Table rowKey={e => e.id} className="common_table common_table_border"
+                        <Table rowKey={e => e.id || Math.random()} className="common_table common_table_border"
                                scroll={{x: 'max-content'}}
                                columns={this.state.defaultColumns}
                                dataSource={this.state.dataList}

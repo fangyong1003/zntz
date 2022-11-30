@@ -11,7 +11,8 @@ let {TabPane} = Tabs;
 
 class AllotmentDetailTab extends Component {
     state = {
-        tabsActiveKey: '1'
+        tabsActiveKey: '1',
+        isShowBaseView: true
     };
 
     componentDidMount() {
@@ -21,17 +22,20 @@ class AllotmentDetailTab extends Component {
     getAllotmentDisposal = (operationType) => {
         return operationType === 'ALLOTMENT_REPAY' || operationType === 'PROJECT_PA_EXTENSION' || operationType === 'PROJECT_PA_ACQUISITION' || operationType === 'PROJECT_PA_OVER';
     };
-    init = (record) => {
-        this.setState({tabsActiveKey: '1'});
-        let {projectBaseDTO = {}} = record;
-        if(this.getAllotmentDisposal(projectBaseDTO.operationType)) {
-            this.$AllotmentDisposalDetail.init()
-        } else {
-            this.$AllotmentBasic.init(projectBaseDTO);
-        }
+    init = (showType) => {
+        let {projectBaseDTO = {}} = this.props.details;
+        //baseViewTag：展示原始基本信息（1.是 0.否）
+        let isShowBaseView = showType === 'projectApply' && projectBaseDTO.baseViewTag === '1' && this.getAllotmentDisposal(projectBaseDTO.operationType);
+        this.setState({tabsActiveKey: '1', isShowBaseView: isShowBaseView}, () => {
+            if (!isShowBaseView && this.getAllotmentDisposal(projectBaseDTO.operationType)) {
+                this.$AllotmentDisposalDetail.init();
+            } else {
+                this.$AllotmentBasic.init(projectBaseDTO);
+            }
+        });
     };
     resetTab = () => {
-        this.setState({tabsActiveKey: '1'});
+        this.setState({tabsActiveKey: '1', isShowBaseView: true});
     };
     onTabsChange = (activeKey) => {
         this.props.allotmentDetailTabChange(activeKey);
@@ -53,7 +57,7 @@ class AllotmentDetailTab extends Component {
         return (
             <div>
                 {
-                    this.getAllotmentDisposal(projectBaseDTO.operationType) ?
+                    !this.state.isShowBaseView && this.getAllotmentDisposal(projectBaseDTO.operationType) ?
                         <AllotmentDisposalDetail onRef={ref => this.$AllotmentDisposalDetail = ref}
                                                  details={record} listType={this.props.listType}
                                                  parWorkflowData={this.props.parWorkflowData}/> :

@@ -104,7 +104,8 @@ class ProjectApply extends Component {
         JTreport: '',
         recordReport: '',
         noticeReport: '',
-        allotmentTab: '1'
+        allotmentTab: '1',
+        supplementMsg: {}
     };
 
     UNSAFE_componentWillMount() {
@@ -222,6 +223,7 @@ class ProjectApply extends Component {
             this.downRecord();
             this.downReport();
             this.downNote();
+            this.getProjectDetail(record);
             if (record.type !== 'ALLOTMENT') {
                 this.$ProjectDetail.resetTabKey();
                 this.getRepayDetail(record);
@@ -229,13 +231,14 @@ class ProjectApply extends Component {
                 this.getContractDetail(record);
                 this.getOverDetail(record);
             } else {
-                this.$ProjectDetail.initAllotmentTab();
+                if (record.operationType === 'ADD_UPDATE' || record.operationType === 'UPDATE') {
+                    this.getSupplementList(record);
+                }
+            }
+            if (this.$Recordss) {
+                this.$Recordss.getList(record.processId);
             }
         });
-        this.getProjectDetail(record);
-        if (this.$Recordss) {
-            this.$Recordss.getList(record.processId);
-        }
     };
     getProjectDetail = record => {//项目信息
         let apiDetailPath;
@@ -276,6 +279,10 @@ class ProjectApply extends Component {
             if (res.code == '000000') {
                 this.setState({
                     detailMsg: res.data
+                }, () => {
+                    if (record.type === 'ALLOTMENT') {
+                        this.$ProjectDetail.initAllotmentTab('projectList');
+                    }
                 });
             } else {
                 message.error(res.msg);
@@ -347,10 +354,27 @@ class ProjectApply extends Component {
             }
         });
     };
+    getSupplementList = (record) => {//补充信息
+        API.POST(`/${API.ApiPath}/v1/project/details/supplement`, {
+            projectNo: record.projectNo,
+            pageNum: 1,
+            pageSize: 10
+        }).then(res => {
+            if (res.code === '000000') {
+                this.setState({supplementMsg: res.data || {}});
+            } else {
+                this.setState({supplementMsg: {}});
+            }
+        });
+    };
     cancelModal = () => {
+        if (this.state.showToggle === 2 && this.state.rowData.type === 'ALLOTMENT') {//查看关闭
+            this.$ProjectDetail.resetAllotmentTab();
+        }
         this.setState({
             showToggle: 1,
-            allotmentTab: '1'
+            allotmentTab: '1',
+            supplementMsg: {}
         });
     };
     tabCallBack = async (key) => {
@@ -464,11 +488,11 @@ class ProjectApply extends Component {
                 </div>
                 <div className="fullScreenModal" style={{display: `${this.state.showToggle == 2 ? '' : 'none'}`}}>
                     <p className="fullScreenTitle">查看</p>
-                    <ProjectDetail onRef={(ref) => {
-                        this.$ProjectDetail = ref;
-                    }} parentFun={this.changeTabState} detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg}
+                    <ProjectDetail onRef={(ref) => this.$ProjectDetail = ref} parentFun={this.changeTabState}
+                                   detailMsg={this.state.detailMsg} repayMsg={this.state.repayMsg}
                                    financeMsg={this.state.financeMsg} contractMsg={this.state.contractMsg}
-                                   overMsg={this.state.overMsg} listType="projectList"
+                                   overMsg={this.state.overMsg} supplementMsg={this.state.supplementMsg}
+                                   listType="projectList"
                                    allotmentDetailTabChange={activeKey => this.allotmentDetailTabChange(activeKey)}/>
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.cancelModal}>关 闭</Button>
