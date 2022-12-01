@@ -80,7 +80,11 @@ class WorkLogEdit extends Component {
             }, 500);
         } else {
             if (type === 'assetsName') {
-                this.setState({assetPackageOptions: []});
+                this.setState({assetPackageOptions: [], obligorOptions: []});
+                this.basicFormRef.current.setFieldsValue({
+                    obligorNo: '',
+                    obligorName: ''
+                });
             } else if (type === 'obligorName') {
                 this.setState({obligorOptions: []});
             }
@@ -121,8 +125,8 @@ class WorkLogEdit extends Component {
                 let data = res.data || {};
                 (data.list || []).forEach((item) => {
                     obligorOptions.push({
-                        label: item.obligorNo,
-                        value: item.obligorName,
+                        label: item.obligorName,
+                        value: item.obligorNo,
                         info: item
                     });
                 });
@@ -137,9 +141,12 @@ class WorkLogEdit extends Component {
         option = option.info;
         if (value) {
             if (type === 'assetsName') {
+                this.setState({obligorOptions: []});
                 this.basicFormRef.current.setFieldsValue({
                     assetsNo: option.assetsNo,
-                    assetsName: option.assetsName
+                    assetsName: option.assetsName,
+                    obligorNo: '',
+                    obligorName: ''
                 });
             } else if (type === 'obligorName') {
                 this.basicFormRef.current.setFieldsValue({
@@ -248,7 +255,7 @@ class WorkLogEdit extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="更新时间" name="applyTime">
+                            <Form.Item label="更新时间" name="updateTime">
                                 <DatePicker format="YYYY-MM-DD" disabled/>
                             </Form.Item>
                         </Col>

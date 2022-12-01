@@ -15,7 +15,7 @@ class DisposalExtensionForm extends Component {
     state = {
         uploadFileArray: [
             {key: '1', formLabel: '展期还款说明书', formName: 'voucher', refName: '$Voucher'},
-            {key: '2', formLabel: '其他资料', formName: 'otherInfo', refName: '$OtherInfo'}
+            {key: '2', formLabel: '其他资料', formName: 'otherReport', refName: '$OtherReport'}
         ]
     };
 
@@ -27,6 +27,7 @@ class DisposalExtensionForm extends Component {
         if (modalType === 'edit') {
             let {projectBaseDTO = {}, projectExtensionDetailsDTO = {}} = record;
             let params = Object.assign({}, projectExtensionDetailsDTO);
+            params.otherReport = projectBaseDTO.otherReport;
             params.processRemark = projectBaseDTO.processRemark;
             params.extensionStartTime = params.extensionStartTime ? moment(params.extensionStartTime, 'YYYY-MM-DD') : '';
             this.state.uploadFileArray.map(item => params[`${item.formName}`] = this.initUploadFile(params[`${item.formName}`], item.refName));

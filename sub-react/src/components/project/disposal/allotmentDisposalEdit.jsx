@@ -87,7 +87,7 @@ class AllotmentDisposalEdit extends Component {
                         let projectRepayment = detail.projectRepaymentZgDetailsDTO || {};
                         projectRepayment.processRemark = projectBaseDTO.processRemark;
                         this.$DisposalRepayForm.init(projectRepayment.planPeriod, projectRepayment);
-                        this.setState({planPeriod: projectRepayment.planPeriod})
+                        this.setState({planPeriod: projectRepayment.planPeriod});
                     } else if (projectBase.disposalMethod === 'PROJECT_PA_EXTENSION') {
                         this.$DisposalExtensionForm.init(detail, modalType);
                     } else if (projectBase.disposalMethod === 'PROJECT_PA_ACQUISITION') {
@@ -159,14 +159,17 @@ class AllotmentDisposalEdit extends Component {
                 url = `/${API.ApiPath}/v1/project/apply/allotment/acquisition`;
                 await this.$DisposalAcquisitionForm.formRef.current.validateFields();
                 params = this.$DisposalAcquisitionForm.getFormValue();
-                params.oldProjectNo = values.projectNo;
+                let projectBaseDTO = this.state.detail.projectBaseDTO || {};
+                params.oldProjectNo = this.state.modalType === 'add' ? this.state.record.projectNo : projectBaseDTO.projectNo;
             } else if (values.disposalMethod === 'PROJECT_PA_OVER') {
                 url = `/${API.ApiPath}/v1/project/apply/allotment/settle`;
                 await this.overFormRef.current.validateFields();
                 params = this.overFormRef.current.getFieldsValue();
             }
-            params.applyId = this.state.record.id;
-            params.projectNo = this.state.record.projectNo;
+            if (values.disposalMethod !== 'PROJECT_PA_ACQUISITION') {
+                params.applyId = this.state.record.id;
+                params.projectNo = this.state.record.projectNo;
+            }
             this.setState({loading: true});
             API.POST(url, params).then((res) => {
                 this.setState({loading: false});

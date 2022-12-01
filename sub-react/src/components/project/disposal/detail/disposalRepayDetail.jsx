@@ -12,10 +12,6 @@ class DisposalRepayDetail extends Component {
         this.props.onRef && this.props.onRef(this);
     }
 
-    openModal = (projectRepaymentZgDetailsDTOS) => {
-        this.$RepaymentRecordModal.openModal(projectRepaymentZgDetailsDTOS);
-    };
-
     render() {
         let record = this.props.record || {};
         let {projectRepaymentZgDetailsDTO: repaymentDetail = {}} = record;

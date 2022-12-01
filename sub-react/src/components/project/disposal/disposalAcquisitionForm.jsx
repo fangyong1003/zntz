@@ -9,6 +9,7 @@ let {TextArea} = Input;
 class DisposalAcquisitionForm extends Component {
     formRef = React.createRef();
     state = {
+        detail: {},
         typeOptions: [
             {
                 label: '不良资产业务',
@@ -36,6 +37,7 @@ class DisposalAcquisitionForm extends Component {
     }
 
     init = (record, detail, modalType) => {
+        this.setState({detail: detail});
         let projectBaseDTO = detail.projectBaseDTO || {};
         if (modalType === 'add') {
             projectBaseDTO.type = 'ALLOTMENT';
@@ -53,6 +55,7 @@ class DisposalAcquisitionForm extends Component {
             operatorDeptName: values.operatorDeptName,
             type: '主办'
         });
+        let projectFinancingDTO = this.state.detail.projectFinancingDTO || {};
         let projectBaseForm = {
             projectNo: values.projectNo,
             name: values.name,
@@ -62,12 +65,17 @@ class DisposalAcquisitionForm extends Component {
             processRemark: values.processRemark,
             operationType: 'PROJECT_PA_ACQUISITION'
         };
+        if (Object.keys(projectFinancingDTO).length > 0) {
+            projectBaseForm.financingCustomerNo = projectFinancingDTO.financingCustomerNo;
+            projectBaseForm.financingCustomerName = projectFinancingDTO.financingCustomerName;
+            projectBaseForm.financingCustomerType = projectFinancingDTO.financingCustomerType;
+        }
         let params = {
             assetsNo: values.assetsNo,
             purpose: values.purpose,
             personApplyFormList: personApplyFormList
         };
-        let extraForm = this.$AcquisitionForm.getFormValue(values);
+        let extraForm = this.$AllotmentEdit.$AcquisitionForm.getFormValue(values);
         params.projectBaseForm = {...projectBaseForm, ...extraForm.projectBaseForm};
         params = Object.assign({}, params, extraForm.projectForm);
         return params;

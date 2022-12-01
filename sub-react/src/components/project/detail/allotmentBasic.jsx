@@ -16,24 +16,15 @@ class AllotmentBasic extends Component {
     }
 
     init = (projectBaseDTO) => {
-        if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+        if (projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION') {
+            let projectPaAcquisitionDetailsDTO = (this.props.details || {}).projectPaAcquisitionDetailsDTO || {};
+            this.$AcquisitionDetail.getAllotmentAssets(projectPaAcquisitionDetailsDTO);
+        } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
             this.$AcquisitionDetail.getAllotmentAssets(this.props.details || {});
         }
     };
     getAllotment = (typeDetail) => {
         return typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER';
-    };
-    getProjectBase = (record) => {
-        let projectBaseDTO = record.projectBaseDTO || {};
-        if (this.getAllotment(projectBaseDTO.typeDetail)) {
-            return record.projectAllotmentDetailsDTO;
-        } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
-            return record.projectAcquisitionDetailsDTO;
-        } else if (projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND') {
-            return record.projectSecuritiesAcquisitionDetailsDTO;
-        } else if (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') {
-            return record.projectManageDetailsDTO;
-        }
     };
     initPersonApplyList = (personDetails) => {
         let personApplyList = [];
@@ -78,11 +69,47 @@ class AllotmentBasic extends Component {
                 return '';
         }
     };
+    getProjectBase = (record) => {
+        let projectBaseDTO = record.projectBaseDTO || {};
+        if (this.getAllotment(projectBaseDTO.typeDetail)) {
+            return record.projectAllotmentDetailsDTO;
+        } else if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+            return record.projectAcquisitionDetailsDTO;
+        } else if (projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND') {
+            return record.projectSecuritiesAcquisitionDetailsDTO;
+        } else if (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') {
+            return record.projectManageDetailsDTO;
+        }
+    };
+    getProject = (record) => {
+        let projectBaseDTO = record.projectBaseDTO || {};
+        if (projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION') {
+            let {
+                projectBaseDTO = {},
+                previousDTO = {},
+                personDetailsDTOS = [],
+                projectAcquisitionDetailsDTO = {}
+            } = record.projectPaAcquisitionDetailsDTO || {};
+            return {projectBaseDTO, previousDTO, personDetailsDTOS, projectDetails: projectAcquisitionDetailsDTO};
+        } else {
+            let projectDetails = this.getProjectBase(record) || {};
+            return {
+                projectBaseDTO: record.projectBaseDTO || {},
+                previousDTO: record.previousDTO || {},
+                personDetailsDTOS: record.personDetailsDTOS || [],
+                projectDetails: projectDetails
+            };
+        }
+    };
 
     render() {
         let record = this.props.details || {};
-        let {projectBaseDTO = {}, previousDTO = {}, personDetailsDTOS = []} = record;
-        let projectDetails = this.getProjectBase(record) || {};
+        let {
+            projectBaseDTO = {},
+            previousDTO = {},
+            personDetailsDTOS = [],
+            projectDetails = {}
+        } = this.getProject(record);
         let managerList = personDetailsDTOS.filter(item => item.type === '主办');
 
         return (
@@ -168,7 +195,8 @@ class AllotmentBasic extends Component {
                 }
                 {/*不良资产收购*/
                     projectBaseDTO.typeDetail === 'PA_ACQUISITION' &&
-                    <AcquisitionDetail onRef={ref => this.$AcquisitionDetail = ref} record={record}/>
+                    <AcquisitionDetail onRef={ref => this.$AcquisitionDetail = ref}
+                                       record={projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' ? (record.projectPaAcquisitionDetailsDTO || {}) : record}/>
                 }
                 {/*不良资产次级档证券收购*/
                     projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND' &&

@@ -25,7 +25,7 @@ class AllotmentDetailTab extends Component {
     init = (showType) => {
         let {projectBaseDTO = {}} = this.props.details;
         //baseViewTag：展示原始基本信息（1.是 0.否）
-        let isShowBaseView = showType === 'projectApply' && projectBaseDTO.baseViewTag === '1' && this.getAllotmentDisposal(projectBaseDTO.operationType);
+        let isShowBaseView = (showType === 'projectApply' && projectBaseDTO.baseViewTag === '1') || showType === 'projectList';
         this.setState({tabsActiveKey: '1', isShowBaseView: isShowBaseView}, () => {
             if (!isShowBaseView && this.getAllotmentDisposal(projectBaseDTO.operationType)) {
                 this.$AllotmentDisposalDetail.init();

@@ -244,7 +244,8 @@ class TransBasic extends Component {
             let totalRealPrincipal = 0;
             let totalRealInterest = 0;
             let totalManagementAmount = 0;
-            currentData.forEach(({totalAmount, principal, interest, managementAmount}) => {
+            currentData.forEach(({principal, interest, managementAmount}) => {
+                let totalAmount = this.calAmount({principal, interest, managementAmount}, 'total');
                 totalRealAmount = new Big(totalRealAmount).plus(new Big(totalAmount || 0)).toFixed(2);
                 totalRealPrincipal = new Big(totalRealPrincipal).plus(new Big(principal || 0)).toFixed(2);
                 totalRealInterest = new Big(totalRealInterest).plus(new Big(interest || 0)).toFixed(2);
@@ -311,7 +312,7 @@ class TransBasic extends Component {
                     this.getAllotment(projectBaseDTO.typeDetail) ?
                         <div>
                             <p className="fullScreenTitle" style={{margin: '20px 0'}}>实还记录</p>
-                            <Table rowKey={e => e.id} className="common_table common_table_border"
+                            <Table rowKey={e => e.id || Math.random()} className="common_table common_table_border"
                                    scroll={{x: 'max-content'}}
                                    columns={this.state.repaymentColumns}
                                    dataSource={this.state.repaymentDataList}
@@ -320,7 +321,7 @@ class TransBasic extends Component {
                         </div> :
                         <div>
                             <p className="fullScreenTitle" style={{margin: '20px 0'}}>回款记录</p>
-                            <Table rowKey={e => e.id} className="common_table common_table_border"
+                            <Table rowKey={e => e.id || Math.random()} className="common_table common_table_border"
                                    scroll={{x: 'max-content'}}
                                    columns={this.state.obligorRepaymentColumns}
                                    dataSource={this.state.obligorRepaymentDataList}

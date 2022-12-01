@@ -17,7 +17,7 @@ class AllotmentDisposalDetail extends Component {
     init = () => {
         let details = this.props.details || {};
         let {projectBaseDTO = {}} = details;
-        if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+        if (projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION') {
             this.$AllotmentBasic.init(projectBaseDTO);
         }
     };

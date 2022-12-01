@@ -3,6 +3,7 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterQueryString} from '@public/';
 import AllotmentDetailTrans from "@/components/project/detail/allotmentDetailTrans";
+import DisposalExtensionDetailBasic from "@/components/project/disposal/detail/disposalExtensionDetailBasic";
 
 class AllotmentDetail extends Component {
     componentDidMount() {
@@ -11,7 +12,12 @@ class AllotmentDetail extends Component {
 
     render() {
         let record = this.props.record || {};
-        let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectFinancingDTO = {}} = record;
+        let {
+            projectBaseDTO = {},
+            projectAllotmentDetailsDTO = {},
+            projectFinancingDTO = {},
+            projectExtensionDetailsDTOS = []
+        } = record;
         let uploadFileArray = [
             {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', node: projectBaseDTO},
             {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', node: projectBaseDTO},
@@ -52,6 +58,11 @@ class AllotmentDetail extends Component {
                 </table>
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>交易信息</p>
                 <AllotmentDetailTrans record={record}/>
+                {
+                    projectExtensionDetailsDTOS.length > 0 &&
+                    projectExtensionDetailsDTOS.map((projectExtensionDetailsDTO, index) =>
+                        <DisposalExtensionDetailBasic projectExtensionDetailsDTO={projectExtensionDetailsDTO}/>)
+                }
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>材料附件</p>
                 <table className="commonTable">
                     <tbody>

@@ -96,7 +96,8 @@ class WorkLog extends Component {
             {label: '审批中', value: '1'},
             {label: '退回', value: '99'},
             {label: '不通过', value: '3'},
-            {label: '通过', value: '2'}
+            {label: '通过', value: '2'},
+            {label: '终止', value: '9'}
         ],
         loading: false,
         dataList: [],

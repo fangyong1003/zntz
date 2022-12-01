@@ -44,7 +44,7 @@ class AllotmentEdit extends Component {
     getAllotment = (typeDetail) => {
         return typeDetail === 'ALLOTMENT_BUYBACK' || typeDetail === 'ALLOTMENT_REAL_RIGHT' || typeDetail === 'ALLOTMENT_MANAGEMENT' || typeDetail === 'ALLOTMENT_OTHER';
     };
-    init = async (modalType = 'add', record = {}, allotmentDetail) => {
+    init = async (modalType = 'add', record = {}, allotmentDetail = {}) => {
         this.setState({record: record, modalType: modalType});
         if (modalType === 'add') {
             if (this.getAllotment(this.props.typeDetail)) {
@@ -60,9 +60,10 @@ class AllotmentEdit extends Component {
                     assetsNo: projectAllotmentDetailsDTO.assetsNo,
                     assetsName: projectAllotmentDetailsDTO.assetsName
                 });
+                this.getAllotmentAssets(projectAllotmentDetailsDTO.assetsNo);
             }
         } else {
-            let detail = this.props.showType === 'disposalAcquisition' ? allotmentDetail : await this.getAllotmentDetail(record);
+            let detail = this.props.showType === 'disposalAcquisition' ? allotmentDetail.projectPaAcquisitionDetailsDTO : await this.getAllotmentDetail(record);
             if (detail) {
                 let {projectBaseDTO = {}, previousDTO = {}, personDetailsDTOS = []} = detail;
                 let projectBase = {
