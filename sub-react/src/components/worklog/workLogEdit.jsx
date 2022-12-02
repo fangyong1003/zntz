@@ -34,7 +34,8 @@ class WorkLogEdit extends Component {
     init = (modalType, record) => {
         this.setState({
             record: record || {},
-            modalType: modalType
+            modalType: modalType,
+            operationType: modalType === 'add' ? 'LOG' : record.operationType
         }, () => {
             let userInfo = JSON.parse(window.localStorage.getItem('user'));
             let basicParams = {
@@ -44,11 +45,12 @@ class WorkLogEdit extends Component {
                 updateTime: moment(new Date(), 'YYYY-MM-DD')
             };
             if (modalType !== 'add') {
-                basicParams = {
+                basicParams = Object.assign(basicParams, {
+                    id: record.id,
                     operationType: record.operationType,
                     assetsNo: record.assetsNo,
                     assetsName: record.assetsName
-                };
+                });
                 if (record.operationType === 'LOG') {
                     basicParams.obligorNo = record.obligorNo;
                     basicParams.obligorName = record.obligorName;

@@ -53,7 +53,7 @@ class GuaranteeFormModal extends Component {
     };
     closeModal = () => {
         this.editFormRef.current.resetFields();
-        this.setState({modalVisible: false});
+        this.setState({modalVisible: false, isMaxAmountRequired: false});
     };
     submit = () => {
         this.editFormRef.current.validateFields().then(values => {

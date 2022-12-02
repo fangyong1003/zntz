@@ -70,7 +70,8 @@ class WorkReportsList extends Component {
         let params = {
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize,
-            operationType: 'BRIEFING'
+            operationType: 'BRIEFING',
+            searchName: this.props.record.assetsName
         };
         API.POST(`/${API.ApiPath}/v1/work/log/list`, params).then(res => {
             this.setState({loading: false});

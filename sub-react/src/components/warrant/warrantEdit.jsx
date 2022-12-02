@@ -69,6 +69,10 @@ class WarrantEdit extends Component {
         } else {
             if (type === 'assetsName') {
                 this.setState({assetPackageOptions: []});
+                this.basicFormRef.current.setFieldsValue({
+                    obligorNo: '',
+                    obligorName: ''
+                });
             } else if (type === 'obligorName') {
                 this.setState({obligorOptions: []});
             }
@@ -125,9 +129,12 @@ class WarrantEdit extends Component {
         option = option.info;
         if (value) {
             if (type === 'assetsName') {
+                this.setState({obligorOptions: []});
                 this.basicFormRef.current.setFieldsValue({
                     assetsNo: option.assetsNo,
-                    assetsName: option.assetsName
+                    assetsName: option.assetsName,
+                    gorNo: '',
+                    obligorName: ''
                 });
             } else if (type === 'obligorName') {
                 this.basicFormRef.current.setFieldsValue({

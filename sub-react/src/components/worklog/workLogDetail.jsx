@@ -3,14 +3,18 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import * as API from '@/api/index';
 import {filterQueryString} from '@public/';
-import {Button, message} from "antd";
-import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx';
-import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx';
+import {Button, Input, message} from "antd";
+import WorkflowVerify from '@components/workFlow/WorkflowVerify';
+import WorkFlowRd from '@/components/workFlow/WorkFlowRecord';
+import Transmit from '@/components/workFlow/Transmit';
+
+let {TextArea} = Input;
 
 class WorkLogDetail extends Component {
     state = {
         showType: '',
-        record: {}
+        record: {},
+        workFlowData: {}
     };
 
     componentDidMount() {
@@ -21,8 +25,19 @@ class WorkLogDetail extends Component {
         this.setState({showType: showType}, () => {
             if (showType === 'workApproval') {
                 this.$WorkflowVerify && this.$WorkflowVerify.getWorkflowData(this.props.record);
+                // this.getWorkFlow(this.props.record.processId);
             }
             this.$WorkFlowRd && this.$WorkFlowRd.getList(this.props.record.processId);
+        });
+    };
+    getWorkFlow = (processId) => {
+        API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`, {processId: processId}).then((res) => {
+            if (res.code === '000000') {
+                this.setState({workFlowData: res.data || {}});
+            } else {
+                this.setState({workFlowData: {}});
+                message.error(res.msg);
+            }
         });
     };
     submitVerify = async () => {
@@ -37,12 +52,16 @@ class WorkLogDetail extends Component {
             }
         });
     };
+    toTransmit = () => {//转发
+        this.$transmitRef.openDialog();
+    };
 
     render() {
         let record = this.props.record;
         return (
-            <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>基本信息</p>
+            <div className={this.state.showType === 'obligatoryWorkDetail' ? '' : "fullScreenModal"}>
+                <p className="fullScreenTitle"
+                   style={this.state.showType === 'obligatoryWorkDetail' ? {margin: '20px 0'} : {}}>基本信息</p>
                 <table className="commonTable">
                     <tbody>
                     <tr>
@@ -84,19 +103,31 @@ class WorkLogDetail extends Component {
                                 <tbody>
                                 <tr>
                                     <td>内容</td>
-                                    <td colSpan="3">{record.content}</td>
+                                    <td colSpan="3">
+                                        <TextArea value={record.content} readOnly bordered={false}
+                                                  autoSize style={{paddingLeft: '0'}}/>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>难点</td>
-                                    <td colSpan="3">{record.difficulty}</td>
+                                    <td colSpan="3">
+                                        <TextArea value={record.difficulty} readOnly bordered={false}
+                                                  autoSize style={{paddingLeft: '0'}}/>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>下一步计划</td>
-                                    <td colSpan="3">{record.nextPlan}</td>
+                                    <td colSpan="3">
+                                        <TextArea value={record.nextPlan} readOnly bordered={false}
+                                                  autoSize style={{paddingLeft: '0'}}/>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>备注</td>
-                                    <td colSpan="3">{record.remark}</td>
+                                    <td colSpan="3">
+                                        <TextArea value={record.remark} readOnly bordered={false}
+                                                  autoSize style={{paddingLeft: '0'}}/>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -118,14 +149,17 @@ class WorkLogDetail extends Component {
                                 </tr>
                                 <tr>
                                     <td>备注</td>
-                                    <td colSpan="3">{record.remark}</td>
+                                    <td colSpan="3">
+                                        <TextArea value={record.remark} readOnly bordered={false}
+                                                  autoSize style={{paddingLeft: '0'}}/>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>
                         </>
                 }
                 {
-                    this.state.showType === 'workDetail' ?
+                    this.state.showType !== 'workApproval' ?
                         <div>
                             {/*审批记录*/}
                             <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>
@@ -138,12 +172,18 @@ class WorkLogDetail extends Component {
                             <WorkflowVerify onRef={ref => this.$WorkflowVerify = ref}/>
                             <div className="FuscreenFooter">
                                 <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
+                                {
+                                    this.state.workFlowData && this.state.workFlowData.allowForward == 1 ?
+                                        <Button className="defaultBtn" onClick={this.toTransmit}>转 发</Button> : null
+                                }
                                 <Button className="goldBtn" onClick={this.submitVerify}>确认</Button>
                             </div>
                             <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>
                             <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>
                         </div>
                 }
+                <Transmit onRef={ref => this.$transmitRef = ref} workflowData={this.state.workFlowData}
+                          getOuterRecord={() => this.$WorkFlowRd.getList(record.processId)}/>
             </div>
         );
     }

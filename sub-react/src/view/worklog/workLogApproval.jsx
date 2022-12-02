@@ -26,8 +26,8 @@ class WorkLogApproval extends Component {
         defaultColumns: [
             {
                 title: '流程名称',
-                dataIndex: 'assetsName',
-                key: 'assetsName'
+                dataIndex: 'processName',
+                key: 'processName'
             },
             {
                 title: '所属资产包',

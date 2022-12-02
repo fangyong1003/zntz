@@ -5,6 +5,7 @@ import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import WorkflowVerify from '@components/workFlow/WorkflowVerify';
 import WorkFlowRd from '@/components/workFlow/WorkFlowRecord';
+import Transmit from '@/components/workFlow/Transmit';
 import AssetPackageDetailBasic from "@/components/assets/assetPackageDetailBasic";
 import ObligatoryRightDetailBasic from "@/components/obligatory/detail/obligatoryRightDetailBasic";
 import WarrantDetail from "@/components/warrant/detail/warrantDetail";
@@ -17,7 +18,8 @@ class AssetsApprovalSubmit extends Component {
     state = {
         record: {},
         detail: {},
-        showType: ''
+        showType: '',
+        workFlowData: {}
     };
 
     componentDidMount() {
@@ -40,6 +42,7 @@ class AssetsApprovalSubmit extends Component {
             });
             if (showType === 'approval') {
                 this.$WorkflowVerify && this.$WorkflowVerify.getWorkflowData(record);
+                // this.getWorkFlow(record.processId);
             }
             this.$WorkFlowRd && this.$WorkFlowRd.getList(record.processId);
         });
@@ -65,6 +68,16 @@ class AssetsApprovalSubmit extends Component {
             }
         });
     };
+    getWorkFlow = (processId) => {
+        API.GET(`/${API.ApiPath}/v1/approval/common/use/apply/process`, {processId: processId}).then((res) => {
+            if (res.code === '000000') {
+                this.setState({workFlowData: res.data || {}});
+            } else {
+                this.setState({workFlowData: {}});
+                message.error(res.msg);
+            }
+        });
+    };
     submitVerify = async () => {
         let verifyData = await this.$WorkflowVerify.submitForm();
         verifyData.applyId = this.state.record.businessPrimaryKey;
@@ -77,6 +90,9 @@ class AssetsApprovalSubmit extends Component {
                 message.error(res.msg);
             }
         });
+    };
+    toTransmit = () => {//转发
+        this.$transmitRef.openDialog();
     };
 
     render() {
@@ -118,6 +134,10 @@ class AssetsApprovalSubmit extends Component {
                         <WorkflowVerify onRef={ref => this.$WorkflowVerify = ref}/>
                         <div className="FuscreenFooter">
                             <Button className="defaultBtn" onClick={() => this.props.goBack()}>取消</Button>
+                            {
+                                this.state.workFlowData && this.state.workFlowData.allowForward == 1 ?
+                                    <Button className="defaultBtn" onClick={this.toTransmit}>转 发</Button> : null
+                            }
                             <Button className="goldBtn" onClick={this.submitVerify}>确认</Button>
                         </div>
                     </div>
@@ -132,6 +152,8 @@ class AssetsApprovalSubmit extends Component {
                     </div>
 
                 }
+                <Transmit onRef={ref => this.$transmitRef = ref} workflowData={this.state.workFlowData}
+                          getOuterRecord={() => this.$WorkFlowRd.getList(record.processId)}/>
             </div>
         );
     }

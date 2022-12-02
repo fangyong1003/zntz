@@ -89,6 +89,17 @@ class WorkRecord extends Component {
     pageChange = page => {
         this.setState({pageNum: page}, () => this.getList());
     };
+    getDetail = (record) => {
+        let url = `/${API.ApiPath}/v1/work/log/detail`;
+        let params = {id: record.id};
+        return API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                return res.data;
+            } else {
+                message.error(res.msg);
+            }
+        });
+    };
     openModal = (record) => {
         this.getDetail(record).then((detail) => {
             if (detail) {
@@ -96,7 +107,7 @@ class WorkRecord extends Component {
                     showToggle: 2,
                     rowData: detail
                 }, () => {
-                    this.$WorkLogDetail.init('workDetail');
+                    this.$WorkLogDetail.init('obligatoryWorkDetail');
                 });
             }
         });

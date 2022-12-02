@@ -71,12 +71,13 @@ class ObligatoryRightEdit extends Component {
         }
     };
     getProjectOptions = (value) => {
-        return API.POST(`/${API.ApiPath}/v2/project/list`, {
+        return API.POST(`/${API.ApiPath}/v1/project/list`, {
             projectName: value,
             type: 'ALLOTMENT',
-            status: '3',
-            pageNum: 1,
-            pageSize: 10
+            projectTabTag: 0,
+            enablePaging: false
+            // pageNum: 1,
+            // pageSize: 10
         }).then((res) => {
             if (res.code === '000000') {
                 let projectOptions = [];

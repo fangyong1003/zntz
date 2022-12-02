@@ -49,8 +49,6 @@ class ObligatoryRightDetail extends Component {
         return API.GET(url, params).then((res) => {
             if (res.code === '000000') {
                 return res.data;
-            } else {
-                message.error(res.msg);
             }
         });
     };

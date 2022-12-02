@@ -15,7 +15,7 @@ class GuaranteeList extends Component {
             {
                 title: '序号',
                 key: 'index',
-                width: 70,
+                width: 62,
                 render: (text, record, index) => {
                     return `${index + 1}`;
                 }

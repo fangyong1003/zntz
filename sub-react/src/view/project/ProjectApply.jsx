@@ -459,7 +459,7 @@ class ProjectApply extends Component {
         noticeReport: '',
         allotmentTab: '1',
         dialogType: '',
-        supplementMsg: {}
+        supplementMsg: []
     };
 
     UNSAFE_componentWillMount() {
@@ -1811,9 +1811,7 @@ class ProjectApply extends Component {
                 this.getContractDetail(record);
                 this.getOverDetail(record);
             } else {
-                if (record.operationType === 'ADD_UPDATE' || record.operationType === 'UPDATE') {
-                    this.getSupplementList(record);
-                }
+                this.getSupplementList(record);
             }
             this.$Recordss.getList(record.processId);
         });
@@ -1953,21 +1951,21 @@ class ProjectApply extends Component {
             pageSize: 10
         }).then(res => {
             if (res.code === '000000') {
-                this.setState({supplementMsg: res.data || {}});
+                this.setState({supplementMsg: res.data.list || []});
             } else {
-                this.setState({supplementMsg: {}});
+                this.setState({supplementMsg: []});
             }
         });
     };
     cancelModal = type => {
         if (this.state.showToggle === 2 && this.state.rowData.type === 'ALLOTMENT') {//查看关闭
             this.$ProjectDetail.resetAllotmentTab();
+            this.setState({
+                showToggle: 1,
+                allotmentTab: '1',
+                supplementMsg: []
+            });
         }
-        this.setState({
-            showToggle: 1,
-            allotmentTab: '1',
-            supplementMsg: {}
-        });
         if (type == 1) {
             if (this.getQueryStr()) {
                 authUrl('/backlog/createworkflow', this.props);

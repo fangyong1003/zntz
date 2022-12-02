@@ -23,7 +23,11 @@ class AllotmentDetailTab extends Component {
         return operationType === 'ALLOTMENT_REPAY' || operationType === 'PROJECT_PA_EXTENSION' || operationType === 'PROJECT_PA_ACQUISITION' || operationType === 'PROJECT_PA_OVER';
     };
     init = (showType) => {
-        let {projectBaseDTO = {}} = this.props.details;
+        let detail = this.props.details;
+        let {projectBaseDTO = {}} = detail;
+        if (projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION') {
+            projectBaseDTO = (detail.projectPaAcquisitionDetailsDTO || {}).projectBaseDTO || {};
+        }
         //baseViewTag：展示原始基本信息（1.是 0.否）
         let isShowBaseView = (showType === 'projectApply' && projectBaseDTO.baseViewTag === '1') || showType === 'projectList';
         this.setState({tabsActiveKey: '1', isShowBaseView: isShowBaseView}, () => {
@@ -74,7 +78,7 @@ class AllotmentDetailTab extends Component {
                                             parWorkflowData={this.props.parWorkflowData}/>
                             </TabPane>
                             {
-                                (this.props.supplementMsg.list || []).length > 0 &&
+                                this.props.supplementMsg.length > 0 &&
                                 <TabPane tab="补充信息" key="3">
                                     <SupplementBasic onRef={ref => this.$SupplementBasic = ref}
                                                      record={projectBaseDTO}/>

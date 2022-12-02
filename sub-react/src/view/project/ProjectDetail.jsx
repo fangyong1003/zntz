@@ -150,7 +150,7 @@ export default class ProjectDetail extends Component {
         const financeMsg = this.props.financeMsg || {};
         const contractMsg = this.props.contractMsg || {};
         const overMsg = this.props.overMsg || {};
-        let supplementMsg = this.props.supplementMsg || {}
+        let supplementMsg = this.props.supplementMsg || []
         const HeaderLoan = props => {
             return (
                 <table className="commonTable" style={{marginTop: 0}}>
