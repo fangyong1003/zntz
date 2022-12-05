@@ -49,6 +49,12 @@ axios.interceptors.response.use(function(response){
 
 export const ApiPath = process.env.NODE_ENV === 'production' ? 'znd' : 'znd'
 
+export const xhxdcrossPath = 'http://localhost:7799/';
+// http://znmc.m.test.znjf33.com:18081/
+
+export const starWalcrossPath = 'http://localhost:7766/';
+//http://starwal.m.test.znjf33.cn:18081/
+
 //通用方法
 
 export const POST = async (url, params) => {

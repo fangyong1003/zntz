@@ -228,15 +228,27 @@ class WaitDone extends Component {
     }
     toVerify = async record => {
 
-        if(record.type=='CREDIT_ADD'){
-            //西湖小贷授信审批
+        if(record.type=='CREDIT_ADD'||record.type=='CREDIT_EXTENSION'||record.type=='LOAN_EXHIBITION'){
+            //西湖小跨系统审批
             this.setState({
                 showToggle:5,
-                iframeSrc:`http://znmc.m.test.znjf33.com:18081/systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
+                iframeSrc:`${API.xhxdcrossPath}systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
             })
             return
         }
 
+
+        if(record.type=='PRODUCT_SERVICE_FEE_CONFIRM'||record.type=='PRODUCT_SERVICE_FEE_SETTLE'||record.type=='INVESTOR_CONFIRM_UPDATE'||record.type=='PRODUCT_CONTRACT_ADD'||record.type=='PRODUCT_CONTRACT_END'||record.type=='SUBSCRIPTION_CASHING'){
+            //星沃跨系统审批
+            this.setState({
+                showToggle:5,
+                iframeSrc:`${API.starWalcrossPath}systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
+            })
+            return
+        }
+
+
+       
 
         this.$WorkflowVerify.getWorkflowData(record);//获取流程数据
         this.$VerifyRecords.getList(record.processId);//获取审批记录
@@ -732,7 +744,8 @@ class WaitDone extends Component {
 
     closeIframe=()=>{
         this.setState({
-            showToggle:1
+            showToggle:1,
+            iframeSrc:''
         })
         this.getList();
     }
