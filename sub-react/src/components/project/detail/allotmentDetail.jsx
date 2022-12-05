@@ -61,7 +61,7 @@ class AllotmentDetail extends Component {
                 {
                     projectExtensionDetailsDTOS.length > 0 &&
                     projectExtensionDetailsDTOS.map((projectExtensionDetailsDTO, index) =>
-                        <DisposalExtensionDetailBasic projectExtensionDetailsDTO={projectExtensionDetailsDTO}/>)
+                        <DisposalExtensionDetailBasic key={index} projectExtensionDetailsDTO={projectExtensionDetailsDTO}/>)
                 }
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>材料附件</p>
                 <table className="commonTable">

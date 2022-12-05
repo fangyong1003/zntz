@@ -10,6 +10,7 @@ import RepaymentRecordModal from "@/components/project/disposal/repaymentRecordM
 import DisposalRepayForm from "@/components/project/disposal/disposalRepayForm";
 import DisposalExtensionForm from "@/components/project/disposal/disposalExtensionForm";
 import DisposalAcquisitionForm from "@/components/project/disposal/disposalAcquisitionForm";
+import DisposalExtensionDetailBasic from "@/components/project/disposal/detail/disposalExtensionDetailBasic";
 
 let {TextArea} = Input;
 
@@ -21,6 +22,7 @@ class AllotmentDisposalEdit extends Component {
         record: {},
         detail: {},
         projectRepaymentZgDetailsDTOS: {},
+        projectExtensionDetailsDTO: {},
         loading: false,
         disposalMethodOptions: [//处置方式
             {label: '还款确认', value: 'ALLOTMENT_REPAY'},
@@ -40,7 +42,12 @@ class AllotmentDisposalEdit extends Component {
         this.setState({record: record, modalType: modalType});
         this.getAllotmentDetail(modalType, record).then(detail => {
             if (detail) {
-                let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = []} = detail;
+                let {
+                    projectBaseDTO = {},
+                    projectAllotmentDetailsDTO = {},
+                    projectRepaymentZgDetailsDTOS = [],
+                    projectExtensionDetailsDTO = {}
+                } = detail;
                 let projectBase = {
                     projectNo: projectBaseDTO.projectNo,
                     name: projectBaseDTO.name,
@@ -77,6 +84,7 @@ class AllotmentDisposalEdit extends Component {
                 //还款信息
                 this.setState({
                     projectRepaymentZgDetailsDTOS: projectRepaymentZgDetailsDTOS,
+                    projectExtensionDetailsDTO: projectExtensionDetailsDTO,
                     detail: detail,
                     planPeriod: projectAllotmentDetailsDTO.planPeriod
                 });
@@ -194,6 +202,7 @@ class AllotmentDisposalEdit extends Component {
     goBack = () => {
         this.setState({
             projectRepaymentZgDetailsDTOS: [],
+            projectExtensionDetailsDTO: {},
             detail: {},
             disposalMethod: 'ALLOTMENT_REPAY',
             planPeriod: ''
@@ -243,7 +252,14 @@ class AllotmentDisposalEdit extends Component {
                 }
                 {/*配资转自营*/
                     this.state.disposalMethod === 'PROJECT_PA_ACQUISITION' &&
-                    <DisposalAcquisitionForm onRef={ref => this.$DisposalAcquisitionForm = ref}/>
+                    <>
+                        {
+                            this.state.projectExtensionDetailsDTO &&
+                            <DisposalExtensionDetailBasic
+                                projectExtensionDetailsDTO={this.state.projectExtensionDetailsDTO}/>
+                        }
+                        <DisposalAcquisitionForm onRef={ref => this.$DisposalAcquisitionForm = ref}/>
+                    </>
                 }
                 {/*结清*/
                     this.state.disposalMethod === 'PROJECT_PA_OVER' &&

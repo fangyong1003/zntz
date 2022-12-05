@@ -26,11 +26,16 @@ import FinanceDetail from '@view/finance/FinanceDetail.jsx'//用款信息
 import PayDetail from '@view/finance/PayDetail.jsx'//支付信息
 import PayVerifyDetail from '@view/finance/PayVerifyDetail.jsx'//支付审批记录
 import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
-
-
-
 import WorkflowVerify from '@components/workFlow/WorkflowVerify.jsx'
 import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
+import AssetPackageDetailBasic from "@/components/assets/assetPackageDetailBasic";
+import ObligatoryRightDetailBasic from "@/components/obligatory/detail/obligatoryRightDetailBasic";
+import WarrantDetail from "@/components/warrant/detail/warrantDetail";
+import DisposalRepayDetail from "@/components/obligatory/disposal/detail/disposalRepayDetail";
+import DisposalLiquidateDetail from "@/components/obligatory/disposal/detail/disposaLiquidateDetail";
+import DisposalWriteOffDetail from "@/components/obligatory/disposal/detail/disposalWriteOffDetail";
+import TransDetail from "@/components/obligatory/trans/detail/transDetail";
+import WorkLogDetail from "@/components/worklog/workLogDetail";
 
 // 转发回复
 import Transmit from '@/components/workFlow/Transmit.jsx'
@@ -135,6 +140,8 @@ class WaitDone extends Component {
         contractDetail:'',
         workflowData:'',
         countMsg:'',
+        assetsDetail: {},
+        workLogDetail:{}
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -142,7 +149,7 @@ class WaitDone extends Component {
         window.addEventListener("message", this.receiveMessage, false);
     }
 
-   
+
     receiveMessage=(event)=>{
         if(event.data=='回来的消息'){
             this.closeIframe()
@@ -248,7 +255,7 @@ class WaitDone extends Component {
         }
 
 
-       
+
 
         this.$WorkflowVerify.getWorkflowData(record);//获取流程数据
         this.$VerifyRecords.getList(record.processId);//获取审批记录
@@ -276,6 +283,11 @@ class WaitDone extends Component {
                 }
                 break;
             case 'PROJECT_APPROVAL': // 项目信息
+            case 'PROJECT_ALLOTMENT': //项目新增（不良资产业务）
+            case 'PROJECT_PA_REPAYMENT': // 项目配资还款
+            case 'PROJECT_PA_EXTENSION': // 项目配资展期
+            case 'PROJECT_PA_ACQUISITION': // 项目配资转自营
+            case 'PROJECT_PA_OVER': // 项目配资转结清
             if(record.taskType=='START_NODE'){//退回申请特殊处理
                 authUrl('/project/apply',this.props)
             }else{
@@ -331,6 +343,42 @@ class WaitDone extends Component {
                     authUrl('/contract/apply',this.props)
                 }else{
                     this.getContractDetail(record);
+                }
+                break;
+            case 'ASSETS_PACKAGE_ADD': // 资产包新增
+            case 'ASSETS_PACKAGE_UPDATE': //资产包信息变更
+                if(record.taskType=='START_NODE'){//退回申请特殊处理
+                    authUrl('/assets/package',this.props)
+                }else{
+                    this.getAssetsDetail(record);
+                }
+                break;
+            case 'OBLIGOR_ADD': // 单户债权新增
+            case 'OBLIGOR_UPDATE': //单户债权信息变更
+            case 'OBLIGOR_REPAY_CONFIRM': // 单户债权回款确认
+            case 'OBLIGOR_SINGLE_LIQUIDATE': //单户债权单户清收
+            case 'OBLIGOR_WRITE_OFF': // 单户债权销账
+            case 'OBLIGOR_TRANS': // 单户债权转让
+                if(record.taskType=='START_NODE'){//退回申请特殊处理
+                    authUrl('/assets/obligatoryRight',this.props)
+                }else{
+                    this.getAssetsDetail(record);
+                }
+                break;
+            case 'OBLIGOR_WARRANT_ADD': // 抵质押担保新增
+            case 'OBLIGOR_WARRANT_UPDATE': //抵质押担保信息变更
+                if(record.taskType=='START_NODE'){//退回申请特殊处理
+                    authUrl('/assets/warrant',this.props)
+                }else{
+                    this.getAssetsDetail(record);
+                }
+                break;
+            case 'WORK_LOG_ADD': // 工作日志新增
+            case 'WORK_BRIEFING_ADD': //工作简报新增
+                if(record.taskType=='START_NODE'){//退回申请特殊处理
+                    authUrl('/worklog/workLog',this.props)
+                }else{
+                    this.getWorkDetail(record);
                 }
                 break;
         }
@@ -554,7 +602,7 @@ class WaitDone extends Component {
             crmDetail:this.state.crmDetail
         })
       }
-    
+
     getTransferCrmDetail= async(record)=>{
         API.GET('/znd/v1/customer/batch/view',{batchId:record.businessPrimaryKey,type:0}).then((res)=>{
             if(res.code === '000000'){
@@ -575,7 +623,7 @@ class WaitDone extends Component {
         this.setState({
             showToggle:2,
         })
-    }  
+    }
     showCrmRecord = processId => {
         this.setState({
             modalVisible:true,
@@ -616,9 +664,19 @@ class WaitDone extends Component {
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
                 break
         }
+        apiDetailPath = this.getAllotmentUrl(record.type);
 		API.GET(apiDetailPath,{projectApplyId:record.businessPrimaryKey}).then(res=>{
             if(res.code=='000000'){
                 this.setState({projectDetailMsg:res.data},async ()=>{
+                    if (record.typeDetail === 'PA_ACQUISITION') {
+                        //不良资产收购
+                        if (this.$downVerifyReportRef) {
+                            this.$downVerifyReportRef.init();
+                        } else if (this.$VerifyDetail) {
+                            this.$VerifyDetail.init();
+                        }
+                    }
+
                     // 定制化页面处理
                     if(this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'||
                     this.state.workflowData.businessCode=='UPLOAD_GROUP_REPORT_APPROVAL'){
@@ -704,6 +762,7 @@ class WaitDone extends Component {
                                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
                                 break
                         }
+                    apiDetailPath = this.getAllotmentUrl(record.type);
                         API.GET(apiDetailPath,{projectApplyId:record.businessPrimaryKey}).then(async res=>{
                             if(res.code=='000000'){
                                 this.setState({detailMsg:res.data})
@@ -872,8 +931,68 @@ class WaitDone extends Component {
     toTransmit = () => {//转发
         this.$transmitRef.openDialog();
     }
+    getAllotmentUrl = (type) => {
+        let apiDetailPath = ''
+        switch(type){
+            case 'PROJECT_ALLOTMENT'://项目新增（不良资产业务）
+            case 'PROJECT_PA_REPAYMENT'://项目配资还款
+            case 'PROJECT_PA_EXTENSION'://项目配资展期
+            case 'PROJECT_PA_OVER'://项目配资转结清
+                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/apply`;
+                break
+            case 'PROJECT_PA_ACQUISITION'://配资转自营
+                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
+                break
+        }
+        return apiDetailPath
+    }
+    getAssetsDetail = record => {
+        let url = '';
+        let params = {applyId: record.businessPrimaryKey};
+        if (record.type === 'ASSETS_PACKAGE_ADD' || record.type === 'ASSETS_PACKAGE_UPDATE') {//新建、信息变更
+            url = `/${API.ApiPath}/v1/assets/apply/detail`;
+        } else if (record.type === 'OBLIGOR_ADD' || record.type === 'OBLIGOR_UPDATE' || record.type === 'OBLIGOR_REPAY_CONFIRM' || record.type === 'OBLIGOR_SINGLE_LIQUIDATE' || record.type === 'OBLIGOR_WRITE_OFF') {
+            //单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
+            url = `/${API.ApiPath}/v1/obligor/apply/detail`;
+        } else if (record.type === 'OBLIGOR_TRANS') {//单户债权转让
+            url = `/${API.ApiPath}/v1/obligor/trans/apply/detail`;
+        } else if (record.type === 'OBLIGOR_WARRANT_ADD' || record.type === 'OBLIGOR_WARRANT_UPDATE') {//担保品新建/修改
+            url = `/${API.ApiPath}/v1/obligor/warrant/apply/detail`;
+        }
+        API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                let detail = res.data || {};
+                if (detail) {
+                    if (record.type === 'ASSETS_PACKAGE_ADD' || record.type === 'ASSETS_PACKAGE_UPDATE' || record.type === 'OBLIGOR_ADD' || record.type === 'OBLIGOR_UPDATE' || record.type === 'OBLIGOR_REPAY_CONFIRM' || record.type === 'OBLIGOR_SINGLE_LIQUIDATE' || record.type === 'OBLIGOR_WRITE_OFF') {
+                        //资产包新建/信息变更、单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
+                        this.setState({assetsDetail: detail});
+                    } else if (record.type === 'OBLIGOR_WARRANT_ADD' || record.type === 'OBLIGOR_WARRANT_UPDATE') {//担保品新建/修改
+                        this.$WarrantDetail.init(detail);
+                    } else if (record.type === 'OBLIGOR_TRANS') {//单户债权转让
+                        this.$TransDetail.init(detail);
+                    }
+                }
+            } else {
+                message.error(res.msg);
+            }
+        });
+    }
+    getWorkDetail = record => {
+        let url = `/${API.ApiPath}/v1/work/log/apply/detail`;
+        let params = {applyId: record.id};
+        API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                let detail = res.data || {};
+                if (detail) {
+                    this.setState({workLogDetail:detail})
+                    this.$WorkLogDetail.init('workWaitDo');
+                }
+            } else {
+                message.error(res.msg);
+            }
+        });
+    }
 
-    
 	render(){
         //修订记录
         let recordList =[];
@@ -933,8 +1052,8 @@ class WaitDone extends Component {
                                             {
                                                 this.state.typeOption.map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
                                             }
-                                            
-                                        </Select> 
+
+                                        </Select>
                                     </Form.Item>
                                 </Col>
                                 <Col style={{marginBottom:'20px'}}>
@@ -976,7 +1095,7 @@ class WaitDone extends Component {
                     </Row>
                     <Row style={{textAlign:'right',padding:'0 20px'}}>
                         <Col span={24}>
-                            <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>                    
+                            <Pagination showTotal={total=>`共${total}条`} defaultCurrent={1} current={this.state.pageNum} total={this.state.total} pageSize={this.state.pageSize} showSizeChanger={false} onChange={this.pageChange}/>
                         </Col>
                     </Row>
                 </div>
@@ -1009,7 +1128,7 @@ class WaitDone extends Component {
                     }
                     {/* 项目审批 */}
                     {
-                        this.state.rowData.type=='PROJECT_APPROVAL'?
+                        (this.state.rowData.type=='PROJECT_APPROVAL' || this.state.rowData.type == 'PROJECT_ALLOTMENT' || this.state.rowData.type == 'PROJECT_PA_REPAYMENT' || this.state.rowData.type == 'PROJECT_PA_EXTENSION' || this.state.rowData.type == 'PROJECT_PA_ACQUISITION' || this.state.rowData.type == 'PROJECT_PA_OVER')?
                         <>
                             {
                                 // 下载控股审批单、生成审批通知书
@@ -1094,6 +1213,39 @@ class WaitDone extends Component {
                     {
                         // 合同信息
                         this.state.rowData.type=='CONTRACT_APPROVAL'?<ContractShow column={this.state.contractDetail}/>:null
+                    }
+                    {/*资产包新建/修改*/
+                        (this.state.rowData.type==='ASSETS_PACKAGE_ADD'||this.state.rowData.type==='ASSETS_PACKAGE_UPDATE') &&
+                        <AssetPackageDetailBasic record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权新建/修改*/
+                        (this.state.rowData.type === 'OBLIGOR_ADD' || this.state.rowData.type === 'OBLIGOR_UPDATE') &&
+                        <ObligatoryRightDetailBasic record={this.state.assetsDetail}/>
+                    }
+                    {/*担保品新建/修改*/
+                        (this.state.rowData.type === 'OBLIGOR_WARRANT_ADD' || this.state.rowData.type === 'OBLIGOR_WARRANT_UPDATE') &&
+                        <WarrantDetail onRef={ref => this.$WarrantDetail = ref} showType="warrantApproval"/>
+                    }
+                    {/*单户债权回款确认*/
+                        this.state.rowData.type === 'OBLIGOR_REPAY_CONFIRM' &&
+                        <DisposalRepayDetail record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权单户清收*/
+                        this.state.rowData.type === 'OBLIGOR_SINGLE_LIQUIDATE' &&
+                        <DisposalLiquidateDetail record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权销账*/
+                        this.state.rowData.type === 'OBLIGOR_WRITE_OFF' &&
+                        <DisposalWriteOffDetail record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权转让*/
+                        this.state.rowData.type === 'OBLIGOR_TRANS' &&
+                        <TransDetail onRef={ref => this.$TransDetail = ref} showType="approval"/>
+                    }
+                    {
+                        (this.state.rowData.type === 'OBLIGOR_WARRANT_ADD' || this.state.rowData.type === 'OBLIGOR_WARRANT_UPDATE') &&
+                        <WorkLogDetail onRef={ref => this.$WorkLogDetail = ref}
+                                       record={this.state.workLogDetail}/>
                     }
                     <WorkflowVerify onRef={ref => this.$WorkflowVerify=ref}/>
                     <div className="FuscreenFooter">

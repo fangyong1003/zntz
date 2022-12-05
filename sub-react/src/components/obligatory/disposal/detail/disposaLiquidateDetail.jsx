@@ -5,6 +5,7 @@ import '@/assets/css/public.scss';
 import {filterThousands, filterQueryString} from '@public/';
 import DisposalDetailBasic from "@/components/obligatory/disposal/detail/disposalDetailBasic";
 import RepayRecord from "@/components/obligatory/disposal/repayRecord";
+import Big from "big.js";
 
 class DisposalLiquidateDetail extends Component {
     componentDidMount() {
@@ -14,10 +15,20 @@ class DisposalLiquidateDetail extends Component {
     openModal = () => {
         this.$RepayRecord.openModal(this.props.record);
     };
+    calAmount = (obligorApplyWrapper) => {
+        //剩余本金=债权本金-回款本金
+        let remainPrincipal = new Big(obligorApplyWrapper.principal || 0).minus(new Big(obligorApplyWrapper.realPrincipal || 0)).toFixed(2);
+        //剩余利息=债权利息-回款利息
+        let remainInterest = new Big(obligorApplyWrapper.interest || 0).minus(new Big(obligorApplyWrapper.realInterest || 0)).toFixed(2);
+        //剩余本息=剩余本金+剩余利息
+        let remainPrincipalInterest = new Big(remainPrincipal || 0).plus(new Big(remainInterest || 0)).toFixed(2);
+        return {remainPrincipal, remainInterest, remainPrincipalInterest};
+    };
 
     render() {
         let record = this.props.record || {};
         let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
+        let remainAmountInfo = this.calAmount(obligorApplyWrapper);
 
         return (
             <div>
@@ -45,13 +56,13 @@ class DisposalLiquidateDetail extends Component {
                     </tr>
                     <tr>
                         <td>剩余本息（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.remainPrincipalInterest)}</td>
+                        <td>{filterThousands(remainAmountInfo.remainPrincipalInterest)}</td>
                         <td>剩余本金（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.remainPrincipal)}</td>
+                        <td>{filterThousands(remainAmountInfo.remainPrincipal)}</td>
                     </tr>
                     <tr>
                         <td>剩余利息（元）</td>
-                        <td>{filterThousands(obligorApplyWrapper.remainInterest)}</td>
+                        <td>{filterThousands(remainAmountInfo.remainInterest)}</td>
                         <td>回款记录</td>
                         <td><Button type="link" className="goldLink" size="small"
                                     onClick={this.openModal}>查看</Button></td>
@@ -65,7 +76,7 @@ class DisposalLiquidateDetail extends Component {
                         <td>处置方案</td>
                         <td colSpan={3}>
                             {
-                                obligorApplyWrapper.disposalPlan && (obligorApplyWrapper.disposalPlan.split(',').map((it, i) =>
+                                obligorApplyWrapper.disposalPlanFile && (obligorApplyWrapper.disposalPlanFile.split(',').map((it, i) =>
                                     <a key={i} target="_blank" style={{display: 'block'}} className="goldLink"
                                        href={it}>{filterQueryString(it)}</a>))
                             }

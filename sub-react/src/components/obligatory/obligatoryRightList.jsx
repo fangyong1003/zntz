@@ -134,7 +134,7 @@ class ObligatoryRightList extends Component {
                                             onClick={() => this.openModal('disposal', record)}>自营处置</Button>
                                 }
                                 {
-                                    ishasBtn(authLocation.state, '信息变更') && record.applyStatus !== '1' &&
+                                    ishasBtn(authLocation.state, '信息变更') && record.applyStatus !== '1' && record.disposalStatus !== '2' &&
                                     <Button type="link" className="goldLink" size="small"
                                             onClick={() => this.openModal('update', record)}>信息变更</Button>
                                 }
@@ -244,14 +244,15 @@ class ObligatoryRightList extends Component {
                         this.$ObligatoryRightEdit.init(type, detail);
                     });
                 } else if (type === 'detail') {
-                    let obligorApplyWrapper = detail.obligorApplyWrapper || detail.obligorWrapper || {};
-                    if (obligorApplyWrapper.operationType === 'ADD' || obligorApplyWrapper.operationType === 'UPDATE') {
-                        this.props.showDetail(record, detail);
-                    } else {
-                        this.setState({showToggle: 5, rowData: detail}, () => {
-                            this.$DisposalDetail.init(record);
-                        });
-                    }
+                    this.props.showDetail(record, detail);
+                    // let obligorApplyWrapper = detail.obligorApplyWrapper || detail.obligorWrapper || {};
+                    // if (obligorApplyWrapper.operationType === 'ADD' || obligorApplyWrapper.operationType === 'UPDATE') {
+                    //     this.props.showDetail(record, detail);
+                    // } else {
+                    //     this.setState({showToggle: 5, rowData: detail}, () => {
+                    //         this.$DisposalDetail.init(record);
+                    //     });
+                    // }
                 }
             }
         });

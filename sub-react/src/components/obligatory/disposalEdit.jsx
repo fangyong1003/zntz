@@ -39,24 +39,12 @@ class DisposalEdit extends Component {
             modalType: modalType,
             operationType: modalType === 'add' ? 'REPAY_CONFIRM' : obligorApplyWrapper.operationType || 'REPAY_CONFIRM'
         }, () => {
-            //剩余本金=债权本金-回款本金
-            let remainPrincipal = new Big(obligorApplyWrapper.principal || 0).minus(new Big(obligorApplyWrapper.realPrincipal || 0)).toFixed(2);
-            //剩余利息=债权利息-回款利息
-            let remainInterest = new Big(obligorApplyWrapper.interest || 0).minus(new Big(obligorApplyWrapper.realInterest || 0)).toFixed(2);
-            let basicForm = {
-                projectName: obligorApplyWrapper.projectName,
-                operationType: this.state.operationType,
-                obligorNo: obligorApplyWrapper.obligorNo,
-                obligorName: obligorApplyWrapper.obligorName,
-                principal: obligorApplyWrapper.principal,
-                interest: obligorApplyWrapper.interest,
-                remainPrincipal: remainPrincipal,
-                remainInterest: remainInterest
-            };
+            let basicForm = this.initBasicForm(obligorApplyWrapper, this.state.operationType);
             if (modalType !== 'add') {
                 if (this.state.operationType === 'REPAY_CONFIRM') {
                     let repayApplyWrapper = record.repayApplyWrapper || {};
                     basicForm = Object.assign(basicForm, {
+                        id: repayApplyWrapper.id,
                         managerId: repayApplyWrapper.managerId,
                         managerName: repayApplyWrapper.managerName,
                         repayMethod: repayApplyWrapper.repayMethod,
@@ -65,9 +53,9 @@ class DisposalEdit extends Component {
                     });
                     this.$DisposalRepayForm.init(record);
                 } else if (this.state.operationType === 'SINGLE_LIQUIDATE') {
-                    this.$DisposalLiquidateForm.init(obligorApplyWrapper);
+                    this.$DisposalLiquidateForm.init(obligorApplyWrapper, modalType);
                 } else if (this.state.operationType === 'WRITE_OFF') {
-                    this.$DisposalWriteOffForm.editFormRef.current.setFieldsValue(obligorApplyWrapper);
+                    this.$DisposalWriteOffForm.init(obligorApplyWrapper, modalType);
                 }
                 this.applyRemarkFormRef && this.applyRemarkFormRef.current.setFieldsValue({applyRemark: obligorApplyWrapper.applyRemark});
             }
@@ -107,6 +95,7 @@ class DisposalEdit extends Component {
             this.$DisposalRepayForm.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(materialsInfo[`${item.formName}`]));
             mainApplyDTO.otherDebtFile = materialsInfo.otherDebtFile;
             let repayApplyDTO = {
+                id: basicInfo.id,
                 realPrincipal: basicInfo.realPrincipal,
                 realInterest: basicInfo.realInterest,
                 managerId: basicInfo.managerId,
@@ -118,7 +107,7 @@ class DisposalEdit extends Component {
         } else if (this.state.operationType === 'SINGLE_LIQUIDATE') {
             let materialsInfo = this.$DisposalLiquidateForm.materialsFormRef.current.getFieldsValue();
             this.$DisposalLiquidateForm.state.uploadFileArray.map(item => materialsInfo[`${item.formName}`] = this.formatUploadFile(materialsInfo[`${item.formName}`]));
-            mainApplyDTO.disposalPlan = materialsInfo.disposalPlan;
+            mainApplyDTO.disposalPlanFile = materialsInfo.disposalPlanFile;
             mainApplyDTO.otherDebtFile = materialsInfo.otherDebtFile;
             params = {mainApplyDTO};
         } else if (this.state.operationType === 'WRITE_OFF') {
@@ -171,20 +160,49 @@ class DisposalEdit extends Component {
         });
     };
     operationTypeChange = (value) => {
-        this.setState({operationType: value});
-        this.basicFormRef.current.resetFields();
-        this.basicFormRef.current.setFieldsValue(
-            {
-                operationType: value,
-                projectNo: this.state.obligorApplyWrapper.projectNo,
-                projectName: this.state.obligorApplyWrapper.projectName,
-                obligorName: this.state.obligorApplyWrapper.obligorName,
-                obligorNo: this.state.obligorApplyWrapper.obligorNo
+        this.setState({operationType: value}, () => {
+            if (value === 'SINGLE_LIQUIDATE') {
+                this.$DisposalLiquidateForm.init(this.state.obligorApplyWrapper);
+            } else if (value === 'WRITE_OFF') {
+                this.$DisposalWriteOffForm.init(this.state.obligorApplyWrapper);
             }
-        );
+        });
+        this.basicFormRef.current.resetFields();
+        let basicForm = this.initBasicForm(this.state.obligorApplyWrapper, value);
+        this.basicFormRef.current.setFieldsValue(basicForm);
     };
     setFieldsValue = (params) => {
         this.basicFormRef.current.setFieldsValue(params);
+    };
+    initBasicForm = (obligorApplyWrapper, operationType) => {
+        let basicForm = {
+            operationType: operationType,
+            projectName: obligorApplyWrapper.projectName,
+            obligorNo: obligorApplyWrapper.obligorNo,
+            obligorName: obligorApplyWrapper.obligorName
+        };
+        if (operationType === 'REPAY_CONFIRM') {
+            //剩余本金=债权本金-回款本金
+            let remainPrincipal = new Big(obligorApplyWrapper.principal || 0).minus(new Big(obligorApplyWrapper.realPrincipal || 0)).toFixed(2);
+            //剩余利息=债权利息-回款利息
+            let remainInterest = new Big(obligorApplyWrapper.interest || 0).minus(new Big(obligorApplyWrapper.realInterest || 0)).toFixed(2);
+            basicForm = Object.assign(basicForm, {
+                principal: obligorApplyWrapper.principal,
+                interest: obligorApplyWrapper.interest,
+                remainPrincipal: remainPrincipal,
+                remainInterest: remainInterest
+            });
+        } else {
+            basicForm = Object.assign(basicForm, {
+                legalCustomerName: obligorApplyWrapper.legalName,
+                legalPhone: obligorApplyWrapper.legalPhone,
+                actualCustomerName: obligorApplyWrapper.actualName,
+                actualPhone: obligorApplyWrapper.actualPhone,
+                companyAddress: obligorApplyWrapper.companyAddress,
+                companyRealAddress: obligorApplyWrapper.companyRealAddress
+            });
+        }
+        return basicForm;
     };
 
     render() {

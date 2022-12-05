@@ -8,6 +8,7 @@ import RepaymentRecordModal from "@/components/project/disposal/repaymentRecordM
 import DisposalRepayDetail from "@/components/project/disposal/detail/disposalRepayDetail";
 import DisposalExtensionDetail from "@/components/project/disposal/detail/disposalExtensionDetail";
 import AllotmentBasic from "@/components/project/detail/allotmentBasic";
+import DisposalExtensionDetailBasic from "@/components/project/disposal/detail/disposalExtensionDetailBasic";
 
 class AllotmentDisposalDetail extends Component {
     componentDidMount() {
@@ -70,7 +71,10 @@ class AllotmentDisposalDetail extends Component {
 
     render() {
         let record = this.props.details || {};
-        let {projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = []} = record;
+        let {
+            projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = [],
+            projectExtensionDetailsDTO = {}
+        } = record;
         let allotmentRate = this.calRate(projectAllotmentDetailsDTO.allotmentAmount, projectBaseDTO.amount);
 
         return (
@@ -151,8 +155,14 @@ class AllotmentDisposalDetail extends Component {
                 }
                 {
                     projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' &&
-                    <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={record}
-                                    listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
+                    <>
+                        {
+                            projectExtensionDetailsDTO &&
+                            <DisposalExtensionDetailBasic projectExtensionDetailsDTO={projectExtensionDetailsDTO}/>
+                        }
+                        <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={record}
+                                        listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
+                    </>
                 }
                 <RepaymentRecordModal onRef={ref => this.$RepaymentRecordModal = ref}/>
             </div>

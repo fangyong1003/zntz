@@ -482,16 +482,18 @@ class Menu extends Component {
 									name="iconCls"
 								>
 								<Select disabled={this.state.isdis}>
-									  <Select.Option  value="1.png"><MenuIcon  imgSrc={require('@/assets/image/1.png')}  />财务管理</Select.Option>
-                    <Select.Option  value="2.png"><MenuIcon  imgSrc={require('@/assets/image/2.png')}  />担保品管理</Select.Option>
-                    <Select.Option  value="3.png"><MenuIcon  imgSrc={require('@/assets/image/3.png')}  />风险管理</Select.Option>
-                    <Select.Option  value="4.png"><MenuIcon  imgSrc={require('@/assets/image/4.png')}  />工作流管理</Select.Option>
-                    <Select.Option  value="5.png"><MenuIcon  imgSrc={require('@/assets/image/5.png')}  />工作台Icon</Select.Option>
-                    <Select.Option  value="6.png"><MenuIcon  imgSrc={require('@/assets/image/6.png')}  />合同管理</Select.Option>
-                    <Select.Option  value="7.png"><MenuIcon  imgSrc={require('@/assets/image/7.png')}  />客户管理</Select.Option>
-                    <Select.Option  value="8.png"><MenuIcon  imgSrc={require('@/assets/image/8.png')}  />我的事项</Select.Option>
-                    <Select.Option  value="9.png"><MenuIcon  imgSrc={require('@/assets/image/9.png')}  />系统设置</Select.Option>
-                    <Select.Option  value="10.png"><MenuIcon  imgSrc={require('@/assets/image/10.png')}  />项目管理</Select.Option>
+									<Select.Option  value="1.png"><MenuIcon  imgSrc={require('@/assets/image/1.png')}  />财务管理</Select.Option>
+									<Select.Option  value="2.png"><MenuIcon  imgSrc={require('@/assets/image/2.png')}  />担保品管理</Select.Option>
+									<Select.Option  value="3.png"><MenuIcon  imgSrc={require('@/assets/image/3.png')}  />风险管理</Select.Option>
+									<Select.Option  value="4.png"><MenuIcon  imgSrc={require('@/assets/image/4.png')}  />工作流管理</Select.Option>
+									<Select.Option  value="5.png"><MenuIcon  imgSrc={require('@/assets/image/5.png')}  />工作台Icon</Select.Option>
+									<Select.Option  value="6.png"><MenuIcon  imgSrc={require('@/assets/image/6.png')}  />合同管理</Select.Option>
+									<Select.Option  value="7.png"><MenuIcon  imgSrc={require('@/assets/image/7.png')}  />客户管理</Select.Option>
+									<Select.Option  value="8.png"><MenuIcon  imgSrc={require('@/assets/image/8.png')}  />我的事项</Select.Option>
+									<Select.Option  value="9.png"><MenuIcon  imgSrc={require('@/assets/image/9.png')}  />系统设置</Select.Option>
+									<Select.Option  value="10.png"><MenuIcon  imgSrc={require('@/assets/image/10.png')}  />项目管理</Select.Option>
+									<Select.Option  value="11.png"><MenuIcon  imgSrc={require('@/assets/image/11.png')}  />资产管理</Select.Option>
+									<Select.Option  value="12.png"><MenuIcon  imgSrc={require('@/assets/image/12.png')}  />日志管理</Select.Option>
 								</Select>
 							</Form.Item>
 							<Form.Item

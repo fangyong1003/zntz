@@ -1,7 +1,7 @@
 /* 项目申请-不良资产-配资处置申请-查看-展期 */
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
-import {filterThousands, filterQueryString} from '@public/';
+import {filterThousands} from '@public/';
 import {Input} from "antd";
 
 let {TextArea} = Input;

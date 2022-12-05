@@ -159,6 +159,7 @@ class WorkLogDetail extends Component {
                         </>
                 }
                 {
+                    this.state.showType !== 'workWaitDo' && (
                     this.state.showType !== 'workApproval' ?
                         <div>
                             {/*审批记录*/}
@@ -181,6 +182,7 @@ class WorkLogDetail extends Component {
                             <p className="fullScreenTitle" style={{margin: '20px 0'}}>审批记录</p>
                             <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>
                         </div>
+                    )
                 }
                 <Transmit onRef={ref => this.$transmitRef = ref} workflowData={this.state.workFlowData}
                           getOuterRecord={() => this.$WorkFlowRd.getList(record.processId)}/>

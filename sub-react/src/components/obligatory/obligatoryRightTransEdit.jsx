@@ -75,9 +75,7 @@ class ObligatoryRightEdit extends Component {
             projectName: value,
             type: 'ALLOTMENT',
             projectTabTag: 0,
-            enablePaging: false
-            // pageNum: 1,
-            // pageSize: 10
+            enablePaging: false,
         }).then((res) => {
             if (res.code === '000000') {
                 let projectOptions = [];

@@ -1951,7 +1951,8 @@ class ProjectApply extends Component {
             pageSize: 10
         }).then(res => {
             if (res.code === '000000') {
-                this.setState({supplementMsg: res.data.list || []});
+                let data = res.data || {};
+                this.setState({supplementMsg: data.list || []});
             } else {
                 this.setState({supplementMsg: []});
             }
@@ -1960,12 +1961,12 @@ class ProjectApply extends Component {
     cancelModal = type => {
         if (this.state.showToggle === 2 && this.state.rowData.type === 'ALLOTMENT') {//查看关闭
             this.$ProjectDetail.resetAllotmentTab();
-            this.setState({
-                showToggle: 1,
-                allotmentTab: '1',
-                supplementMsg: []
-            });
         }
+        this.setState({
+            showToggle: 1,
+            allotmentTab: '1',
+            supplementMsg: []
+        });
         if (type == 1) {
             if (this.getQueryStr()) {
                 authUrl('/backlog/createworkflow', this.props);

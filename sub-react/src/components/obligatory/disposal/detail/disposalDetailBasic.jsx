@@ -1,4 +1,4 @@
-/* 单户债权管理-债权列表-自营处置申请-基本信息 */
+/* 单户债权管理-债权列表-自营处置申请-单户清收/销账-基本信息 */
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 
@@ -6,6 +6,18 @@ class DisposalDetailBasic extends Component {
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
+    formatOperationType = (operationType) => {
+        switch (operationType) {
+            case 'REPAY_CONFIRM':
+                return '回款确认';
+            case 'SINGLE_LIQUIDATE':
+                return '单户清收';
+            case 'WRITE_OFF':
+                return '销账';
+            default:
+                return '';
+        }
+    };
 
     render() {
         let obligorApplyWrapper = this.props.obligorApplyWrapper || {};
@@ -19,7 +31,7 @@ class DisposalDetailBasic extends Component {
                         <td>所属项目</td>
                         <td>{obligorApplyWrapper.projectName}</td>
                         <td>处置方式</td>
-                        <td>{obligorApplyWrapper.disposalMethod}</td>
+                        <td>{this.formatOperationType(obligorApplyWrapper.operationType)}</td>
                     </tr>
                     <tr>
                         <td>债务人编号</td>
@@ -29,13 +41,13 @@ class DisposalDetailBasic extends Component {
                     </tr>
                     <tr>
                         <td>法定代表人</td>
-                        <td>{obligorApplyWrapper.legalCustomerName}</td>
+                        <td>{obligorApplyWrapper.legalName}</td>
                         <td>法定代表人联系方式</td>
                         <td>{obligorApplyWrapper.legalPhone}</td>
                     </tr>
                     <tr>
                         <td>实际控制人</td>
-                        <td>{obligorApplyWrapper.actualCustomerName}</td>
+                        <td>{obligorApplyWrapper.actualName}</td>
                         <td>实际控制人联系方式</td>
                         <td>{obligorApplyWrapper.actualPhone}</td>
                     </tr>

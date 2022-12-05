@@ -22,9 +22,12 @@ class AllotmentDetailTab extends Component {
     getAllotmentDisposal = (operationType) => {
         return operationType === 'ALLOTMENT_REPAY' || operationType === 'PROJECT_PA_EXTENSION' || operationType === 'PROJECT_PA_ACQUISITION' || operationType === 'PROJECT_PA_OVER';
     };
-    init = (showType) => {
+    init = (showType, rowData) => {
         let detail = this.props.details;
         let {projectBaseDTO = {}} = detail;
+        if (showType === 'projectList') {
+            projectBaseDTO.operationType = rowData.operationType;
+        }
         if (projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION') {
             projectBaseDTO = (detail.projectPaAcquisitionDetailsDTO || {}).projectBaseDTO || {};
         }

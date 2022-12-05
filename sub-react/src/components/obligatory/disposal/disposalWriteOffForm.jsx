@@ -2,6 +2,8 @@
 import React, {Component} from 'react';
 import {Form, Row, Col, Input, DatePicker, Select} from 'antd';
 import '@/assets/css/public.scss';
+import Big from "big.js";
+import moment from "moment";
 
 let {TextArea} = Input;
 
@@ -27,6 +29,30 @@ class DisposalWriteOffForm extends Component {
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
+
+    init = (obligorApplyWrapper, modalType) => {
+        //债权本息=债权本金+债权利息
+        let totalPrincipalInterest = new Big(obligorApplyWrapper.principal || 0).plus(new Big(obligorApplyWrapper.interest || 0)).toFixed(2);
+        //收回本息=收回本金+收回利息
+        let totalRealPrincipalInterest = new Big(obligorApplyWrapper.realPrincipal || 0).plus(new Big(obligorApplyWrapper.realInterest || 0)).toFixed(2);
+        //总完成率=收回本息合计/债权本息
+        let completeRate = new Big(totalRealPrincipalInterest || 0).div(new Big(totalPrincipalInterest || 0)).times(100).toFixed(2);
+        let editForm = {
+            baseDate: obligorApplyWrapper.baseDate && moment(obligorApplyWrapper.baseDate, 'YYYY-MM-DD'),
+            totalPrincipalInterest: totalPrincipalInterest,
+            principal: obligorApplyWrapper.principal,
+            interest: obligorApplyWrapper.interest,
+            totalRealPrincipalInterest: totalRealPrincipalInterest,
+            realPrincipal: obligorApplyWrapper.realPrincipal,
+            realInterest: obligorApplyWrapper.realInterest,
+            completeRate: completeRate
+        };
+        if (modalType) {
+            editForm.judicialStatus = obligorApplyWrapper.judicialStatus;
+            editForm.judicialStatusRemark = obligorApplyWrapper.judicialStatusRemark;
+        }
+        this.editFormRef.current.setFieldsValue(editForm);
+    };
 
     render() {
         return (
@@ -70,12 +96,12 @@ class DisposalWriteOffForm extends Component {
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="收回利息合计：" name="totalRealPrincipalInterest">
+                            <Form.Item label="收回利息合计：" name="realInterest">
                                 <Input placeholder="请输入" suffix="元" disabled/>
                             </Form.Item>
                         </Col>
                         <Col xl={{span: 8}} lg={{span: 12}}>
-                            <Form.Item label="总完成率：" name="totalCompleteRate">
+                            <Form.Item label="总完成率：" name="completeRate">
                                 <Input placeholder="请输入" suffix="%" disabled/>
                             </Form.Item>
                         </Col>

@@ -21,14 +21,32 @@ class DisposalRepayDetail extends Component {
         let currentRemainPrincipal = new Big(remainPrincipal || 0).minus(new Big(repayApplyWrapper.realPrincipal || 0)).toFixed(2);
         //当前剩余利息 = 债权剩余利息（取项目信息）- 回款利息
         let currentRemainInterest = new Big(remainInterest || 0).minus(new Big(repayApplyWrapper.realInterest || 0)).toFixed(2);
-        return {remainPrincipal,remainInterest, totalRealPrincipalInterest, currentRemainPrincipal, currentRemainInterest}
-    }
+        return {
+            remainPrincipal,
+            remainInterest,
+            totalRealPrincipalInterest,
+            currentRemainPrincipal,
+            currentRemainInterest
+        };
+    };
+    formatOperationType = (operationType) => {
+        switch (operationType) {
+            case 'REPAY_CONFIRM':
+                return '回款确认';
+            case 'SINGLE_LIQUIDATE':
+                return '单户清收';
+            case 'WRITE_OFF':
+                return '销账';
+            default:
+                return '';
+        }
+    };
 
     render() {
         let record = this.props.record || {};
         let obligorApplyWrapper = record.obligorApplyWrapper || record.obligorWrapper || {};
         let repayApplyWrapper = record.repayApplyWrapper || {};
-        let remainAmountInfo = this.calAmount(obligorApplyWrapper, repayApplyWrapper)
+        let remainAmountInfo = this.calAmount(obligorApplyWrapper, repayApplyWrapper);
 
         return (
             <div>
@@ -39,7 +57,7 @@ class DisposalRepayDetail extends Component {
                         <td>所属项目</td>
                         <td>{obligorApplyWrapper.projectName}</td>
                         <td>处置方式</td>
-                        <td>{obligorApplyWrapper.disposalMethod}</td>
+                        <td>{this.formatOperationType(obligorApplyWrapper.operationType)}</td>
                     </tr>
                     <tr>
                         <td>债务人编号</td>

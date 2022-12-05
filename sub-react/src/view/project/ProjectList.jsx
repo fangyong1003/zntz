@@ -279,7 +279,7 @@ class ProjectApply extends Component {
                     detailMsg: res.data
                 }, () => {
                     if (record.type === 'ALLOTMENT') {
-                        this.$ProjectDetail.initAllotmentTab('projectList');
+                        this.$ProjectDetail.initAllotmentTab('projectList', record);
                     }
                 });
             } else {
@@ -359,7 +359,8 @@ class ProjectApply extends Component {
             pageSize: 10
         }).then(res => {
             if (res.code === '000000') {
-                this.setState({supplementMsg: res.data.list || []});
+                let data = res.data || {};
+                this.setState({supplementMsg: data.list || []});
             } else {
                 this.setState({supplementMsg: []});
             }
