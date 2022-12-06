@@ -38,7 +38,12 @@ class TransmitReply extends Component {
         this.formRef.current.resetFields();
     }
     downGroupReports = () => {
-        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: this.props.detailMsg.projectNo}).then(res=>{
+        let projectNo = this.props.detailMsg.projectNo
+        let projectBaseDTO = (this.props.detailMsg || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            projectNo = projectBaseDTO.projectNo
+        }
+        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{
@@ -49,7 +54,12 @@ class TransmitReply extends Component {
 
     lookModel = () => {
         let params = new URLSearchParams();
-        params.append("projectApplyId",this.props.detailMsg.id);
+        let projectApplyId = this.props.detailMsg.id
+        let projectBaseDTO = (this.props.detailMsg || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            projectApplyId = projectBaseDTO.id
+        }
+        params.append("projectApplyId",projectApplyId);
         API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
     }
 

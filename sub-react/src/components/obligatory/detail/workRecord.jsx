@@ -4,6 +4,7 @@ import {Button, Col, message, Pagination, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import WorkLogDetail from "@/components/worklog/workLogDetail";
+import {dateTime} from '@public/';
 
 class WorkRecord extends Component {
     state = {
@@ -21,7 +22,8 @@ class WorkRecord extends Component {
             {
                 title: '更新日期',
                 dataIndex: 'updateTime',
-                key: 'updateTime'
+                key: 'updateTime',
+                render: (text, record) => dateTime(record.updateTime)
             },
             {
                 title: '备注',

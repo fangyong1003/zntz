@@ -222,7 +222,7 @@ class ObligatoryRightEdit extends Component {
     };
     addTableRow = (type) => {
         let item = this.state[`${type}List`];
-        item.push(this.state[`${type}Basic`]);
+        item.push({...this.state[`${type}Basic`]});
         this.setState({[`${type}List`]: item});
     };
     initUploadFile = (file, formName) => {

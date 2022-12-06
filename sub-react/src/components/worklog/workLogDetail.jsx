@@ -59,9 +59,9 @@ class WorkLogDetail extends Component {
     render() {
         let record = this.props.record;
         return (
-            <div className={this.state.showType === 'obligatoryWorkDetail' ? '' : "fullScreenModal"}>
+            <div className={'obligatoryWorkDetail,workWaitDo'.includes(this.state.showType) ? '' : "fullScreenModal"}>
                 <p className="fullScreenTitle"
-                   style={this.state.showType === 'obligatoryWorkDetail' ? {margin: '20px 0'} : {}}>基本信息</p>
+                   style={'obligatoryWorkDetail,workWaitDo'.includes(this.state.showType) ? {margin: '20px 0'} : {}}>基本信息</p>
                 <table className="commonTable">
                     <tbody>
                     <tr>

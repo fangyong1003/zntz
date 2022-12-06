@@ -76,7 +76,7 @@ class DisposalPlanDetail extends Component {
                     <tr>
                         <td>处置方案</td>
                         <td colSpan={3}>
-                            <TextArea value= {obligorApplyWrapper.disposalPlan} readOnly bordered={false} autoSize style={{paddingLeft:'0'}}/>
+                            <TextArea value={obligorApplyWrapper.disposalPlan} readOnly bordered={false} autoSize style={{paddingLeft:'0'}}/>
                         </td>
                     </tr>
                     </tbody>

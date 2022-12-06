@@ -3,7 +3,7 @@ import React, {Component} from 'react';
 import {Button, Col, message, Pagination, Row, Spin, Table} from 'antd';
 import * as API from '@/api/index';
 import '@/assets/css/public.scss';
-import {tableStyleFun, filterQueryString} from '@public/';
+import {tableStyleFun, filterQueryString, dateTime} from '@public/';
 
 class WorkReportsList extends Component {
     state = {
@@ -21,7 +21,8 @@ class WorkReportsList extends Component {
             {
                 title: '提交日期',
                 dataIndex: 'applyTime',
-                key: 'applyTime'
+                key: 'applyTime',
+                render: (text, record) => dateTime(record.applyTime)
             },
             {
                 title: '所属资产包',
@@ -48,7 +49,8 @@ class WorkReportsList extends Component {
             {
                 title: '更新日期',
                 dataIndex: 'updateTime',
-                key: 'updateTime'
+                key: 'updateTime',
+                render: (text, record) => dateTime(record.updateTime)
             }
         ],
         dataList: [],

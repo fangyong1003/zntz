@@ -1,6 +1,6 @@
 /* 项目申请-不良资产次级档证券收购-新增/编辑/信息变更 */
 import React, {Component} from 'react';
-import {Col, DatePicker, Form, Input, Row} from 'antd';
+import {Col, DatePicker, Form, Input, Row, Tooltip} from 'antd';
 import '@/assets/css/public.scss';
 import moment from "moment";
 import UploadFile from "@/components/common/uploadFile";
@@ -106,7 +106,7 @@ class SecuritiesForm extends Component {
         return {projectBaseForm, projectForm};
     };
     validatorNumber = (rule, value, callback, reg) => {
-        reg = reg ? reg : /^\d*(\.\d*)?$/;
+        reg = reg ? reg : /^([-+])?\d*(\.\d*)?$/;
         if (value === '' || value === undefined) {
             if (rule.required) {
                 callback('不能为空');
@@ -362,18 +362,22 @@ class SecuritiesForm extends Component {
                         </Form.Item>
                     </Col>
                     <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="初始抵押倍数：" name="initMortgageMultiple"
-                                   rules={[{required: false, validator: this.validatorNumber}]}
-                                   validateTrigger={['onChange']}>
-                            <Input placeholder="抵押物初始评估价值÷贷款发放日合同金额"/>
-                        </Form.Item>
+                        <Tooltip title="抵押物初始评估价值÷贷款发放日合同金额">
+                            <Form.Item label="初始抵押倍数：" name="initMortgageMultiple"
+                                       rules={[{required: false, validator: this.validatorNumber}]}
+                                       validateTrigger={['onChange']}>
+                                <Input placeholder="请输入"/>
+                            </Form.Item>
+                        </Tooltip>
                     </Col>
                     <Col xl={{span: 8}} lg={{span: 12}}>
-                        <Form.Item label="入池抵押倍数：" name="poolMortgageMultiple"
-                                   rules={[{required: false, validator: this.validatorNumber}]}
-                                   validateTrigger={['onChange']}>
-                            <Input placeholder="入池时抵押物评估价值÷初始起算日贷款未偿本金余额"/>
-                        </Form.Item>
+                        <Tooltip title="入池时抵押物评估价值÷初始起算日贷款未偿本金余额">
+                            <Form.Item label="入池抵押倍数：" name="poolMortgageMultiple"
+                                       rules={[{required: false, validator: this.validatorNumber}]}
+                                       validateTrigger={['onChange']}>
+                                <Input placeholder="请输入"/>
+                            </Form.Item>
+                        </Tooltip>
                     </Col>
                 </Row>
                 <p className="fullScreenTitle">材料附件</p>

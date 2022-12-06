@@ -37,7 +37,7 @@ export default class VerifyDetail extends Component {
         const detailMsg = this.props.detailMsg || {};
         const parWorkflowData = this.props.parWorkflowData || {};
         const countMsg = this.props.countMsg || {};
-        let projectBaseDTO = detailMsg.projectBaseDTO || {};
+        let projectBaseDTO = detailMsg.projectBaseDTO;
         return(
             <div>
                 {
@@ -70,9 +70,10 @@ export default class VerifyDetail extends Component {
                 }
                 {
                     //不良资产
-                    projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' && this.getAllotmentDisposal(projectBaseDTO.operationType) ?
+                    projectBaseDTO &&
+                    (projectBaseDTO.type === 'ALLOTMENT' && this.getAllotmentDisposal(projectBaseDTO.operationType) ?
                         <AllotmentDisposalDetail onRef={ref => this.$AllotmentDisposalDetail = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} /> :
-                        <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} />
+                        <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData} />)
                 }
                 {
                     detailMsg.supplementList&&detailMsg.supplementList.length>0?<>

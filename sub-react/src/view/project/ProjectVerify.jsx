@@ -420,7 +420,7 @@ class ProjectVerify extends Component {
                 this.getContractDetail(record);
                 this.getOverDetail(record);
             } else {
-                if (this.state.tabKey == '1' && record.operationType === 'ADD_UPDATE' || record.operationType === 'UPDATE') {
+                if (record.operationType === 'ADD_UPDATE' || record.operationType === 'UPDATE') {
                     this.getSupplementList(record);
                 }
             }

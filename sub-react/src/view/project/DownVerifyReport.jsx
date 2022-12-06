@@ -61,13 +61,18 @@ export default class downVerifyReport extends Component {
     }
     lookModel = () => {
         let params = new URLSearchParams();
-        params.append("projectApplyId",this.props.detailMsg.id);
+        let projectApplyId = this.props.detailMsg.id
+        let projectBaseDTO = (this.props.detailMsg || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            projectApplyId = projectBaseDTO.id
+        }
+        params.append("projectApplyId",projectApplyId);
         API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
         const parWorkflowData = this.props.workflowData || {};
-        let projectBaseDTO = detailMsg.projectBaseDTO || {};
+        let projectBaseDTO = detailMsg.projectBaseDTO;
         const fileChange = info => {
             if(info.file.status === 'error'){
                 message.error('上传失败')
@@ -117,9 +122,10 @@ export default class downVerifyReport extends Component {
                 }
                 {
                     //不良资产
-                    projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT' && this.getAllotmentDisposal(projectBaseDTO.operationType) ?
+                    projectBaseDTO &&
+                    (projectBaseDTO.type === 'ALLOTMENT' && this.getAllotmentDisposal(projectBaseDTO.operationType) ?
                     <AllotmentDisposalDetail onRef={ref => this.$AllotmentDisposalDetail = ref} details={detailMsg} listType="verifyType"/> :
-                    <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType"/>
+                    <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType"/>)
                 }
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {

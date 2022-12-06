@@ -4,6 +4,7 @@ import '@/assets/css/public.scss';
 import Big from "big.js";
 import {filterThousands, filterQueryString} from '@public/';
 import {Input} from "antd";
+import SpicialNode from '@view/project/SpicialNode.jsx';
 
 let {TextArea} = Input;
 
@@ -87,6 +88,8 @@ class DisposalRepayDetail extends Component {
                             }
                         </td>
                     </tr>
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
+                                 detailMsg={record}/>
                     </tbody>
                 </table>
             </div>

@@ -3,6 +3,7 @@ import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterQueryString} from '@public/';
 import DisposalExtensionDetailBasic from "@/components/project/disposal/detail/disposalExtensionDetailBasic";
+import SpicialNode from '@view/project/SpicialNode.jsx';
 
 class DisposalExtensionDetail extends Component {
     componentDidMount() {
@@ -39,6 +40,8 @@ class DisposalExtensionDetail extends Component {
                             }
                         </td>
                     </tr>
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
+                                 detailMsg={record}/>
                     </tbody>
                 </table>
             </div>

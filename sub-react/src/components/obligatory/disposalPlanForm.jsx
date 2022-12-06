@@ -118,7 +118,7 @@ class DisposalPlanForm extends Component {
         this.editFormRef.current.setFieldsValue({[formName]: fileList});
     };
     agentDisposalTagChange = (value) => {
-        this.setState({agentDisposalTag: value === '1', agentApplyList: [this.state.agentApplyBasic]});
+        this.setState({agentDisposalTag: value === '1', agentApplyList: [{...this.state.agentApplyBasic}]});
     };
     setSelectedRow = (e, i, type, field) => {
         let item = this.state[`${type}`];
@@ -139,7 +139,7 @@ class DisposalPlanForm extends Component {
     };
     addTableRow = (type) => {
         let item = this.state[`${type}List`];
-        item.push(this.state[`${type}Basic`]);
+        item.push({...this.state[`${type}Basic`]});
         this.setState({[`${type}List`]: item});
     };
     customerSearch = (value) => {

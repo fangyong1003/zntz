@@ -114,10 +114,10 @@ class ObligorForm extends Component {
         }
     };
     investTagChange = (value) => {
-        this.setState({showInvestTag: value === '1', investApplyList: [this.state.investApplyBasic]});
+        this.setState({showInvestTag: value === '1', investApplyList: [{...this.state.investApplyBasic}]});
     };
     otherAssetsTagChange = (value) => {
-        this.setState({showOtherAssetsTag: value === '1', assetsApplyList: [this.state.assetsApplyBasic]});
+        this.setState({showOtherAssetsTag: value === '1', assetsApplyList: [{...this.state.assetsApplyBasic}]});
     };
     setSelectedRow = (e, i, type, field) => {
         let item = this.state[`${type}`];
@@ -135,7 +135,7 @@ class ObligorForm extends Component {
     };
     addTableRow = (type) => {
         let item = this.state[`${type}List`];
-        item.push(this.state[`${type}Basic`]);
+        item.push({...this.state[`${type}Basic`]});
         this.setState({[`${type}List`]: item});
     };
     initInvestApplyList = () => {
