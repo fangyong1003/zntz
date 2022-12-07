@@ -28,7 +28,12 @@ export default class ManageVerifyDetail extends Component {
         await this.submitformRef.current.resetFields();
     }
     downGroupReports = () => {
-        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: this.props.detailMsg.projectNo}).then(res=>{
+        let projectNo = this.props.detailMsg.projectNo
+        let projectBaseDTO = (this.props.detailMsg || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            projectNo = projectBaseDTO.projectNo
+        }
+        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{

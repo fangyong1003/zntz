@@ -88,8 +88,8 @@ class DisposalRepayDetail extends Component {
                             }
                         </td>
                     </tr>
-                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
-                                 detailMsg={record}/>
+                    {/*<SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}*/}
+                    {/*             detailMsg={record}/>*/}
                     </tbody>
                 </table>
             </div>

@@ -243,8 +243,8 @@ class AllotmentBasic extends Component {
                                       style={{paddingLeft: '0'}}/>
                         </td>
                     </tr>
-                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
-                                 detailMsg={record}/>
+                    {/*<SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}*/}
+                    {/*             detailMsg={record}/>*/}
                     </tbody>
                 </table>
             </div>
