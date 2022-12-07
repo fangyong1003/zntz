@@ -28,8 +28,9 @@ class DisposalExtensionDetailBasic extends Component {
         let projectExtensionDetailsDTO = this.props.projectExtensionDetailsDTO || {};
 
         return (
-            <div>
-                <p className="fullScreenTitle" style={{margin: '20px 0'}}>展期信息</p>
+            <div style={this.props.showType === 'disposalEdit' ? {marginBottom: '20px'} : {}}>
+                <p className="fullScreenTitle"
+                   style={this.props.showType === 'disposalEdit' ? {} : {margin: '20px 0'}}>展期信息</p>
                 <table className="commonTable">
                     <tbody>
                     <tr>

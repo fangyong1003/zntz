@@ -242,6 +242,10 @@ class AllotmentDisposalEdit extends Component {
                         </Col>
                     </Row>
                 </Form>
+                {
+                    this.state.disposalMethod !== 'PROJECT_PA_EXTENSION' && Object.keys(this.state.projectExtensionDetailsDTO).length > 0 &&
+                    <DisposalExtensionDetailBasic projectExtensionDetailsDTO={this.state.projectExtensionDetailsDTO} showType='disposalEdit'/>
+                }
                 {/*还款确认*/
                     this.state.disposalMethod === 'ALLOTMENT_REPAY' &&
                     <DisposalRepayForm onRef={ref => this.$DisposalRepayForm = ref}/>
@@ -252,14 +256,7 @@ class AllotmentDisposalEdit extends Component {
                 }
                 {/*配资转自营*/
                     this.state.disposalMethod === 'PROJECT_PA_ACQUISITION' &&
-                    <>
-                        {
-                            this.state.projectExtensionDetailsDTO &&
-                            <DisposalExtensionDetailBasic
-                                projectExtensionDetailsDTO={this.state.projectExtensionDetailsDTO}/>
-                        }
-                        <DisposalAcquisitionForm onRef={ref => this.$DisposalAcquisitionForm = ref}/>
-                    </>
+                    <DisposalAcquisitionForm onRef={ref => this.$DisposalAcquisitionForm = ref}/>
                 }
                 {/*结清*/
                     this.state.disposalMethod === 'PROJECT_PA_OVER' &&

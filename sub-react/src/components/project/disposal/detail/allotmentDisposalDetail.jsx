@@ -72,8 +72,10 @@ class AllotmentDisposalDetail extends Component {
     render() {
         let record = this.props.details || {};
         let {
-            projectBaseDTO = {}, projectAllotmentDetailsDTO = {}, projectRepaymentZgDetailsDTOS = [],
-            projectExtensionDetailsDTO = {}
+            projectBaseDTO = {},
+            projectAllotmentDetailsDTO = {},
+            projectRepaymentZgDetailsDTOS = [],
+            projectExtensionDetailsDTOS = []
         } = record;
         let allotmentRate = this.calRate(projectAllotmentDetailsDTO.allotmentAmount, projectBaseDTO.amount);
 
@@ -146,6 +148,10 @@ class AllotmentDisposalDetail extends Component {
                     </tbody>
                 </table>
                 {
+                    projectBaseDTO.operationType !== 'PROJECT_PA_EXTENSION' && projectExtensionDetailsDTOS.length > 0 &&
+                    <DisposalExtensionDetailBasic projectExtensionDetailsDTO={projectExtensionDetailsDTOS[0]}/>
+                }
+                {
                     projectBaseDTO.operationType === 'ALLOTMENT_REPAY' &&
                     <DisposalRepayDetail record={record}/>
                 }
@@ -155,14 +161,8 @@ class AllotmentDisposalDetail extends Component {
                 }
                 {
                     projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' &&
-                    <>
-                        {
-                            projectExtensionDetailsDTO &&
-                            <DisposalExtensionDetailBasic projectExtensionDetailsDTO={projectExtensionDetailsDTO}/>
-                        }
-                        <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={record}
-                                        listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
-                    </>
+                    <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={record}
+                                    listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
                 }
                 <RepaymentRecordModal onRef={ref => this.$RepaymentRecordModal = ref}/>
             </div>
