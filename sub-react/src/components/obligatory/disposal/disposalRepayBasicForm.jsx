@@ -11,7 +11,8 @@ class DisposalRepayBasicForm extends Component {
         repayMethodOptions: [//回款方式
             {label: '协议和解', value: '协议和解'},
             {label: '执行打款', value: '执行打款'}
-        ]
+        ],
+        staffOptions: []
     };
 
     componentDidMount() {

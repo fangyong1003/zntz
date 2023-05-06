@@ -124,6 +124,11 @@ class AssetPackage extends Component {
     initColumns = () => {
         let applyColumns = [...this.state.defaultColumns, ...[
             {
+                title: '申请时间',
+                dataIndex: 'createTime',
+                key: 'createTime'
+            },
+            {
                 title: '类型',
                 dataIndex: 'operationTypeStr',
                 key: 'operationTypeStr'

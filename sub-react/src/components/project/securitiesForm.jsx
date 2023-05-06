@@ -18,7 +18,7 @@ class SecuritiesForm extends Component {
             {key: '3', formLabel: '补充资料', formName: 'supplementInfo', refName: '$SupplementInfo'},
             {key: '4', formLabel: '交易对手资料', formName: 'transInfo', refName: '$TransInfo'},
             {key: '5', formLabel: '其他资料', formName: 'otherReport', refName: '$OtherReport'},
-            {key: '6', formLabel: '审查报告', formName: 'reviewReport', refName: '$ReviewReport'},
+            // {key: '6', formLabel: '审查报告', formName: 'reviewReport', refName: '$ReviewReport'},
             {key: '7', formLabel: '评审会议纪要', formName: 'meetingReport', refName: '$MeetingReport'}
         ],
         firstScaleInfo: {},
@@ -46,7 +46,7 @@ class SecuritiesForm extends Component {
             otherReport: projectBaseDTO.otherReport,
             supplementInfo: securitiesAcquisition.supplementInfo,
             transInfo: securitiesAcquisition.transInfo,
-            reviewReport: projectBaseDTO.reviewReport,
+            // reviewReport: projectBaseDTO.reviewReport,
             meetingReport: projectBaseDTO.meetingReport
         };
         this.state.uploadFileArray.map(item => materials[item.formName] = this.initUploadFile(materials[item.formName], item.refName));
@@ -77,14 +77,14 @@ class SecuritiesForm extends Component {
             dueDiligenceReport: this.formatUploadFile(values.dueDiligenceReport),
             projectMaterialReport: this.formatUploadFile(values.projectMaterialReport),
             otherReport: this.formatUploadFile(values.otherReport),
-            reviewReport: this.formatUploadFile(values.reviewReport),
+            // reviewReport: this.formatUploadFile(values.reviewReport),
             meetingReport: this.formatUploadFile(values.meetingReport)
         };
         let projectForm = Object.assign({}, values, {
             dueDiligenceReport: '',
             projectMaterialReport: '',
             otherReport: '',
-            reviewReport: '',
+            // reviewReport: '',
             meetingReport: '',
             preTrustCreateDate: values.preTrustCreateDate ? moment(values.preTrustCreateDate).format('YYYY-MM-DD') : '',
             firstScale: this.state.firstScaleInfo.firstScale,

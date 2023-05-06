@@ -129,7 +129,7 @@ class ObligatoryRightList extends Component {
                                             onClick={() => this.openModal('detail', record)}>查看</Button>
                                 }
                                 {
-                                    ishasBtn(authLocation.state, '自营处置') && record.applyStatus !== '1' &&
+                                    ishasBtn(authLocation.state, '自营处置') && record.applyStatus !== '1' && record.disposalStatus === '0' &&
                                     <Button type="link" className="goldLink" size="small"
                                             onClick={() => this.openModal('disposal', record)}>自营处置</Button>
                                 }

@@ -123,8 +123,8 @@ class DisposalPlanForm extends Component {
     setSelectedRow = (e, i, type, field) => {
         let item = this.state[`${type}`];
         item[i][field] = e.target ? e.target.value : e.value;
-        if (field === 'agentCustomerNo') {
-            item[i]['agentCustomerName'] = e.info.name;
+        if (field === 'agentCustomerName') {
+            item[i]['agentCustomerNo'] = e.info.customerNo;
         }
         this.setState({[`${type}`]: item});
     };
@@ -202,10 +202,10 @@ class DisposalPlanForm extends Component {
                 <td><Select showSearch defaultActiveFirstOption={false}
                             showArrow={false} filterOption={false}
                             options={this.state.customerOptions}
-                            value={item.agentCustomerNo}
+                            value={item.agentCustomerName}
                             className="noneBorder table-td-select"
                             onSearch={this.customerSearch}
-                            onChange={(value, option) => this.setSelectedRow(option, i, 'agentApplyList', 'agentCustomerNo')}/>
+                            onChange={(value, option) => this.setSelectedRow(option, i, 'agentApplyList', 'agentCustomerName')}/>
                 </td>
                 <td><Select options={this.state.agentMethodOptions}
                             value={item.agentMethod}

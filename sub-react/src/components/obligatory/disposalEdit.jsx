@@ -58,6 +58,14 @@ class DisposalEdit extends Component {
                     this.$DisposalWriteOffForm.init(obligorApplyWrapper, modalType);
                 }
                 this.applyRemarkFormRef && this.applyRemarkFormRef.current.setFieldsValue({applyRemark: obligorApplyWrapper.applyRemark});
+            } else {
+                if (this.state.operationType === 'REPAY_CONFIRM') {
+                    let userInfo = JSON.parse(window.localStorage.getItem('user'))
+                    basicForm = Object.assign(basicForm, {
+                        managerId: userInfo.id,
+                        managerName: userInfo.name,
+                    });
+                }
             }
             this.basicFormRef.current.setFieldsValue(basicForm);
             if (this.state.operationType === 'REPAY_CONFIRM') {

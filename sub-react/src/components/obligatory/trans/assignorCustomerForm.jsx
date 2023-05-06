@@ -23,7 +23,8 @@ class AssignorCustomerForm extends Component {
         delete assignorCustomerData.id;
         let params = {
             ...assignorCustomerData,
-            entrustDate: record.entrustDate
+            entrustDate: record.entrustDate,
+            type: assignorCustomerData.type === 'PERSON' ? '身份证' : assignorCustomerData.type
         };
         this.editFormRef.current.setFieldsValue(params);
     };
