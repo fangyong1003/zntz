@@ -4,6 +4,7 @@ import '@/assets/css/public.scss';
 import {filterQueryString} from '@public/';
 import AllotmentDetailTrans from "@/components/project/detail/allotmentDetailTrans";
 import DisposalExtensionDetailBasic from "@/components/project/disposal/detail/disposalExtensionDetailBasic";
+import SpicialNode from '@view/project/SpicialNode.jsx';
 
 class AllotmentDetail extends Component {
     componentDidMount() {
@@ -61,7 +62,8 @@ class AllotmentDetail extends Component {
                 {
                     projectExtensionDetailsDTOS.length > 0 &&
                     projectExtensionDetailsDTOS.map((projectExtensionDetailsDTO, index) =>
-                        <DisposalExtensionDetailBasic key={index} projectExtensionDetailsDTO={projectExtensionDetailsDTO}/>)
+                        <DisposalExtensionDetailBasic key={index}
+                                                      projectExtensionDetailsDTO={projectExtensionDetailsDTO}/>)
                 }
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>材料附件</p>
                 <table className="commonTable">
@@ -80,6 +82,8 @@ class AllotmentDetail extends Component {
                             </tr>
                         ))
                     }
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
+                                 detailMsg={projectBaseDTO}/>
                     </tbody>
                 </table>
             </div>

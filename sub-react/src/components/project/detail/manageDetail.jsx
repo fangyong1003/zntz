@@ -2,8 +2,7 @@
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
 import {filterQueryString, filterThousands} from '@public/';
-import {Input} from "antd";
-let {TextArea} = Input;
+import SpicialNode from '@view/project/SpicialNode.jsx';
 
 class ManageDetail extends Component {
     componentDidMount() {
@@ -86,6 +85,8 @@ class ManageDetail extends Component {
                             </tr>
                         ))
                     }
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
+                                 detailMsg={projectBaseDTO}/>
                     </tbody>
                 </table>
             </div>

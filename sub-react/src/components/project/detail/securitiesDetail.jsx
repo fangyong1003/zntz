@@ -5,6 +5,7 @@ import {filterQueryString, filterThousands} from '@public/';
 import Big from "big.js";
 import {Input} from "antd";
 import moment from 'moment';
+import SpicialNode from '@view/project/SpicialNode.jsx';
 
 let {TextArea} = Input;
 
@@ -51,9 +52,7 @@ class SecuritiesDetail extends Component {
             {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', node: projectBaseDTO},
             {key: '3', formLabel: '补充资料', formName: 'supplementInfo', node: securitiesAcquisition},
             {key: '4', formLabel: '交易对手资料', formName: 'transInfo', node: securitiesAcquisition},
-            {key: '5', formLabel: '其他资料', formName: 'otherReport', node: projectBaseDTO},
-            // {key: '6', formLabel: '审查报告', formName: 'reviewReport', node: projectBaseDTO},
-            {key: '7', formLabel: '评审会议纪要', formName: 'meetingReport', node: projectBaseDTO}
+            {key: '5', formLabel: '其他资料', formName: 'otherReport', node: projectBaseDTO}
         ];
 
         return (
@@ -176,6 +175,8 @@ class SecuritiesDetail extends Component {
                             </tr>
                         ))
                     }
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
+                                 detailMsg={projectBaseDTO}/>
                     </tbody>
                 </table>
             </div>

@@ -4,6 +4,7 @@ import '@/assets/css/public.scss';
 import {filterQueryString, filterThousands} from '@public/';
 import {Input, message} from "antd";
 import * as API from '@/api/index';
+import SpicialNode from '@view/project/SpicialNode.jsx';
 
 let {TextArea} = Input;
 
@@ -114,6 +115,8 @@ class AcquisitionDetail extends Component {
                             </tr>
                         ))
                     }
+                    <SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}
+                                 detailMsg={projectBaseDTO}/>
                     </tbody>
                 </table>
             </div>

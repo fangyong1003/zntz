@@ -125,8 +125,8 @@ class AssetPackage extends Component {
         let applyColumns = [...this.state.defaultColumns, ...[
             {
                 title: '申请时间',
-                dataIndex: 'createTime',
-                key: 'createTime'
+                dataIndex: 'applyTime',
+                key: 'applyTime'
             },
             {
                 title: '类型',

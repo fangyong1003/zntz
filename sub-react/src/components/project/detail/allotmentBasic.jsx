@@ -1,7 +1,6 @@
 /* 项目申请-不良资产-查看-基本信息 */
 import React, {Component} from 'react';
 import '@/assets/css/public.scss';
-import SpicialNode from '@view/project/SpicialNode.jsx';
 import AllotmentDetail from "@/components/project/detail/allotmentDetail";
 import AcquisitionDetail from "@/components/project/detail/acquisitionDetail";
 import SecuritiesDetail from "@/components/project/detail/securitiesDetail";
@@ -191,20 +190,24 @@ class AllotmentBasic extends Component {
                 </table>
                 {/*配资类*/
                     this.getAllotment(projectBaseDTO.typeDetail) &&
-                    <AllotmentDetail record={record}/>
+                    <AllotmentDetail record={record} listType={this.props.listType}
+                                     parWorkflowData={this.props.parWorkflowData}/>
                 }
                 {/*不良资产收购*/
                     projectBaseDTO.typeDetail === 'PA_ACQUISITION' &&
                     <AcquisitionDetail onRef={ref => this.$AcquisitionDetail = ref}
-                                       record={projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' ? (record.projectPaAcquisitionDetailsDTO || {}) : record}/>
+                                       record={projectBaseDTO.operationType === 'PROJECT_PA_ACQUISITION' ? (record.projectPaAcquisitionDetailsDTO || {}) : record}
+                                       listType={this.props.listType} parWorkflowData={this.props.parWorkflowData}/>
                 }
                 {/*不良资产次级档证券收购*/
                     projectBaseDTO.typeDetail === 'PA_SUBORDINATED_BOND' &&
-                    <SecuritiesDetail record={record}/>
+                    <SecuritiesDetail record={record} listType={this.props.listType}
+                                      parWorkflowData={this.props.parWorkflowData}/>
                 }
                 {/*通道/管理业务*/
                     (projectBaseDTO.typeDetail === 'PA_ADMINISTRATION' || projectBaseDTO.typeDetail === 'PA_PASSAGEWAY') &&
-                    <ManageDetail record={record}/>
+                    <ManageDetail record={record} listType={this.props.listType}
+                                  parWorkflowData={this.props.parWorkflowData}/>
                 }
                 <p className="fullScreenTitle" style={{margin: '20px 0'}}>申请信息</p>
                 <table className="commonTable">
@@ -243,8 +246,6 @@ class AllotmentBasic extends Component {
                                       style={{paddingLeft: '0'}}/>
                         </td>
                     </tr>
-                    {/*<SpicialNode listType={this.props.listType} workflowData={this.props.parWorkflowData}*/}
-                    {/*             detailMsg={record}/>*/}
                     </tbody>
                 </table>
             </div>
