@@ -11,9 +11,14 @@ export default class ManageVerifyDetail extends Component {
         this.props.onRef(this);
     }
     setReviewRemark = objVal => {
+        let reviewRemark = objVal.reviewRemark
+        let projectBaseDTO = (objVal || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            reviewRemark = projectBaseDTO.reviewRemark
+        }
         this.submitformRef.current.setFieldsValue({
             // reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
-            reviewRemark: objVal.reviewRemark
+            reviewRemark: reviewRemark
         })
     }
     submitForm = async () => {
