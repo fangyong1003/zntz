@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fronted-zntz
+  namespace: credit-prod
+  labels: 
+    app: fronted-zntz
+spec:
+  replicas: 1
+  selector:
+    matchLabels: 
+      app: fronted-zntz
+  template:
+    metadata:
+      labels: 
+        app: fronted-zntz
+        build-no: '${BUILD_NUMBER}'
+    spec:
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: config-fronted-zntz
+            items:
+              - key: zntz.conf
+                path: zntz.conf
+            defaultMode: 420
+      containers: 
+        - name: fronted-zntz
+          image: harbor.znjf33.cn:6134/znjf-web/zntz
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+          imagePullPolicy: Always
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+
+---
+
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: config-fronted-zntz
+  namespace: credit-prod
+  annotations:
+    kubesphere.io/creator: admin
+data:
+  zntz.conf: |-
+    server {
+            listen          80;
+            server_name     zntz.znjf33.com;
+            client_max_body_size 100m;
+            location / {
+                root                /usr/share/nginx/dist;
+                index               index.html index.htm;
+                try_files $uri $uri/ /index.html;
+                add_header Access-Control-Allow-Origin *;
+                add_header Access-Control-Allow-Methods "POST, GET, OPTIONS";
+                add_header Access-Control-Allow-Headers "Origin, Authorization, Accept";
+                add_header Access-Control-Allow-Credentials true;
+
+            }
+            # location /control/ {
+            #     proxy_pass  http://172.17.57.42:8360/control/;
+            #     add_header Access-Control-Allow-Origin *;
+            #     add_header Access-Control-Allow-Methods "POST, GET, OPTIONS";
+            #     add_header Access-Control-Allow-Headers "Origin,Cookie,Set-Cookie, X-Requested-With, Content-Type, Accept";
+            #     add_header Access-Control-Allow-Credentials true;
+            #     proxy_set_header Host $host:$server_port;
+            #     proxy_set_header X-Real-IP $remote_addr;
+            #     proxy_set_header Cookie $http_cookie;
+            #     proxy_http_version 1.1;
+            #     proxy_set_header Upgrade $http_upgrade;
+            #     proxy_set_header Connection "upgrade";
+            #     proxy_set_header Origin "";
+            #     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            # }
+      }
+
