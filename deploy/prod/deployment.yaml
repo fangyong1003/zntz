@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: fronted-zntz
-  namespace: credit-prod
+  namespace: znd-prod
   labels: 
     app: fronted-zntz
 spec:
@@ -47,7 +47,7 @@ kind: ConfigMap
 apiVersion: v1
 metadata:
   name: config-fronted-zntz
-  namespace: credit-prod
+  namespace: znd-prod
   annotations:
     kubesphere.io/creator: admin
 data:
