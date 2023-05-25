@@ -45,7 +45,7 @@ class DisposalRepayBasicForm extends Component {
         }
     };
     getStaffOptions = (value) => {
-        return API.POST('/sys/v1/operator/list', {
+        return API.POST('/common/sys/v1/operator/list', {
             nameOrPhoneNum: value,
             pageNum: 1,
             pageSize: 10

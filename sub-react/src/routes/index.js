@@ -31,7 +31,7 @@ class First extends Component {
     this.getRouter();
   }
   getRouter(){
-   API.GET('/sys/v1/menu/list').then((res)=>{
+   API.GET('/common/sys/v1/menu/list').then((res)=>{
      if(res.code === '000000'){
        let pp =res.data;
        let tt =[];
@@ -96,7 +96,7 @@ class SystemRouter extends Component {
     this.getRouter();
   }
   getRouter(){
-   API.GET('/sys/v1/menu/list').then((res)=>{
+   API.GET('/common/sys/v1/menu/list').then((res)=>{
      if(res.code === '000000'){
        let pp =res.data;
        let tt =[];

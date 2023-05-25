@@ -196,7 +196,7 @@ export default class NewEdit extends Component{
         await this.formRef.current.setFieldsValue({businessCode:value});
     }
     getcompanyList = () => {
-		API.GET('/sys/v1/company/all').then(res=>{
+		API.GET('/common/sys/v1/company/all').then(res=>{
             if(res.code=='000000'){
                 this.setState({
                     companyList: res.data||[],

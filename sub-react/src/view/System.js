@@ -45,7 +45,7 @@ class System extends Component {
 	}
   componentDidUpdate(){
     if(this.state.flag){
-      API.GET('/sys/v1/menu/list').then((res)=>{
+      API.GET('/common/sys/v1/menu/list').then((res)=>{
         if(res.code === '000000'){
           const pp =this.routerfilter(res.data)
           const menuTreeNode =this.renderTree(pp);
@@ -137,7 +137,7 @@ class System extends Component {
 				pwdVisible:true
 			})
 		}else if(key==3){//登出
-			API.GET('/sys/v1/login/logout').then(res=>{
+			API.GET('/common/sys/v1/login/logout').then(res=>{
 				if(res.code=='000000'){
 					this.props.history.push('/login')
 					window.localStorage.clear();
@@ -154,7 +154,7 @@ class System extends Component {
 	}
 	submitPwd = async () => {
 		const values = await this.formRef.current.validateFields();
-		API.GET('/sys/v1/operator/pwd/reset',values).then(res=>{
+		API.GET('/common/sys/v1/operator/pwd/reset',values).then(res=>{
 			if(res.code=='000000'){
 				this.props.history.push('/login')
 				window.localStorage.clear();

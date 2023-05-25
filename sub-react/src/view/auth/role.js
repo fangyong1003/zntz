@@ -114,6 +114,7 @@ class Role extends Component {
 		pageSize:10,
 		total:1,
 		roleId:'',
+		roleCode:'',
 		searchName:''
 	}
 	componentWillMount(){
@@ -122,7 +123,7 @@ class Role extends Component {
     console.log(this);
 	}
   deleteRole = id => {
-    API.GET('/sys/v1/role/del',{roleId:id}).then((res)=>{
+    API.GET('/common/sys/v1/role/del',{roleId:id}).then((res)=>{
       if(res.code === '000000'){
         message.success(res.msg);
         this.getList();
@@ -132,7 +133,7 @@ class Role extends Component {
     })
   }
 	sets =(status,id) =>{
-		API.GET('/sys/v1/role/status/update',{roleId:id,enable:status}).then((res)=>{
+		API.GET('/common/sys/v1/role/status/update',{roleId:id,enable:status}).then((res)=>{
 			if(res.code === '000000'){
 				this.getList();
 			}else{
@@ -144,18 +145,18 @@ class Role extends Component {
 	auth =(record) =>{
 		this.setState({
 			authVisible: true,
-      roleId:record.id
+      		roleCode:record.code
 		});
-		this.getAlready(record.id);
-    this.getAlready1(record.id);
+		this.getAlready(record.code);
+    	this.getAlready1(record.code);
 	}
 
 	getAll =() =>{
-		API.GET('/sys/v1/menu/allList').then((res)=>{
+		API.GET('/common/sys/v1/menu/allList').then((res)=>{
 			if(res.code === '000000'){
 				for(let i in res.data){
 					res.data[i].name   = res.data[i].remark;
-          res.data[i].flag   = false;
+          			res.data[i].flag   = false;
 				}
 				this.setState({
 					allMenu: res.data,
@@ -168,7 +169,7 @@ class Role extends Component {
 
 	getAlready =(keys) =>{
 		//已选中菜单
-		API.GET('/sys/v1/menu/permIds',{roleId:keys}).then((res)=>{
+		API.GET('/common/sys/v1/menu/perms',{roleCode:keys}).then((res)=>{
 			if(res.code === '000000'){
           let pp =res.data;
 						this.setState({
@@ -183,7 +184,7 @@ class Role extends Component {
 	  }
     getAlready1 =(keys) =>{
   		//已选中菜单
-  		API.GET('/sys/v1/menu/permIds',{roleId:keys}).then((res)=>{
+  		API.GET('/common/sys/v1/menu/perms',{roleCode:keys}).then((res)=>{
   			if(res.code === '000000'){
   						this.setState({
   							menuIds:res.data,
@@ -195,7 +196,7 @@ class Role extends Component {
   	  }
 	pourIncheck =(obj,checked)=>{
 		for(let i in obj){
-			if(checked.includes(obj[i].id)){
+			if(checked.includes(obj[i].perms)){
 				obj[i].ischeck =true;
 			}else{
 				obj[i].ischeck =false;
@@ -232,7 +233,7 @@ class Role extends Component {
 		this.setState({
 			loading:true,
 		})
-		API.POST('/sys/v1/role/list',{pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
+		API.POST('/common/sys/v1/role/list',{pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
 			this.setState({
 				loading:false,
 			})
@@ -280,7 +281,7 @@ class Role extends Component {
            confirmLoading:true
      });
      if(this.state.title=="新增"){
-       API.POST('/sys/v1/role/save',fieldsValue).then((res)=>{
+       API.POST('/common/sys/v1/role/save',fieldsValue).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
@@ -296,7 +297,7 @@ class Role extends Component {
         }
       })
      }else{
-       API.POST('/sys/v1/role/edit',fieldsValue).then((res)=>{
+       API.POST('/common/sys/v1/role/edit',fieldsValue).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
@@ -328,109 +329,109 @@ class Role extends Component {
 							let self = this.state;
 	              if (type == 2) { // 点二级节点
                   //手动插入移出节点
-                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) ==-1){
-                     self.resData.push(self.allMenu[a].menuChilds[b].id);
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].perms) ==-1){
+                     self.resData.push(self.allMenu[a].menuChilds[b].perms);
                    }else{
-                     self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].id), 1);
+                     self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].perms), 1);
                    }
                   let index = 0;
                self.allMenu[a].menuChilds.map(item => {
                  //遍历二级 看子项里面有多少选中的checkbox
-                 if (self.resData.indexOf(item.id) > -1) {
+                 if (self.resData.indexOf(item.perms) > -1) {
                    index += 1;
                  }
                })
                if (index > 0) {
                  //二级中有选中的
-                 if (self.resData.indexOf(self.allMenu[a].id) < 0) {
+                 if (self.resData.indexOf(self.allMenu[a].perms) < 0) {
                    //父节未选中时选中当前父节点
-                   self.resData.push(self.allMenu[a].id);
-                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) >-1){
+                   self.resData.push(self.allMenu[a].perms);
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].perms) >-1){
                      //如果当前二级节点选中
                      self.allMenu[a].menuChilds[b].menuChilds.map(item => {
                        //将没有选中的三级全部选中
-                       if (self.resData.findIndex((n) => n == item.id) < 0) {
-                         self.resData.push(item.id)
+                       if (self.resData.findIndex((n) => n == item.perms) < 0) {
+                         self.resData.push(item.perms)
                        }
                      })
                    }else{
                      //如果当前二级节点未选中
                      self.allMenu[a].menuChilds[b].menuChilds.map(item => {
                        //二级下的三级全部清空
-                       if (self.resData.findIndex((n) => n == item.id)  > -1) {
-                         self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+                       if (self.resData.findIndex((n) => n == item.perms)  > -1) {
+                         self.resData.splice(self.resData.findIndex((n) => n == item.perms), 1);
                        }
                      })
                    }
                  }else{
-                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) >-1){
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].perms) >-1){
                      //如果当前二级节点选中
                      self.allMenu[a].menuChilds[b].menuChilds.map(item => {
                        //将没有选中的三级全部选中
-                       if (self.resData.findIndex((n) => n == item.id) < 0) {
-                         self.resData.push(item.id)
+                       if (self.resData.findIndex((n) => n == item.perms) < 0) {
+                         self.resData.push(item.perms)
                        }
                      })
                    }else{
                      //如果当前二级节点未选中
                      self.allMenu[a].menuChilds[b].menuChilds.map(item => {
                        //二级下的三级全部清空
-                       if (self.resData.findIndex((n) => n == item.id)  > -1) {
-                         self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+                       if (self.resData.findIndex((n) => n == item.perms)  > -1) {
+                         self.resData.splice(self.resData.findIndex((n) => n == item.perms), 1);
                        }
                      })
                    }
                  }
                } else {
                    //如果index =0 父节点清空
-                   if (self.resData.indexOf(self.allMenu[a].id) > -1) {
-                     self.resData.splice(self.resData.indexOf(self.allMenu[a].id), 1);
+                   if (self.resData.indexOf(self.allMenu[a].perms) > -1) {
+                     self.resData.splice(self.resData.indexOf(self.allMenu[a].perms), 1);
                    }
-                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].id) >-1){
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].perms) >-1){
                      //如果当前二级节点选中
                      self.allMenu[a].menuChilds[b].menuChilds.map(item => {
                        //将没有选中的三级全部选中
-                       if (self.resData.findIndex((n) => n == item.id) < 0) {
-                         self.resData.push(item.id)
+                       if (self.resData.findIndex((n) => n == item.perms) < 0) {
+                         self.resData.push(item.perms)
                        }
                      })
                    }else{
                      //如果当前二级节点未选中
                      self.allMenu[a].menuChilds[b].menuChilds.map(item => {
                        //二级下的三级全部清空
-                       if (self.resData.findIndex((n) => n == item.id)  > -1) {
-                         self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+                       if (self.resData.findIndex((n) => n == item.perms)  > -1) {
+                         self.resData.splice(self.resData.findIndex((n) => n == item.perms), 1);
                        }
                      })
                    }
                  }
 	              } else if(type==1) {
 	                //点一级节点
-	                if (self.resData.indexOf(self.allMenu[a].id) == -1) {
-                    self.resData.push(self.allMenu[a].id);
+	                if (self.resData.indexOf(self.allMenu[a].perms) == -1) {
+                    self.resData.push(self.allMenu[a].perms);
 	                  // 选中
 	                  self.allMenu[a].menuChilds.map(item => {
 	                    //将没有选中的二级全部选中
-	                    if (self.resData.findIndex((n) => n == item.id) < 0) {
-	                      self.resData.push(item.id)
+	                    if (self.resData.findIndex((n) => n == item.perms) < 0) {
+	                      self.resData.push(item.perms)
 	                    }
 	                    //将没有选中的三级级全部选中
 	                    item.menuChilds.map(items =>{
-	                      if (self.resData.findIndex((n) => n == items.id) < 0) {
-	                        self.resData.push(items.id)
+	                      if (self.resData.findIndex((n) => n == items.perms) < 0) {
+	                        self.resData.push(items.perms)
 	                      }
 	                    })
 	                  })
 	                } else {
-                    self.resData.splice(self.resData.indexOf(self.allMenu[a].id),1);//手动移出
+                    self.resData.splice(self.resData.indexOf(self.allMenu[a].perms),1);//手动移出
 	                  //清楚选中
 	                  self.allMenu[a].menuChilds.map(item => {
-	                    if (self.resData.findIndex((n) => n == item.id) > -1) {
-	                      self.resData.splice(self.resData.findIndex((n) => n == item.id), 1);
+	                    if (self.resData.findIndex((n) => n == item.perms) > -1) {
+	                      self.resData.splice(self.resData.findIndex((n) => n == item.perms), 1);
 	                    }
 	                    item.menuChilds.map(items =>{
-	                      if (self.resData.findIndex((n) => n == items.id)  > -1) {
-	                        self.resData.splice(self.resData.findIndex((n) => n == items.id), 1);
+	                      if (self.resData.findIndex((n) => n == items.perms)  > -1) {
+	                        self.resData.splice(self.resData.findIndex((n) => n == items.perms), 1);
 	                      }
 	                    })
 
@@ -438,42 +439,42 @@ class Role extends Component {
 	                }
 	              }else{
                   //手动插入移出节点
-                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].menuChilds[c].id) ==-1){
-                     self.resData.push(self.allMenu[a].menuChilds[b].menuChilds[c].id);
+                   if(self.resData.indexOf(self.allMenu[a].menuChilds[b].menuChilds[c].perms) ==-1){
+                     self.resData.push(self.allMenu[a].menuChilds[b].menuChilds[c].perms);
                    }else{
-                     self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].menuChilds[c].id), 1);
+                     self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].menuChilds[c].perms), 1);
                    }
 
 	                //节点三
 	                let index = 0;
 	                //判断当前节点父节点有几个选中
 	                self.allMenu[a].menuChilds[b].menuChilds.map(item => {
-	                  if (self.resData.indexOf(item.id) > -1) {
+	                  if (self.resData.indexOf(item.perms) > -1) {
 	                    index += 1;
 	                  }
 	                })
 	                if (index > 0) {
 	                  //有已选择中
-	                  if (self.resData.indexOf(self.allMenu[a].id) < 0) {
-	                    self.resData.push(self.allMenu[a].id);
+	                  if (self.resData.indexOf(self.allMenu[a].perms) < 0) {
+	                    self.resData.push(self.allMenu[a].perms);
 	                  }//选中父父节点
-	                  if (self.resData.indexOf(self.allMenu[a].menuChilds[b].id) < 0) {
-	                    self.resData.push(self.allMenu[a].menuChilds[b].id);
+	                  if (self.resData.indexOf(self.allMenu[a].menuChilds[b].perms) < 0) {
+	                    self.resData.push(self.allMenu[a].menuChilds[b].perms);
 	                  }//选中父节点
 	                } else {
 	                  let index = 0;
 	                  self.allMenu[a].menuChilds.map(item => {
 	                    //遍历二级 看子项里面有多少选中的checkbox
-	                    if (self.resData.indexOf(item.id) > -1) {
+	                    if (self.resData.indexOf(item.perms) > -1) {
 	                      index += 1;
 	                    }
 	                  })
-	                  if (self.resData.indexOf(self.allMenu[a].id) > 0&&index==0) {//父兄弟有选中则不清空
-	                    self.resData.splice(self.resData.indexOf(self.allMenu[a].id), 1);
+	                  if (self.resData.indexOf(self.allMenu[a].perms) > 0&&index==0) {//父兄弟有选中则不清空
+	                    self.resData.splice(self.resData.indexOf(self.allMenu[a].perms), 1);
 	                  }//清除父父节点
 
-	                  if (self.resData.indexOf(self.allMenu[a].menuChilds[b].id) > 0) {
-	                      self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].id), 1);
+	                  if (self.resData.indexOf(self.allMenu[a].menuChilds[b].perms) > 0) {
+	                      self.resData.splice(self.resData.indexOf(self.allMenu[a].menuChilds[b].perms), 1);
 	                  }//清除父节点
 	                }
 	              }
@@ -509,10 +510,10 @@ class Role extends Component {
     		})
 
         let ret = new URLSearchParams();
-          ret.append("roleId",this.state.roleId);
+          ret.append("roleCode",this.state.roleCode);
           ret.append("menuIds",addArrayAuth);//新增的权限
           ret.append("deleteMenuIds",deleteArrayAuth)
-        API.GET('/sys/v1/role/auth',ret).then((res)=>{
+        API.GET('/common/sys/v1/role/auth',ret).then((res)=>{
          if(res.code === '000000'){
            this.setState({
              authVisible:false,

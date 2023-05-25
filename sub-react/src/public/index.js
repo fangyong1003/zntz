@@ -131,7 +131,7 @@ export const isChinese = strValue => {//判断是否全中文
 
 
 export const authUrl = (url,props,extra) =>{
-    API.GET('/sys/v1/menu/list').then((res)=>{
+    API.GET('/common/sys/v1/menu/list').then((res)=>{
         if(res.code === '000000'){
           let pp =res.data;
           let tt =[];

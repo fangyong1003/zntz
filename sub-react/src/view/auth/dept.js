@@ -123,7 +123,7 @@ class Dept extends Component {
     console.log(this);
 	}
   deleteDept = id => {
-    API.GET('/sys/v1/dept/del',{deptId:id}).then((res)=>{
+    API.GET('/common/sys/v1/dept/del',{deptId:id}).then((res)=>{
       if(res.code === '000000'){
         message.success(res.msg);
         this.getList();
@@ -170,7 +170,7 @@ class Dept extends Component {
 		}
 	}
   sets =(obj,id) =>{
-    API.GET('/sys/v1/dept/enable',{deptId:id,enable:obj}).then((res)=>{
+    API.GET('/common/sys/v1/dept/enable',{deptId:id,enable:obj}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -187,7 +187,7 @@ class Dept extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/sys/v1/dept/list',{status:this.state.status,pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
+    API.POST('/common/sys/v1/dept/list',{status:this.state.status,pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
       this.setState({
         loading:false,
       })
@@ -203,7 +203,7 @@ class Dept extends Component {
 	}
 
   getDataList=()=>{
-    API.POST('/sys/v1/dept/list',{status:-1,pageNum:1,pageSize:100,searchName:''}).then((res)=>{
+    API.POST('/common/sys/v1/dept/list',{status:-1,pageNum:1,pageSize:100,searchName:''}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           datas:res.data.list||[],
@@ -216,7 +216,7 @@ class Dept extends Component {
 
   handleSearch = value => {
     if (value) {
-    API.POST('/sys/v1/operator/list',{nameOrPhoneNum:value,pageNum:1,pageSize:15}).then((res)=>{
+    API.POST('/common/sys/v1/operator/list',{nameOrPhoneNum:value,pageNum:1,pageSize:15}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           perOption:res.data.list||[],
@@ -253,7 +253,7 @@ class Dept extends Component {
      let deepCopy = JSON.parse(JSON.stringify(fieldsValue));
      deepCopy.parentId = deepCopy.parentId==''||deepCopy.parentId==undefined?0:deepCopy.parentId;
      if(this.state.title=="新增"){
-       API.POST('/sys/v1/dept/add',deepCopy).then((res)=>{
+       API.POST('/common/sys/v1/dept/add',deepCopy).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
@@ -269,7 +269,7 @@ class Dept extends Component {
         }
       })
      }else{
-       API.POST('/sys/v1/dept/edit',deepCopy).then((res)=>{
+       API.POST('/common/sys/v1/dept/edit',deepCopy).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,

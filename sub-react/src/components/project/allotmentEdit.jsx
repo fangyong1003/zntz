@@ -300,7 +300,7 @@ class AllotmentEdit extends Component {
         });
     };
     getStaffOptions = (value, type) => {
-        return API.POST('/sys/v1/operator/list', {nameOrPhoneNum: value, pageNum: 1, pageSize: 10}).then(res => {
+        return API.POST('/common/sys/v1/operator/list', {nameOrPhoneNum: value, pageNum: 1, pageSize: 10}).then(res => {
             if (res.code === '000000') {
                 let options = [];
                 let data = res.data || {};

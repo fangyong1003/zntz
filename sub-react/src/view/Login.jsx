@@ -62,7 +62,7 @@ export default class Login extends Component {
 			return
 		}
 		let seconds = 60
-		API.GET('/sys/v1/login/code',{
+		API.GET('/common/sys/v1/login/code',{
 			phone:this.state.phones,
 			codeType:1,
 		}).then(res=>{
@@ -93,7 +93,7 @@ export default class Login extends Component {
 			return
 		}
 		let seconds = 60
-		API.GET('/sys/v1/login/email/code',{
+		API.GET('/common/sys/v1/login/email/code',{
 			email:this.state.email,
 		}).then(res=>{
 			if(res.code==='000000'){
@@ -169,7 +169,7 @@ export default class Login extends Component {
 		if(this.state.phones=='' || this.state.code==''){
 			return
 		}
-		API.POST('/sys/v1/login/code/login',{
+		API.POST('/common/sys/v1/login/code/login',{
 			phone:this.state.phones,
 			code:this.state.code,
 			channel:"web"
@@ -187,7 +187,7 @@ export default class Login extends Component {
 		if(this.state.phone=='' || this.state.password==''){
 			return
 		}
-		API.POST('/sys/v1/login/phone/pwd',{
+		API.POST('/common/sys/v1/login/phone/pwd',{
 			phone:this.state.phone,
 			password:this.state.password,
 			channel:"web"
@@ -228,7 +228,7 @@ export default class Login extends Component {
 		}
 		try{
 			await this.firstformRef.current.validateFields();
-			API.GET('/sys/v1/login/email/verify',{
+			API.GET('/common/sys/v1/login/email/verify',{
 				email:this.state.email,
 				code:this.state.emailCodes,
 			}).then(res=>{
@@ -248,7 +248,6 @@ export default class Login extends Component {
 			this.setState({
 				emailError:error.msg
 			})
-			console.log(error);
 		}
 	};
 	newPwdChange = event => {
@@ -275,7 +274,7 @@ export default class Login extends Component {
 				pwdEqualError:'',
 			})
 		}
-		API.GET('/sys/v1/login/email/forget/pwd',{
+		API.GET('/common/sys/v1/login/email/forget/pwd',{
 			newPwd:this.state.newPwd,
 			reqNo:this.state.reqNo,
 		}).then(res=>{
@@ -302,7 +301,7 @@ export default class Login extends Component {
 		})
 	};
 	getRouters(){
-		API.GET('/sys/v1/menu/list').then((res)=>{
+		API.GET('/common/sys/v1/menu/list').then((res)=>{
 			if(res.code === '000000'){
 				window.localStorage.setItem('mockroute',JSON.stringify(this.routerfilter(res.data)))
 			}

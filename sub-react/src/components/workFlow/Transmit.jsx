@@ -19,7 +19,7 @@ class Transmit extends Component {
         this.setState({dialogVisible:true});
     }
     getPersonOption = () => {
-		API.POST(`/sys/v1/operator/list`,{
+		API.POST(`/common/sys/v1/operator/list`,{
             pageNum: 1,
             pageSize: 200,
         }).then(res=>{
