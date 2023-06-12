@@ -140,7 +140,7 @@ export default class WorkflowVerify extends Component {
                     }
                     {/* 项目审批且是否上报控股 特殊节点处理 */}
                     {
-                        (workflowData.type=='PROJECT_APPROVAL' || workflowData.type=='PROJECT_ALLOTMENT')&&workflowData.businessCode=='SECRETARY_APPROVAL'?
+                        workflowData.type=='PROJECT_APPROVAL' &&workflowData.businessCode=='SECRETARY_APPROVAL'?
                         <Row>
                             <Col span={24}>
                                 <Form.Item label="是否上报控股：" name="projectPermissionRange" rules={(this.state.verifyTypeValue=='NOT_PASS'||this.state.verifyTypeValue=='GO_BACK')?null:[{ required: true, message: '是否上报控股不能为空' }]}>
