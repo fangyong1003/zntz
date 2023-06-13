@@ -1,34 +1,34 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: fronted-zntz
-  namespace: znd-test
+  name: zjamp-credit-znd
+  namespace: test
   labels: 
-    app: fronted-zntz
+    app: zjamp-credit-znd
     innersystem: znd
 spec:
   replicas: 1
   selector:
     matchLabels: 
-      app: fronted-zntz
+      app: zjamp-credit-znd
   template:
     metadata:
       labels: 
-        app: fronted-zntz
+        app: zjamp-credit-znd
         innersystem: znd
         build-no: '${BUILD_NUMBER}'
     spec:
       volumes:
         - name: nginx-conf
           configMap:
-            name: config-fronted-zntz
+            name: config-zjamp-credit-znd
             items:
               - key: zntz.conf
                 path: zntz.conf
             defaultMode: 420
       containers: 
-        - name: fronted-zntz
-          image: 172.16.33.228:6535/znd_test/fronted-zntz
+        - name: zjamp-credit-znd
+          image: 172.16.33.228:6535/znd_test/zjamp-credit-znd
           ports:
             - name: http
               containerPort: 80
@@ -48,9 +48,9 @@ kind: Service
 apiVersion: v1
 metadata:
   labels:
-    app: fronted-zntz
-  name: service-fronted-zntz
-  namespace: znd-test
+    app: zjamp-credit-znd
+  name: service-zjamp-credit-znd
+  namespace: test
 spec:
   type: ClusterIP
   ports:
@@ -59,15 +59,15 @@ spec:
       protocol: TCP
       targetPort: 80
   selector:
-    app: fronted-zntz
+    app: zjamp-credit-znd
 
 ---
 
 kind: ConfigMap
 apiVersion: v1
 metadata:
-  name: config-fronted-zntz
-  namespace: znd-test
+  name: config-zjamp-credit-znd
+  namespace: test
   annotations:
     kubesphere.io/creator: admin
 data:
