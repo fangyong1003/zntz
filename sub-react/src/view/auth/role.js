@@ -513,7 +513,7 @@ class Role extends Component {
           ret.append("roleCode",this.state.roleCode);
           ret.append("menuIds",addArrayAuth);//新增的权限
           ret.append("deleteMenuIds",deleteArrayAuth)
-        API.GET('/common/sys/v1/role/auth',ret).then((res)=>{
+        API.POST('/common/sys/v1/role/auth',{"roleCode":this.state.roleCode,"menuIds":addArrayAuth,"deleteMenuIds":deleteArrayAuth}).then((res)=>{
          if(res.code === '000000'){
            this.setState({
              authVisible:false,
