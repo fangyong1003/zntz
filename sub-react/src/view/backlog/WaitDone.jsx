@@ -38,6 +38,7 @@ const { Option } = Select;
 class WaitDone extends Component {
     searchFormRef = React.createRef()
     state = {
+        iframeSrc:'',//页面地址
         list: [
             {
                 title: '序号',
@@ -224,6 +225,31 @@ class WaitDone extends Component {
         },()=>this.getList())
     }
     lookDetail = record => {
+
+
+
+        if(record.type=='CREDIT_ADD'||record.type=='CREDIT_EXTENSION'||record.type=='LOAN_EXHIBITION'){
+            //西湖小跨系统审批
+            this.setState({
+                showToggle:5,
+                iframeSrc:`${API.xhxdcrossPath}systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
+            })
+            return
+        }
+
+
+        if(record.type=='PRODUCT_SERVICE_FEE_CONFIRM'||record.type=='PRODUCT_SERVICE_FEE_SETTLE'||record.type=='INVESTOR_CONFIRM_UPDATE'||record.type=='PRODUCT_CONTRACT_ADD'||record.type=='PRODUCT_CONTRACT_END'||record.type=='SUBSCRIPTION_CASHING'){
+            //星沃跨系统审批
+            this.setState({
+                showToggle:5,
+                iframeSrc:`${API.starWalcrossPath}systemVerify?id=${record.businessPrimaryKey}&processId=${record.processId}&type=${record.type}`
+            })
+            return
+        }
+
+
+
+
         this.$DetailRecords.getList(record.processId);//获取审批记录
         this.setState({
             rowData:record,
@@ -646,6 +672,14 @@ class WaitDone extends Component {
             showToggle:2
         })
     }
+    closeIframe=()=>{
+        this.setState({
+            showToggle:1,
+            iframeSrc:''
+        })
+        this.getList();
+    }
+
     getContractDetail= record =>{
         API.GET('/znd/v1/contract/apply/detail',{contractNo:record.businessNo}).then((res)=>{
             if(res.code === '000000'){
@@ -1004,6 +1038,13 @@ class WaitDone extends Component {
                         <Button className="goldBtn" onClick={this.closePayVerifyDetail}>关 闭</Button>
                     </div>
                 </div>
+
+
+                        
+                <div className="fullScreenModal" style={{display:`${this.state.showToggle==5?'':'none'}`}}>
+                      <iframe id="iframe" src={this.state.iframeSrc}  width="100%" height={1000} frameborder="0"></iframe>
+                </div>
+
                 <Modal title="审批记录" forceRender width={960} visible={this.state.modalVisible}  onCancel={this.closeVisible} footer={[
                     <Button className="goldBtn" onClick={this.closeVisible}>关闭</Button>
                 ]}>
