@@ -275,9 +275,13 @@ class ProjectApply extends Component {
         }
         API.GET(apiDetailPath, {projectNo: record.projectNo}).then(async res => {
             if (res.code == '000000') {
+                let tt =  res.data;
+                tt.projectPermissionRange = res.data.projectBaseDTO.projectPermissionRange;
+                tt.declareType= res.data.projectBaseDTO.declareType;
                 this.setState({
-                    detailMsg: res.data
+                    detailMsg: tt
                 }, () => {
+                    console.log(this.state.detailMsg.projectBaseDTO);
                     if (record.type === 'ALLOTMENT') {
                         this.$ProjectDetail.initAllotmentTab('projectList', record);
                     }
@@ -501,7 +505,7 @@ class ProjectApply extends Component {
                             <p className="fullScreenTitle">
                                 <span>审批记录</span>
                                 <span style={{float: 'right'}}>
-                                    {
+                                    {   
                                         (isHaveReportAuth('项目审批表（控股）') && this.state.detailMsg.projectPermissionRange == 'JT_RANGE' && this.state.JTreport) ?
                                             <a className="goldLink" target="blank"
                                                href={this.state.JTreport}>项目审批表（控股） </a> : null

@@ -5,7 +5,11 @@ import * as API from '@/api/index';
 import '@/assets/css/public.scss';
 import {filterThousands} from '@public/';
 import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx';
-
+import ObligatoryRightDetailBasic from "@/components/obligatory/detail/obligatoryRightDetailBasic";
+import DisposalRepayDetail from "@/components/obligatory/disposal/detail/disposalRepayDetail";
+import DisposalLiquidateDetail from "@/components/obligatory/disposal/detail/disposaLiquidateDetail";
+import DisposalWriteOffDetail from "@/components/obligatory/disposal/detail/disposalWriteOffDetail";
+import TransDetail from "@/components/obligatory/trans/detail/transDetail";
 class DisposalRecord extends Component {
     state = {
         defaultColumns: [
@@ -49,7 +53,7 @@ class DisposalRecord extends Component {
                     return (
                         <Row>
                             <Button type="link" className="goldLink" size="small"
-                                    onClick={() => this.openModal(record.processId)}>查看</Button>
+                                    onClick={() => this.openModal(record)}>查看</Button>
                         </Row>
                     );
                 }
@@ -61,9 +65,11 @@ class DisposalRecord extends Component {
         pageSize: 10,
         pageNum: 1,
         rowData: {},
+        record:{},
+        detail:{},
         isModalVisible: false
     };
-
+    
     componentDidMount() {
         this.props.onRef && this.props.onRef(this);
     }
@@ -101,20 +107,53 @@ class DisposalRecord extends Component {
     pageChange = page => {
         this.setState({pageNum: page}, () => this.getList());
     };
-    openModal = (processId) => {
-        if(processId) {
+    openModal = (obj) => {
+        if(obj.processId) {
             this.setState({isModalVisible: true}, () => {
-                this.$WorkFlowRd.getList(processId);
+                this.$WorkFlowRd.getList(obj.processId);
             });
         } else {
             message.info('该条处置记录不存在审批流程')
         }
+
+        this.getDetail(obj).then((detail) => {
+            this.setState({record:obj})
+            if (detail) {
+                // OBLIGOR_
+                if (obj.operationType === 'ADD' || obj.operationType === 'UPDATE' || obj.operationType === 'REPAY_CONFIRM' || obj.operationType === 'SINGLE_LIQUIDATE' || obj.operationType === 'WRITE_OFF') {
+                    //资产包新建/信息变更、单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
+                    this.setState({detail: detail});
+                } else if (obj.operationType === 'TRANS') {//单户债权转让
+                    this.$TransDetail.init(detail);
+                }
+            }
+        });
+
+    };
+    getDetail = (record) => {
+        let url = '';
+        let params = {applyId: record.id};
+         if (record.operationType === 'ADD' || record.operationType === 'UPDATE' || record.operationType === 'REPAY_CONFIRM' || record.operationType === 'SINGLE_LIQUIDATE' || record.operationType === 'WRITE_OFF') {
+            //单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
+            url = `/${API.ApiPath}/v1/obligor/apply/detail`;
+        } else if (record.operationType === 'TRANS') {//单户债权转让
+            url = `/${API.ApiPath}/v1/obligor/trans/apply/detail`;
+        }
+        return API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                return res.data;
+            } else {
+                message.error(res.msg);
+            }
+        });
     };
     closeModal = () => {
         this.setState({isModalVisible: false});
     };
 
     render() {
+        let record = this.state.record || {};
+        let detail = this.state.detail || {};
         return (
             <div>
                 <Row style={{padding: '20px 0'}}>
@@ -143,6 +182,28 @@ class DisposalRecord extends Component {
                        onCancel={this.closeModal} className="moDalF4bg"
                        footer={[<Button className="goldBtn" onClick={this.closeModal}
                                         maskClosable={false}>关闭</Button>]}>
+                      <div style={{background:'#fff',padding:'20px'}}>
+                        {/*单户债权新建/修改*/
+                            (record.operationType === 'ADD' || record.operationType === 'UPDATE') &&
+                            <ObligatoryRightDetailBasic record={detail}/>
+                        }                       
+                        {/*单户债权回款确认*/
+                            record.operationType === 'REPAY_CONFIRM' &&
+                            <DisposalRepayDetail record={detail}/>
+                        }
+                        {/*单户债权单户清收*/
+                            record.operationType === 'SINGLE_LIQUIDATE' &&
+                            <DisposalLiquidateDetail record={detail}/>
+                        }
+                        {/*单户债权销账*/
+                            record.operationType === 'WRITE_OFF' &&
+                            <DisposalWriteOffDetail record={detail}/>
+                        }
+                        {/*单户债权转让*/
+                            record.operationType === 'TRANS' &&
+                            <TransDetail onRef={ref => this.$TransDetail = ref} showType="approval"/>
+                        }
+                        </div>
                     <WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/>
                 </Modal>
             </div>
