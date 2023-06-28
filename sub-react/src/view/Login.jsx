@@ -101,7 +101,7 @@ export default class Login extends Component {
 			  login_type: 'CorpApp',
 			  appid: 'wwbf3d667dc5365208',
 			  agentid: '1000024',
-			  redirect_uri: 'credit-test.znjf33.com:19091',
+			  redirect_uri: 'http://credit-test.znjf33.com:19091',
 			  state: 'loginState',
 			  redirect_type: 'callback',
 			},
