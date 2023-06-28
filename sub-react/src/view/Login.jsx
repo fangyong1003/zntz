@@ -9,10 +9,10 @@ import pwdhide from '@assets/image/pwdhide.png'
 import validCode from '@assets/image/validCode.png'
 import resetSuccess from '@assets/image/resetSuccess.png'
 import '@assets/css/login.scss'
+import * as ww from '@wecom/jssdk'
 import { Tabs, Form, Input, Steps, message } from 'antd';
 const { TabPane } = Tabs;
 const { Step } = Steps;
-
 export default class Login extends Component {
 	constructor(...props){
 		super(...props)
@@ -40,6 +40,7 @@ export default class Login extends Component {
 	}
 	componentDidUpdate(){//添加事件
 		document.addEventListener('keyup',this.keyUp);
+		this.fetchData()
 	}
 	componentWillUnmount(){//移除事件
 		document.removeEventListener('keyup',this.keyUp);
@@ -57,6 +58,10 @@ export default class Login extends Component {
 			pwdEqualError:'',
 		})
 	}
+	fetchData=()=>{
+		this.initQrcode();
+	}
+
 	getCode = () => {
 		if(this.state.phones==''){
 			return
@@ -88,6 +93,29 @@ export default class Login extends Component {
 			}
 		})
 	}
+	initQrcode = (data) => {
+		//实例化对象，挂载到页面，这里返回的就是二维码
+		ww.createWWLoginPanel({
+			el: '#ww_login',
+			params: {
+			  login_type: 'CorpApp',
+			  appid: 'wwbf3d667dc5365208',
+			  agentid: '1000024',
+			  redirect_uri: 'credit-test.znjf33.com:19091',
+			  state: 'loginState',
+			  redirect_type: 'callback',
+			},
+			onCheckWeComLogin({ isWeComLogin }) {
+			  console.log(isWeComLogin)
+			},
+			onLoginSuccess({ code }) {
+			  console.log({ code })
+			},
+			onLoginFail(err) {
+			  console.log(err)
+			},
+		  })
+	 };
 	getCodes = () => {
 		if(this.state.email==''){
 			return
@@ -433,6 +461,7 @@ export default class Login extends Component {
 		if(this.state.islogin){
 			return (
 				<div className='loginOuter'>
+
 					<div className='outer'>
 						<div className='loginLeft'>
 							<img src={loginLogo}/>
@@ -460,7 +489,7 @@ export default class Login extends Component {
 									</div>
 								</TabPane>
 								<TabPane tab="快捷登录" key="2">
-									<div className="loginForm">
+									{/* <div className="loginForm">
 										<p className="userIcon">
 											<img src={userPhone}/>
 											<input placeholder="手机号" value={this.state.phones} onChange={this.phoneschange}/>
@@ -477,7 +506,11 @@ export default class Login extends Component {
 										<p>
 											<button onClick={this.codeLogin} className={(this.state.phones=='' || this.state.code=='')?'disabledBtn':''} onKeyUp={e=>this.keyUp(e)}>登录</button>
 										</p>
-									</div>
+									</div> */}
+									<div
+										style={{ height: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+										id="ww_login"
+									></div>
 								</TabPane>
 							</Tabs>
 						</div>
