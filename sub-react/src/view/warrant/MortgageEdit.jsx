@@ -329,7 +329,7 @@ export default class MortgageEdit extends Component{
                     </Form.Item>
                 </Col>
                 <Col xl={{span:8}} lg={{span:12}}>
-                    <Form.Item label="在建建筑抵押：" name="constructionTag" rules={[{ required: true, message: '不能为空' }]}>
+                    <Form.Item label="在建⼯程抵押：" name="constructionTag" rules={[{ required: true, message: '不能为空' }]}>
                         <Select onChange={this.buildingChange}>
                             {
                                 (this.state.constructionOption||[]).map(item=><Option value={item.value} key={item.value}>{item.label}</Option>)
@@ -488,7 +488,7 @@ export default class MortgageEdit extends Component{
                             {fields.map((field,index) => (
                                 <>
                                     <Col span={8} style={{marginTop:20}}>
-                                        <Form.Item key={field.key} label="权利证书号：" name={[field.name, 'houseCertificateNo']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                                        <Form.Item key={field.key} label="权利证书号：" name={[field.name, 'houseCertificateNo']}>
                                             <Input placeholder="请输入"/>
                                         </Form.Item>
                                     </Col>
@@ -501,7 +501,7 @@ export default class MortgageEdit extends Component{
                                     </Col>
                                     <Col span={8} style={{marginTop:20}}></Col>
                                     <Col span={8}>
-                                        <Form.Item key={field.key} label="房屋所有权人：" name={[field.name, 'ownerCustomerNo']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                                        <Form.Item key={field.key} label="房屋所有权人：" name={[field.name, 'ownerCustomerNo']}>
                                         <Select showSearch filterOption={false} onSearch={value=>this.getCurOptions(value,index,1)} allowClear={true}>
                                             {
                                                 (this.state.houseCurOption[index]||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
@@ -520,7 +520,7 @@ export default class MortgageEdit extends Component{
                                     {
                                         (this.state.isOwnerArr[index]==true&&(this.state.isOwnerArr[index]!=undefined&&this.state.isOwnerArr[index]!=false)&&(this.state.isOwnerArr[index]!=''&&this.state.isOwnerArr[index]!=false))?
                                         <Col span={24}>
-                                            <Form.Item label="共有人名称："  key={field.key} name={[field.name, 'coOwner']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null} className="multipleSelect">
+                                            <Form.Item label="共有人名称："  key={field.key} name={[field.name, 'coOwner']} className="multipleSelect">
                                                 <Select showSearch filterOption={false} onSearch={value=>this.getCurOptions(value,index,2)} mode="multiple">
                                                     {
                                                         (this.state.houseCustomerOption[index]||[]).map(item=><Option value={item.customerNo} key={item.customerNo}>{item.name}</Option>)
@@ -531,21 +531,21 @@ export default class MortgageEdit extends Component{
                                         </Col>:null
                                     }
                                     <Col span={8}>
-                                        <Form.Item key={field.key} label="用途：" name={[field.name, 'housePurpose']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                                        <Form.Item key={field.key} label="用途：" name={[field.name, 'housePurpose']}  >
                                             <Input placeholder="请输入"/>
                                         </Form.Item>
                                     </Col>
                                     <Col span={8}>
-                                        <Form.Item key={field.key} label="建筑面积：" name={[field.name, 'houseArea']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                                        <Form.Item key={field.key} label="建筑面积：" name={[field.name, 'houseArea']} >
                                             <Input placeholder="请输入" suffix="m²"/>
                                         </Form.Item>
                                     </Col>
                                     <Col span={8}></Col>
                                     <Col span={24} className="oneline">
-                                        <Form.Item label="房屋坐落：" name={[field.name, 'houserAddress']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                                        <Form.Item label="房屋坐落：" name={[field.name, 'houserAddress']} >
                                             <Cascader options={regionData} placeholder="请选择"/>
                                         </Form.Item>
-                                        <Form.Item style={{marginLeft:20,width:530}} name={[field.name, 'houseAddressDetail']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                                        <Form.Item style={{marginLeft:20,width:530}} name={[field.name, 'houseAddressDetail']}>
                                             <Input placeholder="详细地址：如道路、门牌号、小区、楼栋号、单元室等" style={{width:'100%'}}/>
                                         </Form.Item>
                                     </Col>
@@ -557,7 +557,7 @@ export default class MortgageEdit extends Component{
                                     {
                                         this.state.isSamelandArr[index]!=true?
                                             <Col span={24}>
-                                                <Form.Item label="权证：" className='marginC' name={[field.name, 'houseCertificateReport']} rules={this.state.houseRequired==true?[{ required: true, message: '不能为空' }]:null}>
+                                                <Form.Item label="权证：" className='marginC' name={[field.name, 'houseCertificateReport']} >
                                                     <Upload action={`/${API.ApiPath}/v1/upload/file`} fileList={this.state.fileList4[index]} onChange={info=>fileChange4(info,index)} onPreview={handlePreview} multiple listType="picture-card">
                                                         {this.state.fileList4.length >= 10 ? null : <PlusOutlined/>}
                                                     </Upload>

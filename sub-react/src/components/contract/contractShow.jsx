@@ -102,7 +102,7 @@ class ContractShow extends Component {
             }
          </tr>
 		 <tr>
-           <td className={styles.oddNum}>合同预签订日期</td>
+           <td className={styles.oddNum}>合同拟签订⽇期</td>
            <td className={styles.contentTd}>{ot.signTime}</td>
            <td className={styles.oddNum}>合同附件</td>
            <td className={styles.contentTd}>
