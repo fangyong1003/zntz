@@ -23,7 +23,7 @@ class AllotmentDetail extends Component {
             {key: '1', formLabel: '尽调报告', formName: 'dueDiligenceReport', node: projectBaseDTO},
             {key: '2', formLabel: '项目资料', formName: 'projectMaterialReport', node: projectBaseDTO},
             {key: '3', formLabel: '补充资料', formName: 'supplementInfo', node: projectAllotmentDetailsDTO},
-            {key: '4', formLabel: '配置人资料', formName: 'configInfo', node: projectAllotmentDetailsDTO},
+            {key: '4', formLabel: '配资人资料', formName: 'configInfo', node: projectAllotmentDetailsDTO},
             {key: '5', formLabel: '债权持有人资料', formName: 'debtOwnerInfo', node: projectAllotmentDetailsDTO},
             {key: '6', formLabel: '其他资料', formName: 'otherReport', node: projectBaseDTO}
         ];
