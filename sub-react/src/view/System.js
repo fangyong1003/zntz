@@ -217,6 +217,10 @@ class System extends Component {
 	});
   }
 
+  go =(item)=>{
+	window.open(`${item.url}?token=${window.localStorage.accessToken}`,'_blank')
+  }
+
   	render(){
 		const menu = (
 			<Menu onClick={this.onClick}>
@@ -264,17 +268,19 @@ class System extends Component {
 							</span>
 								<img src={LogoImg} style={{width:142,height:30,marginLeft:'30px'}}/>
 							</div>
-							<Popover placement="bottom" content={content} title={null}   visible={this.state.visible} trigger="hover"  onVisibleChange={this.changes}>
-									{
-										this.state.visible?<img src={elliseb} />:<img src={ellise} />
-									}
-							</Popover >
-							<Dropdown overlay={menu}>
-								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
-									<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
-									<span style={{width: '0',height: '0',borderLeft: '4px solid transparent',borderRight: '4px solid transparent',borderTop: '8px solid #fff',marginTop:'20px',position: 'relative',top: '14px',marginLeft: '5px',}}></span>
-								</a>
-							</Dropdown>
+							<div>
+								<Popover placement="bottom" content={menu} title={null}   visible={this.state.visible} trigger="hover"  onVisibleChange={this.changes}>
+										{
+											this.state.visible?<img src={elliseb}  style={{marginRight:'15px'}}/>:<img src={ellise} style={{marginRight:'15px'}}/>
+										}
+								</Popover >
+								<Dropdown overlay={menu}>
+									<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
+										<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
+										<span style={{width: '0',height: '0',borderLeft: '4px solid transparent',borderRight: '4px solid transparent',borderTop: '8px solid #fff',marginTop:'20px',position: 'relative',top: '14px',marginLeft: '5px',}}></span>
+									</a>
+								</Dropdown>
+							</div>
 						</div>
 					</Header>
 					<Layout>
