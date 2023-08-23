@@ -140,7 +140,7 @@ class System extends Component {
 				pwdVisible:true
 			})
 		}else if(key==3){//登出
-			API.GET('/sys/v1/login/logout').then(res=>{
+			API.GET('/common/sys/v1/login/logout').then(res=>{
 				if(res.code=='000000'){
 					this.props.history.push('/login')
 					window.localStorage.clear();
@@ -157,7 +157,7 @@ class System extends Component {
 	}
 	submitPwd = async () => {
 		const values = await this.formRef.current.validateFields();
-		API.GET('/sys/v1/operator/pwd/reset',values).then(res=>{
+		API.GET('/common/sys/v1/operator/pwd/reset',values).then(res=>{
 			if(res.code=='000000'){
 				this.props.history.push('/login')
 				window.localStorage.clear();

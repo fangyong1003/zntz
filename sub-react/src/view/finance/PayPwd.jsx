@@ -20,7 +20,7 @@ class PayPwd extends Component {
     }
 	submitPwd = async () => {
 		const values = await this.formRef.current.validateFields();
-		API.GET('/sys/v1/operator/transaction/pwd/reset',{
+		API.GET('/common/sys/v1/operator/transaction/pwd/reset',{
             newPwd:md5(values.newPwd),
             confirmPwd:md5(values.renewPass),
             token:this.state.resToken,
@@ -36,7 +36,7 @@ class PayPwd extends Component {
 	}
     validCode = async () => {
 		const values = await this.formRefs.current.validateFields();
-		API.GET('/sys/v1/operator/transaction/check/code',values).then(res=>{
+		API.GET('/common/sys/v1/operator/transaction/check/code',values).then(res=>{
 			if(res.code=='000000'){
                 this.setState({
                     process:2,
@@ -56,7 +56,7 @@ class PayPwd extends Component {
 			return
 		}
 		let seconds = 60
-		API.GET('/sys/v1/login/code',{phone:userInfo.mobile,codeType:2,}).then(res=>{
+		API.GET('/common/sys/v1/login/code',{phone:userInfo.mobile,codeType:2,}).then(res=>{
 			if(res.code==='000000'){
 				let timer = setInterval(()=>{
 					if(seconds>0){

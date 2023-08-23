@@ -19,9 +19,15 @@ import FinanceDetail from '@view/finance/FinanceDetail.jsx'//用款信息
 import PayDetail from '@view/finance/PayDetail.jsx'//支付信息
 import PayVerifyDetail from '@view/finance/PayVerifyDetail.jsx'//支付审批记录
 import ContractShow from '@/components/contract/contractShow.jsx'//合同信息
-
-
 import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx'
+import AssetPackageDetailBasic from "@/components/assets/assetPackageDetailBasic"; //资产包新建/修改
+import ObligatoryRightDetailBasic from "@/components/obligatory/detail/obligatoryRightDetailBasic"; //单户债权新建/修改
+import WarrantDetail from "@/components/warrant/detail/warrantDetail";  //不良资产担保品
+import DisposalRepayDetail from "@/components/obligatory/disposal/detail/disposalRepayDetail"; //单户债权回款确认
+import DisposalLiquidateDetail from "@/components/obligatory/disposal/detail/disposaLiquidateDetail";//单户债权单户清收
+import DisposalWriteOffDetail from "@/components/obligatory/disposal/detail/disposalWriteOffDetail";//单户债权销账
+import TransDetail from "@/components/obligatory/trans/detail/transDetail";//单户债权转让
+import WorkLogDetail from "@/components/worklog/workLogDetail";//工作日志/工作简报新增
 
 import * as API from '@api/index'
 import { CaretDownOutlined, CaretUpOutlined } from '@ant-design/icons';
@@ -126,6 +132,10 @@ class WaitDone extends Component {
         JTreport:'',
         recordReport:'',
         noticeReport:'',
+        allotmentTab: '1',
+        projectSupplementMsg: [],
+        assetsDetail: {},
+        workLogDetail: {}
     }
 	UNSAFE_componentWillMount(){
         this.getTypeList();
@@ -202,7 +212,6 @@ class WaitDone extends Component {
             type:'',
             customerName:'',
             searchName:'',
-            type:'',
             applyName:'',
             startDate:'',
             endDate:'',
@@ -249,12 +258,16 @@ class WaitDone extends Component {
             JTreport:'',
             noticeReport:'',
         },async ()=>{
-            if(record.type=='PROJECT_APPROVAL'||record.type=='PROJECT_OVER_APPROVAL'||record.type=='PROJECT_REPAYMENT_APPROVAL'){// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
-                await this.$ProjectDetail.resetTabKey();
-                this.setState({
-                    parentState:this.$ProjectDetail.state
-                })
-                if(record.type=='PROJECT_APPROVAL'){
+            if(record.type=='PROJECT_APPROVAL'||record.type=='PROJECT_OVER_APPROVAL'||record.type=='PROJECT_REPAYMENT_APPROVAL' || record.type==='PROJECT_ALLOTMENT'){// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
+                if(record.type!=='PROJECT_ALLOTMENT') {
+                    await this.$ProjectDetail.resetTabKey();
+                    this.setState({
+                        parentState:this.$ProjectDetail.state
+                    })
+                } else {
+                    this.getSupplementList(record);
+                }
+                if(record.type=='PROJECT_APPROVAL'||record.type==='PROJECT_ALLOTMENT'){
                     this.downRecord();
                     this.downReport();
                     this.downNote();
@@ -269,6 +282,11 @@ class WaitDone extends Component {
                 this.getTransferCrmDetail(record);
                 break;
             case 'PROJECT_APPROVAL': case 'PROJECT_OVER_APPROVAL': case 'PROJECT_REPAYMENT_APPROVAL':// 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
+            case 'PROJECT_ALLOTMENT': //项目新增（不良资产业务）
+            case 'PROJECT_PA_REPAYMENT': // 项目配资还款
+            case 'PROJECT_PA_EXTENSION': // 项目配资展期
+            case 'PROJECT_PA_ACQUISITION': // 项目配资转自营
+            case 'PROJECT_PA_OVER': // 项目配资转结清
                 this.getProjectDetail(record);
                 this.getRepayDetail(record);
                 this.getFinanceDetail(record);
@@ -290,12 +308,35 @@ class WaitDone extends Component {
             case 'CONTRACT_APPROVAL':// 合同信息
                 this.getContractDetail(record);
                 break;
+            case 'ASSETS_PACKAGE_ADD': // 资产包新增
+            case 'ASSETS_PACKAGE_UPDATE': //资产包信息变更
+            case 'OBLIGOR_ADD': // 单户债权新增
+            case 'OBLIGOR_UPDATE': //单户债权信息变更
+            case 'OBLIGOR_REPAY_CONFIRM': // 单户债权回款确认
+            case 'OBLIGOR_SINGLE_LIQUIDATE': //单户债权单户清收
+            case 'OBLIGOR_WRITE_OFF': // 单户债权销账
+            case 'OBLIGOR_TRANS': // 单户债权转让
+            case 'OBLIGOR_WARRANT_ADD': // 抵质押担保新增
+            case 'OBLIGOR_WARRANT_UPDATE': //抵质押担保信息变更
+                this.getAssetsDetail(record);
+                break;
+            case 'WORK_LOG_ADD': // 工作日志新增
+            case 'WORK_BRIEFING_ADD': //工作简报新增
+                this.getWorkDetail(record);
+                break;
         }
     }
     closeModal = () =>{
+        if (this.state.showToggle === 2 && this.getAllotment(this.state.rowData.type)) {//查看关闭
+            this.$ProjectDetail.resetAllotmentTab();
+        }
         this.setState({
             showToggle:1,
             rowData:'',
+            allotmentTab: '1',
+            projectSupplementMsg: [],
+            assetsDetail: {},
+            workLogDetail: {}
         })
     }
     getCrmDetail = record => {
@@ -435,6 +476,9 @@ class WaitDone extends Component {
                 apiDetailPath = `/${API.ApiPath}/v1/project/details/apply/securities/fund`;
                 break
         }
+        if(record.type !== 'PROJECT_APPROVAL' && record.type !== 'PROJECT_REPAYMENT_APPROVAL' && record.type !== 'PROJECT_OVER_APPROVAL') {
+            apiDetailPath = this.getAllotmentUrl(record.type);
+        }
 		API.GET(apiDetailPath,{
 			projectApplyId:record.businessPrimaryKey,
 		}).then(res=>{
@@ -442,6 +486,10 @@ class WaitDone extends Component {
                 this.$DetailRecords.getList(res.data.processId);
                 this.setState({
                     projectDetailMsg:res.data,
+                }, () => {
+                    if (this.getAllotment(record.type)) {
+                        this.$ProjectDetail.initAllotmentTab('projectVerify');
+                    }
                 })
 			}else{
                 this.setState({
@@ -641,6 +689,92 @@ class WaitDone extends Component {
             }
         })
     }
+    getAllotment = (type) => {//不良资产
+        return type === 'PROJECT_ALLOTMENT' || type === 'PROJECT_PA_REPAYMENT' || type === 'PROJECT_PA_EXTENSION' || type === 'PROJECT_PA_ACQUISITION' || type === 'PROJECT_PA_OVER' ;
+    };
+    getAllotmentUrl = (type) => {
+        let apiDetailPath = '';
+        switch (type) {
+            case 'PROJECT_ALLOTMENT'://项目新增（不良资产业务）
+            case 'PROJECT_PA_REPAYMENT'://项目配资还款
+            case 'PROJECT_PA_EXTENSION'://项目配资展期
+            case 'PROJECT_PA_OVER'://项目配资转结清
+                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/apply`;
+                break;
+            case 'PROJECT_PA_ACQUISITION'://配资转自营
+                apiDetailPath = `/${API.ApiPath}/v1/project/allotment/details/acquisition/apply`;
+                break;
+        }
+        return apiDetailPath;
+    };
+    allotmentDetailTabChange = (activeKey) => {
+        this.setState({allotmentTab: activeKey}, () => {
+            if (activeKey === '1') {
+                this.$DetailRecords.getList(this.state.rowData.processId);
+            }
+        });
+    }
+    getSupplementList = (record) => {//补充信息
+        API.POST(`/${API.ApiPath}/v1/project/details/supplement`, {
+            projectNo: record.businessNo,
+            pageNum: 1,
+            pageSize: 10
+        }).then(res => {
+            if (res.code === '000000') {
+                let data = res.data || {};
+                this.setState({projectSupplementMsg: data.list || []});
+            } else {
+                this.setState({projectSupplementMsg: []});
+            }
+        });
+    };
+    getAssetsDetail = record => {
+        let url = '';
+        let params = {applyId: record.businessPrimaryKey};
+        if (record.type === 'ASSETS_PACKAGE_ADD' || record.type === 'ASSETS_PACKAGE_UPDATE') {//新建、信息变更
+            url = `/${API.ApiPath}/v1/assets/apply/detail`;
+        } else if (record.type === 'OBLIGOR_ADD' || record.type === 'OBLIGOR_UPDATE' || record.type === 'OBLIGOR_REPAY_CONFIRM' || record.type === 'OBLIGOR_SINGLE_LIQUIDATE' || record.type === 'OBLIGOR_WRITE_OFF') {
+            //单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
+            url = `/${API.ApiPath}/v1/obligor/apply/detail`;
+        } else if (record.type === 'OBLIGOR_TRANS') {//单户债权转让
+            url = `/${API.ApiPath}/v1/obligor/trans/apply/detail`;
+        } else if (record.type === 'OBLIGOR_WARRANT_ADD' || record.type === 'OBLIGOR_WARRANT_UPDATE') {//担保品新建/修改
+            url = `/${API.ApiPath}/v1/obligor/warrant/apply/detail`;
+        }
+        API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                let detail = res.data || {};
+                if (detail) {
+                    if (record.type === 'ASSETS_PACKAGE_ADD' || record.type === 'ASSETS_PACKAGE_UPDATE' || record.type === 'OBLIGOR_ADD' || record.type === 'OBLIGOR_UPDATE' || record.type === 'OBLIGOR_REPAY_CONFIRM' || record.type === 'OBLIGOR_SINGLE_LIQUIDATE' || record.type === 'OBLIGOR_WRITE_OFF') {
+                        //资产包新建/信息变更、单户债权新建/修改、单户债权回款确认、单户债权单户清收、单户债权销账
+                        this.setState({assetsDetail: detail});
+                    } else if (record.type === 'OBLIGOR_WARRANT_ADD' || record.type === 'OBLIGOR_WARRANT_UPDATE') {//担保品新建/修改
+                        this.$WarrantDetail.init(detail);
+                    } else if (record.type === 'OBLIGOR_TRANS') {//单户债权转让
+                        this.$TransDetail.init(detail);
+                    }
+                }
+            } else {
+                message.error(res.msg);
+            }
+        });
+    };
+    getWorkDetail = record => {
+        let url = `/${API.ApiPath}/v1/work/log/apply/detail`;
+        let params = {applyId: record.businessPrimaryKey};
+        API.GET(url, params).then((res) => {
+            if (res.code === '000000') {
+                let detail = res.data || {};
+                if (detail) {
+                    this.setState({workLogDetail: detail});
+                    this.$WorkLogDetail.init('workWaitDo');
+                }
+            } else {
+                message.error(res.msg);
+            }
+        });
+    };
+
 	render(){
         //修订记录
         let recordList =[];
@@ -789,8 +923,8 @@ class WaitDone extends Component {
                     }
                     {
                         // 项目信息、项目结束信息、项目还款信息、项目财务信息、项目合同信息
-                        this.state.rowData.type=='PROJECT_APPROVAL'||this.state.rowData.type=='PROJECT_OVER_APPROVAL'||this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'?
-                        <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.projectDetailMsg} repayMsg={this.state.projectRepayMsg} financeMsg={this.state.projectFinanceMsg} contractMsg={this.state.ProjectContractMsg} overMsg={this.state.projectOverMsg} listType="projectList"/>:null
+                        (this.state.rowData.type=='PROJECT_APPROVAL'||this.state.rowData.type=='PROJECT_OVER_APPROVAL'||this.state.rowData.type=='PROJECT_REPAYMENT_APPROVAL'|| this.getAllotment(this.state.rowData.type))?
+                        <ProjectDetail onRef={(ref)=>{this.$ProjectDetail=ref}} parentFun={this.changeTabState} detailMsg={this.state.projectDetailMsg} repayMsg={this.state.projectRepayMsg} financeMsg={this.state.projectFinanceMsg} contractMsg={this.state.ProjectContractMsg} overMsg={this.state.projectOverMsg}  supplementMsg={this.state.projectSupplementMsg} listType="projectList" allotmentDetailTabChange={activeKey => this.allotmentDetailTabChange(activeKey)}/>:null
                     }
                     {
                         // 担保信息、担保解除信息
@@ -831,13 +965,46 @@ class WaitDone extends Component {
                         // 合同信息
                         this.state.rowData.type=='CONTRACT_APPROVAL'?<ContractShow column={this.state.contractDetail}/>:null
                     }
+                    {/*资产包新建/修改*/
+                        (this.state.rowData.type === 'ASSETS_PACKAGE_ADD' || this.state.rowData.type === 'ASSETS_PACKAGE_UPDATE') &&
+                        <AssetPackageDetailBasic record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权新建/修改*/
+                        (this.state.rowData.type === 'OBLIGOR_ADD' || this.state.rowData.type === 'OBLIGOR_UPDATE') &&
+                        <ObligatoryRightDetailBasic record={this.state.assetsDetail}/>
+                    }
+                    {/*担保品新建/修改*/
+                        (this.state.rowData.type === 'OBLIGOR_WARRANT_ADD' || this.state.rowData.type === 'OBLIGOR_WARRANT_UPDATE') &&
+                        <WarrantDetail onRef={ref => this.$WarrantDetail = ref} showType="warrantApproval"/>
+                    }
+                    {/*单户债权回款确认*/
+                        this.state.rowData.type === 'OBLIGOR_REPAY_CONFIRM' &&
+                        <DisposalRepayDetail record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权单户清收*/
+                        this.state.rowData.type === 'OBLIGOR_SINGLE_LIQUIDATE' &&
+                        <DisposalLiquidateDetail record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权销账*/
+                        this.state.rowData.type === 'OBLIGOR_WRITE_OFF' &&
+                        <DisposalWriteOffDetail record={this.state.assetsDetail}/>
+                    }
+                    {/*单户债权转让*/
+                        this.state.rowData.type === 'OBLIGOR_TRANS' &&
+                        <TransDetail onRef={ref => this.$TransDetail = ref} showType="approval"/>
+                    }
+                    {/*工作日志/工作简报新增*/
+                        (this.state.rowData.type === 'WORK_LOG_ADD' || this.state.rowData.type === 'WORK_BRIEFING_ADD') &&
+                        <WorkLogDetail onRef={ref => this.$WorkLogDetail = ref}
+                                       record={this.state.workLogDetail}/>
+                    }
                     <div className="FuscreenFooter">
                         <Button className="goldBtn" onClick={this.closeModal}>关 闭</Button>
                     </div>
                     <p className="fullScreenTitle">
                         <span>审批记录</span>
                         {
-                            this.state.rowData.type=='PROJECT_APPROVAL'&&this.state.projectDetailMsg.processTaskType=='END_NODE'?
+                            (this.state.rowData.type=='PROJECT_APPROVAL' || this.state.rowData.type=='PROJECT_ALLOTMENT')&&this.state.projectDetailMsg.processTaskType=='END_NODE'?
                             <span style={{float:'right'}} >
                                 {
                                     (isHaveReportAuth('项目审批表（控股）')&&this.state.projectDetailMsg.projectPermissionRange=='JT_RANGE'&&this.state.JTreport)?<a className="goldLink" target="blank" href={this.state.JTreport}>项目审批表（控股） </a>:null

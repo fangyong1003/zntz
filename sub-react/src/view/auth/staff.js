@@ -174,7 +174,7 @@ class Staff extends Component {
 	}
 
   sets =(status,id) =>{
-    API.GET('/sys/v1/operator/enable',{operatorId:id,enable:status}).then((res)=>{
+    API.GET('/common/sys/v1/operator/enable',{operatorId:id,enable:status}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -184,7 +184,7 @@ class Staff extends Component {
   }
 
   delt =(id) =>{
-    API.GET('/sys/v1/operator/delete',{id:id}).then((res)=>{
+    API.GET('/common/sys/v1/operator/delete',{id:id}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -194,7 +194,7 @@ class Staff extends Component {
   }
 
   resetPass = (id)=>{
-    API.GET('/sys/v1/operator/reset/pwd',{id:id}).then((res)=>{
+    API.GET('/common/sys/v1/operator/reset/pwd',{id:id}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -207,7 +207,7 @@ class Staff extends Component {
     this.setState({
       loading:true,
     })
-    API.POST('/sys/v1/operator/list',{nameOrPhoneNum:this.state.nameOrPhoneNum,pageNum:this.state.page,pageSize:10}).then((res)=>{
+    API.POST('/common/sys/v1/operator/list',{nameOrPhoneNum:this.state.nameOrPhoneNum,pageNum:this.state.page,pageSize:10}).then((res)=>{
       this.setState({
         loading:false,
       })
@@ -223,7 +223,7 @@ class Staff extends Component {
 	}
 
   getDept = () => {
-    API.POST('/sys/v1/dept/list',{status:-1,searchName:'',pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/common/sys/v1/dept/list',{status:-1,searchName:'',pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           deptOption:res.data.list||[],
@@ -235,7 +235,7 @@ class Staff extends Component {
   }
 
   getRole = () => {
-    API.POST('/sys/v1/role/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
+    API.POST('/common/sys/v1/role/list',{status:0,pageNum:1,pageSize:30}).then((res)=>{
       if(res.code === '000000'){
         this.setState({
           perOption:res.data.list||[],
@@ -275,7 +275,7 @@ class Staff extends Component {
            confirmLoading:true
      });
      if(this.state.title=="新增"){
-       API.POST('/sys/v1/operator/add',fieldsValue).then((res)=>{
+       API.POST('/common/sys/v1/operator/add',fieldsValue).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,
@@ -291,7 +291,7 @@ class Staff extends Component {
         }
       })
      }else{
-       API.POST('/sys/v1/operator/edit',fieldsValue).then((res)=>{
+       API.POST('/common/sys/v1/operator/edit',fieldsValue).then((res)=>{
         if(res.code === '000000'){
           this.setState({
             visible:false,

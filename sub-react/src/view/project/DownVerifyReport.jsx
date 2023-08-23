@@ -9,13 +9,13 @@ import * as API from '@api/index'
 import ProjectLgsWtdk from '@view/project/ProjectLgsWtdk.jsx'
 import ProjectLgsKzz from '@view/project/ProjectLgsKzz.jsx'
 import ProjectLgsKjz from '@view/project/ProjectLgsKjz.jsx'
-
 import ProjectGqFss from '@view/project/ProjectGqFss.jsx'
 import ProjectGqEjdt from '@view/project/ProjectGqEjdt.jsx'
-
 import ProjectZqEjtz from '@view/project/ProjectZqEjtz.jsx'
-
 import ProjectjjZqtz from '@view/project/ProjectjjZqtz.jsx'
+import AllotmentDisposalDetail from "@/components/project/disposal/detail/allotmentDisposalDetail";
+import AllotmentBasic from "@/components/project/detail/allotmentBasic";
+
 const { TextArea } = Input;
 export default class downVerifyReport extends Component {
     submitformRef = React.createRef();
@@ -23,12 +23,33 @@ export default class downVerifyReport extends Component {
         fileList:[],
     }
     componentDidMount(){
-        this.props.onRef(this);
+        this.props.onRef && this.props.onRef(this);
     }
+
+    getAllotmentDisposal = (operationType) => {
+        return operationType === 'ALLOTMENT_REPAY' || operationType === 'PROJECT_PA_EXTENSION' || operationType === 'PROJECT_PA_ACQUISITION' || operationType === 'PROJECT_PA_OVER'
+    };
+    init = () => {
+        let detailMsg = this.props.detailMsg || {}
+        let {projectBaseDTO = {}} = detailMsg;
+        if(this.getAllotmentDisposal(projectBaseDTO.operationType)) {
+            this.$AllotmentDisposalDetail.init()
+        } else {
+            if (projectBaseDTO.typeDetail === 'PA_ACQUISITION') {
+                this.$AllotmentBasic.init(projectBaseDTO);
+            }
+        }
+    };
+
     setReviewRemark = objVal => {
+        let reviewRemark = objVal.reviewRemark
+        let projectBaseDTO = (objVal || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            reviewRemark = projectBaseDTO.reviewRemark
+        }
         this.submitformRef.current.setFieldsValue({
             // reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
-            reviewRemark: objVal.reviewRemark
+            reviewRemark: reviewRemark
         })
     }
     submitForm = async () => {
@@ -45,12 +66,18 @@ export default class downVerifyReport extends Component {
     }
     lookModel = () => {
         let params = new URLSearchParams();
-        params.append("projectApplyId",this.props.detailMsg.id);
+        let projectApplyId = this.props.detailMsg.id
+        let projectBaseDTO = (this.props.detailMsg || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            projectApplyId = projectBaseDTO.id
+        }
+        params.append("projectApplyId",projectApplyId);
         API.downLoad(`/${API.ApiPath}/v1/project/group/report/model`,params)
     }
     render(){
         const detailMsg = this.props.detailMsg || {};
         const parWorkflowData = this.props.workflowData || {};
+        let projectBaseDTO = detailMsg.projectBaseDTO;
         const fileChange = info => {
             if(info.file.status === 'error'){
                 message.error('上传失败')
@@ -97,6 +124,13 @@ export default class downVerifyReport extends Component {
                 {
                     // 证券投资基金
                     detailMsg.typeDetail=='JJ_FUND'?<ProjectjjZqtz details={detailMsg}/>:null
+                }
+                {
+                    //不良资产
+                    projectBaseDTO &&
+                    (projectBaseDTO.type === 'ALLOTMENT' && this.getAllotmentDisposal(projectBaseDTO.operationType) ?
+                    <AllotmentDisposalDetail onRef={ref => this.$AllotmentDisposalDetail = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData}/> :
+                    <AllotmentBasic onRef={ref => this.$AllotmentBasic = ref} details={detailMsg} listType="verifyType" parWorkflowData={parWorkflowData}/>)
                 }
                 <Form ref={this.submitformRef} name="submitFormName" onFinish={this.submitForm} className="common_formStyle accountForm" style={{marginTop:'20px'}}>
                     {

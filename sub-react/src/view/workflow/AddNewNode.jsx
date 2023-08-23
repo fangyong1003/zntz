@@ -131,7 +131,7 @@ export default class AddNewNode extends Component{
         if(obj.value==''||obj.value==undefined){
             return
         }
-		API.GET(`/${API.ApiPath}/v1/approval/operator/role/list`,{
+		API.GET(`/common/sys/v1/operator/role/list`,{
             roleId:obj.value
         }).then(res=>{
             if(res.code=='000000'){
@@ -152,7 +152,7 @@ export default class AddNewNode extends Component{
 		})
     }
 	getRoleList = (index,obj)=>{
-		API.POST(`/${API.ApiPath}/v1/approval/role/list`,{
+		API.POST(`/common/sys/v1/role/list`,{
             status:0,
             companyId:obj.id,
             enablePaging:false,

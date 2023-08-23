@@ -43,7 +43,7 @@ class Menu extends Component {
   }
 
 	getList(){
-			API.GET('/sys/v1/menu/allList').then((res)=>{
+			API.GET('/common/sys/v1/menu/allList').then((res)=>{
 				if(res.code === '000000'){
 					let pp = res.data;
 					pp.map((item) =>{
@@ -115,7 +115,7 @@ class Menu extends Component {
 						 confirmLoading:true
 			 });
        if(this.state.title=="添加菜单"){
-         API.POST('/sys/v1/menu/save',fieldsValue).then((res)=>{
+         API.POST('/common/sys/v1/menu/save',fieldsValue).then((res)=>{
    				if(res.code === '000000'){
    					this.setState({
    						visible:false,
@@ -128,11 +128,11 @@ class Menu extends Component {
    				}
    			})
        }else{
-         API.POST('/sys/v1/menu/edit',fieldsValue).then((res)=>{
+         API.POST('/common/sys/v1/menu/edit',fieldsValue).then((res)=>{
    				if(res.code === '000000'){
    					this.setState({
    						visible:false,
-              confirmLoading:false
+              			confirmLoading:false
    					})
    					message.success('操作成功！');
    					this.getList();
@@ -173,7 +173,7 @@ class Menu extends Component {
 	 		if(tag==1){
         //二级菜单新增
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].id,
+					parentPerms:this.state.list[x].perms,
           isMenu:'1'
 				});
 				this.setState({
@@ -184,7 +184,7 @@ class Menu extends Component {
 			}else if(tag==2){
         //三级菜单新增
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].menuChilds[y].id,
+					parentPerms:this.state.list[x].menuChilds[y].perms,
           isMenu:'0'
 				});
 				this.setState({
@@ -213,25 +213,24 @@ class Menu extends Component {
       this.resets();
 	 		if(tag==1){
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].parentId,
+					parentPerms:this.state.list[x].parentPerms,
 					remark:this.state.list[x].remark,
 					href:this.state.list[x].href,
 					path:this.state.list[x].path,
 					name:this.state.list[x].name,
 					sort:this.state.list[x].sort,
 					isMenu:this.state.list[x].isMenu,
-
 					perms:this.state.list[x].perms,
-          id:this.state.list[x].id,
-          iconCls:this.state.list[x].iconCls,
+          			id:this.state.list[x].id,
+          			iconCls:this.state.list[x].iconCls,
 				});
 				this.setState({
 					treedis:true,
-          isdis:this.state.list[x].isMenu==='1'?false:true
+          			isdis:this.state.list[x].isMenu==='1'?false:true
 				})
 			}else if(tag==2){
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].menuChilds[y].parentId,
+					parentPerms:this.state.list[x].menuChilds[y].parentPerms,
 					remark:this.state.list[x].menuChilds[y].remark,
 					href:this.state.list[x].menuChilds[y].href,
 					path:this.state.list[x].menuChilds[y].path,
@@ -247,7 +246,7 @@ class Menu extends Component {
 				})
 			}else if(tag==3){
 			await	this.formRef.current.setFieldsValue({
-					parentId:this.state.list[x].menuChilds[y].menuChilds[z].parentId,
+					parentPerms:this.state.list[x].menuChilds[y].menuChilds[z].parentPerms,
 					remark:this.state.list[x].menuChilds[y].menuChilds[z].remark,
 					href:this.state.list[x].menuChilds[y].menuChilds[z].href,
 					path:this.state.list[x].menuChilds[y].menuChilds[z].path,
@@ -255,17 +254,17 @@ class Menu extends Component {
 					sort:this.state.list[x].menuChilds[y].menuChilds[z].sort,
 					isMenu:this.state.list[x].menuChilds[y].menuChilds[z].isMenu,
 					perms:this.state.list[x].menuChilds[y].menuChilds[z].perms,
-          id:this.state.list[x].menuChilds[y].menuChilds[z].id
+          			id:this.state.list[x].menuChilds[y].menuChilds[z].id
 				});
 				this.setState({
 					treedis:true,
-          isdis:this.state.list[x].menuChilds[y].menuChilds[z].isMenu==='1'?false:true
+          			isdis:this.state.list[x].menuChilds[y].menuChilds[z].isMenu==='1'?false:true
 				})
 			}
 		}
 
-		del =(id)=>{
-			API.GET('/sys/v1/menu/delete',{menuId:id}).then((res)=>{
+		del =(perms)=>{
+			API.POST('/common/sys/v1/menu/delete',{perms:perms}).then((res)=>{
 				if(res.code === '000000'){
 					message.success('操作成功！');
 					this.getList();
@@ -344,7 +343,7 @@ class Menu extends Component {
                    <span className="btns">
                     <a className="goldLink" onClick={() =>this.edit(1,index)}>编辑</a>
                     <a className="goldLink" onClick={() =>this.adds(1,index)}>添加</a>
-                    <a className="goldLink" onClick={() =>this.del(item.id)}>删除</a>
+                    <a className="goldLink" onClick={() =>this.del(item.perms)}>删除</a>
                    </span>
                    {
                        item.menuChilds.map((secondItem, i) =>
@@ -358,9 +357,9 @@ class Menu extends Component {
                              <span style={{width:'300px'}}>{secondItem.href}</span>
                              <span>{secondItem.remark}</span>
                              <span className="btns">
-															 <a className="goldLink"  onClick={() =>this.edit(2,index,i)}>编辑</a>
-															 <a className="goldLink" onClick={() =>this.adds(2,index,i)}>添加</a>
-															 <a className="goldLink"  onClick={() =>this.del(secondItem.id)}>删除</a>
+							 	<a className="goldLink"  onClick={() =>this.edit(2,index,i)}>编辑</a>
+								<a className="goldLink" onClick={() =>this.adds(2,index,i)}>添加</a>
+								<a className="goldLink"  onClick={() =>this.del(secondItem.perms)}>删除</a>							 
                              </span>
 
                              {
@@ -374,8 +373,8 @@ class Menu extends Component {
                                        <span style={{width:'300px'}}>{thirdItem.href}</span>
                                        <span>{thirdItem.remark}</span>
                                        <span className="btns">
-																				 <a className="goldLink" onClick={() =>this.edit(3,index,i,j)}>编辑</a>
-																				 <a  className="goldLink" onClick={() =>this.del(thirdItem.id)}>删除</a>
+											<a className="goldLink" onClick={() =>this.edit(3,index,i,j)}>编辑</a>
+											<a  className="goldLink" onClick={() =>this.del(thirdItem.perms)}>删除</a>
                                        </span>
                                    </li>
                                 </ul>
@@ -456,7 +455,7 @@ class Menu extends Component {
 								<Form.Item
 									className="columns"
 									label="父级菜单"
-									name="parentId"
+									name="parentPerms"
 									rules={[
 										{
 											required: true,
@@ -482,16 +481,18 @@ class Menu extends Component {
 									name="iconCls"
 								>
 								<Select disabled={this.state.isdis}>
-									  <Select.Option  value="1.png"><MenuIcon  imgSrc={require('@/assets/image/1.png')}  />财务管理</Select.Option>
-                    <Select.Option  value="2.png"><MenuIcon  imgSrc={require('@/assets/image/2.png')}  />担保品管理</Select.Option>
-                    <Select.Option  value="3.png"><MenuIcon  imgSrc={require('@/assets/image/3.png')}  />风险管理</Select.Option>
-                    <Select.Option  value="4.png"><MenuIcon  imgSrc={require('@/assets/image/4.png')}  />工作流管理</Select.Option>
-                    <Select.Option  value="5.png"><MenuIcon  imgSrc={require('@/assets/image/5.png')}  />工作台Icon</Select.Option>
-                    <Select.Option  value="6.png"><MenuIcon  imgSrc={require('@/assets/image/6.png')}  />合同管理</Select.Option>
-                    <Select.Option  value="7.png"><MenuIcon  imgSrc={require('@/assets/image/7.png')}  />客户管理</Select.Option>
-                    <Select.Option  value="8.png"><MenuIcon  imgSrc={require('@/assets/image/8.png')}  />我的事项</Select.Option>
-                    <Select.Option  value="9.png"><MenuIcon  imgSrc={require('@/assets/image/9.png')}  />系统设置</Select.Option>
-                    <Select.Option  value="10.png"><MenuIcon  imgSrc={require('@/assets/image/10.png')}  />项目管理</Select.Option>
+									<Select.Option  value="1.png"><MenuIcon  imgSrc={require('@/assets/image/1.png')}  />财务管理</Select.Option>
+									<Select.Option  value="2.png"><MenuIcon  imgSrc={require('@/assets/image/2.png')}  />担保品管理</Select.Option>
+									<Select.Option  value="3.png"><MenuIcon  imgSrc={require('@/assets/image/3.png')}  />风险管理</Select.Option>
+									<Select.Option  value="4.png"><MenuIcon  imgSrc={require('@/assets/image/4.png')}  />工作流管理</Select.Option>
+									<Select.Option  value="5.png"><MenuIcon  imgSrc={require('@/assets/image/5.png')}  />工作台Icon</Select.Option>
+									<Select.Option  value="6.png"><MenuIcon  imgSrc={require('@/assets/image/6.png')}  />合同管理</Select.Option>
+									<Select.Option  value="7.png"><MenuIcon  imgSrc={require('@/assets/image/7.png')}  />客户管理</Select.Option>
+									<Select.Option  value="8.png"><MenuIcon  imgSrc={require('@/assets/image/8.png')}  />我的事项</Select.Option>
+									<Select.Option  value="9.png"><MenuIcon  imgSrc={require('@/assets/image/9.png')}  />系统设置</Select.Option>
+									<Select.Option  value="10.png"><MenuIcon  imgSrc={require('@/assets/image/10.png')}  />项目管理</Select.Option>
+									<Select.Option  value="11.png"><MenuIcon  imgSrc={require('@/assets/image/11.png')}  />资产管理</Select.Option>
+									<Select.Option  value="12.png"><MenuIcon  imgSrc={require('@/assets/image/12.png')}  />日志管理</Select.Option>
 								</Select>
 							</Form.Item>
 							<Form.Item

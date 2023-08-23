@@ -160,7 +160,16 @@ class CrmShow extends Component {
 							<a target="_blank" style={{marginRight:10}} className="goldLink"  href={it}>其他资料</a>)):''
 						}
 					</td>
+					<td className={`${ot.legalActualConsistent=='1'?'':styles.is_hide} ${styles.oddNum}`}>是否为代理机构</td>
+					<td  className={`${ot.legalActualConsistent=='1'?'':styles.is_hide} ${styles.contentTd}`}>{ot.agencyTag==1 ? '是' : '否'}</td>
 				</tr>
+				{
+					ot.nature === 'EXTERNAL' && ot.legalActualConsistent !== '1' &&
+					<tr>
+						<td className={styles.oddNum}>是否为代理机构</td>
+						<td className={styles.contentTd}>{ot.agencyTag==1 ? '是' : '否'}</td>
+					</tr>
+				}
 				</tbody>
 			  </table>)
 			}else{
@@ -246,7 +255,7 @@ class CrmShow extends Component {
 		}
 		let oo =[];
 		if(pt!=null&&pt.type=='CUSTOMER_NATURE_APPROVAL'){
-	
+
 		}else{
 			oo.push(
 				<table className={`${styles.tableStyle}`}>
@@ -266,10 +275,80 @@ class CrmShow extends Component {
 			)
 		}
 
+		let lawInfo = []
+		let customerLawWrapper = ot.customerLawWrapper || {}
+		if(customerLawWrapper){
+			lawInfo.push(
+				<div>
+					<div className={`FromRow ${styles.titles}`}>律所信息</div>
+					<table className={styles.tableStyle}>
+						<tbody>
+						<tr>
+							<td className={styles.oddNum}>办公地址</td>
+							<td className={styles.contentTd}>{customerLawWrapper.address}</td>
+							<td className={styles.oddNum}>成立时间</td>
+							<td className={styles.contentTd}>{customerLawWrapper.establishTime}</td>
+						</tr>
+						<tr>
+							<td className={styles.oddNum}>执业律师人数</td>
+							<td className={styles.contentTd}>{customerLawWrapper.lawyerNum}</td>
+							<td className={styles.oddNum}>代理区域</td>
+							<td className={styles.contentTd}>{customerLawWrapper.agencyArea}</td>
+						</tr>
+						<tr>
+							<td className={styles.oddNum}>专业领域</td>
+							<td colSpan={3} className={styles.contentTd}>{customerLawWrapper.majorRange}</td>
+						</tr>
+						<tr>
+							<td className={styles.oddNum}>备注</td>
+							<td colSpan={3} className={styles.contentTd}>{customerLawWrapper.remark}</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			)
+		}
+		let lawyerList = [];
+		if(ot.customerLawyerWrappers){
+			ot.customerLawyerWrappers.map((item,i) =>{
+				lawyerList.push(
+					<tr  key={i}>
+						<td>{item.name}</td>
+						<td>{item.phone}</td>
+						<td>{item.remark}</td>
+					</tr>
+				)
+			})
+		}else{
+			lawyerList.push(
+				<tr  key={1}>
+					<td colSpan={3} style={{textAlign:'center'}}>暂无数据</td>
+				</tr>
+			)
+		}
+		let lawyerInfo = <table className={`${styles.tableStyle}`}>
+			<tbody>
+			<tr >
+				<td colSpan={3} className={styles.tabTitle}>主办律师信息</td>
+			</tr>
+			<tr className={styles.titleLine}>
+				<td>律师名称</td>
+				<td>联系电话</td>
+				<td>备注</td>
+			</tr>
+			{lawyerList}
+			</tbody>
+		</table>
 
 		return (
 			<div className={`${styles.applyList}`}>
 				{tt}
+				{
+					ot.nature === 'EXTERNAL' && ot.agencyTag==1 && lawInfo
+				}
+				{
+					ot.nature === 'EXTERNAL' && ot.agencyTag==1 && lawyerInfo
+				}
 				{oo}
 			</div>
 		)

@@ -11,9 +11,14 @@ export default class ManageVerifyDetail extends Component {
         this.props.onRef(this);
     }
     setReviewRemark = objVal => {
+        let reviewRemark = objVal.reviewRemark
+        let projectBaseDTO = (objVal || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            reviewRemark = projectBaseDTO.reviewRemark
+        }
         this.submitformRef.current.setFieldsValue({
             // reviewRemark: BraftEditor.createEditorState(objVal?objVal.reviewRemark:'')
-            reviewRemark: objVal.reviewRemark
+            reviewRemark: reviewRemark
         })
     }
     submitForm = async () => {
@@ -28,7 +33,12 @@ export default class ManageVerifyDetail extends Component {
         await this.submitformRef.current.resetFields();
     }
     downGroupReports = () => {
-        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: this.props.detailMsg.projectNo}).then(res=>{
+        let projectNo = this.props.detailMsg.projectNo
+        let projectBaseDTO = (this.props.detailMsg || {}).projectBaseDTO;
+        if(projectBaseDTO && projectBaseDTO.type === 'ALLOTMENT') {
+            projectNo = projectBaseDTO.projectNo
+        }
+        API.GET(`/${API.ApiPath}/v1/project/group/report/apply`,{projectNo: projectNo}).then(res=>{
             if(res.code=='000000'){
                 window.open(res.data);
             }else{
