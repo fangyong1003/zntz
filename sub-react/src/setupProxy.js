@@ -5,6 +5,7 @@ module.exports = function(app) {
   //172.16.15.210:9600  强
   //172.16.15.207:9600  伟
   //172.16.15.208:9600  东
-  app.use('/sys/', createProxyMiddleware({ target: 'http://znd.test.znjf33.cn:18081',"changeOrigin": true }));//http://172.16.14.16:9500/
-  app.use('/znd/', createProxyMiddleware({ target: 'http://znd.test.znjf33.cn:18081',"changeOrigin": true }));  //http://172.16.14.17:9502/
+  app.use('/sys/', createProxyMiddleware({ target: 'http://znd.test.znjf33.cn',"changeOrigin": true }));//http://172.16.14.16:9500/
+  app.use('/common/', createProxyMiddleware({ target: 'http://znd.test.znjf33.cn',"changeOrigin": true }));//http://172.16.14.16:9500/
+  app.use('/znd/', createProxyMiddleware({ target: 'http://znd.test.znjf33.cn',"changeOrigin": true }));  //http://172.16.14.17:9502/
 };

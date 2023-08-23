@@ -7,11 +7,13 @@ import '../style/index.css';
 import '@assets/css/system.scss';
 import '@assets/css/public.scss';
 import LogoImg from '@assets/image/innerLogo.png'
+import ellise from '@assets/image/ellise.png'
+import elliseb from '@assets/image/elliseb.png'
 import * as API from '@api/index'
 import {  MenuUnfoldOutlined,
   MenuFoldOutlined,} from '@ant-design/icons';
 import Icon from '@ant-design/icons';
-import { Layout, Menu, Dropdown, message, Modal, Button, Card, Form, Row, Col, Input } from 'antd';
+import { Layout, Menu, Dropdown, message, Modal, Button, Card, Form, Row, Col, Input,Popover  } from 'antd';
 
 const { Header, Content, Sider } = Layout;
 const { SubMenu } = Menu;
@@ -30,6 +32,7 @@ class System extends Component {
     formRef = React.createRef()
   	state = {
   			collapsed: false,
+			visible:false,
   			menuTreeNode:[],
   			flag:true,
   			routers:[],
@@ -45,7 +48,7 @@ class System extends Component {
 	}
   componentDidUpdate(){
     if(this.state.flag){
-      API.GET('/sys/v1/menu/list').then((res)=>{
+      API.GET('/common/sys/v1/menu/list').then((res)=>{
         if(res.code === '000000'){
           const pp =this.routerfilter(res.data)
           const menuTreeNode =this.renderTree(pp);
@@ -208,6 +211,12 @@ class System extends Component {
     }
   }
 
+  changes=(flag)=>{
+	this.setState({
+		visible:flag,
+	});
+  }
+
   	render(){
 		const menu = (
 			<Menu onClick={this.onClick}>
@@ -216,6 +225,13 @@ class System extends Component {
 				<Menu.Item key={3}>登出</Menu.Item>
 			</Menu>
 		);
+
+		const content = (
+			<div>
+				<div>西湖小贷</div>
+				<div>星沃</div>
+			</div>
+		)
 		const layouts = {
 			labelCol: { span: 6 },
 			wrapperCol: { span: 16 },
@@ -237,15 +253,22 @@ class System extends Component {
 		// 渲染菜单是需要树状路由结构
 		// 渲染systemRouter是需要平级路由结构的
 		return (
+
 			<>
 				<Layout>
 					<Header className="header">
 						<div className="headeRbox">
-              <div><span >
-                {this.state.collapsed ? <MenuUnfoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}/> : <MenuFoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}></MenuFoldOutlined>}
-              </span>
-              	<img src={LogoImg} style={{width:142,height:30,marginLeft:'30px'}}/>
-              </div>
+							<div>
+								<span >
+								{this.state.collapsed ? <MenuUnfoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}/> : <MenuFoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}></MenuFoldOutlined>}
+							</span>
+								<img src={LogoImg} style={{width:142,height:30,marginLeft:'30px'}}/>
+							</div>
+							<Popover placement="bottom" content={content} title={null}   visible={this.state.visible} trigger="hover"  onVisibleChange={this.changes}>
+									{
+										this.state.visible?<img src={elliseb} />:<img src={ellise} />
+									}
+							</Popover >
 							<Dropdown overlay={menu}>
 								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
 									<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
