@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { withRouter, Switch, Route } from 'react-router-dom';
+import { withRouter} from 'react-router-dom';
 import './App.css';
 import {First} from './routes/index';
 import { ConfigProvider } from 'antd';
