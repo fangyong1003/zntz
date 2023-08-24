@@ -33,6 +33,7 @@ class System extends Component {
   			menuTreeNode:[],
   			flag:true,
   			routers:[],
+			visible:false,
   			infoVisible:false,
   			pwdVisible:false,
         	openKeys:[]
@@ -241,17 +242,27 @@ class System extends Component {
 				<Layout>
 					<Header className="header">
 						<div className="headeRbox">
-              <div><span >
+              <div>
+				<span >
                 {this.state.collapsed ? <MenuUnfoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}/> : <MenuFoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}></MenuFoldOutlined>}
               </span>
               	<img src={LogoImg} style={{width:142,height:30,marginLeft:'30px'}}/>
               </div>
-							<Dropdown overlay={menu}>
+			  <div>
+			  					<Popover placement="bottom" content={menu} title={null}   visible={this.state.visible} trigger="hover"  onVisibleChange={this.changes}>
+										{
+											this.state.visible?<img src={elliseb}  style={{marginRight:'15px'}}/>:<img src={ellise} style={{marginRight:'15px'}}/>
+										}
+								</Popover >
+								<Dropdown overlay={menu}>
 								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
 									<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
 									<span style={{width: '0',height: '0',borderLeft: '4px solid transparent',borderRight: '4px solid transparent',borderTop: '8px solid #fff',marginTop:'20px',position: 'relative',top: '14px',marginLeft: '5px',}}></span>
 								</a>
-							</Dropdown>
+							</Dropdown>							
+
+			  </div>
+							
 						</div>
 					</Header>
 					<Layout>
