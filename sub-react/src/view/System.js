@@ -209,6 +209,16 @@ class System extends Component {
     }
   }
 
+  changes=(flag)=>{
+	this.setState({
+		visible:flag,
+	});
+  }
+
+  go =(item)=>{
+	window.open(`${item.url}?token=${window.localStorage.accessToken}`,'_blank')
+  }
+
   	render(){
 		const menu = (
 			<Menu onClick={this.onClick}>
