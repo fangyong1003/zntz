@@ -502,9 +502,11 @@ export default class Login extends Component {
 						<div className='loginLeft'>
 							<img src={loginLogo}/>
 						</div>
-						<div className='loginRight'>
+						<div className={this.state.qrVisible?'bf loginRight':'loginRight'}>
 							<img src={this.state.qrVisible?arrow:qr} className='arrow'  onClick={this.qrToggle}/>
-							<p className='loginTitle'>信息管理平台</p>
+							{
+								!this.state.qrVisible?<p className='loginTitle'>信息管理平台</p>:null
+							}
 
 							{
 								this.state.qrVisible?
