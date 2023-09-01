@@ -268,7 +268,7 @@ class System extends Component {
 								</Popover >
 								<Dropdown overlay={menu}>
 								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
-									<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
+									<span>{JSON.parse(window.localStorage.getItem('user')).operator.name}</span>
 									<span style={{width: '0',height: '0',borderLeft: '4px solid transparent',borderRight: '4px solid transparent',borderTop: '8px solid #fff',marginTop:'20px',position: 'relative',top: '14px',marginLeft: '5px',}}></span>
 								</a>
 							</Dropdown>							
