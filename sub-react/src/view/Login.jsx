@@ -48,6 +48,9 @@ export default class Login extends Component {
 	}
 
 	wwLogin=(obj)=>{
+		const item = document.querySelector('#ww_login')
+		item.innerHTML = '';
+
 		let that = this;
 		ww.createWWLoginPanel({
 		  el: '#ww_login',
@@ -507,29 +510,24 @@ export default class Login extends Component {
 							{
 								!this.state.qrVisible?<p className='loginTitle'>信息管理平台</p>:null
 							}
-
-							{
-								this.state.qrVisible?
-								<div  id="ww_login" ></div>:
-								<div className="loginForm">
-										<p className="userIcon">
-											<img src={userPhone}/>
-											<input placeholder="手机号" value={this.state.phone} onChange={this.phonechange}/>
-										</p>
-										<p className="pwdIcon">
-											<img src={pwd}/>
-											<input type={this.state.inputType} placeholder="密码" value={this.state.password} onChange={this.pwdchange}/>
-											<img src={this.state.pwdToggle?pwdshow:pwdhide} className='eyeImg' onClick={this.eyeToggle}/>
-										</p>
-										<p className="forgetPwd">
-											<span onClick={this.toChangePwd}>忘记密码</span>
-										</p>
-										<p>
-											<button onClick={this.login} className={(this.state.phone=='' || this.state.password=='')?'disabledBtn':''} onKeyUp={this.keyUp}>登录</button>
-										</p>
-								</div>
-							}
-							
+							<div  id="ww_login" style={{display:this.state.qrVisible?'block':'none'}}></div>
+							<div className="loginForm" style={{display:this.state.qrVisible?'none':'block'}}>
+									<p className="userIcon">
+										<img src={userPhone}/>
+										<input placeholder="手机号" value={this.state.phone} onChange={this.phonechange}/>
+									</p>
+									<p className="pwdIcon">
+										<img src={pwd}/>
+										<input type={this.state.inputType} placeholder="密码" value={this.state.password} onChange={this.pwdchange}/>
+										<img src={this.state.pwdToggle?pwdshow:pwdhide} className='eyeImg' onClick={this.eyeToggle}/>
+									</p>
+									<p className="forgetPwd">
+										<span onClick={this.toChangePwd}>忘记密码</span>
+									</p>
+									<p>
+										<button onClick={this.login} className={(this.state.phone=='' || this.state.password=='')?'disabledBtn':''} onKeyUp={this.keyUp}>登录</button>
+									</p>
+							</div>
 						</div>
 					</div>
 				</div>
