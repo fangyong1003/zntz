@@ -2376,7 +2376,7 @@ class ProjectApply extends Component {
                                             </Form.Item>
                                         </Col>
                                         <Col xl={{span: 8}} lg={{span: 12}}>
-                                            <Form.Item label="投资期限：" name="termObj" className="unitFormItem">
+                                            <Form.Item label="投资期限：" name="termObj" className="unitFormItem"  rules={[{required: true, message: ''}]}>
                                                 <Input.Group>
                                                     <Form.Item name={['termObj', 'term']}
                                                                rules={[{required: true, message: '投资期限不能为空'}]}>

@@ -279,7 +279,7 @@ export default class ProjectDetail extends Component {
                                                             <tr>
                                                                 <td>对方单位</td>
                                                                 <td>{element.otherCustomer}</td>
-                                                                <td>合同预签订日期</td>
+                                                                <td>合同拟签订⽇期</td>
                                                                 <td>{dateTime(element.signTime)}</td>
                                                                 <td>合同附件</td>
                                                                 <td>

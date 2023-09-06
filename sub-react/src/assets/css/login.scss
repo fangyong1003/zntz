@@ -51,13 +51,28 @@
             width: 200px;
         }
     }
+    .bf{
+        background: #fff;
+        position: relative;
+        text-align: center;
+        #ww_login{
+            margin-top: 20px;
+            margin-left: 75px;
+        }
+    }
     .loginRight{
         width: 50%;
+        .arrow{
+            float: right;
+            cursor: pointer;
+            position: relative;
+        }
         .loginTitle{
             font-size: 24px;
             color: #fff;
             text-align: center;
-            margin-top: 50px;
+            margin: 50px 0;
+            padding-left: 72px;
             font-weight: bold;
         }
         .ant-tabs,
@@ -99,6 +114,7 @@
                 font-size: 20px;
                 color: #fff;
                 line-height: 50px;
+                margin-left: 55px;
             }
             button{
                 width: 340px;
@@ -110,6 +126,7 @@
                 outline: none;
                 cursor: pointer;
                 line-height: 50px;
+                margin-left: 55px;
             }
             .disabledBtn{
                 pointer-events: none;

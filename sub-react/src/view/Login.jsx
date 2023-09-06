@@ -1,14 +1,15 @@
 import React, { Component } from 'react'
-import Loadable from 'react-loadable'
 import * as API from '@api/index'
 import loginLogo from '@assets/image/loginlogo.png'
 import userPhone from '@assets/image/username.png'
 import pwd from '@assets/image/pwd.png'
 import pwdshow from '@assets/image/pwdshow.png'
 import pwdhide from '@assets/image/pwdhide.png'
-import validCode from '@assets/image/validCode.png'
+import arrow from '@assets/image/arrow.png'
+import qr from '@assets/image/qr.png'
 import resetSuccess from '@assets/image/resetSuccess.png'
 import '@assets/css/login.scss'
+import * as ww from '@wecom/jssdk';
 import { Tabs, Form, Input, Steps, message } from 'antd';
 const { TabPane } = Tabs;
 const { Step } = Steps;
@@ -22,6 +23,7 @@ export default class Login extends Component {
 			codeTexts:'获取校验码',
 			codeDisableds:false,
 			pwdToggle:false,
+			qrVisible:false,
 			inputType:'password',
 			islogin:true,
 			processStatus:0,
@@ -44,6 +46,55 @@ export default class Login extends Component {
 	componentWillUnmount(){//移除事件
 		document.removeEventListener('keyup',this.keyUp);
 	}
+
+	wwLogin=(obj)=>{
+		const item = document.querySelector('#ww_login')
+		item.innerHTML = '';
+
+		let that = this;
+		ww.createWWLoginPanel({
+		  el: '#ww_login',
+		  params: {
+			login_type: obj.loginType,
+			appid: obj.appId,
+			agentid: obj.agentId,
+			redirect_uri: obj.redirectUri,
+			state: obj.state,
+			redirect_type: 'callback',
+			panel_size: 'small'
+		  },
+		  onCheckWeComLogin({isWeComLogin}) {
+			console.log(isWeComLogin);
+		  },
+		  onLoginSuccess({code}) {
+			console.log(code);
+			that.getCacheLogin(code, obj.state);
+		  },
+		  onLoginFail(err) {
+			console.log(err);
+		  }
+		});
+	  }
+
+	  getCacheLogin=(code, state)=>{
+		if (code != '') {
+		API.POST('/common/sys/v1/login/ww/login',{
+			'code': code,
+			'state': state,
+			"channel": "RISK4.0"
+		}).then(res=>{
+			if(res.code==='000000'){
+				window.localStorage.setItem('user',JSON.stringify(res.data))
+				message.success(res.msg)
+				this.props.history.push('/workBench')
+			}else{
+				message.error(res.msg)
+			}
+		})
+
+		}
+	  }
+
 	closepwd = () => {
 		this.setState({
 			processStatus:0,
@@ -144,6 +195,24 @@ export default class Login extends Component {
 			})
 		}
 	}
+
+	qrToggle= () => {
+			this.setState({
+				qrVisible:!this.state.qrVisible,
+			},()=>{
+				if(this.state.qrVisible){
+					API.GET('/common/sys/v1/login/ww/build/panel').then(res=>{
+						if(res.code==='000000'){
+							this.wwLogin(res.data);
+						}else{
+							message.error(res.msg)
+						}
+					})
+				}
+			})
+		
+	}
+
 	toChangePwd = () => {
 		this.setState({
 			islogin:false
@@ -436,49 +505,29 @@ export default class Login extends Component {
 						<div className='loginLeft'>
 							<img src={loginLogo}/>
 						</div>
-						<div className='loginRight'>
-							<p className='loginTitle'>信息管理平台</p>
-							<Tabs defaultActiveKey="1" onChange={this.handleClick}>
-								<TabPane tab="密码登录" key="1">
-									<div className="loginForm">
-										<p className="userIcon">
-											<img src={userPhone}/>
-											<input placeholder="手机号" value={this.state.phone} onChange={this.phonechange}/>
-										</p>
-										<p className="pwdIcon">
-											<img src={pwd}/>
-											<input type={this.state.inputType} placeholder="密码" value={this.state.password} onChange={this.pwdchange}/>
-											<img src={this.state.pwdToggle?pwdshow:pwdhide} className='eyeImg' onClick={this.eyeToggle}/>
-										</p>
-										<p className="forgetPwd">
-											<span onClick={this.toChangePwd}>忘记密码</span>
-										</p>
-										<p>
-											<button onClick={this.login} className={(this.state.phone=='' || this.state.password=='')?'disabledBtn':''} onKeyUp={this.keyUp}>登录</button>
-										</p>
-									</div>
-								</TabPane>
-								<TabPane tab="快捷登录" key="2">
-									<div className="loginForm">
-										<p className="userIcon">
-											<img src={userPhone}/>
-											<input placeholder="手机号" value={this.state.phones} onChange={this.phoneschange}/>
-											<img src={userPhone}/>
-										</p>
-										<p className="pwdIcon">
-											<img src={validCode}/>
-											<input placeholder="验证码" value={this.state.code} onChange={this.codechange}/>
-											<span className={`getCode ${this.state.codeDisabled?'classDisabled':''}`} onClick={this.getCode}>{this.state.codeText}</span>
-										</p>
-										<p className="forgetPwd">
-											<span onClick={this.toChangePwd}>忘记密码</span>
-										</p>
-										<p>
-											<button onClick={this.codeLogin} className={(this.state.phones=='' || this.state.code=='')?'disabledBtn':''} onKeyUp={e=>this.keyUp(e)}>登录</button>
-										</p>
-									</div>
-								</TabPane>
-							</Tabs>
+						<div className={this.state.qrVisible?'bf loginRight':'loginRight'}>
+							<img src={this.state.qrVisible?arrow:qr} className='arrow'  onClick={this.qrToggle}/>
+							{
+								!this.state.qrVisible?<p className='loginTitle'>信息管理平台</p>:null
+							}
+							<div  id="ww_login" style={{display:this.state.qrVisible?'block':'none'}}></div>
+							<div className="loginForm" style={{display:this.state.qrVisible?'none':'block'}}>
+									<p className="userIcon">
+										<img src={userPhone}/>
+										<input placeholder="手机号" value={this.state.phone} onChange={this.phonechange}/>
+									</p>
+									<p className="pwdIcon">
+										<img src={pwd}/>
+										<input type={this.state.inputType} placeholder="密码" value={this.state.password} onChange={this.pwdchange}/>
+										<img src={this.state.pwdToggle?pwdshow:pwdhide} className='eyeImg' onClick={this.eyeToggle}/>
+									</p>
+									<p className="forgetPwd">
+										<span onClick={this.toChangePwd}>忘记密码</span>
+									</p>
+									<p>
+										<button onClick={this.login} className={(this.state.phone=='' || this.state.password=='')?'disabledBtn':''} onKeyUp={this.keyUp}>登录</button>
+									</p>
+							</div>
 						</div>
 					</div>
 				</div>

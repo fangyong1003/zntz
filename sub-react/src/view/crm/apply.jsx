@@ -1413,7 +1413,7 @@ class Apply extends Component {
                     </Form.Item>
 
                     <Form.Item label="证件号" className="labelWidth" name="certNumber"
-                               rules={[{required: true, message: '请填写客户名称'}]}>
+                               rules={[{required: true, message: '请填写证件号'}]}>
                         <Input/>
                     </Form.Item>
 
@@ -1423,7 +1423,8 @@ class Apply extends Component {
                     </Form.Item>
                 </div>
                 <div className="FromRow">
-                    <Form.Item label="法人姓名" className="labelWidth" name="legalName">
+                    <Form.Item label="法人姓名" className="labelWidth" name="legalName"
+                                rules={[{required: true, message: '请填写法人名称'}]}>
                         <Select
                             showSearch
                             allowClear

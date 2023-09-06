@@ -7,7 +7,11 @@
     "@testing-library/jest-dom": "^4.2.4",
     "@testing-library/react": "^9.3.2",
     "@testing-library/user-event": "^7.1.2",
+<<<<<<< HEAD
     "@wecom/jssdk": "^1.4.1",
+=======
+    "@wecom/jssdk": "^1.4.3",
+>>>>>>> origin/zntz_feature_amc
     "autoprefixer": "7.1.6",
     "babel-core": "6.26.0",
     "babel-jest": "20.0.3",

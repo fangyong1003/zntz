@@ -1197,7 +1197,7 @@ submitShut= async () => {
 				}
           </div>
           <div className="FromRow">
-                <Form.Item  label="合同预签订日期"className="labelWidth"  name="signTime"  rules={[{required: true,message: '请输入合同预签订日期',},]}>
+                <Form.Item  label="合同拟签订⽇期"className="labelWidth"  name="signTime"  rules={[{required: true,message: '请输入合同拟签订⽇期',},]}>
                      <DatePicker placeholder="签订日期" />
                 </Form.Item>
            </div>

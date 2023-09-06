@@ -21,7 +21,7 @@ class AllotmentForm extends Component {
             {key: '3', formLabel: '补充资料', formName: 'supplementInfo', refName: '$SupplementInfo'},
             {
                 key: '4',
-                formLabel: '配置人资料',
+                formLabel: '配资人资料',
                 formName: 'configInfo',
                 refName: '$ConfigInfo',
                 tip: '上传营业执照、公司章程、资质证书、近两年及最新一期审计报告或财务报表、法定代表人证件、实际控制人证件等'
