@@ -13,12 +13,7 @@ import * as API from '@api/index'
 import {  MenuUnfoldOutlined,
   MenuFoldOutlined,} from '@ant-design/icons';
 import Icon from '@ant-design/icons';
-<<<<<<< HEAD
-import { Layout, Menu, Dropdown, message, Modal, Button, Card, Form, Row, Col, Input,Popover  } from 'antd';
-=======
 import { Layout, Menu, Dropdown, message, Modal, Button, Card, Form, Row, Col, Input,Popover } from 'antd';
->>>>>>> origin/zntz_feature_amc
-
 const { Header, Content, Sider } = Layout;
 const { SubMenu } = Menu;
 const MenuIcon = ({imgStyle, imgSrc}) => (
@@ -267,16 +262,6 @@ class System extends Component {
 				<Layout>
 					<Header className="header">
 						<div className="headeRbox">
-<<<<<<< HEAD
-							<div>
-								<span >
-								{this.state.collapsed ? <MenuUnfoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}/> : <MenuFoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}></MenuFoldOutlined>}
-							</span>
-								<img src={LogoImg} style={{width:142,height:30,marginLeft:'30px'}}/>
-							</div>
-							<div>
-								<Popover placement="bottom" content={menu} title={null}   visible={this.state.visible} trigger="hover"  onVisibleChange={this.changes}>
-=======
               <div>
 				<span >
                 {this.state.collapsed ? <MenuUnfoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}/> : <MenuFoldOutlined style={{color:'#fff'}} onClick={this.toggleCollapsed}></MenuFoldOutlined>}
@@ -285,20 +270,11 @@ class System extends Component {
               </div>
 			  <div>
 			  					<Popover placement="bottom" content={menu} title={null}   visible={this.state.visible} trigger="hover"  onVisibleChange={this.changes}>
->>>>>>> origin/zntz_feature_amc
 										{
 											this.state.visible?<img src={elliseb}  style={{marginRight:'15px'}}/>:<img src={ellise} style={{marginRight:'15px'}}/>
 										}
 								</Popover >
 								<Dropdown overlay={menu}>
-<<<<<<< HEAD
-									<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
-										<span>你好，{JSON.parse(window.localStorage.getItem('user')).name}</span>
-										<span style={{width: '0',height: '0',borderLeft: '4px solid transparent',borderRight: '4px solid transparent',borderTop: '8px solid #fff',marginTop:'20px',position: 'relative',top: '14px',marginLeft: '5px',}}></span>
-									</a>
-								</Dropdown>
-							</div>
-=======
 								<a style={{color:'#fff',fontWeigith:'bold'}} onClick={e => e.preventDefault()}>
 									<span>{JSON.parse(window.localStorage.getItem('user')).operator.name}</span>
 									<span style={{width: '0',height: '0',borderLeft: '4px solid transparent',borderRight: '4px solid transparent',borderTop: '8px solid #fff',marginTop:'20px',position: 'relative',top: '14px',marginLeft: '5px',}}></span>
@@ -306,8 +282,6 @@ class System extends Component {
 							</Dropdown>							
 
 			  </div>
-							
->>>>>>> origin/zntz_feature_amc
 						</div>
 					</Header>
 					<Layout>
