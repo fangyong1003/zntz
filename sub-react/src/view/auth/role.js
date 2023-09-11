@@ -28,11 +28,6 @@ class Role extends Component {
         key: 'id',
       },
       {
-        title: '公司名称',
-        dataIndex: 'companyName',
-        key: 'companyName',
-      },
-      {
         title: '角色名称',
         dataIndex: 'name',
         key: 'name',
@@ -47,12 +42,12 @@ class Role extends Component {
 				title: '更新时间',
 				dataIndex: 'updateTime',
 				key: 'updateTime',
-				render:value=>dateTime(value),
+				// render:value=>dateTime(value),
 			},
       {
         title: '状态',
-        dataIndex: 'statusStr',
-        key: 'statusStr',
+        dataIndex: 'statusDesc',
+        key: 'statusDesc',
       },
       {
         title: '操作',
@@ -69,7 +64,7 @@ class Role extends Component {
 								{record.status=='0'&&record.canAllow!=0?
 									<Popconfirm
 										title="请确认是否禁用该角色！"
-										onConfirm={() => this.sets(false,record.id)}
+										onConfirm={() => this.sets(false,record.roleNo)}
 										okText="确 定"
 										cancelText="取 消"
 										>
@@ -78,7 +73,7 @@ class Role extends Component {
 									:
 									<Popconfirm
 											title="请确认是否启用该角色！"
-											onConfirm={() => this.sets(true,record.id)}
+											onConfirm={() => this.sets(true,record.roleNo)}
 											okText="确 定"
 											cancelText="取 消"
 											>
@@ -114,8 +109,8 @@ class Role extends Component {
 		pageSize:10,
 		total:1,
 		roleId:'',
-		roleCode:'',
-		searchName:''
+		roleNo:'',
+		roleName:''
 	}
 	componentWillMount(){
 		this.getList();
@@ -132,8 +127,8 @@ class Role extends Component {
       }
     })
   }
-	sets =(status,id) =>{
-		API.GET('/common/sys/v1/role/status/update',{roleId:id,enable:status}).then((res)=>{
+	sets =(status,roleNo) =>{
+		API.GET('/common/sys/v1/role/status/update',{roleNo:roleNo,enable:status}).then((res)=>{
 			if(res.code === '000000'){
 				this.getList();
 			}else{
@@ -145,10 +140,10 @@ class Role extends Component {
 	auth =(record) =>{
 		this.setState({
 			authVisible: true,
-      		roleCode:record.code
+			roleNo:record.roleNo
 		});
-		this.getAlready(record.code);
-    	this.getAlready1(record.code);
+		this.getAlready(record.roleNo);
+    	this.getAlready1(record.roleNo);
 	}
 
 	getAll =() =>{
@@ -169,7 +164,7 @@ class Role extends Component {
 
 	getAlready =(keys) =>{
 		//已选中菜单
-		API.GET('/common/sys/v1/menu/perms',{roleCode:keys}).then((res)=>{
+		API.GET('/common/sys/v1/menu/perms',{roleNo:keys}).then((res)=>{
 			if(res.code === '000000'){
           let pp =res.data;
 						this.setState({
@@ -184,7 +179,7 @@ class Role extends Component {
 	  }
     getAlready1 =(keys) =>{
   		//已选中菜单
-  		API.GET('/common/sys/v1/menu/perms',{roleCode:keys}).then((res)=>{
+  		API.GET('/common/sys/v1/menu/perms',{roleNo:keys}).then((res)=>{
   			if(res.code === '000000'){
   						this.setState({
   							menuIds:res.data,
@@ -221,9 +216,8 @@ class Role extends Component {
 		  });
         this.formRef.current.resetFields();
         this.formRef.current.setFieldsValue({
-						id:record.id,
+					roleNo:record.roleNo,
 				    name:record.name,
-				    // code:record.code,
 				    remark:record.remark
           });
 		}
@@ -233,7 +227,7 @@ class Role extends Component {
 		this.setState({
 			loading:true,
 		})
-		API.POST('/common/sys/v1/role/list',{pageNum:this.state.page,pageSize:this.state.pageSize,searchName:this.state.searchName}).then((res)=>{
+		API.POST('/common/sys/v1/role/list',{pageNum:this.state.page,pageSize:this.state.pageSize,roleName:this.state.roleName}).then((res)=>{
 			this.setState({
 				loading:false,
 			})
@@ -250,7 +244,7 @@ class Role extends Component {
 
   setVals =(e)=>{
     this.setState({
-        searchName:e.target.value
+        roleName:e.target.value
     })
   }
 
@@ -510,10 +504,10 @@ class Role extends Component {
     		})
 
         let ret = new URLSearchParams();
-          ret.append("roleCode",this.state.roleCode);
+          ret.append("roleNo",this.state.roleNo);
           ret.append("menuIds",addArrayAuth);//新增的权限
           ret.append("deleteMenuIds",deleteArrayAuth)
-        API.POST('/common/sys/v1/role/auth',{"roleCode":this.state.roleCode,"menuIds":addArrayAuth,"deleteMenuIds":deleteArrayAuth}).then((res)=>{
+        API.POST('/common/sys/v1/role/auth',{"roleNo":this.state.roleNo,"menuIds":addArrayAuth,"deleteMenuIds":deleteArrayAuth}).then((res)=>{
          if(res.code === '000000'){
            this.setState({
              authVisible:false,
@@ -609,8 +603,8 @@ class Role extends Component {
           >
             <Row>
 							<Form.Item
-								label="id"
-								name="id"
+								label="roleNo"
+								name="roleNo"
 								style={{display:'none'}}
 							>
 							<Input />

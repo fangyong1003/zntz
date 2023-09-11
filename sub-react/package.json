@@ -47,7 +47,7 @@
     "whatwg-fetch": "2.0.3"
   },
   "scripts": {
-    "start": "set PORT=19091 && react-app-rewired start",
+    "start": "set NODE_OPTIONS=--openssl-legacy-provider && react-app-rewired start",
     "build": "react-app-rewired build",
     "test": "react-app-rewired test --env=jsdom"
   },

@@ -21,15 +21,10 @@ class Dept extends Component {
         visibles:false,
         list: [
           {
-            title: '编号',
-            dataIndex: 'id',
-            key: 'id',
-            width:80
-          },
-          {
-            title: '公司名称',
-            dataIndex: 'companyName',
-            key: 'companyName',
+            title: '部门编号',
+            dataIndex: 'organizeNo',
+            key: 'organizeNo',
+            width:150
           },
           {
             title: '部门名称',
@@ -38,13 +33,13 @@ class Dept extends Component {
           },
           {
             title: '部门负责人',
-            dataIndex: 'leaderName',
-            key: 'leaderName',
+            dataIndex: 'organizeLeaderRoleNameSelf',
+            key: 'organizeLeaderRoleNameSelf',
           },
           {
             title: '分管领导',
-            dataIndex: 'chargeLeaderName',
-            key: 'chargeLeaderName',
+            dataIndex: 'chargeRoleNameSelf',
+            key: 'chargeRoleNameSelf',
           },
           {
             title: '更新时间',
@@ -54,8 +49,8 @@ class Dept extends Component {
           },
           {
             title: '状态',
-            dataIndex: 'statusStr',
-            key: 'statusStr',
+            dataIndex: 'statusDesc',
+            key: 'statusDesc',
             width:80
           },
           {
@@ -69,7 +64,7 @@ class Dept extends Component {
                      {record.status=='0'?
                        <Popconfirm
                           title="请确认是否禁用该部门！"
-                          onConfirm={() => this.sets(0,record.id)}
+                          onConfirm={() => this.sets(0,record.organizeNo)}
                           okText="确 定"
                           cancelText="取 消"
                         >
@@ -78,7 +73,7 @@ class Dept extends Component {
                         :
                         <Popconfirm
                            title="请确认是否启用该部门！"
-                           onConfirm={() => this.sets(1,record.id)}
+                           onConfirm={() => this.sets(1,record.organizeNo)}
                            okText="确 定"
                            cancelText="取 消"
                           >
@@ -88,7 +83,7 @@ class Dept extends Component {
                      {record.showDel?
                      <Popconfirm
                         title="请确认是否删除该部门！"
-                        onConfirm={() => this.deleteDept(record.id)}
+                        onConfirm={() => this.deleteDept(record.organizeNo)}
                         okText="确 定"
                         cancelText="取 消"
                       >
@@ -115,6 +110,7 @@ class Dept extends Component {
         total:1,
         deptOption:[],
         perOption:[],
+        stageList:[],
         disableds:false,
         searchName:''
       }
@@ -149,28 +145,33 @@ class Dept extends Component {
 		  });
         this.formRef.current.resetFields();
         this.formRef.current.setFieldsValue({
-            parentId:record.parentId==0?'':record.parentId,
-            id:record.id,
+            parentOrganizeNo:record.parentOrganizeNo,
+            organizeNo:record.organizeNo,
             name:record.name,
-            chargeLeaderId:record.chargeLeaderId,
-            leaderId:record.leaderId,
-            // code:record.code
+            chargeRoleNo:record.chargeRoleNo,
+            organizeLeaderRoleNo:record.organizeLeaderRoleNo,
           });
           let pp =[];
-          if(record.chargeLeaderId){
-            pp.push({name:record.chargeLeaderName,id:record.chargeLeaderId});
+          let parentDept =[];
+          if(record.chargeRoleNo){
+            pp.push({roleAndOperators:record.chargeRoleNameSelf,roleNo:record.chargeRoleNo});
           }
-          if(record.leaderId&&record.leaderId!=record.chargeLeaderId){
-            pp.push({name:record.leaderName,id:record.leaderId});
+          if(record.organizeLeaderRoleNo&&record.organizeLeaderRoleNo!=record.chargeRoleNo){
+            pp.push({roleAndOperators:record.organizeLeaderRoleNameSelf,roleNo:record.organizeLeaderRoleNo});
           }
+          if(record.parentOrganizeNo){
+            parentDept.push({organizeNo:record.organizeNo,name:record.parentOrganizeName});
+          }
+
           this.setState({
             disableds:true,
-            perOption:pp
+            perOption:pp,
+            stageList: parentDept
           })
 		}
 	}
-  sets =(obj,id) =>{
-    API.GET('/common/sys/v1/dept/enable',{deptId:id,enable:obj}).then((res)=>{
+  sets =(obj,organizeNo) =>{
+    API.GET('/common/sys/v1/dept/enable',{organizeNo:organizeNo,enable:obj}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -216,17 +217,33 @@ class Dept extends Component {
 
   handleSearch = value => {
     if (value) {
-    API.POST('/common/sys/v1/operator/list',{nameOrPhoneNum:value,pageNum:1,pageSize:15}).then((res)=>{
-      if(res.code === '000000'){
-        this.setState({
-          perOption:res.data.list||[],
-        })
-      }else{
-        message.error(res.msg);
-      }
-    })
+      API.POST('/common/sys/v1/role/for/list',{roleName:value}).then((res)=>{
+        if(res.code === '000000'){
+          this.setState({
+            perOption:res.data||[],
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
     } else {
       this.setState({ perOption: [] });
+    }
+  };
+
+  handleDeptSearch = value => {
+    if (value) {
+      API.POST('/common/sys/v1/dept/list',{roleName:value}).then((res)=>{
+        if(res.code === '000000'){
+          this.setState({
+            stageList:res.data.list||[],
+          })
+        }else{
+          message.error(res.msg);
+        }
+      })
+    } else {
+      this.setState({ stageList: [] });
     }
   };
 
@@ -251,7 +268,7 @@ class Dept extends Component {
            confirmLoading:true
      });
      let deepCopy = JSON.parse(JSON.stringify(fieldsValue));
-     deepCopy.parentId = deepCopy.parentId==''||deepCopy.parentId==undefined?0:deepCopy.parentId;
+     deepCopy.parentOrganizeNo = deepCopy.parentOrganizeNo==''||deepCopy.parentOrganizeNo==undefined?"":deepCopy.parentOrganizeNo;
      if(this.state.title=="新增"){
        API.POST('/common/sys/v1/dept/add',deepCopy).then((res)=>{
         if(res.code === '000000'){
@@ -298,19 +315,8 @@ class Dept extends Component {
          total: this.state.total,  //数据的总的条数
          onChange: (current) => this.pageChange(current), //点击当前页码
      }
-
-    let stageList = [];
-    if ( this.state.datas &&  this.state.datas.length > 0) {
-            this.state.datas.map((item, index) => {
-              if(item.status==0){
-                stageList.push(
-                  <Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
-                )
-              }
-            }
-           )
-    }
-    const options = this.state.perOption.map(d => <Select.Option key={d.id}>{d.name}</Select.Option>);
+     const deptOptions = this.state.stageList.map(d => <Select.Option value={d.organizeNo} key={d.organizeNo}>{d.name}</Select.Option>);
+    const options = this.state.perOption.map(d => <Select.Option value={d.roleNo} key={d.roleNo}>{d.roleAndOperators}</Select.Option>);
 		return (
 			<div >
         <Modal
@@ -340,8 +346,8 @@ class Dept extends Component {
             onFinish={this.onFinish}
           >
           <Form.Item
-            label="id"
-            name="id"
+            label="organizeNo"
+            name="organizeNo"
             style={{display:'none'}}
           >
           <Input />
@@ -368,24 +374,10 @@ class Dept extends Component {
                   </Form.Item>
           </div>
               <div className='FromRow'>
-                    {/* <Form.Item
-                        label="部门编码"
-                        className="labelWidth"
-                        name="code"
-                        rules={[
-                          {
-                            required: true,
-                            message: '请填写部门编码',
-                          },
-                        ]}
-                        >
-                      <Input disabled={this.state.disableds}/>
-                    </Form.Item> */}
-
                     <Form.Item
                         label="部门负责人"
                         className="labelWidth"
-                        name="leaderId"
+                        name="organizeLeaderRoleNo"
                         >
                         <Select
                           showSearch
@@ -404,7 +396,7 @@ class Dept extends Component {
                 <Form.Item
                   label="分管领导"
                   className="labelWidth"
-                  name="chargeLeaderId"
+                  name="chargeRoleNo"
                   >
                   <Select
                     showSearch
@@ -422,15 +414,24 @@ class Dept extends Component {
               </Form.Item>
         </div>
         <div className='FromRow' >
-
               <Form.Item
                   label="上级部门"
-                  style={{marginBottom:0}}
+                  // style={{marginBottom:0}}
                   className="labelWidth"
-                  name="parentId"
+                  name="parentOrganizeNo"
                   >
-                  <Select  allowClear className="martop10">
-                    {stageList}
+                 <Select
+                    showSearch
+                    className="martop10"
+                    placeholder={this.props.placeholder}
+                    style={this.props.style}
+                    defaultActiveFirstOption={false}
+                    filterOption={false}
+                    allowClear
+                    onSearch={this.handleDeptSearch}
+                    notFoundContent={null}
+                  >
+                    {deptOptions}
                   </Select>
               </Form.Item>
             </div>

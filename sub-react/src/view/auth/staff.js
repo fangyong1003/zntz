@@ -25,8 +25,8 @@ class Staff extends Component {
         list: [
           {
             title: '编号',
-            dataIndex: 'id',
-            key: 'id',
+            dataIndex: 'operatorNo',
+            key: 'operatorNo',
             width:80
           },
           {
@@ -45,25 +45,25 @@ class Staff extends Component {
             title: '邮箱',
             dataIndex: 'email',
             key: 'email',
-              width:150
-          },
-          {
-            title: '公司名称',
-            dataIndex: 'companyName',
-            key: 'companyName',
               width:180
           },
+          // {
+          //   title: '公司名称',
+          //   dataIndex: 'companyName',
+          //   key: 'companyName',
+          //     width:180
+          // },
           {
             title: '角色名称',
-            dataIndex: 'roleNames',
-            key: 'roleNames',
+            dataIndex: 'roleName',
+            key: 'roleName',
               width:150,
               render:value=> <div  className="ellipsis"><Tooltip placement="topLeft" title={value}>{value}</Tooltip></div>,
           },
           {
             title: '部门',
-            dataIndex: 'deptName',
-            key: 'deptName',
+            dataIndex: 'organizeName',
+            key: 'organizeName',
               width:150
           },
           {
@@ -74,8 +74,8 @@ class Staff extends Component {
           },
           {
             title: '状态',
-            dataIndex: 'statusStr',
-            key: 'statusStr',
+            dataIndex: 'statusDesc',
+            key: 'statusDesc',
             width:80
           },
           {
@@ -92,7 +92,7 @@ class Staff extends Component {
                       {record.status=='0'?
                         <Popconfirm
                            title="请确认是否禁用该员工！"
-                           onConfirm={() => this.sets(false,record.id)}
+                           onConfirm={() => this.sets(false,record.operatorNo)}
                            okText="确 定"
                            cancelText="取 消"
                            >
@@ -101,24 +101,16 @@ class Staff extends Component {
                          :
                          <Popconfirm
                             title="请确认是否启用该员工！"
-                            onConfirm={() => this.sets(true,record.id)}
+                            onConfirm={() => this.sets(true,record.operatorNo)}
                             okText="确 定"
                             cancelText="取 消"
                             >
                             {ishasBtn(this.props.location.state,'启用')? <a className="goldLink">启用</a>:''}
                           </Popconfirm>
                       }
-                          {ishasBtn(this.props.location.state,'删除')?<Popconfirm
-                             title="请确认是否删除该员工！"
-                             onConfirm={() => this.delt(record.id)}
-                             okText="确 定"
-                             cancelText="取 消"
-                             >
-                            <a className="goldLink">删除</a>
-                          </Popconfirm>:''}
                         {ishasBtn(this.props.location.state,'重置密码')?<>
                           {
-                            record.status=='0'?<a className="goldLink" onClick={()=>this.resetPass(record.id)}>重置密码</a>:''
+                            record.status=='0'?<a className="goldLink" onClick={()=>this.resetPass(record.operatorNo)}>重置密码</a>:''
                           }
                         </>:''
                         }
@@ -161,20 +153,20 @@ class Staff extends Component {
 		  });
         this.formRef.current.resetFields();
         this.formRef.current.setFieldsValue({
-            id:record.id,
+            operatorNo:record.operatorNo,
             name:record.name,
-            deptId:record.deptId,
+            organizeNo:record.organizeNo,
             userNo:record.userNo,
             email:record.email,
             mobile:record.mobile,
-            roleIdStrings:record.roleIdStrings.split(','),
+            roleNos:record.roleName?record.roleName.split(','):[],
             entryTime:record.entryTime ? moment(record.entryTime) : null
           });
 		}
 	}
 
-  sets =(status,id) =>{
-    API.GET('/common/sys/v1/operator/enable',{operatorId:id,enable:status}).then((res)=>{
+  sets =(status,operatorNo) =>{
+    API.GET('/common/sys/v1/operator/enable',{operatorNo:operatorNo,enable:status}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -183,8 +175,8 @@ class Staff extends Component {
     })
   }
 
-  delt =(id) =>{
-    API.GET('/common/sys/v1/operator/delete',{id:id}).then((res)=>{
+  delt =(operatorNo) =>{
+    API.GET('/common/sys/v1/operator/delete',{operatorNo:operatorNo}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -193,8 +185,8 @@ class Staff extends Component {
     })
   }
 
-  resetPass = (id)=>{
-    API.GET('/common/sys/v1/operator/reset/pwd',{id:id}).then((res)=>{
+  resetPass = (operatorNo)=>{
+    API.GET('/common/sys/v1/operator/reset/pwd',{operatorNo:operatorNo}).then((res)=>{
       if(res.code === '000000'){
         this.getList();
       }else{
@@ -269,7 +261,6 @@ class Staff extends Component {
 
   onFinish = async(values) => {
 		 const fieldsValue = await this.formRef.current.validateFields();
-     fieldsValue.roleIdStrings = fieldsValue.roleIdStrings.join(',');
      fieldsValue.entryTime = moment(fieldsValue.entryTime).format('YYYY-MM-DD');
      this.setState({
            confirmLoading:true
@@ -325,7 +316,7 @@ class Staff extends Component {
       if ( this.state.deptOption &&  this.state.deptOption.length > 0) {
               this.state.deptOption.map((item, index) => (
                  stageList.push(
-                   	<Select.Option  value={item.id} key={index}>{item.name}</Select.Option>
+                   	<Select.Option  value={item.organizeNo} key={index}>{item.name}</Select.Option>
                  )
                )
              )
@@ -333,7 +324,7 @@ class Staff extends Component {
      if ( this.state.perOption &&  this.state.perOption.length > 0) {
              this.state.perOption.map((item, i) => (
                 stageList1.push(
-                  	<Select.Option  value={item.id} key={i}>{item.name}</Select.Option>
+                  	<Select.Option  value={item.roleNo} key={i}>{item.name}</Select.Option>
                 )
               )
             )
@@ -366,8 +357,8 @@ class Staff extends Component {
             onFinish={this.onFinish}
           >
           <Form.Item
-            label="id"
-            name="id"
+            label="operatorNo"
+            name="operatorNo"
             style={{display:'none'}}
           >
           <Input />
@@ -422,7 +413,7 @@ class Staff extends Component {
               <Form.Item
                   label="部门名称"
                     className="labelWidth"
-                  name="deptId"
+                  name="organizeNo"
                   rules={[
                     {
                       required: true,
@@ -438,7 +429,7 @@ class Staff extends Component {
               <Form.Item
                   label="角色名称"
                     className="labelWidth"
-                  name="roleIdStrings"
+                  name="roleNos"
                   rules={[
                     {
                       required: true,
