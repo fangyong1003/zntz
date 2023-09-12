@@ -160,7 +160,7 @@ class Dept extends Component {
             pp.push({roleAndOperators:record.organizeLeaderRoleNameSelf,roleNo:record.organizeLeaderRoleNo});
           }
           if(record.parentOrganizeNo){
-            parentDept.push({organizeNo:record.organizeNo,name:record.parentOrganizeName});
+            parentDept.push({organizeNo:record.parentOrganizeNo,name:record.parentOrganizeName});
           }
 
           this.setState({
@@ -315,7 +315,7 @@ class Dept extends Component {
          total: this.state.total,  //数据的总的条数
          onChange: (current) => this.pageChange(current), //点击当前页码
      }
-     const deptOptions = this.state.stageList.map(d => <Select.Option value={d.organizeNo} key={d.organizeNo}>{d.name}</Select.Option>);
+    const deptOptions = this.state.stageList.map(d => <Select.Option value={d.organizeNo} key={d.organizeNo}>{d.name}</Select.Option>);
     const options = this.state.perOption.map(d => <Select.Option value={d.roleNo} key={d.roleNo}>{d.roleAndOperators}</Select.Option>);
 		return (
 			<div >
