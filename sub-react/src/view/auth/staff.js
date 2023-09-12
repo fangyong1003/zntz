@@ -136,7 +136,6 @@ class Staff extends Component {
 		this.getList();
     this.getDept();
     this.getRole();
-    console.log(this);
 	}
 
 	addItem = (type,record) => {

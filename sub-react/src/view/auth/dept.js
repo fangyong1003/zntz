@@ -116,7 +116,6 @@ class Dept extends Component {
       }
 	componentWillMount(){
 		this.getList();
-    console.log(this);
 	}
   deleteDept = id => {
     API.GET('/common/sys/v1/dept/del',{deptId:id}).then((res)=>{

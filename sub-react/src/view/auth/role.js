@@ -115,7 +115,6 @@ class Role extends Component {
 	componentWillMount(){
 		this.getList();
 		this.getAll();//获取所有菜单
-    console.log(this);
 	}
   deleteRole = id => {
     API.GET('/common/sys/v1/role/del',{roleId:id}).then((res)=>{
