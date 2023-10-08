@@ -59,46 +59,46 @@ class WaitDone extends Component {
     state = {
         iframeSrc: '',//页面地址
         list: [
-            {
-                title: '序号',
-                dataIndex: 'businessPrimaryKey',
-                key: 'businessPrimaryKey',
-                width: 100
-            },
+            // {
+            //     title: '序号',
+            //     dataIndex: 'businessPrimaryKey',
+            //     key: 'businessPrimaryKey',
+            //     width: 100
+            // },
             {
                 title: '业务类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr',
+                dataIndex: 'processName',
+                key: 'processName',
                 width: 150
             },
             {
                 title: '流程名称',
-                dataIndex: 'title',
-                key: 'title',
+                dataIndex: 'instanceName',
+                key: 'instanceName',
                 width: 350
             },
             {
                 title: '申请人',
-                dataIndex: 'applyName',
-                key: 'applyName',
+                dataIndex: 'applicantName',
+                key: 'applicantName',
                 width: 100
             },
             {
                 title: '申请时间',
-                dataIndex: 'startTime',
-                key: 'startTime',
+                dataIndex: 'processStartTime',
+                key: 'processStartTime',
                 width: 180
             },
             {
                 title: '当前节点耗时',
-                dataIndex: 'totalTime',
-                key: 'totalTime',
+                dataIndex: 'currentDurationTime',
+                key: 'currentDurationTime',
                 width: 150
             },
             {
                 title: '未操作者',
-                dataIndex: 'waitName',
-                key: 'waitName',
+                dataIndex: 'unProcessTaskAssigneeOrGroupName',
+                key: 'unProcessTaskAssigneeOrGroupName',
                 width: 100
             },
             {
@@ -184,7 +184,7 @@ class WaitDone extends Component {
         this.setState({
             loading: true
         });
-        API.POST(`/${API.ApiPath}/v1/my/work/pend/list`, {
+        API.POST(`/common/v1/my/work/todo/list`, {
             pageNum: this.state.pageNum || 1,
             pageSize: this.state.pageSize,
             type: this.state.searchFormValue.type,
@@ -257,26 +257,26 @@ class WaitDone extends Component {
         }
 
         this.$WorkflowVerify.getWorkflowData(record);//获取流程数据
-        this.$VerifyRecords.getList(record.processId);//获取审批记录
+        this.$DetailRecords.getList(record.procInstanceId);//获取审批记录
         this.setState({
             rowData: record,
             workflowData: ''
         });
-        if (record.type != 'PROJECT_APPROVAL') {
+        if (record.buzCode != 'PROJECT_APPROVAL') {
             this.setState({showToggle: 2});
         }
-        switch (record.type) {
+        switch (record.buzCode) {
             case 'CUSTOMER_APPROVAL':
             case 'CUSTOMER_NATURE_APPROVAL':// 客户审批、客户性质变更审批
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/crm/apply', this.props);
                 } else {
                     this.getCrmDetail(record);
-                    this.getCrmWorkFlow(record.processId);
+                    // this.getCrmWorkFlow(record.processId);
                 }
                 break;
             case 'CUSTOMER_BATCH_APPROVAL':// 移交客户信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/crm/transferCrm', this.props);
                 } else {
                     this.getTransferCrmDetail(record);
@@ -288,14 +288,14 @@ class WaitDone extends Component {
             case 'PROJECT_PA_EXTENSION': // 项目配资展期
             case 'PROJECT_PA_ACQUISITION': // 项目配资转自营
             case 'PROJECT_PA_OVER': // 项目配资转结清
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/project/apply', this.props);
                 } else {
                     this.getProjectWorkflow(record, 2);
                 }
                 break;
             case 'PROJECT_OVER_APPROVAL': // 项目结束信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/project/apply', this.props);
                 } else {
                     this.getProjectWorkflow(record);
@@ -303,7 +303,7 @@ class WaitDone extends Component {
                 }
                 break;
             case 'PROJECT_REPAYMENT_APPROVAL':// 项目还款信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/project/apply', this.props);
                 } else {
                     this.getProjectWorkflow(record);
@@ -312,35 +312,35 @@ class WaitDone extends Component {
                 break;
             case 'WARRANT_APPROVAL':
             case 'WARRANT_OVER_APPROVAL':// 担保信息、担保解除信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/warrant/warrantmine', this.props);
                 } else {
                     this.getWarrantDetail(record);
                 }
                 break;
             case 'FINANCE_ACCOUNT_APPROVAL':// 账户信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/finance/accountapply', this.props);
                 } else {
                     this.getAccountDetail(record);
                 }
                 break;
             case 'FINANCE_APPROVAL':// 用款信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/finance/financeapply', this.props);
                 } else {
                     this.getloanFinanceDetail(record);
                 }
                 break;
             case 'FINANCE_PAYMENT':// 支付信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/finance/paymanage', this.props);
                 } else {
                     this.getPayDetail(record);
                 }
                 break;
             case 'CONTRACT_APPROVAL':// 合同信息
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/contract/apply', this.props);
                 } else {
                     this.getContractDetail(record);
@@ -348,7 +348,7 @@ class WaitDone extends Component {
                 break;
             case 'ASSETS_PACKAGE_ADD': // 资产包新增
             case 'ASSETS_PACKAGE_UPDATE': //资产包信息变更
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/assets/package', this.props);
                 } else {
                     this.getAssetsDetail(record);
@@ -360,7 +360,7 @@ class WaitDone extends Component {
             case 'OBLIGOR_SINGLE_LIQUIDATE': //单户债权单户清收
             case 'OBLIGOR_WRITE_OFF': // 单户债权销账
             case 'OBLIGOR_TRANS': // 单户债权转让
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/assets/obligatoryRight', this.props);
                 } else {
                     this.getAssetsDetail(record);
@@ -368,7 +368,7 @@ class WaitDone extends Component {
                 break;
             case 'OBLIGOR_WARRANT_ADD': // 抵质押担保新增
             case 'OBLIGOR_WARRANT_UPDATE': //抵质押担保信息变更
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/assets/warrant', this.props);
                 } else {
                     this.getAssetsDetail(record);
@@ -376,7 +376,7 @@ class WaitDone extends Component {
                 break;
             case 'WORK_LOG_ADD': // 工作日志新增
             case 'WORK_BRIEFING_ADD': //工作简报新增
-                if (record.taskType == 'START_NODE') {//退回申请特殊处理
+                if (record.taskKey == 'applyStart') {//退回申请特殊处理
                     authUrl('/worklog/workLog', this.props);
                 } else {
                     this.getWorkDetail(record);
@@ -385,7 +385,7 @@ class WaitDone extends Component {
         }
     };
     submitVerify = async () => {
-        switch (this.state.rowData.type) {
+        switch (this.state.rowData.buzCode) {
             case 'CUSTOMER_APPROVAL':
             case 'CUSTOMER_NATURE_APPROVAL':// 客户信息、客户性质变更
                 this.submitCrmVerify();
@@ -439,7 +439,7 @@ class WaitDone extends Component {
     };
     submitCrmVerify = async () => {
         const verifyData = await this.$WorkflowVerify.submitForm();
-        verifyData.applyId = this.state.rowData.businessPrimaryKey;
+        verifyData.applyId = this.state.rowData.businessKey;
         API.POST(`/${API.ApiPath}/v1/customer/approval/handle`, verifyData).then(res => {
             if (res.code == '000000') {
                 this.setState({
@@ -595,7 +595,7 @@ class WaitDone extends Component {
         });
     };
     getCrmDetail = record => {
-        API.GET('/znd/v1/customer/apply/view', {customerNo: record.businessNo}).then((res) => {
+        API.GET('/znd/v1/customer/apply/view', {customerApplyId: record.businessKey}).then((res) => {
             if (res.code === '000000') {
                 let newData = JSON.parse(JSON.stringify(res.data));
                 for (var i in newData.recordViewWrappers) {
@@ -922,7 +922,7 @@ class WaitDone extends Component {
             this.$WorkFlowRd.getList(this.state.rowData.processId);
         }
         this.setState({
-            modalVisible: true
+            modalVisible: true 
         });
     };
     onpenPayVerify = () => {
@@ -974,7 +974,7 @@ class WaitDone extends Component {
                 break;
         }
         return apiDetailPath;
-    };
+    }; 
     getAssetsDetail = record => {
         let url = '';
         let params = {applyId: record.businessPrimaryKey};
@@ -1173,7 +1173,7 @@ class WaitDone extends Component {
                     </p>
                     {
                         // 客户查看
-                        this.state.rowData.type == 'CUSTOMER_APPROVAL' || this.state.rowData.type == 'CUSTOMER_NATURE_APPROVAL' ?
+                        this.state.rowData.buzCode == 'CUSTOMER_APPROVAL' || this.state.rowData.buzCode == 'CUSTOMER_NATURE_APPROVAL' ?
                             <>
                                 <CrmShow column={this.state.crmDetail} workflow={this.state.workflowData}/>
                                 <Row>
@@ -1344,7 +1344,7 @@ class WaitDone extends Component {
                         <Button className="goldBtn" onClick={this.submitVerify}>确 认</Button>
                     </div>
                     <p className="fullScreenTitle">审批记录</p>
-                    <WorkFlowRecord onRef={ref => this.$VerifyRecords = ref}/>
+                    <WorkFlowRecord onRef={ref => this.$DetailRecords=ref}/>
                 </div>
                 <div className="fullScreenModal" style={{display: `${this.state.showToggle == 3 ? '' : 'none'}`}}>
                     <p className="fullScreenTitle">修订记录</p>
@@ -1379,7 +1379,7 @@ class WaitDone extends Component {
                        onCancel={this.closeVisible} footer={[
                     <Button className="goldBtn" onClick={this.closeVisible}>关闭</Button>
                 ]}>
-                    <WorkFlowRecord onRef={ref => this.$WorkFlowRd = ref}/>
+                <WorkFlowRecord onRef={ref => this.$DetailRecords1 = ref}/>
                 </Modal>
                 <Modal title="担保品详情" forceRender visible={this.state.warrentVisible} style={{minWidth: '960px'}}
                        onCancel={this.closeWarrant} zIndex={1001}

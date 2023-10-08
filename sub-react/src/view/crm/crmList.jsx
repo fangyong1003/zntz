@@ -108,7 +108,6 @@ class CrmList extends Component {
       loading:true,
     })
     API.POST('/znd/v1/customer/list',{searchName:this.state.searchName,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.listSearchDTOList||[],
@@ -181,7 +180,6 @@ class CrmList extends Component {
 
 
   handleselect =(e)=>{
-    console.log(e);
     this.setState({
       type:e
     })

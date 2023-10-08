@@ -7,7 +7,7 @@ import '@assets/css/crmapply.scss';
 import CrmShow from '@/components/crm/crmShow.jsx';
 import {withRouter} from 'react-router-dom';
 import {ishasBtn} from '@/utils/verifyBtn.jsx';
-import WorkFlowRd from '@/components/workFlow/WorkFlowRecord.jsx';
+import WorkFlowRecord from '@/components/workFlow/WorkFlowRecord.jsx';
 import {filterQueryString, tableStyleFun, isChinese, authUrl} from '@public/';
 import moment from "moment";
 
@@ -19,7 +19,7 @@ class Apply extends Component {
     formRef2 = React.createRef();
     state = {
         placeholder: "请输入客户名称进行搜索",
-        processId: '',
+        procInstId: '',
         list: [
             {
                 title: '客户编号',
@@ -80,7 +80,7 @@ class Apply extends Component {
                         <Row>
                             {ishasBtn(this.props.location.state, '编辑') ? <Col>
                                 {
-                                    record.status == '0' || record.status == '2' || record.status == '3' ?
+                                    record.status == '0' || record.status == '2' || record.status == '3' || record.status == '99'?
                                         <a className={`${styles.btnSpace} goldLink`}
                                            onClick={() => this.editItem(record)}>编辑</a> : ''
                                 }
@@ -153,6 +153,7 @@ class Apply extends Component {
         nature: 'INTERNAL',
         columns: {},
         accountName: '',
+        taskId:'',
         fileList: [],
         fileList1: [],
         legal: {},
@@ -207,6 +208,9 @@ class Apply extends Component {
             case '3':
                 return '失败';
                 break;
+            case '99':
+                return '退回';
+                break;
         }
     };
 
@@ -250,6 +254,7 @@ class Apply extends Component {
             isShow: 2,
             title: '编辑客户',
             type: record.type,
+            taskId: record.taskId,
             idis: true
         });
         this.formRef.current.setFieldsValue({
@@ -259,8 +264,8 @@ class Apply extends Component {
             type: record.type,
             status: record.status
         });
-        this.getDetail(record.customerNo, record.type);
-        this.$WorkFlowRd1.getList(record.processId);
+        this.getDetail(record.id, record.type);
+        this.$WorkFlowRd1.getList(record.procInstId);
     };
 
     resetdatas() {
@@ -302,11 +307,10 @@ class Apply extends Component {
         });
     };
 
-    getDetail = async (customerNo, type) => {
-        API.GET('/znd/v1/customer/apply/view', {customerNo: customerNo}).then((res) => {
+    getDetail = async (id, type) => {
+        API.GET('/znd/v1/customer/apply/view', {customerApplyId: id}).then((res) => {
             if (res.code === '000000') {
                 let datas = res.data;
-                console.log(datas);
                 if (type == 'PERSON') {
                     //个人
 
@@ -493,7 +497,6 @@ class Apply extends Component {
 
     del = (customerNo) => {
         API.POST('/znd/v1/customer/apply/delete', {customerNo: customerNo}).then((res) => {
-            console.log(res);
             if (res.code === '000000') {
                 this.getList();
             } else {
@@ -506,8 +509,8 @@ class Apply extends Component {
     };
 
     show = (obj) => {
-        this.getDetail(obj.customerNo, obj.type);
-        this.$WorkFlowRd.getList(obj.processId);
+        this.getDetail(obj.id, obj.type);
+        this.$WorkFlowRd2.getList(obj.procInstId);
         this.setState({
             isShow: 5,
             title: '查看客户'
@@ -524,7 +527,6 @@ class Apply extends Component {
             pageNum: obj ? obj : this.state.page,
             pageSize: 10
         }).then((res) => {
-            console.log(res);
             if (res.code === '000000') {
                 this.setState({
                     data: res.data.applySearchDTOList || [],
@@ -543,7 +545,6 @@ class Apply extends Component {
         this.setState({
             page: pagination
         });
-        console.log(this.state.page);
         setTimeout(() => {
             this.getList();
         }, 0);
@@ -554,7 +555,6 @@ class Apply extends Component {
         });
     };
     handleChange = (e, value) => {
-        console.log(e.target.value);
         this.setState({
             searchName: e.target.value
         });
@@ -600,7 +600,6 @@ class Apply extends Component {
         if (index == 2) {
             //校验提交
             const fieldsValue = this.formRef.current.validateFields();
-            console.log(fieldsValue);
             if (this.formRef.current.getFieldsValue().remark != undefined && this.state.checkTag == '1') {
                 this.checkCusm({
                     ...this.formRef.current.getFieldsValue(),
@@ -624,7 +623,6 @@ class Apply extends Component {
     };
     checkCusm = (obj, index) => {
         API.POST('/znd/v1/customer/apply/check', obj).then((res) => {
-            console.log(res);
             if (res.code === '000000') {
                 if (!res.data.result) {
                     //校验不通过
@@ -660,13 +658,14 @@ class Apply extends Component {
         if (this.formRef.current.getFieldsValue().type == 'PERSON') {
             params = {
                 ...this.formRef.current.getFieldsValue(),
-                processModelId: '',
+                taskId: this.state.taskId,
                 nature: this.state.nature,
                 operType: index,
                 email: '',
                 checkTag: this.state.checkTag,
                 checkFlag: this.state.checkFlag,
-                mustSubmit: this.state.mustSubmit,
+                mustSubmit: true,
+                //mustSubmit: this.state.mustSubmit,
                 customerBankFormList: this.state.bankList
             };
             let certPath = [];
@@ -684,9 +683,7 @@ class Apply extends Component {
                 }
                 params.otherPath = otherPath.join(',');
             }
-            console.log(params);
             API.POST('/znd/v1/customer/apply/person', params).then((res) => {
-                console.log(res);
                 if (res.code === '000000') {
                     message.success(res.msg);
                     this.setState({
@@ -703,13 +700,14 @@ class Apply extends Component {
         } else {
             params = {
                 ...this.formRef.current.getFieldsValue(),
-                processModelId: '',
+                taskId: this.state.taskId,
                 nature: this.state.nature,
                 operType: index,
                 email: '',
                 checkTag: this.state.checkTag,
                 checkFlag: this.state.checkFlag,
-                mustSubmit: this.state.mustSubmit,
+                //mustSubmit: this.state.mustSubmit,
+                mustSubmit: true,
                 customerBankFormList: this.state.bankList,
                 customerEntRelateForm: {
                     actualCustomerNo: this.state.legalActualConsistent == '0' ? this.state.actual.actualCustomerNo : this.state.legal.legalCustomerNo,
@@ -751,9 +749,7 @@ class Apply extends Component {
                     remark:params.lawyerRemark
                 };
             }
-            console.log(params);
             API.POST('/znd/v1/customer/apply/ent', params).then((res) => {
-                console.log(res);
                 if (res.code === '000000') {
                     message.success(res.msg);
                     this.setState({
@@ -891,7 +887,6 @@ class Apply extends Component {
         };
         if (params.type == 'PERSON') {
             API.POST('/znd/v1/customer/apply/person', params).then((res) => {
-                console.log(res);
                 if (res.code === '000000') {
                     message.success(res.msg);
                     this.setState({
@@ -907,7 +902,6 @@ class Apply extends Component {
             });
         } else {
             API.POST('/znd/v1/customer/apply/ent', params).then((res) => {
-                console.log(res);
                 if (res.code === '000000') {
                     message.success(res.msg);
                     this.setState({
@@ -938,7 +932,6 @@ class Apply extends Component {
         });
     };
     checkFile = (rule, value, callback) => {
-        console.log(value);
         if (value.length) {
             callback();
             return;
@@ -959,7 +952,6 @@ class Apply extends Component {
         });
     };
     fileChange = (info) => {
-        console.log(info);
         if (info.file.status === 'done' && info.file.response.code == '000000') {
             message.success(`${info.file.name}上传成功`);
             for (var i in info.fileList) {
@@ -1117,12 +1109,12 @@ class Apply extends Component {
             rdList: pp
         });
     };
-    showDetail = (processId) => {
+    showDetail = (procInstId) => {
         this.setState({
             isModalVisible: true,
-            processId: processId
+            procInstId: procInstId
         });
-        this.$WorkFlowRd2.getList(processId);
+        this.$WorkFlowRd2.getList(procInstId);
     };
     shutDown = async record => {
         await this.shutFormRef.current.resetFields();
@@ -1280,7 +1272,7 @@ class Apply extends Component {
                         <td className={styles.oddNum}>修订时间</td>
                         <td>{items.updateTime}</td>
                         <td className={styles.oddNum}>审批记录</td>
-                        <td><a className={styles.shows} onClick={() => this.showDetail(items.processId)}>查看</a></td>
+                        <td><a className={styles.shows} onClick={() => this.showDetail(items.procInstId)}>查看</a></td>
                     </tr>
                     </tbody>
                     <tfoot className={`${items.flag ? '' : styles.is_hide}`}>
@@ -1889,12 +1881,12 @@ class Apply extends Component {
                         <Col span={24}
                              className={`${this.state.title != '新增客户' ? styles.is_show : styles.is_hide}`}><Button
                             className="goldBorderBtn" onClick={() => this.showRecord(true)}>修订记录</Button></Col>
-                        <div
-                            className={`${this.state.title != '新增客户' ? styles.is_show : styles.is_hide} ${styles.titles}`}
-                            style={{marginTop: 20}}>审批记录
+                        <div className={`${this.state.title != '新增客户' ? styles.is_show : styles.is_hide} ${styles.titles}`} style={{marginTop: 20}}>
+                            审批记录
                         </div>
-                        <Col className={`${this.state.title != '新增客户' ? styles.is_show : styles.is_hide}`}
-                             span={24}><WorkFlowRd onRef={ref => this.$WorkFlowRd1 = ref}/></Col>
+                        <Col className={`${this.state.title != '新增客户' ? styles.is_show : styles.is_hide}`} span={24}>
+                            <WorkFlowRecord onRef={ref => this.$WorkFlowRd1 = ref}/>
+                        </Col>
                         <Col span={24} className={styles.btns}>
                             <Button className="defaultBtn" onClick={() => {
                                 this.setState({isShow: true}, () => {
@@ -1981,7 +1973,7 @@ class Apply extends Component {
                        onCancel={this.hdCancel} footer={[
                     <Button className="goldBtn" onClick={this.hdCancel}>关闭</Button>
                 ]}>
-                    <WorkFlowRd onRef={ref => this.$WorkFlowRd2 = ref}/>
+                    <WorkFlowRecord onRef={ref => this.$WorkFlowRd2 = ref}/>
                 </Modal>
                 <div className={`${styles.addOredit} ${this.state.isShow == 4 ? styles.is_show : styles.is_hide}`}>
                     <div className={styles.titles}>{this.state.title}</div>
@@ -2060,7 +2052,7 @@ class Apply extends Component {
                     <Col span={24}><Button className="goldBorderBtn"
                                            onClick={() => this.showRecord(false)}>修订记录</Button></Col>
                     <div className={styles.titles} style={{marginTop: 20}}>审批记录</div>
-                    <Col span={24}><WorkFlowRd onRef={ref => this.$WorkFlowRd = ref}/></Col>
+                    <Col span={24}><WorkFlowRecord onRef={ref => this.$WorkFlowRd2 = ref}/></Col>
                     <Col style={{textAlign: 'center'}}><Button className="goldBtn" onClick={() => {
                         this.setState({isShow: 1});
                     }}>关闭</Button></Col>

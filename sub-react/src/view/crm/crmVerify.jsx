@@ -155,6 +155,7 @@ class CrmVerify extends Component {
         page1:1,
         total1:1,
         processId:'',
+        procInstId:'',
         disableds:false,
         columns:{},
         workFlow:{},
@@ -196,7 +197,6 @@ class CrmVerify extends Component {
       loading:true,
     })
     API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
@@ -211,35 +211,12 @@ class CrmVerify extends Component {
       }
     })
 	}
-
-  getWorkFlow=(processId)=>{
-    API.GET('/znd/v1/approval/common/use/apply/process',{processId:processId}).then((res)=>{
-      if(res.code === '000000'){
-        let datas =res.data;
-        let tl;
-        if(datas.type=='CUSTOMER_NATURE_APPROVAL'){
-          tl ='客户变更审批';
-        }else{
-          tl='审批客户';
-        }
-        this.setState({
-          workFlow:datas,
-          title:tl
-        })
-      }else{
-        message.error(res.msg);
-      }
-    })
-
-  }
-
   getList1 = async(obj) => {
     let fieldsValue;
     this.setState({
       loading1:true,
     })
     API.POST('/znd/v1/customer/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data1:res.data.list||[],
@@ -260,10 +237,10 @@ class CrmVerify extends Component {
       isShow:2,
       title:'查看客户',
       columns:{},
-      processId:obj.processId
+      procInstId:obj.procInstId
     })
-    this.getDetail(obj.customerNo,obj.type);
-    this.$WorkFlowRd2.getList(obj.processId);
+    this.getDetail(obj.id,obj.type);
+    this.$WorkFlowRd2.getList(obj.procInstId);
   }
 
   show1=(obj)=>{
@@ -272,8 +249,8 @@ class CrmVerify extends Component {
       title:'查看客户',
       columns:{},
     })
-    this.$WorkFlowRd2.getList(obj.processId);
-    this.getDetail(obj.customerNo,obj.type);
+    this.$WorkFlowRd2.getList(obj.procInstId);
+    this.getDetail(obj.id,obj.type);
   }
 
   verify=(obj)=>{
@@ -282,17 +259,16 @@ class CrmVerify extends Component {
       title:'审批客户',
       columns:{},
       workFlow:{},
-      processId:obj.processId,
+      procInstId:obj.procInstId,
       rowData:obj
     })
     this.$WorkflowVerify.getWorkflowData(obj);
-    this.$WorkFlowRd1.getList(obj.processId);
-    this.getDetail(obj.customerNo,obj.type);
-    this.getWorkFlow(obj.processId);
+    this.$WorkFlowRd1.getList(obj.procInstId);
+    this.getDetail(obj.id,obj.type);
   }
 
-  getDetail= async(customerNo,type)=>{
-    API.GET('/znd/v1/customer/apply/view',{customerNo:customerNo}).then((res)=>{
+  getDetail= async(customerApplyId,type)=>{
+    API.GET('/znd/v1/customer/apply/view',{customerApplyId:customerApplyId}).then((res)=>{
       if(res.code === '000000'){
         let datas =res.data;
         this.setState({
@@ -341,7 +317,6 @@ class CrmVerify extends Component {
   }
 
   handleselect =(e)=>{
-    console.log(e);
     this.setState({
       type:e
     })
@@ -424,17 +399,18 @@ class CrmVerify extends Component {
   submitVerify = async () =>{
       const verifyData = await this.$WorkflowVerify.submitForm();
       verifyData.applyId = this.state.rowData.id;
-  API.POST(`/${API.ApiPath}/v1/customer/approval/handle`,verifyData).then(res=>{
-          if(res.code=='000000'){
-              this.getList();
-              this.setState({
-                  isShow:1,
-                  page:1,
-              })
-    }else{
-      message.error(res.msg)
-    }
-  })
+      verifyData.taskId = this.state.rowData.taskId;
+      API.POST(`/${API.ApiPath}/v1/customer/approval/handle`,verifyData).then(res=>{
+              if(res.code=='000000'){
+                  this.getList();
+                  this.setState({
+                      isShow:1,
+                      page:1,
+                  })
+        }else{
+          message.error(res.msg)
+        }
+      })
   }
 
 	render(){

@@ -115,8 +115,8 @@ class transferCrm extends Component {
         customerNames:'',
         forms:{
             customerIds:[],
-            acceptId:'',
-            acceptName:'',
+            acceptOperatorNo:'',
+            acceptOperatorName:'',
             processRemark:'',
             batchId:''
         },
@@ -144,7 +144,6 @@ class transferCrm extends Component {
       }
       onSelectChange = selectedRowKeys => {
         //当前页选中id
-        console.log('selectedRowKeys changed: ', selectedRowKeys);
         let pp =this.state.keybox;//未处理之前的选中
 
 
@@ -185,6 +184,9 @@ class transferCrm extends Component {
             break;
           case '3':
             return '不通过'
+            break;  
+          case '99':
+            return '退回'
             break;  
         }
       }
@@ -248,8 +250,8 @@ class transferCrm extends Component {
         title:'新增',
         forms:{
             customerIds:[],
-            acceptId:'',
-            acceptName:'',
+            acceptOperatorNo:'',
+            acceptOperatorName:'',
             processRemark:'',
             batchId:''
         },
@@ -268,8 +270,8 @@ class transferCrm extends Component {
           let item = res.data;
           let pp = item.customerIds.split(",")||[];
           item.batchId = obj.batchId;
-          item.acceptName = obj.targetOperatorName;
-          item.acceptId = item.targetOperatorId;
+          item.acceptOperatorName = obj.targetOperatorName;
+          item.acceptOperatorNo = item.targetOperatorNo;
           this.setState({
             forms:item,
             data1:item.pageWrapper.batchList,
@@ -281,20 +283,19 @@ class transferCrm extends Component {
             page1:1
           })
 
-          console.log(this.state.forms);
           this.formRef.current.setFieldsValue({
             processRemark:item.processRemark,
-            acceptName:item.targetOperatorName
+            acceptOperatorName:item.targetOperatorName
           })
 
           for(var i in this.state.nameList){
             for(var j in this.state.nameList[i].operatorWrappers){
                 if(item.targetOperatorName ==this.state.nameList[i].operatorWrappers[j].name){
                     this.formRef.current.setFieldsValue({
-                        acceptId:this.state.nameList[i].operatorWrappers[j].id,
+                        acceptOperatorNo:this.state.nameList[i].operatorWrappers[j].operatorNo,
                     })
                     this.setState({
-                        acceptId:this.state.nameList[i].operatorWrappers[j].id,
+                        acceptOperatorNo:this.state.nameList[i].operatorWrappers[j].operatorNo,
                     })
                 }
             }
@@ -358,7 +359,6 @@ class transferCrm extends Component {
             this.getList1();
         },0);
 
-      console.log(this.state.selectedRowKeys,this.state.keybox);  
   }
 
 
@@ -391,10 +391,10 @@ class transferCrm extends Component {
   handleIn =value=>{
         for(var i in this.state.nameList){
             for(var j in this.state.nameList[i].operatorWrappers){
-                if(value ==this.state.nameList[i].operatorWrappers[j].id){
+                if(value ==this.state.nameList[i].operatorWrappers[j].operatorNo){
                     let tt ={
-                        acceptName:this.state.nameList[i].operatorWrappers[j].name,
-                        acceptId:this.state.nameList[i].operatorWrappers[j].id   
+                        acceptOperatorName:this.state.nameList[i].operatorWrappers[j].name,
+                        acceptOperatorNo:this.state.nameList[i].operatorWrappers[j].operatorNo   
                     }
                     let pp = Object.assign(this.state.forms,tt)
                     this.setState({
@@ -540,7 +540,7 @@ class transferCrm extends Component {
                 <Select.OptGroup key={i} label={d.deptName}>
                     {
                         d.operatorWrappers.map((secondItem,y) =>(
-                            <Select.Option key={`${y}${secondItem.id}`} value={secondItem.id}>{secondItem.name}</Select.Option>
+                            <Select.Option key={`${y}${secondItem.operatorNo}`} value={secondItem.operatorNo}>{secondItem.name}</Select.Option>
                           )
                         )
                     }
@@ -559,7 +559,7 @@ class transferCrm extends Component {
                         </Form.Item>
                     </Col>
                     <Col span={12} >
-                        <Form.Item  label="接收人"  className="labelWidth" name="acceptName" rules={[{required: true,message: '请选择接收人',},]}>
+                        <Form.Item  label="接收人"  className="labelWidth" name="acceptOperatorName" rules={[{required: true,message: '请选择接收人',},]}>
                         <Select
                             allowClear
                             placeholder={this.state.placeholder}

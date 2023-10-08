@@ -127,7 +127,7 @@ class WarrantVerify extends Component {
         this.getProjectList();
     }
     getProjectList = () => {
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/simple/list`,{
 			pageNum:1,
             pageSize:100,
             projectTabTag:0,

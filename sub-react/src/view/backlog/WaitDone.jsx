@@ -48,46 +48,46 @@ class WaitDone extends Component {
             },
             {
                 title: '业务类型',
-                dataIndex: 'typeStr',
-                key: 'typeStr',
+                dataIndex: 'processName',
+                key: 'processName',
                 width:150,
             },
             {
                 title: '流程名称',
-                dataIndex: 'title',
-                key: 'title',
+                dataIndex: 'instanceName',
+                key: 'instanceName',
                 width:350,
             },
             {
                 title: '申请人',
-                dataIndex: 'applyName',
-                key: 'applyName',
+                dataIndex: 'applicantName',
+                key: 'applicantName',
                 width:100,
             },
             {
                 title: '申请时间',
-                dataIndex: 'startTime',
-                key: 'startTime',
+                dataIndex: 'processStartTime',
+                key: 'processStartTime',
                 width:180,
             },
             {
                 title: '接收时间',
-                dataIndex: 'executeTime',
-                key: 'executeTime',
-                width:180,
-            },
-            {
-                title: '处理时间',
                 dataIndex: 'taskStartTime',
                 key: 'taskStartTime',
                 width:180,
             },
-            // {
-            //     title: '当前节点耗时',
-            //     dataIndex: 'totalTime',
-            //     key: 'totalTime',
-            //     width:150,
-            // },
+            {
+                title: '处理时间',
+                dataIndex: 'taskProcessTime',
+                key: 'taskProcessTime',
+                width:180,
+            },
+            {
+                title: '当前节点耗时',
+                dataIndex: 'currentDurationTime',
+                key: 'currentDurationTime',
+                width:150,
+            },
             {
                 title: '操作',
                 width:120,
@@ -167,7 +167,7 @@ class WaitDone extends Component {
         this.setState({
             loading:true,
         })
-		API.POST(`/${API.ApiPath}/v1/my/work/complete/list`,{
+		API.POST(`/common/v1/my/work/complete/list`,{
 			pageNum:this.state.pageNum || 1,
             pageSize:this.state.pageSize,
             searchName:this.state.searchFormValue.searchName,
@@ -225,9 +225,6 @@ class WaitDone extends Component {
         },()=>this.getList())
     }
     lookDetail = record => {
-
-
-
         if(record.type=='CREDIT_ADD'||record.type=='CREDIT_EXTENSION'||record.type=='LOAN_EXHIBITION'){
             //西湖小跨系统审批
             this.setState({
@@ -246,11 +243,7 @@ class WaitDone extends Component {
             })
             return
         }
-
-
-
-
-        this.$DetailRecords.getList(record.processId);//获取审批记录
+        this.$DetailRecords.getList(record.procInstanceId);//获取审批记录
         this.setState({
             rowData:record,
             showToggle:2,
@@ -274,8 +267,8 @@ class WaitDone extends Component {
                 }
             }
         })
-        switch(record.type){
-            case 'CUSTOMER_APPROVAL': case 'CUSTOMER_NATURE_APPROVAL':// 客户信息、客户性质变更
+        switch(record.buzCode){
+            case 'WORKFLOW_CUSTOMER_APPLY': case 'CUSTOMER_NATURE_APPROVAL':// 客户信息、客户性质变更
                 this.getCrmDetail(record);
                 break;
             case 'CUSTOMER_BATCH_APPROVAL':// 移交客户信息
@@ -340,7 +333,7 @@ class WaitDone extends Component {
         })
     }
     getCrmDetail = record => {
-        API.GET('/znd/v1/customer/apply/view',{customerNo:record.businessNo}).then((res)=>{
+        API.GET('/znd/v1/customer/apply/view',{customerApplyId:record.businessKey}).then((res)=>{
             if(res.code === '000000'){
                 let newData = JSON.parse(JSON.stringify(res.data));
                 for(var i in newData.recordViewWrappers){
@@ -904,7 +897,7 @@ class WaitDone extends Component {
                     </p>
                     {
                         // 客户查看
-                        this.state.rowData.type=='CUSTOMER_APPROVAL'||this.state.rowData.type=='CUSTOMER_NATURE_APPROVAL'?
+                        this.state.rowData.buzCode=='WORKFLOW_CUSTOMER_APPLY'||this.state.rowData.type=='CUSTOMER_NATURE_APPROVAL'?
                         <>
                             <CrmShow column={this.state.crmDetail}/>
                             <Row>

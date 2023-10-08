@@ -127,7 +127,6 @@ class ApplyContract extends Component {
       loading:true,
     })
     API.POST('/znd/v1/customer/batch/approval/list',{searchName:this.state.searchName,approvalType:1,type:this.state.type,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
@@ -148,7 +147,6 @@ class ApplyContract extends Component {
       loading1:true,
     })
     API.POST('/znd/v1/customer/batch/approval/list',{searchName:this.state.searchName1,approvalType:2,type:this.state.type1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data1:res.data.list||[],
@@ -251,7 +249,6 @@ class ApplyContract extends Component {
   }
 
   handleselect =(e)=>{
-    console.log(e);
     this.setState({
       type:e
     })

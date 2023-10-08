@@ -650,7 +650,7 @@ class WarrantMine extends Component {
         })
     }
     getProjectLists = value => {
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/simple/list`,{
             projectName:value,
 			pageNum:1,
             pageSize:100,
@@ -670,7 +670,7 @@ class WarrantMine extends Component {
 		})
     }
     getProjectList = () => {
-		API.POST(`/${API.ApiPath}/v1/project/list`,{
+		API.POST(`/${API.ApiPath}/v1/project/simple/list`,{
 			pageNum:1,
             pageSize:100,
             projectTabTag:0,
