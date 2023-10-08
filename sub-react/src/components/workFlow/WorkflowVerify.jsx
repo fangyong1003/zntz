@@ -45,7 +45,7 @@ export default class WorkflowVerify extends Component {
             projectPermissionRange:values.projectPermissionRange,
             taskId:workflowData.taskId,
             backTaskKey:values.backTaskKey,
-            operationType:values.operationType,
+            taskResult:values.taskResult,
             procInstId:workflowData.procInstanceId,
             remark:values.remark,
             turnBackToApplicant:values.backTaskKey=='applyStart'?1:0,
@@ -130,7 +130,7 @@ export default class WorkflowVerify extends Component {
                         workflowData.businessCode=='SUMMARY_APPROVAL'?null://表决汇总无需审批意见
                         <Row>
                             <Col span={24}>
-                                <Form.Item label="审批意见：" name="operationType" rules={[{ required: true, message: '审批意见不能为空' }]}>
+                                <Form.Item label="审批意见：" name="taskResult" rules={[{ required: true, message: '审批意见不能为空' }]}>
                                     <Radio.Group onChange={this.verifyTypeChange} className="goldRadio">
                                         {
                                             (workflowData.executePermissionList || []).map(item=><Radio value={item.code} key={item.code}>{item.name}</Radio>)
