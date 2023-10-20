@@ -260,7 +260,6 @@ class ContractApply extends Component {
     }
     getType=()=>{
       API.GET('/znd/v1/contract/type').then((res)=>{
-        console.log(res);
         if(res.code === '000000'){
           this.setState({
             typeOption:res.data
@@ -295,7 +294,6 @@ class ContractApply extends Component {
   }
     
   fileChange =(info) =>{
-    console.log(info);
     if (info.file.status === 'done'&&info.file.response.code=='000000') {
       message.success(`${info.file.name}上传成功`);
     } else if (info.file.status === 'error') {
@@ -315,7 +313,6 @@ class ContractApply extends Component {
 
     getRange=()=>{
       API.GET('/znd/v1/contract/projectRangeType').then((res)=>{
-        console.log(res);
         if(res.code === '000000'){
           let tt =[];
           for (var key in res.data) {
@@ -333,7 +330,6 @@ class ContractApply extends Component {
 
     getQuery=()=>{
       API.GET('/znd/v1/contract/relatedType').then((res)=>{
-        console.log(res);
         if(res.code === '000000'){
           let tt =[];
           for (var key in res.data) {
@@ -353,7 +349,6 @@ class ContractApply extends Component {
       loading:true,
     })
     API.POST('/znd/v1/contract/apply/mine/running',{key:this.state.searchName,enablePaging:true,type:this.state.type,range:this.state.range,pageNum:obj?obj:this.state.page,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data:res.data.list||[],
@@ -374,7 +369,6 @@ class ContractApply extends Component {
       loading1:true,
     })
     API.POST('/znd/v1/contract/apply/mine/completed',{searchName:this.state.searchName1,enablePaging:true,type:this.state.type1,range:this.state.range1,pageNum:obj?obj:this.state.page1,pageSize:this.state.pageSize}).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         this.setState({
           data1:res.data.list||[],
@@ -397,7 +391,6 @@ class ContractApply extends Component {
       columns:{},
       processId:obj.processId
     })
-    console.log(0);
     this.$WorkFlowRd2.getList(obj.processId);
     this.getDetail(obj.contractNo);
   }
@@ -463,7 +456,6 @@ class ContractApply extends Component {
   }
 
   handleselect =(e)=>{
-    console.log(e);
     this.setState({
       type:e
     })
@@ -475,7 +467,6 @@ class ContractApply extends Component {
   }
 
   handleselectr =(e)=>{
-    console.log(e);
     this.setState({
       range:e
     })
@@ -683,9 +674,9 @@ class ContractApply extends Component {
     let params ={
       ...this.formRef.current.getFieldsValue(),
       applyOperatorName:JSON.parse(window.localStorage.getItem('user')).name,
-      applyOperatorDeptId:JSON.parse(window.localStorage.getItem('user')).deptId,
+      applyOperatorDeptNo:JSON.parse(window.localStorage.getItem('user')).deptNo,
       applyOperatorDeptName:JSON.parse(window.localStorage.getItem('user')).deptName,
-      applyOperatorCompanyId:JSON.parse(window.localStorage.getItem('user')).companyId,
+      applyOperatorCompanyNo:JSON.parse(window.localStorage.getItem('user')).companyNo,
       applyOperatorCompanyName:JSON.parse(window.localStorage.getItem('user')).companyName,
       weCustomerNoList:my,
       otherCustomerNoList:dui,
@@ -703,7 +694,6 @@ class ContractApply extends Component {
       params.contractFile = contractFile.join(',');
     }
     API.POST('/znd/v1/contract/apply/save',params).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
         message.success('操作成功！');
           this.setState({
@@ -760,7 +750,6 @@ class ContractApply extends Component {
       params.contractFile = contractFile.join(',');
     }
     API.POST('/znd/v1/contract/apply/submit',params).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
           message.success('操作成功！');
           this.setState({
@@ -787,7 +776,6 @@ class ContractApply extends Component {
         applyId:this.state.applyId
      }
      API.POST('/znd/v1/contract/original/transfer/submit',params).then((res)=>{
-      console.log(res);
       if(res.code === '000000'){
           message.success(res.msg);
           this.setState({
@@ -936,7 +924,7 @@ class ContractApply extends Component {
         form:tt
       })
     }
-    console.log(this.state.selectList1)
+
   }
   shutDown =async record =>{
     await this.shutFormRef.current.resetFields();

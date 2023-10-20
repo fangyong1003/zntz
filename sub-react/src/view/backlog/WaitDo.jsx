@@ -159,7 +159,7 @@ class WaitDone extends Component {
         }
     };
     getTypeList = () => {
-        API.GET(`/${API.ApiPath}/v1/approval/model/type`).then(res => {
+        API.GET(`/common/v1/workflow/list`).then(res => {
             if (res.code == '000000') {
                 let objKeys = Object.keys(res.data);
                 let newArr = [{
