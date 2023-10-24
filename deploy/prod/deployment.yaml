@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fronted-zntz
+  namespace: znd-prod
+  labels: 
+    app: fronted-zntz
+    innersystem: znd
+spec:
+  replicas: 1
+  selector:
+    matchLabels: 
+      app: fronted-zntz
+  template:
+    metadata:
+      labels: 
+        app: fronted-zntz
+        innersystem: znd
+        build-no: '${BUILD_NUMBER}'
+    spec:
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: config-fronted-zntz
+            items:
+              - key: zntz.conf
+                path: zntz.conf
+            defaultMode: 420
+      containers: 
+        - name: fronted-zntz
+          image: harbor.znjf33.cn:6134/znjf-web/zntz
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+          imagePullPolicy: Always
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+
+---
+kind: Service
+apiVersion: v1
+metadata:
+  labels:
+    app: fronted-zntz
+  name: service-fronted-zntz
+  namespace: znd-prod
+spec:
+  type: ClusterIP
+  ports:
+    - name: web
+      port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app: fronted-zntz
+
+---
+
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: config-fronted-zntz
+  namespace: znd-prod
+  annotations:
+    kubesphere.io/creator: admin
+data:
+  zntz.conf: |-
+    server {
+            listen          80;
+            server_name     zntz.znjf33.com;
+            client_max_body_size 100m;
+            location / {
+                root                /usr/share/nginx/dist;
+                index               index.html index.htm;
+                try_files $uri $uri/ /index.html;
+                add_header Access-Control-Allow-Origin *;
+                add_header Access-Control-Allow-Methods "POST, GET, OPTIONS";
+                add_header Access-Control-Allow-Headers "Origin, Authorization, Accept";
+                add_header Access-Control-Allow-Credentials true;
+
+            }
+      }
+

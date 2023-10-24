@@ -1,0 +1,62 @@
+.projectApply{
+    .accountForm .ant-form-item-label{
+        width: 190px;
+    }
+    .unitFormItem{
+        .ant-form-item{
+            display: inline-block;
+            .ant-form-item-control-input-content>input{
+                width: 170px;
+            }
+            .ant-form-item-control-input-content>.ant-select{
+                width: 80px;
+                position: relative;
+                bottom: 1px;
+            }
+            
+            .ant-form-item-control-input-content>.ant-select,
+            .ant-form-item-control-input-content>input{
+                vertical-align: middle;
+            }
+        }
+    }
+    .circleBtn{
+        min-width: 22px;
+        width: 22px;
+        height: 22px;
+        line-height: 23px;
+        color: #dddddd;
+        border-color: #dddddd;
+        span{
+            width: 20px;
+            font-size: 20px;
+            position: absolute;
+            top: -4px;
+            left: 0px;
+        }
+    }
+    .common_formStyle{
+        .textareaFormProject{
+            .ant-form-item-control-input{
+                width: 100%;
+                textarea{
+                    width: calc(100% - 80px);
+                }
+            }
+        }
+
+        .labelWrap .ant-form-item-label-wrap{
+            line-height: 20px!important;
+        }
+    }
+}
+.projectVerify{
+    .accountForm .ant-form-item-label{
+        width: 150px;
+    }
+}
+.projectDetailForm{
+    .ant-form-item-label{
+        width: 130px;
+    }
+}

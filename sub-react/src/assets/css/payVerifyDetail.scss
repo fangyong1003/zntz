@@ -1,0 +1,22 @@
+.payVerifyDetail{
+    .ant-collapse > .ant-collapse-item{
+        margin-bottom: 20px;
+    }
+    .ant-collapse > .ant-collapse-item > .ant-collapse-header{
+        padding: 0 16px;
+    }
+    .ant-collapse > .ant-collapse-item.ant-collapse-no-arrow > .ant-collapse-header{
+        padding-left: 16px;
+    }
+    .ant-collapse-content > .ant-collapse-content-box{
+        padding: 0 16px;
+    }
+    .ant-collapse-ghost > .ant-collapse-item > .ant-collapse-content > .ant-collapse-content-box{
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+    .longTable{
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+}
