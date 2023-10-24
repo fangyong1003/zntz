@@ -158,7 +158,7 @@ class Staff extends Component {
         userNo: record.userNo,
         email: record.email,
         mobile: record.mobile,
-        roleNos: record.roleNo ? record.roleNo.split(',') : [],
+        roleNos: record.roleNos ? record.roleNos : [],
         entryTime: record.entryTime ? moment(record.entryTime) : null
       });
     }
