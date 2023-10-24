@@ -10,6 +10,7 @@ export default class WorkflowVerify extends Component {
     state = {
         workflowData: '',
         fileList: [],
+        employeeOptions:[],
         verifyTypeValue: '',
     }
     UNSAFE_componentWillMount() {
@@ -25,26 +26,35 @@ export default class WorkflowVerify extends Component {
             workflowData: workflowData
         })
     }
-    // getWorkflowData = async record => {
-    //    await this.formRef.current.resetFields();
-    //    this.setState({
-    //         fileList:[],
-    //         verifyTypeValue:'',
-    //         workflowData:{},
-    //    });
-    // 	API.GET(`/common/v1/workflow/task/detail`,{taskId:record.taskId,status:"todo"}).then(res=>{
-    //         if(res.code=='000000'){
-    //             this.setState({
-    //                 workflowData:res.data,
-    //             })
-    // 		}else{
-    //             this.setState({
-    //                 workflowData:'',
-    //             })
-    // 			message.error(res.msg)
-    // 		}
-    // 	})
-    // }
+    getEmployee = async record => {
+    	API.POST(`/common/sys/v1/operator/list`,{nameOrPhoneNum:record}).then(res=>{
+            if(res.code==='000000'){
+                let options = [];
+                let data = res.data || {};
+                (data.list || []).forEach((item) => {
+                    options.push({
+                        label: `${item.name}【${item.roleName}】`,
+                        value: item.operatorNo,
+                        info: item
+                    });
+                });
+                this.setState({employeeOptions: options});
+    		}else{
+                this.setState({
+                    employeeOptions:[],
+                })
+    			message.error(res.msg)
+    		}
+    	})
+    }
+
+
+    // selectChange = (value, option,keys) => {
+    //     option = option.info;
+    //     if (value) {
+    //         this.formRef.current.setFieldsValue({ ["fileVal"+(()=>keys)()]:option.operatorNo})
+    //     }
+    // };
     submitForm = async () => {
         const { workflowData } = this.state;
         const values = await this.formRef.current.validateFields();
@@ -207,9 +217,10 @@ export default class WorkflowVerify extends Component {
                                                 <Form.Item  label={`${itemData.dataName}：`} name={`fileVal${itemData.code}`} rules={this.state.verifyTypeValue == 'reject' || this.state.verifyTypeValue == 'back' || itemData.mandatory ? null : [{ required: true, message: `${itemData.dataName}不能为空` }]}>
                                                     <Select showSearch defaultActiveFirstOption={false}
                                                         showArrow={false} filterOption={false}
-                                                        options={this.state.managerOptions}
-                                                        onSearch={value => this.selectSearch(value, 'manager')}
-                                                        onChange={(value, option) => this.selectChange(value, option, 'manager')} />
+                                                        options={this.state.employeeOptions}
+                                                        onSearch={value => this.getEmployee(value)}
+                                                      />
+                                                    {/*onChange={(value, option) => this.selectChange(value, option,itemData.code)}*/}
                                                 </Form.Item>
                                             </Col>
                                         </Row>
